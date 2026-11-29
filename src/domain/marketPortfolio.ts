@@ -1,5 +1,5 @@
 import {stripMetadata} from "src/util/stripMetadata"
-import {uploadPublicFile} from "src/domain/marketOrder"
+import {blossomServers, uploadPublicFile} from "src/domain/marketOrder"
 
 // A seller's portfolio: images only, every one picked by the seller. Each image is an ordinary
 // picture post (NIP-68, kind 20), and the seller's picture set (NIP-51, kind 30006) titled
@@ -36,18 +36,30 @@ export type PortfolioFile = {bytes: Uint8Array; mime: string; ext: string; x: st
 export type PortfolioImage = {
   id: string
   url: string
+  host: string
   mime: string
   title: string
   alt: string
   dim: string
+  sensitive: boolean
 }
 
-type Template = {kind: number; content: string; tags: string[][]}
+type Template = {kind: number; created_at: number; content: string; tags: string[][]}
 type EventLike = {id: string; pubkey: string; kind: number; created_at: number; tags: string[][]}
+
+export const nowSeconds = () => Math.floor(Date.now() / 1000)
 
 const hex = (bytes: Uint8Array) => Array.from(bytes, b => b.toString(16).padStart(2, "0")).join("")
 
 const oneLine = (s: string, max: number) => s.replace(/\s+/g, " ").trim().slice(0, max)
+
+const hostOf = (url: string) => {
+  try {
+    return new URL(url).host
+  } catch {
+    return ""
+  }
+}
 
 // Only JPEG and PNG for now, because those are the two formats this app can clean of hidden
 // details such as the place a photo was taken. Anything it could not clean is refused.
@@ -84,9 +96,20 @@ export const preparePortfolioImage = async (
 
 // The file host serves the image at its hash; the extension lets picture apps see it is an image.
 export const uploadPortfolioImage = async (file: PortfolioFile) => {
-  const url = await uploadPublicFile(file.bytes, file.x)
+  const url = await uploadPublicFile(file.bytes, file.x, file.mime)
 
   return url ? `${url}.${file.ext}` : null
+}
+
+// One of this app's own file hosts. Their pictures may load without asking, because the app
+// already sends people's devices there; any other host learns a viewer's internet address only
+// after the viewer agrees.
+export const isAppFileHost = (url: string) => {
+  try {
+    return blossomServers().includes(new URL(url).origin)
+  } catch {
+    return false
+  }
 }
 
 export const makePictureTemplate = ({
@@ -95,12 +118,14 @@ export const makePictureTemplate = ({
   title,
   alt = "",
   dim = "",
+  now = nowSeconds(),
 }: {
   url: string
   file: PortfolioFile
   title: string
   alt?: string
   dim?: string
+  now?: number
 }): Template => {
   const shortTitle = oneLine(title, TITLE_MAX) || "Portfolio image"
   const description = oneLine(alt, ALT_MAX)
@@ -111,6 +136,7 @@ export const makePictureTemplate = ({
 
   return {
     kind: PICTURE_KIND,
+    created_at: now,
     content: description,
     tags: [["title", shortTitle], imeta, ["m", file.mime], ["x", file.x]],
   }
@@ -145,28 +171,28 @@ export const portfolioIds = (set?: EventLike) => {
   return ids
 }
 
-export const withPicture = (ids: string[], id: string) =>
-  [...ids.filter(i => i !== id), id].slice(-PORTFOLIO_MAX)
+export const portfolioFull = (ids: string[]) => ids.length >= PORTFOLIO_MAX
+
+// Adding never drops an older picture: a full portfolio is refused before upload instead.
+export const withPicture = (ids: string[], id: string) => [...ids.filter(i => i !== id), id]
 
 export const withoutPicture = (ids: string[], id: string) => ids.filter(i => i !== id)
 
 // The new set keeps whatever else the old one carried (a description, private items in its
-// content) and replaces only the list of pictures.
+// content) and replaces only the list of pictures. It is always newer than the set it replaces,
+// so two quick edits in the same second cannot leave the older one in place.
 export const makePortfolioSetTemplate = (
   set: (EventLike & {content?: string}) | undefined,
   ids: string[],
+  now = nowSeconds(),
 ): Template => {
   const kept = (set?.tags || []).filter(t => !["d", "title", "e"].includes(t[0]))
 
   return {
     kind: PICTURE_SET_KIND,
+    created_at: Math.max(now, (set?.created_at ?? 0) + 1),
     content: set?.content || "",
-    tags: [
-      ["d", PORTFOLIO_D],
-      ["title", PORTFOLIO_TITLE],
-      ...kept,
-      ...ids.slice(-PORTFOLIO_MAX).map(id => ["e", id]),
-    ],
+    tags: [["d", PORTFOLIO_D], ["title", PORTFOLIO_TITLE], ...kept, ...ids.map(id => ["e", id])],
   }
 }
 
@@ -198,16 +224,19 @@ export const readPortfolioPicture = (
   const fields = imetaFields(imeta)
   const url = fields.url || ""
   const mime = fields.m || ""
+  const host = hostOf(url)
 
-  if (!url.startsWith("https://") || !SHOWN_TYPES.has(mime)) return null
+  if (!url.startsWith("https://") || !host || !SHOWN_TYPES.has(mime)) return null
 
   return {
     id: event.id,
     url,
+    host,
     mime,
     title: oneLine(event.tags.find(t => t[0] === "title")?.[1] || "", TITLE_MAX),
     alt: oneLine(fields.alt || event.content || "", ALT_MAX),
     dim: fields.dim || "",
+    sensitive: event.tags.some(t => t[0] === "content-warning"),
   }
 }
 

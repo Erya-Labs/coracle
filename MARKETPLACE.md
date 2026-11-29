@@ -42,6 +42,7 @@ Read the honesty box first.
 
 4. Pick relays. By default `.env.template` points at public relays; both people must share at
    least one **write-enabled relay that accepts kinds 1059, 30402, 30404, 1111 and 9876**
+   (and kinds 20 and 30006 for portfolios)
    (Relays → Add Relay). For a private trade, run your own —
    [`nak serve`](https://github.com/fiatjaf/nak) gives you one in one command — and have both
    sides join it. The encrypted file also travels as a relay event, so the deliverable can be
@@ -100,21 +101,29 @@ Orders, but an order not yet accepted can no longer be accepted.
 ## Portfolio
 
 While the marketplace is on, each profile has a **Portfolio** tab: images the person picked to
-show their work before anyone orders. On your own profile, choose a JPEG or PNG (up to 10 MB),
-give it a title and, if you like, a description, then **Add to portfolio**. The app removes hidden
-details such as where a photo was taken; an image it cannot clean is refused. It uploads the
-image to a Blossom file host under a key made for that one upload, so the host does not learn who
-you are, then publishes:
+show their work before anyone orders. On your own profile, choose a JPEG or PNG (up to 10 MB, at
+most 60 images), give it a title and, if you like, a description, then **Post and add to
+portfolio**. The app removes hidden details such as where a photo was taken; an image it cannot
+clean is refused. The title and description are public. The app uploads the image to a Blossom
+file host, then publishes:
 
 - a picture post (NIP-68, kind 20) for the image, signed by you, and
 - your picture set (NIP-51, kind 30006, `d` = `portfolio`, title "Portfolio"), listing your
   picture posts in the order you added them.
 
-These are ordinary nostr events, so picture apps can show them too, and the post also appears
-among your notes. **Remove** takes an image out of the set; the picture post itself stays. A
-listing's page shows a few of the seller's portfolio images, and a request's page shows a few
-from each bidder. Only picture posts written by the profile's owner are shown, whatever the set
-lists.
+These are ordinary public nostr events: the post shows in your notes and in your followers'
+feeds, here and in picture apps. The upload itself is not signed with your key, but your picture
+post names the file, so the host and anyone else can see it is yours, and the host sees your
+internet address when you upload. Because the upload key is thrown away, the file cannot be
+deleted from the host later. **Remove** (after a confirmation) takes an image out of the set; the
+picture post stays among your notes, where you can delete it, and the file stays online.
+
+A listing's page shows a few of the seller's portfolio images, and a request's page a few from
+each bidder. Only picture posts written by the profile's owner are shown, whatever the set
+lists, and nothing is shown for people you muted or while the marketplace is off. Pictures on the
+app's own file hosts, or through your image proxy, load by themselves; a picture on any other
+host loads only after you tap it, because that host then sees your internet address. The **Show
+media** and **hide sensitive content** settings apply.
 
 ## Order steps and codes
 

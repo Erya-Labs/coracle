@@ -83,11 +83,33 @@ const orientationSegment = (orientation: number) =>
   ])
 
 // Application segments (APP0-APP15) and comments are dropped unless the picture needs them:
-// APP0 (JFIF), an ICC colour profile in APP2, and Adobe's colour transform in APP14.
+// an ICC colour profile in APP2 and Adobe's colour transform in APP14. APP0 is handled apart.
 const keepApplicationSegment = (marker: number, payload: Uint8Array) =>
-  marker === 0xe0 ||
   (marker === 0xe2 && startsWith(payload, "ICC_PROFILE\0")) ||
   (marker === 0xee && startsWith(payload, "Adobe"))
+
+// "JFIF\0", version, density units, X and Y density, thumbnail width and height.
+const JFIF_HEADER = 14
+
+// APP0 survives only as a plain JFIF header with no thumbnail, because a thumbnail can show the
+// picture as it was before cropping. A JFXX extension or any other APP0 is dropped (null).
+const plainJfif = (segment: Uint8Array) => {
+  const payload = segment.subarray(4)
+
+  if (payload.length < JFIF_HEADER || !startsWith(payload, "JFIF\0")) return null
+
+  const out = new Uint8Array(4 + JFIF_HEADER)
+
+  out.set([0xff, 0xe0, 0x00, 2 + JFIF_HEADER])
+  out.set(payload.subarray(0, JFIF_HEADER), 4)
+  out[4 + 12] = 0
+  out[4 + 13] = 0
+
+  return out
+}
+
+const sameBytes = (a: Uint8Array, b: Uint8Array) =>
+  a.length === b.length && a.every((v, i) => v === b[i])
 
 const stripJpeg = (b: Uint8Array): Omit<Stripped, "format"> | null => {
   const kept: Uint8Array[] = [b.subarray(0, 2)]
@@ -134,7 +156,12 @@ const stripJpeg = (b: Uint8Array): Omit<Stripped, "format"> | null => {
 
     const segment = b.subarray(at, at + 2 + length)
 
-    if ((marker >= 0xe0 && marker <= 0xef) || marker === 0xfe) {
+    if (marker === 0xe0) {
+      const jfif = plainJfif(segment)
+
+      if (jfif) kept.push(jfif)
+      if (!jfif || !sameBytes(jfif, segment)) removed++
+    } else if ((marker >= 0xe1 && marker <= 0xef) || marker === 0xfe) {
       if (keepApplicationSegment(marker, segment.subarray(4))) {
         kept.push(segment)
       } else {

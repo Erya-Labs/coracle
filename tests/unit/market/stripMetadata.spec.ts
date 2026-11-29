@@ -59,6 +59,35 @@ describe("stripping JPEG metadata", () => {
     })
   }
 
+  it("keeps a plain JFIF header but drops its thumbnail and any JFXX thumbnail", () => {
+    // JFIF 1.1, no density units, 1x1, then a 2x1 RGB thumbnail (6 bytes of pixels).
+    const withThumb = segment(0xe0, [
+      ...ascii("JFIF\0"),
+      1,
+      1,
+      0,
+      0,
+      1,
+      0,
+      1,
+      2,
+      1,
+      9,
+      9,
+      9,
+      8,
+      8,
+      8,
+    ])
+    const jfxx = segment(0xe0, [...ascii("JFXX\0"), 0x10, 0xff, 0xd8, 0xff, 0xd9])
+    const out = stripMetadata(new Uint8Array([...SOI, ...withThumb, ...jfxx, ...scan, ...EOI]))
+    const header = segment(0xe0, [...ascii("JFIF\0"), 1, 1, 0, 0, 1, 0, 1, 0, 0])
+
+    expect(out.checked).toBe(true)
+    expect(out.removed).toBe(2)
+    expect(Array.from(out.bytes)).toEqual([...SOI, ...header, ...scan, ...EOI])
+  })
+
   it("adds no orientation segment when the photo is upright", () => {
     const input = new Uint8Array([...SOI, ...segment(0xfe, ascii("note")), ...scan, ...EOI])
 

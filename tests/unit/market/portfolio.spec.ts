@@ -1,14 +1,16 @@
-import {afterEach, beforeEach, describe, expect, it} from "vitest"
-import {vi} from "vitest"
+import {afterEach, beforeEach, describe, expect, it, vi} from "vitest"
 import {createHash} from "node:crypto"
+import {finalizeEvent, generateSecretKey, verifyEvent} from "nostr-tools/pure"
 import {
   PICTURE_KIND,
   PICTURE_SET_KIND,
   PORTFOLIO_MAX,
+  isAppFileHost,
   latestEvent,
   makePictureTemplate,
   makePortfolioSetTemplate,
   portfolioFilter,
+  portfolioFull,
   portfolioIds,
   portfolioImages,
   preparePortfolioImage,
@@ -51,23 +53,32 @@ const id = (n: number) => n.toString(16).padStart(64, "0")
 const OWNER = "a".repeat(64)
 const OTHER = "b".repeat(64)
 
-const picture = (n: number, author = OWNER, url = `https://host.example/${id(n)}.jpg`) => ({
+const picture = (
+  n: number,
+  author = OWNER,
+  url = `https://host.example/${id(n)}.jpg`,
+  extra: string[][] = [],
+) => ({
   id: id(n),
   pubkey: author,
   kind: PICTURE_KIND,
   created_at: 1000 + n,
   content: `piece ${n}`,
-  tags: [
-    ["title", `Piece ${n}`],
-    ["imeta", `url ${url}`, "m image/jpeg", `x ${id(n)}`],
-  ],
+  tags: [["title", `Piece ${n}`], ["imeta", `url ${url}`, "m image/jpeg", `x ${id(n)}`], ...extra],
 })
+
+const prepared = async () => {
+  const out = await preparePortfolioImage(jpeg)
+
+  if ("error" in out) throw new Error(out.error)
+
+  return out
+}
 
 describe("preparing a portfolio image", () => {
   it("removes hidden details and hashes what is left", async () => {
-    const out = await preparePortfolioImage(jpeg)
+    const out = await prepared()
 
-    if ("error" in out) throw new Error(out.error)
     expect(out.mime).toBe("image/jpeg")
     expect(out.ext).toBe("jpg")
     expect(String.fromCharCode(...out.bytes)).not.toMatch(/GPS/)
@@ -95,10 +106,7 @@ describe("uploading a portfolio image", () => {
   afterEach(() => vi.unstubAllGlobals())
 
   it("stores the cleaned image at its hash, with an extension, under a one-off key", async () => {
-    const file = await preparePortfolioImage(jpeg)
-
-    if ("error" in file) throw new Error(file.error)
-
+    const file = await prepared()
     const url = await uploadPortfolioImage(file)
 
     expect(url).toBe(`https://nostr.download/${file.x}.jpg`)
@@ -107,29 +115,46 @@ describe("uploading a portfolio image", () => {
   })
 
   it("answers null when no file host takes it", async () => {
-    const file = await preparePortfolioImage(jpeg)
+    const file = await prepared()
 
-    if ("error" in file) throw new Error(file.error)
     fileHost.down = true
     expect(await uploadPortfolioImage(file)).toBeNull()
+  })
+
+  it("tells the file host the image's type", async () => {
+    const seen: string[] = []
+    const real = globalThis.fetch
+
+    vi.stubGlobal("fetch", (url: string, init: any = {}) => {
+      if (init.method === "PUT") seen.push(init.headers["Content-Type"])
+
+      return real(url, init)
+    })
+    await uploadPortfolioImage(await prepared())
+    expect(seen).toEqual(["image/jpeg"])
+  })
+
+  it("loads by itself only from the app's own file hosts", () => {
+    expect(isAppFileHost("https://nostr.download/abc.jpg")).toBe(true)
+    expect(isAppFileHost("https://tracker.example/abc.jpg")).toBe(false)
+    expect(isAppFileHost("not a url")).toBe(false)
   })
 })
 
 describe("picture posts", () => {
-  it("are NIP-68 kind 20 events with one imeta tag", async () => {
-    const file = await preparePortfolioImage(jpeg)
-
-    if ("error" in file) throw new Error(file.error)
-
+  it("are NIP-68 kind 20 events with one imeta tag, and can be signed", async () => {
+    const file = await prepared()
     const t = makePictureTemplate({
       url: "https://nostr.download/x.jpg",
       file,
       title: "  Cat\nportrait ",
       alt: "An orange cat",
       dim: "640x480",
+      now: 1_800_000_000,
     })
 
     expect(t.kind).toBe(20)
+    expect(t.created_at).toBe(1_800_000_000)
     expect(t.content).toBe("An orange cat")
     expect(t.tags).toEqual([
       ["title", "Cat portrait"],
@@ -145,21 +170,32 @@ describe("picture posts", () => {
       ["m", "image/jpeg"],
       ["x", file.x],
     ])
+    expect(verifyEvent(finalizeEvent(t, generateSecretKey()))).toBe(true)
   })
 
   it("leave out a malformed size and fall back to a plain title", async () => {
-    const file = await preparePortfolioImage(jpeg)
-
-    if ("error" in file) throw new Error(file.error)
-
-    const t = makePictureTemplate({url: "https://h/x.jpg", file, title: " ", dim: "big"})
+    const t = makePictureTemplate({
+      url: "https://h/x.jpg",
+      file: await prepared(),
+      title: " ",
+      dim: "big",
+    })
 
     expect(t.tags[0]).toEqual(["title", "Portfolio image"])
     expect(t.tags[1].some(e => e.startsWith("dim "))).toBe(false)
+    expect(Number.isInteger(t.created_at)).toBe(true)
   })
 
-  it("show only the owner's own https pictures", () => {
-    expect(readPortfolioPicture(picture(1), OWNER)?.url).toBe(`https://host.example/${id(1)}.jpg`)
+  it("show only the owner's own https pictures, noting the host and any content warning", () => {
+    expect(readPortfolioPicture(picture(1), OWNER)).toMatchObject({
+      url: `https://host.example/${id(1)}.jpg`,
+      host: "host.example",
+      sensitive: false,
+    })
+    expect(
+      readPortfolioPicture(picture(1, OWNER, undefined, [["content-warning", "nsfw"]]), OWNER)
+        ?.sensitive,
+    ).toBe(true)
     expect(readPortfolioPicture(picture(1, OTHER), OWNER)).toBeNull()
     expect(readPortfolioPicture(picture(1, OWNER, "http://host.example/x.jpg"), OWNER)).toBeNull()
     expect(readPortfolioPicture({...picture(1), kind: 1}, OWNER)).toBeNull()
@@ -167,22 +203,32 @@ describe("picture posts", () => {
 })
 
 describe("the Portfolio picture set", () => {
-  it("is a NIP-51 kind 30006 set found by author and d tag", () => {
+  it("is a NIP-51 kind 30006 set found by author and d tag, and can be signed", () => {
     expect(portfolioFilter(OWNER)).toEqual({
       kinds: [30006],
       authors: [OWNER],
       "#d": ["portfolio"],
     })
 
-    const t = makePortfolioSetTemplate(undefined, [id(1), id(2)])
+    const t = makePortfolioSetTemplate(undefined, [id(1), id(2)], 1_800_000_000)
 
     expect(t.kind).toBe(PICTURE_SET_KIND)
+    expect(t.created_at).toBe(1_800_000_000)
     expect(t.tags).toEqual([
       ["d", "portfolio"],
       ["title", "Portfolio"],
       ["e", id(1)],
       ["e", id(2)],
     ])
+    expect(verifyEvent(finalizeEvent(t, generateSecretKey()))).toBe(true)
+  })
+
+  it("is always newer than the set it replaces, even within the same second", () => {
+    const old = {id: id(9), pubkey: OWNER, kind: PICTURE_SET_KIND, created_at: 2000, tags: []}
+
+    expect(makePortfolioSetTemplate(old, [], 2000).created_at).toBe(2001)
+    expect(makePortfolioSetTemplate(old, [], 1990).created_at).toBe(2001)
+    expect(makePortfolioSetTemplate(old, [], 3000).created_at).toBe(3000)
   })
 
   it("keeps an existing set's other tags and content, replacing only the pictures", () => {
@@ -211,14 +257,18 @@ describe("the Portfolio picture set", () => {
     ])
   })
 
-  it("adds a picture once, at the end, removes it, and caps the length", () => {
+  it("adds a picture once, at the end, and never drops an older one", () => {
     expect(withPicture([id(1), id(2)], id(1))).toEqual([id(2), id(1)])
     expect(withoutPicture([id(1), id(2)], id(1))).toEqual([id(2)])
 
-    const many = Array.from({length: PORTFOLIO_MAX}, (_, i) => id(i + 1))
+    const many = Array.from({length: PORTFOLIO_MAX + 5}, (_, i) => id(i + 1))
 
-    expect(withPicture(many, id(999))).toHaveLength(PORTFOLIO_MAX)
-    expect(withPicture(many, id(999))[0]).toBe(id(2))
+    expect(portfolioFull(many)).toBe(true)
+    expect(portfolioFull(many.slice(0, PORTFOLIO_MAX - 1))).toBe(false)
+    // A longer set made by another app is never cut short by an edit here.
+    expect(makePortfolioSetTemplate(undefined, withoutPicture(many, id(1))).tags).toHaveLength(
+      2 + PORTFOLIO_MAX + 4,
+    )
   })
 
   it("reads ids once, ignoring tags that are not picture ids", () => {

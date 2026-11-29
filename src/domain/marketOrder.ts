@@ -374,7 +374,7 @@ const MAX_BLOB_BYTES = MAX_FILE_BYTES + 16
 // A transfer gets two minutes, or longer for a big file on a slow phone link (64 KB/s).
 const transferDeadline = (bytes: number) => Math.max(120_000, Math.ceil(bytes / 65_536) * 1000)
 
-const blossomServers = (): string[] =>
+export const blossomServers = (): string[] =>
   String(import.meta.env.VITE_BLOSSOM_SERVERS || "https://nostr.download")
     .split(",")
     .map(s => s.trim().replace(/\/+$/, ""))
@@ -480,6 +480,7 @@ const uploadToBlossom = async (
   bytes: Uint8Array,
   x: string,
   label = "Upload a locked file",
+  contentType = "application/octet-stream",
 ) => {
   const auth = finalizeEvent(
     {
@@ -501,7 +502,7 @@ const uploadToBlossom = async (
       method: "PUT",
       headers: {
         Authorization: `Nostr ${btoa(JSON.stringify(auth))}`,
-        "Content-Type": "application/octet-stream",
+        "Content-Type": contentType,
       },
       body: bytes,
     },
@@ -526,10 +527,11 @@ const uploadToRelay = async (bytes: Uint8Array) => {
 }
 
 // A public file, such as a portfolio image: the same file hosts and the same one-off upload
-// key, but never the relay fallback, because a public picture must have a real address.
-export const uploadPublicFile = async (bytes: Uint8Array, x: string) => {
+// key, but never the relay fallback, because a public picture must have a real address. The
+// key is thrown away, so the file cannot be deleted from the host later.
+export const uploadPublicFile = async (bytes: Uint8Array, x: string, contentType: string) => {
   for (const server of blossomServers()) {
-    const url = await uploadToBlossom(server, bytes, x, "Upload a file")
+    const url = await uploadToBlossom(server, bytes, x, "Upload a file", contentType)
 
     if (url) return url
   }
