@@ -11,6 +11,7 @@
   import Button from "src/partials/Button.svelte"
   import Spinner from "src/partials/Spinner.svelte"
   import PersonBadge from "src/app/shared/PersonBadge.svelte"
+  import PersonPortfolio from "src/app/shared/PersonPortfolio.svelte"
   import {showInfo, showWarning} from "src/partials/Toast.svelte"
   import {router} from "src/app/util/router"
   import {
@@ -306,6 +307,9 @@
       {/if}
     {/if}
     <PersonBadge pubkey={listing.authorPubkey} />
+    {#if listing.kind === 30402}
+      <PersonPortfolio pubkey={listing.authorPubkey} compact />
+    {/if}
     {#if listing.summary}
       <p class="text-neutral-400">{listing.summary}</p>
     {/if}
@@ -327,6 +331,9 @@
                 <PersonBadge pubkey={bid.bid.bidderPubkey} />
                 {#if bid.bid.content}
                   <p class="text-sm text-neutral-400">{bid.bid.content}</p>
+                {/if}
+                {#if listing.kind === 30404}
+                  <PersonPortfolio pubkey={bid.bid.bidderPubkey} compact limit={3} />
                 {/if}
               </div>
               <div class="flex flex-col items-end whitespace-nowrap">

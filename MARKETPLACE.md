@@ -97,6 +97,25 @@ listings. A deletion request is advisory: relays may keep a copy, and a client t
 fetched the listing may still show it. Orders already started from the listing stay in My
 Orders, but an order not yet accepted can no longer be accepted.
 
+## Portfolio
+
+While the marketplace is on, each profile has a **Portfolio** tab: images the person picked to
+show their work before anyone orders. On your own profile, choose a JPEG or PNG (up to 10 MB),
+give it a title and, if you like, a description, then **Add to portfolio**. The app removes hidden
+details such as where a photo was taken; an image it cannot clean is refused. It uploads the
+image to a Blossom file host under a key made for that one upload, so the host does not learn who
+you are, then publishes:
+
+- a picture post (NIP-68, kind 20) for the image, signed by you, and
+- your picture set (NIP-51, kind 30006, `d` = `portfolio`, title "Portfolio"), listing your
+  picture posts in the order you added them.
+
+These are ordinary nostr events, so picture apps can show them too, and the post also appears
+among your notes. **Remove** takes an image out of the set; the picture post itself stays. A
+listing's page shows a few of the seller's portfolio images, and a request's page shows a few
+from each bidder. Only picture posts written by the profile's owner are shown, whatever the set
+lists.
+
 ## Order steps and codes
 
 Each order card on the **My Orders** screen lists the steps of its handshake under **Show details**.

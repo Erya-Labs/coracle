@@ -475,7 +475,12 @@ export const fileHostOf = (url: string) => {
 
 // The upload is authorised by a key made for this one file, so the file host never learns
 // who the seller is.
-const uploadToBlossom = async (server: string, bytes: Uint8Array, x: string) => {
+const uploadToBlossom = async (
+  server: string,
+  bytes: Uint8Array,
+  x: string,
+  label = "Upload a locked file",
+) => {
   const auth = finalizeEvent(
     {
       kind: 24242,
@@ -485,7 +490,7 @@ const uploadToBlossom = async (server: string, bytes: Uint8Array, x: string) => 
         ["x", x],
         ["expiration", String(clock() + 600)],
       ],
-      content: "Upload a locked file",
+      content: label,
     },
     generateSecretKey(),
   )
@@ -518,6 +523,18 @@ const uploadToRelay = async (bytes: Uint8Array) => {
   )
 
   return (await publish(event)).ok ? `nostr-blob:${event.id}` : null
+}
+
+// A public file, such as a portfolio image: the same file hosts and the same one-off upload
+// key, but never the relay fallback, because a public picture must have a real address.
+export const uploadPublicFile = async (bytes: Uint8Array, x: string) => {
+  for (const server of blossomServers()) {
+    const url = await uploadToBlossom(server, bytes, x, "Upload a file")
+
+    if (url) return url
+  }
+
+  return null
 }
 
 const uploadBlob = async (bytes: Uint8Array, x: string) => {
