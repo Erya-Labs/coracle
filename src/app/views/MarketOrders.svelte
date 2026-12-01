@@ -45,6 +45,7 @@
     payAndProve,
     processWraps,
     releaseKey,
+    reviewPeopleOf,
     reviewStatus,
     sellerBillReview,
     sendBill,
@@ -61,11 +62,9 @@
   let ready = false
 
   // The user and everyone the user trades with: their scores and reviews show on the cards. Each
-  // is asked for alone, so no relay of one learns who else the user trades with.
-  $: reviewPeople = [
-    myPubkey,
-    ...[...$orderThreads.values()].flatMap(t => [t.buyerKey, t.providerKey]),
-  ].filter(Boolean)
+  // is asked for in a request of their own, so a relay only one of them lists learns of no one
+  // else; a relay several of them list still sees all of them (src/app/util/reviews.ts).
+  $: reviewPeople = reviewPeopleOf($orderThreads.values(), myPubkey)
   $: if (ready) requestReviewsApart(reviewPeople)
   const fileInputs = {}
   const verifying = new Set()
@@ -123,8 +122,12 @@
     ready = true
     poll()
     timer = setInterval(poll, 3000)
-    // Reviews of the people in these orders, and of the user, are asked for again now and then.
-    reviewTimer = setInterval(() => refreshReviewsApart(reviewPeople), 60_000)
+    // Reviews of the user, and of the people in orders still open, are asked for again now and
+    // then.
+    reviewTimer = setInterval(
+      () => refreshReviewsApart(reviewPeopleOf($orderThreads.values(), myPubkey, {openOnly: true})),
+      60_000,
+    )
   })
 
   onDestroy(() => {
@@ -713,7 +716,8 @@
         {/if}
       {/if}
       {#if roleIn(thread) === "buyer"}
-        {#if thread.order?.state === "AWAITING_PAYMENT" && !thread.settlements.provider && thread.requests.provider}
+        <!-- Hidden once a cancellation went out: a proof sent after it would race it. -->
+        {#if thread.order?.state === "AWAITING_PAYMENT" && !thread.settlements.provider && thread.requests.provider && !cancelSent[thread.orderId]}
           <div class="mt-2 flex flex-col gap-2">
             <!-- A bill with the seller's review permission keeps its code and proof box even when a
                  pretend payment came for it, so the buyer can still pay it for real. -->
@@ -736,8 +740,12 @@
                 bind:value={preimages[thread.orderId]}
                 placeholder="Real trade: pay the bill in your wallet, then paste the payment proof your wallet shows after paying, called the preimage (64 letters and digits)" />
             {/if}
+            <!-- A bill with the seller's review permission is a real one, so it offers no pretend
+                 payment, which would block the buyer's review. -->
             <Button class="btn btn-accent self-start" on:click={() => pay(thread)}>
-              {thread.vouchers.provider && !preimages[thread.orderId]?.trim()
+              {thread.vouchers.provider &&
+              !thread.review.billCheck?.valid &&
+              !preimages[thread.orderId]?.trim()
                 ? `Pay ${msatToSats(thread.order.totalMsat).toLocaleString()} sats (pretend) and send proof`
                 : "Send the payment proof"}
             </Button>

@@ -1,6 +1,6 @@
 import {noop, uniq} from "@welshman/lib"
 import {PublishStatus} from "@welshman/net"
-import {inbox} from "@welshman/util"
+import {inbox, normalizeRelayUrl} from "@welshman/util"
 import {
   connectReviewTransport,
   reviewFilters,
@@ -74,25 +74,46 @@ export const refreshReviews = (pubkeys: string[]) => {
 
 // --- fetching for My Orders: one person per request ----------------------------------------------
 
-// My Orders shows the people the user trades with. Asked for together, each of their relays would
-// learn the whole list, so each person is asked for alone, at the default relays and that person's
-// own read relays; the user's own reviews come from the defaults and the user's own read relays.
-// The default relays still see everyone asked for.
-const loadApart = async (pk: string) => {
-  const relays = uniq([...env.DEFAULT_RELAYS, ...(await readRelays([pk]))])
+// My Orders shows the people the user trades with. Asked for together, every relay asked would get
+// the whole list, so each person is asked for in a request of their own, at the default relays and
+// that person's own read relays only; the user's own reviews come from the defaults and the user's
+// own read relays. Requests made in the same moment still go out together, one per relay, so a
+// relay that several of these people list (or the user and one of them) sees all of them, and the
+// default relays see everyone asked for. Only a relay that one person alone lists learns of that
+// person and no one else.
+//
+// One round reaches at most MAX_READ_RELAYS of these people's own relays in all, beside the
+// defaults, as one request for a public screen does: up to 5 of each person's, in the order the
+// people are given, and once the round holds that many, only those of a person's relays already in
+// it.
+const loadApart = async (people: string[]) => {
+  const own = await Promise.all(people.map(pk => readRelays([pk])))
+  const chosen = new Set<string>()
 
-  for (const filter of reviewFilters([pk])) myLoad({relays, filters: [filter]}).catch(noop)
+  people.forEach((pk, i) => {
+    const relays = own[i].filter(url => {
+      if (env.DEFAULT_RELAYS.includes(url) || chosen.has(url)) return true
+      if (chosen.size >= MAX_READ_RELAYS) return false
+
+      chosen.add(url)
+
+      return true
+    })
+
+    for (const filter of reviewFilters([pk])) {
+      myLoad({relays: uniq([...env.DEFAULT_RELAYS, ...relays]), filters: [filter]}).catch(noop)
+    }
+  })
 }
 
 export const requestReviewsApart = (pubkeys: string[]) => {
   if (!userSettings.get().enable_market) return
 
-  for (const pk of uniq(pubkeys)) {
-    if (pk && !asked.has(pk)) {
-      asked.add(pk)
-      loadApart(pk)
-    }
-  }
+  const people = uniq(pubkeys).filter(pk => pk && !asked.has(pk))
+
+  people.forEach(pk => asked.add(pk))
+
+  if (people.length > 0) loadApart(people)
 }
 
 // Asks again, each person alone, for My Orders, which wants what changed since.
@@ -103,20 +124,34 @@ export const refreshReviewsApart = (pubkeys: string[]) => {
 
 // --- publishing ------------------------------------------------------------------------------------
 
+const sameRelay = (url: string) => {
+  try {
+    return normalizeRelayUrl(url)
+  } catch {
+    return url
+  }
+}
+
+// Whether a relay that counts kept it: one of `counted`, or, when that is empty, any relay.
+const keptAt = (kept: string[], counted: string[]) => {
+  const wanted = counted.map(sameRelay)
+
+  return kept.some(url => wanted.length === 0 || wanted.includes(sameRelay(url)))
+}
+
 connectReviewTransport({
-  // A named review goes out like the user's own public events.
+  // A named review goes out like the user's own public events. It counts as posted only when one
+  // of the user's write relays or a default relay kept it: a relay the person reviewed chose could
+  // keep it and still leave it out of what it hands others.
   publishNamed: async (event, subject) => {
     const me = pubkey.get()
-    const relays = uniq([
-      ...(me ? getWriteRelays(me) : []),
-      ...(await readRelays([subject], 20)),
-      ...env.DEFAULT_RELAYS,
-    ])
+    const mine = me ? getWriteRelays(me) : []
+    const relays = uniq([...mine, ...(await readRelays([subject], 20)), ...env.DEFAULT_RELAYS])
     const pub = publisher.get().publish({event, relays})
 
     await pub.settled()
 
-    return pub.hasStatus(PublishStatus.Success)
+    return keptAt(pub.getUrlsWithStatus(PublishStatus.Success), [...mine, ...env.DEFAULT_RELAYS])
   },
   // Worked out when an anonymous review is queued, hours before it goes out, so the lookup of the
   // subject's relays never comes right before the review over the user's own connections.
@@ -125,7 +160,8 @@ connectReviewTransport({
   // An anonymous one goes over new connections that never log in, one review each, to the
   // subject's read relays and the defaults; never through the user's own relays or the app's
   // event store. An item queued without its relays uses the relay list already held, and
-  // fetches nothing.
+  // fetches nothing. It counts as sent only when a default relay kept it; otherwise it waits and
+  // is tried again later.
   sendAnonymous: async (event, subject, relays) =>
     sendAnonymousReview(
       event,
@@ -133,6 +169,7 @@ connectReviewTransport({
         ...(relays?.length ? relays : relayLists.get().readUrls(subject).get()),
         ...env.DEFAULT_RELAYS,
       ]),
+      {counted: env.DEFAULT_RELAYS},
     ),
 })
 
@@ -140,11 +177,11 @@ connectReviewTransport({
 
 const MINUTE = 60 * 1000
 
-// Sends the current account's anonymous reviews whose time has come: a random 1 to 15 minutes
-// after the app opens, so they don't go out together with the user's own connections opening,
-// then again a random 10 to 15 minutes after each run ends, while the app stays open. No fixed
-// timer runs beside it, so no run comes before the random first wait. Nothing goes out while the
-// marketplace is off.
+// Sends the current account's anonymous reviews whose time has come, one per run: a random 1 to
+// 15 minutes after the app opens, so they don't go out together with the user's own connections
+// opening, then again a random 10 to 15 minutes after each run ends, while the app stays open, so
+// two reviews never go out back to back. No fixed timer runs beside it, so no run comes before the
+// random first wait. Nothing goes out while the marketplace is off.
 export const startReviewQueue = () => {
   let timer: ReturnType<typeof setTimeout> | null = null
   let stopped = false

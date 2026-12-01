@@ -307,18 +307,20 @@ export const sendOverFreshConnection = (
     socket.onclose = () => finish(false)
   })
 
-// An anonymous review to each relay over its own new connection. Sent when at least one relay
-// kept it.
+// An anonymous review to each relay over its own new connection. Sent when one of the `counted`
+// relays kept it, or, with no such list, when any relay did. The app counts only its default
+// relays: a relay the person reviewed chose could keep the review and still leave it out of
+// what it hands others (§19.9), so its word alone never ends the wait.
 export const sendAnonymousReview = async (
   event: any,
   relays: string[],
-  options: {Socket?: SocketMaker; timeoutMs?: number} = {},
+  options: {Socket?: SocketMaker; timeoutMs?: number; counted?: string[]} = {},
 ) => {
-  const kept = await Promise.all(
-    [...new Set(relays)].map(url => sendOverFreshConnection(url, event, options)),
-  )
+  const urls = [...new Set(relays)]
+  const kept = await Promise.all(urls.map(url => sendOverFreshConnection(url, event, options)))
+  const counts = (url: string) => !options.counted?.length || options.counted.includes(url)
 
-  return kept.some(Boolean)
+  return urls.some((url, i) => kept[i] && counts(url))
 }
 
 // --- where reviews go ----------------------------------------------------------------------------
@@ -466,6 +468,8 @@ export type QueuedReview = {
   relays?: string[]
   // When a send first found no relay that kept it.
   failedAt?: number
+  // When a send last found no relay that kept it.
+  triedAt?: number
 }
 
 export const reviewQueue = (): QueuedReview[] => {
@@ -565,9 +569,86 @@ const anonymousRecord = (item: QueuedReview) => {
   return record && record.reviewKey === item.reviewKey && !record.named ? record : null
 }
 
-// Sends the current account's items whose time has come, so one account's queue never goes out
-// while another account is logged in. An item that could not be sent waits for the next run; one
-// that can no longer be built is dropped. Answers how many went out.
+// Sends one built item and records what happened. Answers 1 when a relay that counts kept it.
+const sendQueued = async (item: QueuedReview, event: any, now: number) => {
+  if (!(await transport.sendAnonymous(event, item.subject, item.relays))) {
+    // failedAt is noted once, so the order card can say when no relay has taken it for a long
+    // time; triedAt each time, so the next run tries another item first.
+    write(
+      QUEUE_KEY,
+      reviewQueue().map(q =>
+        q.id === item.id ? {...q, failedAt: q.failedAt ?? now, triedAt: now} : q,
+      ),
+    )
+
+    return 0
+  }
+
+  noteVersion(item.reviewKey, item.subject, event.created_at)
+
+  const record = anonymousRecord(item)
+  // Another tab of the same account, which shares this storage, sent this same item while this
+  // one was sending it: the record then says it is posted, dated this version or later.
+  const sentByAnotherTab =
+    record?.state === "posted" && Number(record.createdAt ?? -1) >= event.created_at
+  // Taken back while it was being sent: Remove, a switch to the name, or a pretend trade dropped
+  // it, and no newer choice waits for this order. What went out comes down again, signed with the
+  // same key and sent the same delayed way.
+  const takenBack =
+    item.action === "post" &&
+    !reviewQueue().some(q => q.id === item.id) &&
+    !queuedFor(item.owner, item.orderId) &&
+    !sentByAnotherTab
+
+  // Taken off only if no newer choice replaced it while it was being sent.
+  write(
+    QUEUE_KEY,
+    reviewQueue().filter(q => q.id !== item.id),
+  )
+
+  if (takenBack) {
+    queueAnonymous(
+      {
+        owner: item.owner,
+        orderId: item.orderId,
+        subject: item.subject,
+        action: "withdraw",
+        reviewKey: item.reviewKey,
+        secret: item.secret,
+        previousSeconds: String(event.created_at),
+        relays: item.relays,
+      },
+      {now},
+    )
+
+    if (record) {
+      saveMyReview(item.owner, item.orderId, {
+        createdAt: later(record.createdAt, String(event.created_at)),
+        state: "removing",
+      })
+    }
+
+    return 1
+  }
+
+  const replaced = queuedFor(item.owner, item.orderId)
+
+  if (record) {
+    saveMyReview(item.owner, item.orderId, {
+      createdAt: later(record.createdAt, String(event.created_at)),
+      state: replaced ? record.state : item.action === "withdraw" ? "removed" : "posted",
+    })
+  }
+
+  return 1
+}
+
+// Sends one of the current account's items whose time has come, so one account's queue never goes
+// out while another account is logged in. One at most per run: two reviews sent back to back could
+// be tied to each other, so the wait between runs spaces them out. Items never tried go first, in
+// the order they were queued, then the one tried least recently, so one that no relay takes never
+// holds the others up. An item that could not be sent waits for a later run; one that can no longer
+// be built is dropped, and the next one is tried. Answers how many went out: 0 or 1.
 export const runReviewQueue = async (now = clock(), owner?: string) => {
   if (running) return 0
 
@@ -576,11 +657,12 @@ export const runReviewQueue = async (now = clock(), owner?: string) => {
   let sent = 0
 
   try {
-    for (const listed of reviewQueue()) {
-      if (listed.at > now || (owner !== undefined && listed.owner !== owner)) continue
+    const due = reviewQueue()
+      .filter(q => q.at <= now && (owner === undefined || q.owner === owner))
+      .sort((a, b) => (a.triedAt ?? 0) - (b.triedAt ?? 0))
 
-      // Read again: an item removed or changed while an earlier one was being sent never goes
-      // out as it was.
+    for (const listed of due) {
+      // Read again, so the item goes out as it is stored now.
       const item = reviewQueue().find(q => q.id === listed.id)
 
       if (!item) continue
@@ -602,70 +684,9 @@ export const runReviewQueue = async (now = clock(), owner?: string) => {
         continue
       }
 
-      if (!(await transport.sendAnonymous(event, item.subject, item.relays))) {
-        // Noted once, so the order card can say when no relay has taken it for a long time.
-        if (!item.failedAt) {
-          write(
-            QUEUE_KEY,
-            reviewQueue().map(q => (q.id === item.id ? {...q, failedAt: now} : q)),
-          )
-        }
+      sent = await sendQueued(item, event, now)
 
-        continue
-      }
-
-      sent++
-      noteVersion(item.reviewKey, item.subject, event.created_at)
-
-      // Taken back while it was being sent: Remove, or a switch to the name, dropped it, and no
-      // newer choice waits for this order. What went out comes down again, signed with the same
-      // key and sent the same delayed way.
-      const takenBack =
-        item.action === "post" &&
-        !reviewQueue().some(q => q.id === item.id) &&
-        !queuedFor(item.owner, item.orderId)
-
-      // Taken off only if no newer choice replaced it while it was being sent.
-      write(
-        QUEUE_KEY,
-        reviewQueue().filter(q => q.id !== item.id),
-      )
-
-      const record = anonymousRecord(item)
-
-      if (takenBack) {
-        queueAnonymous(
-          {
-            owner: item.owner,
-            orderId: item.orderId,
-            subject: item.subject,
-            action: "withdraw",
-            reviewKey: item.reviewKey,
-            secret: item.secret,
-            previousSeconds: String(event.created_at),
-            relays: item.relays,
-          },
-          {now},
-        )
-
-        if (record) {
-          saveMyReview(item.owner, item.orderId, {
-            createdAt: later(record.createdAt, String(event.created_at)),
-            state: "removing",
-          })
-        }
-
-        continue
-      }
-
-      const replaced = queuedFor(item.owner, item.orderId)
-
-      if (record) {
-        saveMyReview(item.owner, item.orderId, {
-          createdAt: later(record.createdAt, String(event.created_at)),
-          state: replaced ? record.state : item.action === "withdraw" ? "removed" : "posted",
-        })
-      }
+      break
     }
   } finally {
     running = false

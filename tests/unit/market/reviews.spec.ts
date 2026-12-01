@@ -4,6 +4,7 @@ import {get} from "svelte/store"
 import {finalizeEvent, generateSecretKey, getPublicKey} from "nostr-tools/pure"
 import {schnorr} from "@noble/curves/secp256k1"
 import {Nip01Signer} from "@welshman/signer"
+import {PAY_WORDS} from "src/domain/marketLabels"
 import {REVIEW_WORDS} from "src/domain/reviewLabels"
 import {FakeRelay, makeListing, makeParty, stubFetch, tick} from "../../utils/marketParty"
 
@@ -107,6 +108,26 @@ const confirmationsSent = async (ctx: any) => {
   return count
 }
 
+// The buyer's own copies of its confirmations on the relay, which only the buyer can open.
+const ownConfirmations = async (party: any) => {
+  let count = 0
+
+  for (const wrap of party.relay.query([{kinds: [1059], "#p": [party.pk]}])) {
+    const opened = await new Promise<any>(resolve =>
+      nenya.openAsync(
+        JSON.stringify(wrap),
+        party.mod.makeAsyncSigner(party.signer),
+        resolve,
+        party.mod.makeEnvironment(),
+      ),
+    )
+
+    if (opened.ok && opened.rumor.messageType === "REVIEW_STATEMENT") count++
+  }
+
+  return count
+}
+
 const toAccepted = async ({seller, buyer, listing}: any) => {
   await buyer.call((m: any) => m.proposeOrder(listing))
   await both(buyer, seller)
@@ -192,6 +213,41 @@ const sendAsSeller = async (ctx: any, build: (envelope: any, orderId: string) =>
     )
 
     await relay.publish(JSON.parse(sealed.toRecipient.json))
+  })
+}
+
+// The buyer's payment proof for the seller's bill, carrying the first pretend payment's proof, as
+// an older build of the app sent it for a bill with the seller's review permission. It goes to the
+// seller and to the buyer's own copy.
+const payWithPretendAsOlderApp = async (ctx: any) => {
+  const {seller, buyer, relay} = ctx
+  const envelope = new nenya.JsRumorEnvelope(
+    buyer.pk,
+    String(Math.floor(Date.now() / 1000)),
+    [[seller.pk]],
+    "",
+  )
+
+  await buyer.call(async (m: any, t: any) => {
+    const built = nenya.buildReceipt(
+      envelope,
+      t.orderId,
+      "provider",
+      t.requests.provider.invoice,
+      t.vouchers.provider.preimageHex,
+    )
+    const sealed = await new Promise<any>(resolve =>
+      nenya.sealAsync(
+        built.event!,
+        seller.pk,
+        m.makeAsyncSigner(buyer.signer),
+        resolve,
+        m.makeEnvironment(),
+      ),
+    )
+
+    await relay.publish(JSON.parse(sealed.toRecipient.json))
+    await relay.publish(JSON.parse(sealed.toSelf.json))
   })
 }
 
@@ -930,9 +986,10 @@ describe("found in review", () => {
     await both(buyer, seller)
     await sendVoucher(ctx, invoice, preimage)
     await buyer.sync()
-    await buyer.call((m: any, t: any) => m.payAndProve(t))
+    await payWithPretendAsOlderApp(ctx)
     await both(buyer, seller)
 
+    expect(buyer.state()).toBe("PAID")
     expect(buyer.thread().review.billCheck.valid).toBe(true)
     expect(use(buyer).pretendTrade(buyer.thread())).toBe(true)
 
@@ -1898,5 +1955,258 @@ describe("found in the second review", () => {
     expect(buyer.state()).toBe("SETTLED")
     expect(buyer.thread().review.billCheck.valid).toBe(true)
     expect(use(buyer).reviewStatus(buyer.thread())).toMatchObject({show: "review", ended: true})
+  })
+})
+
+describe("found in the third review", () => {
+  it("sends no payment proof once the buyer's cancellation went out", async () => {
+    const ctx = await start()
+    const {seller, buyer} = ctx
+
+    await toCommitted(ctx)
+    await seller.call((m: any, t: any) => m.sendBill(t))
+    await both(buyer, seller)
+    expect((await buyer.call((m: any, t: any) => m.cancelOrder(t))).sent).toBe(true)
+
+    // Tapped before the next poll showed the order as cancelled.
+    expect(await buyer.call((m: any, t: any) => m.payAndProve(t))).toMatchObject({
+      sent: false,
+      words: PAY_WORDS.cancelled,
+    })
+
+    await both(buyer, seller)
+
+    expect(buyer.state()).toBe("CANCELLED")
+    expect(seller.state()).toBe("CANCELLED")
+  })
+
+  it("ends an order the buyer cancelled before paying from another device as cancelled everywhere", async () => {
+    const ctx = await start()
+    const {seller, buyer, relay} = ctx
+
+    await toCommitted(ctx)
+    await seller.call((m: any, t: any) => m.sendBill(t))
+    await both(buyer, seller)
+
+    // Another device of the buyer, which saw the bill but not the cancellation.
+    const other = await makeReviewer(relay, {sk: buyer.sk, storage: new Map()})
+
+    await other.sync()
+    expect(other.state()).toBe("AWAITING_PAYMENT")
+
+    expect((await buyer.call((m: any, t: any) => m.cancelOrder(t))).sent).toBe(true)
+    tick()
+    await seller.sync()
+    expect(seller.state()).toBe("CANCELLED")
+
+    tick()
+    expect((await other.call((m: any, t: any) => m.payAndProve(t))).sent).toBe(true)
+    tick()
+    await buyer.sync()
+    await other.sync()
+    await seller.sync()
+
+    const freshSeller = await makeReviewer(relay, {sk: seller.sk, storage: new Map()})
+    const freshBuyer = await makeReviewer(relay, {sk: buyer.sk, storage: new Map()})
+
+    await freshSeller.sync()
+    await freshBuyer.sync()
+
+    expect([
+      seller.state(),
+      buyer.state(),
+      other.state(),
+      freshSeller.state(),
+      freshBuyer.state(),
+    ]).toEqual(["CANCELLED", "CANCELLED", "CANCELLED", "CANCELLED", "CANCELLED"])
+  })
+
+  it("keeps a finished trade finished on a new device when the buyer cancels after paying", async () => {
+    const ctx = await start()
+    const {seller, buyer, relay} = ctx
+
+    await toCommitted(ctx)
+    await seller.call((m: any, t: any) => m.sendBill(t))
+    await both(buyer, seller)
+
+    const other = await makeReviewer(relay, {sk: buyer.sk, storage: new Map()})
+
+    await other.sync()
+    expect((await buyer.call((m: any, t: any) => m.payAndProve(t))).sent).toBe(true)
+    tick()
+    expect((await other.call((m: any, t: any) => m.cancelOrder(t))).sent).toBe(true)
+    tick()
+    await seller.sync()
+
+    const fresh = await makeReviewer(relay, {sk: seller.sk, storage: new Map()})
+
+    await fresh.sync()
+
+    expect(seller.state()).toBe("PAID")
+    expect(fresh.state()).toBe("PAID")
+  })
+
+  it("sends the buyer's own copy of a confirmation again on a later open, so a new device can review", async () => {
+    const ctx = await start()
+    const {seller, buyer, listing, relay} = ctx
+    const {invoice, preimage} = await realBill()
+
+    await buyer.call((m: any) => m.proposeOrder(listing))
+    await both(buyer, seller)
+    await seller.call((m: any, t: any) => m.acceptOrder(t))
+    tick()
+
+    // The copy to the seller is kept, the buyer's own copy is not.
+    relay.refuse = (e: any) => e.tags.some((t: string[]) => t[0] === "p" && t[1] === buyer.pk)
+    await buyer.sync()
+    relay.refuse = () => false
+    await seller.sync()
+
+    await seller.call((m: any, t: any) => m.commitFile(t, PNG, "image/png"))
+    await both(buyer, seller)
+    await seller.call((m: any, t: any) => m.sendBill(t, invoice))
+    await both(buyer, seller)
+    await buyer.call((m: any, t: any) => m.payAndProve(t, preimage))
+    await both(buyer, seller)
+    await seller.call((m: any, t: any) => m.releaseKey(t))
+    await both(buyer, seller)
+
+    expect(buyer.thread().review.billCheck.valid).toBe(true)
+    expect(use(buyer).reviewStatus(buyer.thread())).toMatchObject({show: "review"})
+    expect(await ownConfirmations(buyer)).toBe(0)
+
+    // The app opened again: the buyer's own copy goes out.
+    const again = await makeReviewer(relay, {sk: buyer.sk, storage: buyer.storage})
+
+    await again.sync()
+    expect(await ownConfirmations(buyer)).toBe(1)
+    expect(secretsOf(again)[again.thread().orderId].buyerReview.unsent).toBeNull()
+
+    // A new device finds it, sends no second confirmation, and can review the seller.
+    const fresh = await makeReviewer(relay, {sk: buyer.sk, storage: new Map()})
+
+    await fresh.sync()
+    tick()
+    await fresh.sync()
+
+    expect(await confirmationsSent(ctx)).toBe(1)
+    expect(fresh.thread().review.billCheck.valid).toBe(true)
+    expect(use(fresh).reviewStatus(fresh.thread())).toMatchObject({show: "review"})
+  })
+
+  it("sends a waiting review once when two tabs of the same account run the queue together", async () => {
+    const ctx = await start()
+    const {seller, buyer, relay} = ctx
+
+    await realTrade(ctx)
+    await buyer.call((m: any, t: any) => m.postReview(t, {stars: 4, content: "", named: false}))
+
+    const hold = holdFirstSend(buyer)
+
+    buyer.enter()
+
+    const run = buyer.reviews.runReviewQueue(later())
+
+    await waitFor(() => hold.held)
+
+    // Another tab, with this browser's storage, sends the same item meanwhile.
+    const tab = await makeReviewer(relay, {sk: buyer.sk, storage: buyer.storage})
+
+    tab.enter()
+    expect(await tab.reviews.runReviewQueue(later())).toBe(1)
+
+    hold.release()
+    buyer.enter()
+    expect(await run).toBe(1)
+
+    buyer.enter()
+    expect(queueOf(buyer)).toHaveLength(0)
+    expect(buyer.reviews.myReview(buyer.pk, buyer.thread().orderId).state).toBe("posted")
+    expect(summaryOf(buyer, seller.pk).anonymous.total.count).toBe(1)
+  })
+
+  it("offers no pretend payment for a bill that carries the seller's review permission", async () => {
+    const ctx = await start()
+    const {seller, buyer} = ctx
+    const {invoice, preimage} = await realBill()
+
+    await toCommitted(ctx)
+    await seller.call((m: any, t: any) => m.sendBill(t, invoice))
+    await both(buyer, seller)
+    await sendVoucher(ctx, invoice, preimage)
+    await buyer.sync()
+
+    expect(buyer.thread().review.billCheck.valid).toBe(true)
+    expect(buyer.thread().vouchers.provider).toBeTruthy()
+    expect(await buyer.call((m: any, t: any) => m.payAndProve(t, ""))).toMatchObject({
+      sent: false,
+      words: PAY_WORDS.realBill,
+    })
+    expect(secretsOf(buyer)[buyer.thread().orderId]?.paidVia).toBeUndefined()
+
+    await both(buyer, seller)
+    expect(buyer.state()).toBe("AWAITING_PAYMENT")
+
+    // The proof the buyer's wallet shows still pays it, and the trade can be reviewed.
+    expect((await buyer.call((m: any, t: any) => m.payAndProve(t, preimage))).sent).toBe(true)
+    await both(buyer, seller)
+    expect(buyer.state()).toBe("PAID")
+    expect(use(buyer).reviewStatus(buyer.thread())).toMatchObject({show: "review"})
+  })
+
+  it("sends at most one waiting review each run, and tries one no relay took after the others", async () => {
+    const ctx = await start()
+    const {seller, buyer, listing} = ctx
+
+    await toAccepted(ctx)
+
+    const first = seller.thread().orderId
+
+    tick()
+    await buyer.call((m: any) => m.proposeOrder(listing))
+    await both(buyer, seller)
+    seller.enter()
+    await seller.mod.acceptOrder(otherThread(seller, first))
+    await both(buyer, seller)
+    await seller.sync()
+
+    const second = otherThread(seller, first).orderId
+
+    seller.enter()
+    await seller.mod.postReview(threadOf(seller, first), {stars: 2, content: "", named: false})
+    seller.enter()
+    await seller.mod.postReview(threadOf(seller, second), {stars: 4, content: "", named: false})
+    expect(queueOf(seller)).toHaveLength(2)
+
+    // No relay takes the first one tried.
+    let calls = 0
+
+    seller.reviews.connectReviewTransport({
+      sendAnonymous: async (event: any) => {
+        if (++calls === 1) return false
+
+        seller.sent.anonymous.push(event)
+        await seller.relay.publish(event)
+
+        return true
+      },
+    })
+
+    seller.enter()
+    expect(await seller.reviews.runReviewQueue(later())).toBe(0)
+    expect(calls).toBe(1)
+
+    const tried = queueOf(seller).find((q: any) => q.triedAt)
+
+    expect(tried).toBeTruthy()
+
+    // The next run tries the other one, and only that one.
+    expect(await seller.reviews.runReviewQueue(later())).toBe(1)
+    expect(calls).toBe(2)
+    expect(queueOf(seller).map((q: any) => q.id)).toEqual([tried.id])
+
+    expect(await seller.reviews.runReviewQueue(later())).toBe(1)
+    expect(queueOf(seller)).toHaveLength(0)
+    expect(summaryOf(seller, buyer.pk).anonymous.total.count).toBe(2)
   })
 })

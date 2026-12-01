@@ -24,6 +24,7 @@ import {
   reviewTransport,
   saveMyReview,
 } from "src/domain/marketReview"
+import {PAY_WORDS} from "src/domain/marketLabels"
 import {REVIEW_REASONS, REVIEW_WORDS} from "src/domain/reviewLabels"
 import type {ReviewReason} from "src/domain/reviewLabels"
 
@@ -1145,15 +1146,20 @@ const getThreads = () => {
   return value
 }
 
-// Two messages first seen in the same second run in the order a trade makes them.
-const tradeStep = (rumor: any) => {
+// Two messages first seen in the same second run in the order a trade makes them. `buyer` is the
+// buyer of the message's order, when known.
+const tradeStep = (rumor: any, buyer?: string | null) => {
   if (rumor.messageType === "PROPOSAL") return 0
-  // Any status other than the acceptance, such as a cancellation, comes after the payment proofs
-  // seen in the same second, so the library refuses it once payment is proven, as it does on the
-  // device that saw them one by one. A late cancellation can't undo a finished trade on a new
-  // device.
   if (rumor.messageType === "STATUS_UPDATE") {
-    return tagOf(rumor.event.tags, "status")?.[1] === "accepted" ? 1 : 5.5
+    if (tagOf(rumor.event.tags, "status")?.[1] === "accepted") return 1
+    // The buyer's own cancellation goes with the buyer's payment proofs, in the order the buyer
+    // sent them (sameStep below), so a device that reads both at once ends the order where the
+    // seller's device, which read them one by one, ended it.
+    if (buyer && rumor.author === buyer) return 5
+    // Any other status, such as the seller's cancellation, comes after the payment proofs seen in
+    // the same second, so the library refuses it once payment is proven, as it does on the device
+    // that saw them one by one. A late cancellation can't undo a finished trade on a new device.
+    return 5.5
   }
   // The buyer's confirmation follows the acceptance and comes before any bill it permits.
   if (rumor.messageType === "REVIEW_STATEMENT") return 1.5
@@ -1164,6 +1170,30 @@ const tradeStep = (rumor: any) => {
   if (rumor.kindNumber === 15) return 6
 
   return 7
+}
+
+// Within the buyer's payment proofs and the buyer's own cancellation: by the buyer's clock, and a
+// proof first when both carry the same second.
+const sameStep = (a: any, b: any, step: number) =>
+  step === 5
+    ? Number(a.createdAtSeconds) - Number(b.createdAtSeconds) ||
+      Number(a.kindNumber !== 17) - Number(b.kindNumber !== 17)
+    : 0
+
+// The buyer of each order a batch touches: from the orders already known, or else from the first
+// proposal for it in the batch.
+const buyersOf = (rumors: any[]) => {
+  const buyers = new Map<string, string>()
+
+  for (const [orderId, thread] of getThreads()) buyers.set(orderId, thread.buyerKey)
+
+  for (const rumor of rumors) {
+    if (rumor.messageType === "PROPOSAL" && !buyers.has(orderOf(rumor))) {
+      buyers.set(orderOf(rumor), rumor.author)
+    }
+  }
+
+  return buyers
 }
 
 const openOne = (wrapJson: string) =>
@@ -1223,9 +1253,14 @@ const processLoad = async (events: any[]) => {
     opened.push(rumor)
   }
 
-  // In the order this device first saw them, never by the sender's clock.
-  const waiting = [...state.waiting, ...opened].sort(
-    (a, b) => firstSeen(a.idHex) - firstSeen(b.idHex) || tradeStep(a) - tradeStep(b),
+  // In the order this device first saw them; the sender's clock only orders the buyer's own
+  // messages seen together.
+  const batch = [...state.waiting, ...opened]
+  const buyers = buyersOf(batch)
+  const stepOf = (rumor: any) => tradeStep(rumor, buyers.get(orderOf(rumor)))
+  const waiting = batch.sort(
+    (a, b) =>
+      firstSeen(a.idHex) - firstSeen(b.idHex) || stepOf(a) - stepOf(b) || sameStep(a, b, stepOf(a)),
   )
 
   state.waiting = []
@@ -1353,6 +1388,26 @@ const FINAL_STATES = ["SETTLED", "CANCELLED", "EXPIRED", "DISPUTED"]
 export const isClosedOrder = (thread: any, role: string) =>
   FINAL_STATES.includes(thread.order?.state) ||
   (role === "maker" && thread.order?.state === "RELEASED")
+
+// The people whose reviews My Orders shows: the user first, then everyone in the user's orders.
+// With openOnly, only the people in orders still open, for the refresh while the screen stays
+// open: a review of the user on any order comes with the user's own, and the scores of people in
+// closed orders are read once each time the screen opens.
+export const reviewPeopleOf = (
+  threads: Iterable<any>,
+  me: string,
+  {openOnly = false}: {openOnly?: boolean} = {},
+) => {
+  const people = [me]
+
+  for (const thread of threads) {
+    const role = me === thread.providerKey ? "maker" : me === thread.buyerKey ? "buyer" : "watcher"
+
+    if (!openOnly || !isClosedOrder(thread, role)) people.push(thread.buyerKey, thread.providerKey)
+  }
+
+  return [...new Set(people.filter(Boolean))]
+}
 
 // --- the actions each role takes, in order ---------------------------------------
 
@@ -1667,10 +1722,19 @@ export const payAndProve = async (thread: any, realPreimageHex = "") => {
 
   if (!stored) return {sent: false, words: "no accepted bill yet"}
 
+  // A cancellation already went out, so a proof sent now would race it: the seller's device, which
+  // may have read the cancellation first, would end the order cancelled while a device that reads
+  // both at once ends it paid. The same way, cancelOrder refuses once a proof went out.
+  if (secrets()[thread.orderId]?.cancelled) return {sent: false, words: PAY_WORDS.cancelled}
+
   let preimageHex = realPreimageHex.trim().toLowerCase()
   const pretend = pretendVouchers(thread)
 
   if (!preimageHex) {
+    // A bill with the seller's review permission is a real one: the seller's wallet made it. A
+    // pretend payment for it would make the trade pretend and block the buyer's review, so only a
+    // proof the buyer typed in pays it.
+    if (thread.review.billCheck?.valid) return {sent: false, words: PAY_WORDS.realBill}
     if (!thread.vouchers.provider)
       return {sent: false, words: "no pretend payment yet — for a real bill, paste the preimage"}
     if (pretend.length === 0) {
@@ -2015,12 +2079,6 @@ const checkBill = (thread: any) => {
     }
 
     if (check.valid) break
-  }
-
-  // A valid permission shows the seller got the confirmation, so a copy of it that no relay kept
-  // (the buyer's own, say) no longer holds the review up.
-  if (thread.review.billCheck?.valid && reviewSecretOf(thread.orderId, "buyer")?.unsent) {
-    saveReviewSecret(thread.orderId, "buyer", {unsent: null})
   }
 
   touch(thread)
@@ -2475,7 +2533,12 @@ export const reviewStatus = (thread: any): ReviewStatus => {
   // The seller's app set up reviews, but this bill came without its permission: sent before the
   // confirmation arrived, or sent anyway when the seller's login declined.
   if (bill && !thread.review.billCheck?.valid) return status(thread, "reason", "billNoPermission")
-  if (unsentConfirmation(thread)) return status(thread, "reason", "confirmUnsent", {retry: true})
+  // A valid permission shows the seller got the confirmation, so a copy of it that no relay kept
+  // (the buyer's own, say) no longer holds the review up. That copy is still sent again on each
+  // later open, since another device of the buyer needs it to find the review key.
+  if (unsentConfirmation(thread) && !thread.review.billCheck?.valid) {
+    return status(thread, "reason", "confirmUnsent", {retry: true})
+  }
   if (!bill) return status(thread, "hidden")
   if (!BUYER_PAID.includes(orderState) || !paidPreimage(thread)) return status(thread, "hidden")
 

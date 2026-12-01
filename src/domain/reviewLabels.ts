@@ -185,8 +185,10 @@ export const OFFER_BIDS_LINE =
 export const FEE_LINE =
   "This trade paid a fee, and whoever collected it knows about the trade, so they could guess who wrote this."
 export const APPROVE_LINE = "Your login app will ask you to approve this."
+// A named review ties its author to the trade's review key, and so to any review without the name
+// written with that key (NENYA-1 §19.7).
 export const SWITCH_TO_ANONYMOUS =
-  "Switching can't undo that people may already have seen your name on this review."
+  "Anyone who kept a copy of the review with your name can tell this one is yours too. Switching can't undo that."
 export const SWITCH_TO_NAMED =
   "Showing your name also shows that you wrote the review you posted without it, and copies of that one may stay online."
 export const replacesEarlier = (name: string) =>

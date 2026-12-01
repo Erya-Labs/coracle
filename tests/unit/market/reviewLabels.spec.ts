@@ -286,6 +286,15 @@ const allStrings = (): string[] => {
   return out
 }
 
+describe("the form's warnings", () => {
+  // NENYA-1 §19.7: a named review ties its author to the review key, and so to any review
+  // without the name written with that key.
+  it("says that the review with the name gives away the one without it", () => {
+    expect(labels.SWITCH_TO_ANONYMOUS).toContain("can tell this one is yours too")
+    expect(labels.SWITCH_TO_ANONYMOUS).toContain("Switching can't undo that.")
+  })
+})
+
 describe("plain words", () => {
   it("never shows a flag, state, kind or protocol name in the review screens' words", () => {
     const strings = allStrings()

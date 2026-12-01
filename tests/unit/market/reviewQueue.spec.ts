@@ -295,7 +295,7 @@ describe("the random delay", () => {
 // A relay connection in memory: it asks every new connection to log in, then answers the event.
 class FakeSocket {
   static made: FakeSocket[] = []
-  static answer = (event: any) => ["OK", event.id, true, ""]
+  static answer = (event: any, _url: string) => ["OK", event.id, true, ""]
 
   sent: any[] = []
   closed = false
@@ -318,7 +318,10 @@ class FakeSocket {
     this.sent.push(message)
 
     if (message[0] === "EVENT") {
-      setTimeout(() => this.onmessage?.({data: JSON.stringify(FakeSocket.answer(message[1]))}), 0)
+      setTimeout(
+        () => this.onmessage?.({data: JSON.stringify(FakeSocket.answer(message[1], this.url))}),
+        0,
+      )
     }
   }
 
@@ -330,7 +333,7 @@ class FakeSocket {
 describe("a fresh connection", () => {
   beforeEach(() => {
     FakeSocket.made = []
-    FakeSocket.answer = (event: any) => ["OK", event.id, true, ""]
+    FakeSocket.answer = (event: any, _url: string) => ["OK", event.id, true, ""]
   })
 
   it("carries the review and nothing else, and never answers a request to log in", async () => {
@@ -350,6 +353,32 @@ describe("a fresh connection", () => {
       expect(socket.sent).toEqual([["EVENT", event]])
       expect(socket.closed).toBe(true)
     }
+  })
+
+  it("counts it as sent only when a relay that counts kept it, not the subject's relay alone", async () => {
+    const {sendAnonymousReview} = await import("src/domain/marketReview")
+    const relays = ["wss://subject.example", "wss://default.example"]
+    const counted = ["wss://default.example"]
+    const event = {id: "05".repeat(32), kind: 31555}
+
+    FakeSocket.answer = (e: any, url: string) =>
+      url === "wss://subject.example"
+        ? ["OK", e.id, true, ""]
+        : ["OK", e.id, false, "rate-limited: slow down"]
+
+    expect(await sendAnonymousReview(event, relays, {Socket: FakeSocket as any, counted})).toBe(
+      false,
+    )
+    expect(FakeSocket.made.map(s => s.url)).toEqual(relays)
+
+    FakeSocket.answer = (e: any, url: string) =>
+      url === "wss://default.example"
+        ? ["OK", e.id, true, ""]
+        : ["OK", e.id, false, "blocked: not today"]
+
+    expect(await sendAnonymousReview(event, relays, {Socket: FakeSocket as any, counted})).toBe(
+      true,
+    )
   })
 
   it("uses one new connection for each review", async () => {

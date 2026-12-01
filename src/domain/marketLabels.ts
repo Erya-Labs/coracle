@@ -204,6 +204,15 @@ export const plainWords = (words: unknown) => {
   return parts.length > 0 ? asSentence(parts.join(" — ")) : REFUSAL_FALLBACK
 }
 
+// --- paying ----------------------------------------------------------------------------------
+
+// Why the buyer's payment proof was not sent.
+export const PAY_WORDS = {
+  cancelled: "You cancelled this order, so it can't be paid.",
+  realBill:
+    "This is a real bill. Pay it in your wallet, then paste the payment proof your wallet shows.",
+}
+
 // --- files ---------------------------------------------------------------------------------
 
 const FILE_TYPES = new Map<string, string>([
