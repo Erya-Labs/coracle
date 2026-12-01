@@ -626,6 +626,198 @@ export declare class JsOrderEvent {
     get deliveryFailure(): Nullable<string>;
     toString(): string;
 }
+export declare function verifySignedEvent(eventJson: string, environment?: JsEnvironment): JsSignedEventResult;
+export declare function buildBillStatement(providerPubkey: string, invoice: string, buyerReviewKey: string, buyerSalt: string, buyerPubkey: string): JsBuildResult;
+export declare function buildOrderStatement(buyerPubkey: string, providerReviewKey: string, providerSalt: string, providerPubkey: string): JsBuildResult;
+export declare function checkStatement(statementJson: string, environment?: JsEnvironment): JsStatementCheckResult;
+export declare function buildReviewStatementMessage(envelope: JsRumorEnvelope, orderIdHex: string, reviewKey: string, reviewKeyBackup: string, reviewSalt: string, statementJson: string): JsBuildResult;
+export declare function decodeReviewStatementMessage(rumor: JsRumor): JsReviewStatementMessageResult;
+export declare function checkReviewStatementMessage(rumor: JsRumor, proposalRumor: JsRumor, ownPubkey: string, ownReviewKey: string, ownSalt: string, environment?: JsEnvironment): JsReviewStatementCheck;
+export declare function checkBillStatement(request: JsRumor, proposalRumor: JsRumor, acceptanceRumor: JsRumor, providerPubkey: string, ownReviewKey: string, ownSalt: string, environment?: JsEnvironment): JsBillStatementCheck;
+export declare function readReviewKeyTags(rumor: JsRumor, providerPubkey: string, buyerPubkey: string): JsReviewKeyTags;
+export declare function reviewKeyTags(reviewKey: string, backup: string, salt: string, providerPubkey: string, buyerPubkey: string): JsReviewRows;
+export declare function reviewStatementTag(statement: JsReviewStatement): JsReviewRows;
+export declare function buildReview(statement: JsReviewStatement, modeToken: string, stars: number, content: string, nowSeconds: string, previousSeconds?: Nullable<string>, preimageHex?: Nullable<string>, authorPubkey?: Nullable<string>, salt?: Nullable<string>, forbidden?: Array<string>): JsBuildResult;
+export declare function buildReviewWithdrawal(subjectPubkey: string, authorPubkey: string, nowSeconds: string, previousSeconds: Nullable<string>): JsBuildResult;
+export declare function reviewCreatedAt(nowSeconds: string, previousSeconds?: Nullable<string>): JsReviewCreatedAt;
+export declare function decodeReview(eventJson: string, environment?: JsEnvironment): JsReviewDecodeResult;
+export declare function scoreReviews(subjectPubkey: string, eventsJson: Array<string>, muted?: Array<string>, environment?: JsEnvironment): JsReviewScore;
+export declare class JsSignedEventResult {
+    private constructor();
+    get kind(): string;
+    get ok(): boolean;
+    get verified(): boolean;
+    get event(): Nullable<JsWireEvent>;
+    get idHex(): Nullable<string>;
+    get reason(): Nullable<string>;
+    get reasonVocabulary(): Nullable<string>;
+    get detail(): Nullable<string>;
+    toString(): string;
+}
+export declare class JsReviewStatement {
+    private constructor();
+    get type(): string;
+    get role(): string;
+    get signer(): string;
+    get reviewKey(): string;
+    get counterparty(): string;
+    get paymentHashHex(): Nullable<string>;
+    get idHex(): string;
+    get json(): string;
+    toString(): string;
+}
+export declare class JsStatementCheckResult {
+    private constructor();
+    get kind(): string;
+    get ok(): boolean;
+    get verified(): boolean;
+    get statement(): Nullable<JsReviewStatement>;
+    get reason(): Nullable<string>;
+    get reasonVocabulary(): Nullable<string>;
+    get detail(): Nullable<string>;
+    toString(): string;
+}
+export declare class JsReviewStatementMessage {
+    private constructor();
+    get sender(): string;
+    get idHex(): string;
+    get createdAtSeconds(): string;
+    get orderIdHex(): string;
+    get reviewKey(): string;
+    get reviewKeyBackup(): Nullable<string>;
+    get salt(): string;
+    get statementJson(): string;
+    get event(): JsWireEvent;
+    toString(): string;
+}
+export declare class JsReviewStatementMessageResult {
+    private constructor();
+    get kind(): string;
+    get ok(): boolean;
+    get reviewStatement(): Nullable<JsReviewStatementMessage>;
+    get reason(): Nullable<string>;
+    get reasonVocabulary(): Nullable<string>;
+    get tag(): Nullable<string>;
+    get detail(): Nullable<string>;
+    toString(): string;
+}
+export declare class JsReviewStatementCheck {
+    private constructor();
+    get kind(): string;
+    get ok(): boolean;
+    get valid(): boolean;
+    get buyerReviewKey(): Nullable<string>;
+    get buyerSalt(): Nullable<string>;
+    get statement(): Nullable<JsReviewStatement>;
+    get reason(): Nullable<string>;
+    get reasonVocabulary(): Nullable<string>;
+    get tag(): Nullable<string>;
+    get detail(): Nullable<string>;
+    toString(): string;
+}
+export declare class JsBillStatementCheck {
+    private constructor();
+    get kind(): string;
+    get ok(): boolean;
+    get valid(): boolean;
+    get statement(): Nullable<JsReviewStatement>;
+    get reason(): Nullable<string>;
+    get reasonVocabulary(): Nullable<string>;
+    get tag(): Nullable<string>;
+    get detail(): Nullable<string>;
+    toString(): string;
+}
+export declare class JsReviewKeyTags {
+    private constructor();
+    get kind(): string;
+    get reviewKey(): Nullable<string>;
+    get backup(): Nullable<string>;
+    get salt(): Nullable<string>;
+    get ok(): boolean;
+    get reason(): Nullable<string>;
+    get reasonVocabulary(): Nullable<string>;
+    get tag(): Nullable<string>;
+    get detail(): Nullable<string>;
+    toString(): string;
+}
+export declare class JsReviewRows {
+    private constructor();
+    get kind(): string;
+    get ok(): boolean;
+    get rows(): Nullable<Array<Array<string>>>;
+    get reason(): Nullable<string>;
+    get reasonVocabulary(): Nullable<string>;
+    get detail(): Nullable<string>;
+    toString(): string;
+}
+export declare class JsReviewCreatedAt {
+    private constructor();
+    get kind(): string;
+    get ok(): boolean;
+    get createdAtSeconds(): Nullable<string>;
+    get reason(): Nullable<string>;
+    get reasonVocabulary(): Nullable<string>;
+    get tag(): Nullable<string>;
+    get detail(): Nullable<string>;
+    toString(): string;
+}
+export declare class JsReview {
+    private constructor();
+    get idHex(): string;
+    get subject(): string;
+    get author(): string;
+    get mode(): string;
+    get role(): string;
+    get stars(): number;
+    get reviewKey(): string;
+    get createdAtSeconds(): string;
+    get content(): string;
+    toString(): string;
+}
+export declare class JsReviewWithdrawal {
+    private constructor();
+    get idHex(): string;
+    get subject(): string;
+    get author(): string;
+    get createdAtSeconds(): string;
+    toString(): string;
+}
+export declare class JsReviewDecodeResult {
+    private constructor();
+    get kind(): string;
+    get ok(): boolean;
+    get verified(): boolean;
+    get review(): Nullable<JsReview>;
+    get withdrawal(): Nullable<JsReviewWithdrawal>;
+    get reason(): Nullable<string>;
+    get reasonVocabulary(): Nullable<string>;
+    get detail(): Nullable<string>;
+    toString(): string;
+}
+export declare class JsScoreTally {
+    private constructor();
+    get count(): number;
+    get points(): number;
+    get good(): number;
+    get okay(): number;
+    get bad(): number;
+    toString(): string;
+}
+export declare class JsScoreSummary {
+    private constructor();
+    get total(): JsScoreTally;
+    get asSeller(): JsScoreTally;
+    get asBuyer(): JsScoreTally;
+    toString(): string;
+}
+export declare class JsReviewScore {
+    private constructor();
+    get named(): JsScoreSummary;
+    get anonymous(): JsScoreSummary;
+    get counted(): Array<JsReview>;
+    get notChecked(): number;
+    toString(): string;
+}
 export declare class JsDecryption {
     constructor(ok: boolean, plaintext?: Nullable<string>);
     get ok(): boolean;
