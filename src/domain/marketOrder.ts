@@ -797,6 +797,19 @@ const WAITS = ["WRONG_STATE_FOR_EVENT", "RELEASE_ORDER_NOT_PAID", "NO_STORED_REQ
 
 const waits = (result: any) => !result.ok && WAITS.includes(result.reason)
 
+// The seller of the order a proposal opens, or null. On an offer the maker is the offer's author.
+// On a request the requester buys from the bidder the proposal is addressed to (NENYA-1 decision
+// H), so the request must be the proposer's own.
+const makerOf = (rumor: any, proposal: any): string | null => {
+  const [itemKind, itemAuthor] = proposal.itemCoordinate.split(":")
+
+  if (itemKind === "30404") {
+    return itemAuthor === rumor.author ? (proposal.counterparties[0]?.[0] ?? null) : null
+  }
+
+  return itemAuthor ?? null
+}
+
 // Answers the refusal's words when the message waits, and nothing when it was handled.
 const handle = (rumor: any): string | void => {
   const orderId = rumor.orderIdHex
@@ -852,16 +865,7 @@ const handle = (rumor: any): string | void => {
     if (!read.ok) return
 
     const item = read.proposal.itemCoordinate
-    const [itemKind, itemAuthor] = item.split(":")
-
-    // On an offer the maker is the offer's author. On a request the requester buys from the
-    // bidder the proposal is addressed to (NENYA-1 decision H), so the request must be the
-    // proposer's own.
-    let maker = itemAuthor ?? null
-
-    if (itemKind === "30404") {
-      maker = itemAuthor === rumor.author ? (read.proposal.counterparties[0]?.[0] ?? null) : null
-    }
+    const maker = makerOf(rumor, read.proposal)
 
     if (!maker) return
 
@@ -1146,19 +1150,19 @@ const getThreads = () => {
   return value
 }
 
-// Two messages first seen in the same second run in the order a trade makes them. `buyer` is the
-// buyer of the message's order, when known.
-const tradeStep = (rumor: any, buyer?: string | null) => {
+// Two messages first seen in the same second run in the order a trade makes them. The time on a
+// message is never used: NENYA-1 §4.6 forbids ordering an order's messages by created_at.
+const tradeStep = (rumor: any) => {
   if (rumor.messageType === "PROPOSAL") return 0
   if (rumor.messageType === "STATUS_UPDATE") {
     if (tagOf(rumor.event.tags, "status")?.[1] === "accepted") return 1
-    // The buyer's own cancellation goes with the buyer's payment proofs, in the order the buyer
-    // sent them (sameStep below), so a device that reads both at once ends the order where the
-    // seller's device, which read them one by one, ended it.
-    if (buyer && rumor.author === buyer) return 5
-    // Any other status, such as the seller's cancellation, comes after the payment proofs seen in
-    // the same second, so the library refuses it once payment is proven, as it does on the device
-    // that saw them one by one. A late cancellation can't undo a finished trade on a new device.
+    // Any other status, a cancellation from either side included, comes after the payment proofs
+    // seen in the same second, so the library refuses it once payment is proven: when money has
+    // moved, the payment counts. A late cancellation can't undo a finished trade on a new device.
+    // One split remains, and only the buyer can cause it: a cancellation from one of the buyer's
+    // devices that the seller's device applied first, then a payment from another of the buyer's
+    // devices. The seller's device stays cancelled; a device that reads both at once shows paid.
+    // payAndProve refuses on a device that sent a cancellation, so one device can't do this.
     return 5.5
   }
   // The buyer's confirmation follows the acceptance and comes before any bill it permits.
@@ -1170,30 +1174,6 @@ const tradeStep = (rumor: any, buyer?: string | null) => {
   if (rumor.kindNumber === 15) return 6
 
   return 7
-}
-
-// Within the buyer's payment proofs and the buyer's own cancellation: by the buyer's clock, and a
-// proof first when both carry the same second.
-const sameStep = (a: any, b: any, step: number) =>
-  step === 5
-    ? Number(a.createdAtSeconds) - Number(b.createdAtSeconds) ||
-      Number(a.kindNumber !== 17) - Number(b.kindNumber !== 17)
-    : 0
-
-// The buyer of each order a batch touches: from the orders already known, or else from the first
-// proposal for it in the batch.
-const buyersOf = (rumors: any[]) => {
-  const buyers = new Map<string, string>()
-
-  for (const [orderId, thread] of getThreads()) buyers.set(orderId, thread.buyerKey)
-
-  for (const rumor of rumors) {
-    if (rumor.messageType === "PROPOSAL" && !buyers.has(orderOf(rumor))) {
-      buyers.set(orderOf(rumor), rumor.author)
-    }
-  }
-
-  return buyers
 }
 
 const openOne = (wrapJson: string) =>
@@ -1253,14 +1233,9 @@ const processLoad = async (events: any[]) => {
     opened.push(rumor)
   }
 
-  // In the order this device first saw them; the sender's clock only orders the buyer's own
-  // messages seen together.
-  const batch = [...state.waiting, ...opened]
-  const buyers = buyersOf(batch)
-  const stepOf = (rumor: any) => tradeStep(rumor, buyers.get(orderOf(rumor)))
-  const waiting = batch.sort(
-    (a, b) =>
-      firstSeen(a.idHex) - firstSeen(b.idHex) || stepOf(a) - stepOf(b) || sameStep(a, b, stepOf(a)),
+  // In the order this device first saw them, then by trade step; never by the sender's clock.
+  const waiting = [...state.waiting, ...opened].sort(
+    (a, b) => firstSeen(a.idHex) - firstSeen(b.idHex) || tradeStep(a) - tradeStep(b),
   )
 
   state.waiting = []

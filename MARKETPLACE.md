@@ -201,14 +201,15 @@ user or that order's review key wrote it. Each signature is checked once and its
 - **The buyer** can review the seller once the order is paid, including after a dispute, when the
   seller's bill carried the seller's permission. A free order has no bill, so its seller cannot be
   reviewed. A cancellation that comes after the payment was proven changes nothing, also on a new
-  device that reads all of an order's messages at once: there the seller's cancellation, or any
-  status other than the acceptance from someone else than the buyer, is handled after the payment
-  proofs that arrived with it. The buyer's own cancellation and the buyer's payment proofs are
-  handled in the order the buyer sent them (by the time on each message, a proof first when both
-  carry the same second), so a device that reads them at once ends the order where the seller's
-  device, which read them one by one, ended it. Once a cancellation went out, the buyer's device
+  device that reads all of an order's messages at once: there any status other than the
+  acceptance, a cancellation from either side included, is handled after the payment proofs that
+  arrived with it, so once money has moved the payment counts. The time on a message is never
+  used to order them (NENYA-1 §4.6 forbids it). Once a cancellation went out, the buyer's device
   hides the pay form and sends no payment proof, just as it sends no cancellation once a proof went
-  out.
+  out. One split remains, and only the buyer can cause it: a buyer who cancels on one device and
+  then pays from another, when the seller's device applied the cancellation first. The seller's
+  device stays cancelled and refuses the proof; a device that reads both at once shows the order
+  paid.
 - Before the trade ends, the order card shows a small link. It asks about the other person only
   while they hold the trade up: **Buyer not paying? Review them** while the seller's bill waits to
   be paid, and **Seller not responding? Review them** while the paid buyer waits for the key.

@@ -54,7 +54,7 @@
   import {env, myLoad, publishOrderEvent} from "src/engine"
   import {app, canSign, signer} from "src/engine/core"
   import {router} from "src/app/util/router"
-  import {refreshReviewsApart, requestReviewsApart} from "src/app/util/reviews"
+  import {refreshReviewsApart, reviewsForVisit} from "src/app/util/reviews"
 
   let timer
   let reviewTimer
@@ -63,9 +63,12 @@
 
   // The user and everyone the user trades with: their scores and reviews show on the cards. Each
   // is asked for in a request of their own, so a relay only one of them lists learns of no one
-  // else; a relay several of them list still sees all of them (src/app/util/reviews.ts).
+  // else; a relay several of them list still sees all of them (src/app/util/reviews.ts). Everyone
+  // is asked for once each time the screen opens, and anyone new as they appear.
+  const askReviews = reviewsForVisit()
+
   $: reviewPeople = reviewPeopleOf($orderThreads.values(), myPubkey)
-  $: if (ready) requestReviewsApart(reviewPeople)
+  $: if (ready) askReviews(reviewPeople)
   const fileInputs = {}
   const verifying = new Set()
 

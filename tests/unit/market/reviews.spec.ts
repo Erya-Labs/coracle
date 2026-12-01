@@ -1980,7 +1980,10 @@ describe("found in the third review", () => {
     expect(seller.state()).toBe("CANCELLED")
   })
 
-  it("ends an order the buyer cancelled before paying from another device as cancelled everywhere", async () => {
+  // The one split the replay order leaves, and only the buyer can cause it (NENYA-1 §4.6 rules out
+  // ordering by the time on a message): the seller's device applied the cancellation first and
+  // refuses the later proof; devices that read both at once count the payment.
+  it("counts the payment on new devices when the buyer cancels on one device and pays on another", async () => {
     const ctx = await start()
     const {seller, buyer, relay} = ctx
 
@@ -2018,7 +2021,7 @@ describe("found in the third review", () => {
       other.state(),
       freshSeller.state(),
       freshBuyer.state(),
-    ]).toEqual(["CANCELLED", "CANCELLED", "CANCELLED", "CANCELLED", "CANCELLED"])
+    ]).toEqual(["CANCELLED", "PAID", "PAID", "PAID", "PAID"])
   })
 
   it("keeps a finished trade finished on a new device when the buyer cancels after paying", async () => {
@@ -2208,5 +2211,152 @@ describe("found in the third review", () => {
     expect(await seller.reviews.runReviewQueue(later())).toBe(1)
     expect(queueOf(seller)).toHaveLength(0)
     expect(summaryOf(seller, buyer.pk).anonymous.total.count).toBe(2)
+  })
+})
+
+describe("found in the fourth review", () => {
+  it("keeps a paid order whose key went out released when another device's earlier cancel comes late", async () => {
+    const ctx = await start()
+    const {seller, buyer, relay} = ctx
+
+    await toCommitted(ctx)
+    await seller.call((m: any, t: any) => m.sendBill(t))
+    await both(buyer, seller)
+
+    // Another device of the buyer, which saw the bill.
+    const other = await makeReviewer(relay, {sk: buyer.sk, storage: new Map()})
+
+    await other.sync()
+
+    // The buyer cancels, but its messages reach the relay only at the end.
+    const late: any[] = []
+
+    relay.refuse = (e: any) => (late.push(e), true)
+    await buyer.call((m: any, t: any) => m.cancelOrder(t))
+    relay.refuse = () => false
+
+    // Five seconds later the other device pays, and the seller sends the key on that proof.
+    tick(5)
+    expect((await other.call((m: any, t: any) => m.payAndProve(t))).sent).toBe(true)
+    tick()
+    await seller.sync()
+    expect(seller.state()).toBe("PAID")
+    expect((await seller.call((m: any, t: any) => m.releaseKey(t))).sent).toBe(true)
+    tick()
+    await other.sync()
+    expect(other.state()).toBe("RELEASED")
+
+    for (const event of late) await relay.publish(event)
+    tick()
+    await seller.sync()
+    await other.sync()
+    await buyer.sync()
+
+    const freshSeller = await makeReviewer(relay, {sk: seller.sk, storage: new Map()})
+    const freshBuyer = await makeReviewer(relay, {sk: buyer.sk, storage: new Map()})
+
+    await freshSeller.sync()
+    await freshBuyer.sync()
+
+    expect([
+      seller.state(),
+      buyer.state(),
+      other.state(),
+      freshSeller.state(),
+      freshBuyer.state(),
+    ]).toEqual(["RELEASED", "RELEASED", "RELEASED", "RELEASED", "RELEASED"])
+  })
+
+  it("counts the payment when the seller reads a cancellation and a later proof at once, whatever a stranger sends", async () => {
+    const ctx = await start()
+    const {seller, buyer, relay} = ctx
+
+    await toCommitted(ctx)
+    await seller.call((m: any, t: any) => m.sendBill(t))
+    await both(buyer, seller)
+
+    const other = await makeReviewer(relay, {sk: buyer.sk, storage: new Map()})
+
+    await other.sync()
+
+    // The buyer cancels; five seconds later the other device pays. The seller reads both at once
+    // and counts the payment: the time on the messages is not used.
+    const late: any[] = []
+
+    relay.refuse = (e: any) => (late.push(e), true)
+    await buyer.call((m: any, t: any) => m.cancelOrder(t))
+    relay.refuse = () => false
+    tick(5)
+    expect((await other.call((m: any, t: any) => m.payAndProve(t))).sent).toBe(true)
+    tick()
+    await other.sync()
+
+    for (const event of late) await relay.publish(event)
+    tick()
+    await seller.sync()
+    expect(seller.state()).toBe("PAID")
+
+    // A stranger who knows the order sends the buyer a key message of its own. The library builds
+    // one only for the seller, so a hostile app's is made by hand, copied from one it built.
+    const {wrapEvent} = await import("nostr-tools/nip59")
+    const t = other.thread()
+    const built = nenya.buildReleaseAfterPayment(
+      new nenya.JsRumorEnvelope(seller.pk, String(Math.floor(Date.now() / 1000)), [[buyer.pk]], ""),
+      t.commitmentRumor,
+      t.settlements.provider,
+      hex(crypto.getRandomValues(new Uint8Array(32))),
+      hex(crypto.getRandomValues(new Uint8Array(12))),
+    ).event!
+    const copy = {
+      kind: built.kind,
+      created_at: Number(built.createdAtSeconds),
+      tags: built.tags.map((tag: string[]) => [...tag]),
+      content: built.content,
+    }
+
+    await relay.publish(wrapEvent(copy, generateSecretKey(), buyer.pk))
+
+    const fresh = await makeReviewer(relay, {sk: buyer.sk, storage: new Map()})
+
+    await fresh.sync()
+    expect(fresh.state()).toBe("PAID")
+  })
+
+  it("counts a key message read in an earlier load when the proof and the cancellation come later", async () => {
+    const ctx = await start()
+    const {seller, buyer, relay} = ctx
+
+    await toCommitted(ctx)
+    await seller.call((m: any, t: any) => m.sendBill(t))
+    await both(buyer, seller)
+
+    const other = await makeReviewer(relay, {sk: buyer.sk, storage: new Map()})
+
+    await other.sync()
+
+    // The buyer's cancellation, and the other device's own copy of its proof, reach the relay
+    // only later; the seller's copy of the proof is there at once.
+    const late: any[] = []
+    const toBuyer = (e: any) => e.tags.some((t: string[]) => t[0] === "p" && t[1] === buyer.pk)
+
+    relay.refuse = (e: any) => (late.push(e), true)
+    await buyer.call((m: any, t: any) => m.cancelOrder(t))
+    relay.refuse = (e: any) => toBuyer(e) && (late.push(e), true)
+    tick(5)
+    await other.call((m: any, t: any) => m.payAndProve(t))
+    relay.refuse = () => false
+    tick()
+    await seller.sync()
+    expect((await seller.call((m: any, t: any) => m.releaseKey(t))).sent).toBe(true)
+    tick()
+
+    // The buyer's device reads the key message first, and it waits for a payment.
+    await buyer.sync()
+    expect(buyer.state()).toBe("AWAITING_PAYMENT")
+
+    for (const event of late) await relay.publish(event)
+    tick()
+    await buyer.sync()
+    expect(buyer.state()).toBe("RELEASED")
   })
 })

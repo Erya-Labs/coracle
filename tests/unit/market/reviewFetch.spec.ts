@@ -3,6 +3,7 @@ import {
   refreshReviewsApart,
   requestReviews,
   requestReviewsApart,
+  reviewsForVisit,
   startReviewQueue,
 } from "src/app/util/reviews"
 import {reviewTransport} from "src/domain"
@@ -202,6 +203,43 @@ describe("the people My Orders asks for again", () => {
     expect(reviewPeopleOf(threads, ME)).toEqual([ME, X, Y, Z, "ee".repeat(32)])
     // A seller's order is closed once the key is out; a buyer's is still open.
     expect(reviewPeopleOf(threads, ME, {openOnly: true})).toEqual([ME, X, "ee".repeat(32)])
+  })
+
+  it("include the people in closed orders again each time the screen opens, each asked once", async () => {
+    // People no other test asks for, as the module remembers who was asked.
+    const me = "a1".repeat(32)
+    const open = "b1".repeat(32)
+    const closed = "c1".repeat(32)
+    const threads = [order("AWAITING_PAYMENT", me, open), order("SETTLED", me, closed)]
+    const asked = async () => {
+      await settle()
+
+      const people = seen.loads.map(l => l.filters[0]["#p"][0]).sort()
+
+      seen.loads = []
+
+      return people
+    }
+
+    // The screen opens; the score on a card asks for its person first.
+    const firstVisit = reviewsForVisit()
+
+    requestReviewsApart([closed])
+    firstVisit(reviewPeopleOf(threads, me))
+    expect(await asked()).toEqual([me, open, closed].sort())
+
+    // The next poll asks for no one again, and the refresh a minute later leaves out the closed order.
+    firstVisit(reviewPeopleOf(threads, me))
+    expect(await asked()).toEqual([])
+    refreshReviewsApart(reviewPeopleOf(threads, me, {openOnly: true}))
+    expect(await asked()).toEqual([me, open].sort())
+
+    // The screen opens again.
+    const secondVisit = reviewsForVisit()
+
+    requestReviewsApart([closed])
+    secondVisit(reviewPeopleOf(threads, me))
+    expect(await asked()).toEqual([me, open, closed].sort())
   })
 })
 

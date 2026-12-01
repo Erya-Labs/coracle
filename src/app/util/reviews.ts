@@ -30,8 +30,8 @@ const readRelays = async (pubkeys: string[], each = 5) => {
 }
 
 // --- fetching on public screens: one request for everything a screen shows -----------------------
-// Only for people shown in public anyway, such as sellers in the market list. My Orders uses
-// requestReviewsApart below.
+// Only for people shown in public anyway, such as sellers in the market list. My Orders asks for
+// each person alone, below.
 
 const asked = new Set<string>()
 let waiting = new Set<string>()
@@ -120,6 +120,24 @@ export const requestReviewsApart = (pubkeys: string[]) => {
 export const refreshReviewsApart = (pubkeys: string[]) => {
   pubkeys.forEach(pk => asked.delete(pk))
   requestReviewsApart(pubkeys)
+}
+
+// For one visit to My Orders: the returned function asks, each person alone, for everyone it is
+// given that this visit has not asked for yet. Anyone asked for before the visit began is asked
+// for again, so the people in closed orders, which the refresh every minute leaves out, are read
+// again each time the screen opens. Anyone first asked for during the visit, such as by the score
+// on an order card, is not asked for twice.
+export const reviewsForVisit = () => {
+  const before = new Set(asked)
+  const askedHere = new Set<string>()
+
+  return (pubkeys: string[]) => {
+    const fresh = uniq(pubkeys).filter(pk => pk && !askedHere.has(pk))
+
+    fresh.forEach(pk => askedHere.add(pk))
+    fresh.filter(pk => before.has(pk)).forEach(pk => asked.delete(pk))
+    requestReviewsApart(fresh)
+  }
 }
 
 // --- publishing ------------------------------------------------------------------------------------
