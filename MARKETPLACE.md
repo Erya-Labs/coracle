@@ -42,7 +42,7 @@ Read the honesty box first.
 
 4. Pick relays. By default `.env.template` points at public relays; both people must share at
    least one **write-enabled relay that accepts kinds 1059, 30402, 30404, 1111 and 9876**
-   (and kinds 20 and 30006 for portfolios)
+   (and kind 30078 for portfolios)
    (Relays → Add Relay). For a private trade, run your own —
    [`nak serve`](https://github.com/fiatjaf/nak) gives you one in one command — and have both
    sides join it. The encrypted file also travels as a relay event, so the deliverable can be
@@ -105,34 +105,54 @@ in a popup over the current screen and is available only while the marketplace i
 
 **Viewing a portfolio.** An offer's page has a **See the seller's portfolio (N)** button, and
 each bid on a request has a **See portfolio (N)** button, so a buyer can judge a bid before
-ordering from it. N is the number of images the person's portfolio lists. A button appears only
-when that number is at least one. To show it, the app fetches only the person's picture set (a
-list of picture post ids); no picture post and no image is fetched until the portfolio is opened.
+ordering from it. N is the number of images in the person's portfolio. A button appears only when
+that number is at least one. To show it, the app fetches only the person's portfolio event; no
+image is fetched until the portfolio is opened.
 
 **Managing your portfolio.** Open **Market → My portfolio**, or **Add pictures to your
 portfolio** in **Create** when _Offer_ is selected or under the bid form on a request. These are
 shown only when your login can sign, so not when you use **Login as**. All three open the same
-popup, where the editor is shown only to the portfolio's owner. Choose a JPEG or PNG (up to 10 MB, at most 60 images), give it a title and, if
-you like, a description, then **Post and add to portfolio**. The app removes hidden details such
-as where a photo was taken; an image it cannot clean is refused. The title and description are
-public. The app uploads the image to a Blossom file host, then publishes:
+popup, where the editor is shown only to the portfolio's owner, and only after at least one relay
+answered the first load. Choose a JPEG or PNG (up to 10 MB, at most 60 images), give it a title
+and, if you like, a description, then **Add to portfolio**. The app removes hidden details such as
+where a photo was taken; an image it cannot clean is refused, and so is an image already in the
+portfolio. The title and description are public. Before uploading, the app checks that the image
+can be added; it then uploads the image to a Blossom file host and publishes the whole portfolio
+again as one event:
 
-- a picture post (NIP-68, kind 20) for the image, signed by you, and
-- your picture set (NIP-51, kind 30006, `d` = `portfolio`, title "Portfolio"), listing your
-  picture posts in the order you added them.
+- kind 30078 (NIP-78 application data), `d` = `market-portfolio`, a `title` tag "Portfolio",
+  and empty content;
+- one `imeta` tag per image, oldest first, with the fields `url`, `m` (`image/jpeg` or
+  `image/png`), `x` (the SHA-256 of the file), `size`, `dim` (when known), `summary` (the title)
+  and `alt` (the description, when given).
 
-These are ordinary public nostr events: the post shows in your notes and in your followers'
-feeds, here and in picture apps. The upload itself is not signed with your key, but your picture
-post names the file, so the host and anyone else can see it is yours, and the host sees your
-internet address when you upload. Because the upload key is thrown away, the file cannot be
-deleted from the host later. **Remove** (after a confirmation) takes an image out of the set; the
-picture post stays among your notes, where you can delete it, and the file stays online.
+**Where a portfolio appears.** The portfolio event is public: anyone can read it from the relays.
+Application data is not shown as a post, so the images do not appear on your profile, in your
+notes or in your followers' feeds, in this app or in picture apps. This app shows a portfolio only
+in the marketplace, from your offers and bids. The upload itself is not signed with your key, but
+your portfolio names the file, so the host and anyone else can see it is yours, and the host sees
+your internet address when you upload. Because the upload key is thrown away, the file cannot be
+deleted from the host later. **Remove** (after a confirmation) takes an image out of the
+portfolio; the file stays online at the file host.
 
-Only picture posts written by the portfolio's owner are shown, whatever the set lists, so the
-popup may show fewer images than N; when none of them can be shown, it says so. Nothing is shown for people you muted or while the
-marketplace is off. Pictures on the app's own file hosts, or through your image proxy, load by
-themselves; a picture on any other host loads only after you tap it, because that host then sees
-your internet address. The **Show media** and **hide sensitive content** settings apply.
+**Editing rules.** Each change first fetches the newest copy of the portfolio from the relays,
+waiting for every relay to answer or time out (three seconds), and is not made when no relay
+answered. Only one change runs at a time. The new event is dated at least one second after the
+one it replaces. Tags and entries this version of the app does not recognize are kept, and a list
+longer than 60 images made elsewhere is never shortened; adding is refused while the portfolio
+holds 60 or more. Because many relays refuse events over 64 KB, adding is also refused when the
+event, as sent, would pass 60,000 bytes. Long titles and descriptions can reach that before 60
+images, more quickly in scripts that take several bytes a character, such as Japanese. A change
+counts as saved only when at least one relay accepted it; when none did, the app also drops its
+own copy of the new event.
+
+**What a viewer sees.** Only the owner's own portfolio event is read. An entry without an `https`
+address, an image type and a 64-character lowercase hexadecimal `x` is skipped, and the newest
+images are shown first. Nothing is shown for people you muted or while the marketplace is off. A
+portfolio with a `content-warning` tag is hidden as a whole while **hide sensitive content** is
+on. Pictures on the app's own file hosts, or through your image proxy, load by themselves; a
+picture on any other host loads only after you tap it, because that host then sees your internet
+address. The **Show media** setting applies.
 
 ## Order steps and codes
 

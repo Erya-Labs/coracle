@@ -1,27 +1,36 @@
 import {stripMetadata} from "src/util/stripMetadata"
 import {blossomServers, uploadPublicFile} from "src/domain/marketOrder"
 
-// A seller's portfolio: images only, every one picked by the seller. Each image is an ordinary
-// picture post (NIP-68, kind 20), and the seller's picture set (NIP-51, kind 30006) titled
-// "Portfolio" lists them in the order they were added. None of this is a nenya rule: these are
-// standard nostr events, so other picture apps can show them too.
+// A seller's portfolio: images only, every one picked by the seller. The whole portfolio is one
+// event of the seller's own: application data (NIP-78, kind 30078), which apps do not show as a
+// post, so the pictures appear only where the marketplace shows the portfolio, never on the
+// seller's profile or in anyone's feed. Each picture is one imeta tag, oldest first. The event is
+// public: anyone can read it.
 
-export const PICTURE_KIND = 20
-export const PICTURE_SET_KIND = 30006
-export const PORTFOLIO_D = "portfolio"
+export const PORTFOLIO_KIND = 30078
+export const PORTFOLIO_D = "market-portfolio"
 export const PORTFOLIO_TITLE = "Portfolio"
 export const PORTFOLIO_MAX = 60
 export const PORTFOLIO_IMAGE_MAX_MB = 10
+// The whole portfolio is one event, and many relays refuse an event over 64 KB, so the event as
+// it is sent stays under this many bytes. Long titles and descriptions use it up, more so in
+// scripts that take several bytes a letter, so a portfolio can run out of room before it holds
+// PORTFOLIO_MAX images.
+export const PORTFOLIO_MAX_BYTES = 60_000
 
 const MAX_BYTES = PORTFOLIO_IMAGE_MAX_MB * 1024 * 1024
+// What signing and sending add to a template: the id, the author and the signature with their
+// names (285 bytes), and the ["EVENT", ...] around it (10), rounded up.
+const SIGNED_EXTRA = 300
 const TITLE_MAX = 100
 const ALT_MAX = 500
-const ID = /^[0-9a-f]{64}$/
+const HASH = /^[0-9a-f]{64}$/
+const DIM = /^\d{1,5}x\d{1,5}$/
 
 const MIME = {jpeg: "image/jpeg", png: "image/png"} as const
 const EXT = {jpeg: "jpg", png: "png"} as const
 
-// The picture types NIP-68 accepts.
+// The picture types a portfolio entry may name. This app writes only JPEG and PNG.
 const SHOWN_TYPES = new Set([
   "image/apng",
   "image/avif",
@@ -33,33 +42,42 @@ const SHOWN_TYPES = new Set([
 
 export type PortfolioFile = {bytes: Uint8Array; mime: string; ext: string; x: string; size: number}
 
+// A picture is known by its file's hash (x), which appears once in a portfolio.
 export type PortfolioImage = {
-  id: string
+  x: string
   url: string
   host: string
   mime: string
   title: string
   alt: string
   dim: string
-  sensitive: boolean
 }
 
 type Template = {kind: number; created_at: number; content: string; tags: string[][]}
-type EventLike = {id: string; pubkey: string; kind: number; created_at: number; tags: string[][]}
 
-export const nowSeconds = () => Math.floor(Date.now() / 1000)
+type EventLike = {
+  id: string
+  pubkey: string
+  kind: number
+  created_at: number
+  tags: string[][]
+  content?: string
+}
+
+const nowSeconds = () => Math.floor(Date.now() / 1000)
 
 const hex = (bytes: Uint8Array) => Array.from(bytes, b => b.toString(16).padStart(2, "0")).join("")
 
 const oneLine = (s: string, max: number) => s.replace(/\s+/g, " ").trim().slice(0, max)
 
-const hostOf = (url: string) => {
-  try {
-    return new URL(url).host
-  } catch {
-    return ""
-  }
-}
+export const PORTFOLIO_FULL_MESSAGE = `Your portfolio is full: it can hold ${PORTFOLIO_MAX} images. Remove one before adding another.`
+
+export const PORTFOLIO_HAS_MESSAGE = "This image is already in your portfolio."
+
+export const PORTFOLIO_ROOM_MESSAGE =
+  "Your portfolio has no room left for this image's text. Use a shorter title and description, or remove a picture first."
+
+export const PORTFOLIO_NO_HOST_MESSAGE = "No file host took the image. Please try again later."
 
 // Only JPEG and PNG for now, because those are the two formats this app can clean of hidden
 // details such as the place a photo was taken. Anything it could not clean is refused.
@@ -94,7 +112,7 @@ export const preparePortfolioImage = async (
   }
 }
 
-// The file host serves the image at its hash; the extension lets picture apps see it is an image.
+// The file host serves the image at its hash; the extension tells browsers it is an image.
 export const uploadPortfolioImage = async (file: PortfolioFile) => {
   const url = await uploadPublicFile(file.bytes, file.x, file.mime)
 
@@ -112,38 +130,8 @@ export const isAppFileHost = (url: string) => {
   }
 }
 
-export const makePictureTemplate = ({
-  url,
-  file,
-  title,
-  alt = "",
-  dim = "",
-  now = nowSeconds(),
-}: {
-  url: string
-  file: PortfolioFile
-  title: string
-  alt?: string
-  dim?: string
-  now?: number
-}): Template => {
-  const shortTitle = oneLine(title, TITLE_MAX) || "Portfolio image"
-  const description = oneLine(alt, ALT_MAX)
-  const imeta = ["imeta", `url ${url}`, `m ${file.mime}`, `x ${file.x}`, `size ${file.size}`]
-
-  if (/^\d{1,5}x\d{1,5}$/.test(dim)) imeta.push(`dim ${dim}`)
-  if (description) imeta.push(`alt ${description}`)
-
-  return {
-    kind: PICTURE_KIND,
-    created_at: now,
-    content: description,
-    tags: [["title", shortTitle], imeta, ["m", file.mime], ["x", file.x]],
-  }
-}
-
 export const portfolioFilter = (pubkey: string) => ({
-  kinds: [PICTURE_SET_KIND],
+  kinds: [PORTFOLIO_KIND],
   authors: [pubkey],
   "#d": [PORTFOLIO_D],
 })
@@ -160,41 +148,14 @@ export const latestEvent = <E extends EventLike>(events: E[]): E | undefined =>
     undefined,
   )
 
-// The picture ids a set lists, oldest first, each once.
-export const portfolioIds = (set?: EventLike) => {
-  const ids: string[] = []
-
-  for (const t of set?.tags || []) {
-    if (t[0] === "e" && ID.test(t[1]) && !ids.includes(t[1])) ids.push(t[1])
-  }
-
-  return ids
-}
-
-export const portfolioFull = (ids: string[]) => ids.length >= PORTFOLIO_MAX
-
-// Adding never drops an older picture: a full portfolio is refused before upload instead.
-export const withPicture = (ids: string[], id: string) => [...ids.filter(i => i !== id), id]
-
-export const withoutPicture = (ids: string[], id: string) => ids.filter(i => i !== id)
-
-// The new set keeps whatever else the old one carried (a description, private items in its
-// content) and replaces only the list of pictures. It is always newer than the set it replaces,
-// so two quick edits in the same second cannot leave the older one in place.
-export const makePortfolioSetTemplate = (
-  set: (EventLike & {content?: string}) | undefined,
-  ids: string[],
-  now = nowSeconds(),
-): Template => {
-  const kept = (set?.tags || []).filter(t => !["d", "title", "e"].includes(t[0]))
-
-  return {
-    kind: PICTURE_SET_KIND,
-    created_at: Math.max(now, (set?.created_at ?? 0) + 1),
-    content: set?.content || "",
-    tags: [["d", PORTFOLIO_D], ["title", PORTFOLIO_TITLE], ...kept, ...ids.map(id => ["e", id])],
-  }
-}
+// The portfolio is read only from its owner's own event of the right kind and name.
+const ownPortfolio = <E extends EventLike>(event: E | undefined, owner: string) =>
+  event &&
+  event.pubkey === owner &&
+  event.kind === PORTFOLIO_KIND &&
+  event.tags.find(t => t[0] === "d")?.[1] === PORTFOLIO_D
+    ? event
+    : undefined
 
 const imetaFields = (tag: string[]) => {
   const fields: Record<string, string> = {}
@@ -208,53 +169,173 @@ const imetaFields = (tag: string[]) => {
   return fields
 }
 
-// A picture post shows in a portfolio only if its owner wrote it, it is a picture post, and its
-// first image is an https address of a picture type. A set may name anyone's posts; only the
-// owner's own count.
-export const readPortfolioPicture = (
-  event: EventLike & {content?: string},
-  owner: string,
-): PortfolioImage | null => {
-  if (event.kind !== PICTURE_KIND || event.pubkey !== owner) return null
+// One entry: an https address, a picture type and the file's hash, or nothing.
+const readEntry = (tag: string[]): PortfolioImage | null => {
+  if (tag[0] !== "imeta") return null
 
-  const imeta = event.tags.find(t => t[0] === "imeta")
-
-  if (!imeta) return null
-
-  const fields = imetaFields(imeta)
+  const fields = imetaFields(tag)
   const url = fields.url || ""
   const mime = fields.m || ""
-  const host = hostOf(url)
+  const x = fields.x || ""
+  let host = ""
 
-  if (!url.startsWith("https://") || !host || !SHOWN_TYPES.has(mime)) return null
+  try {
+    const parsed = new URL(url)
+
+    if (parsed.protocol === "https:") host = parsed.host
+  } catch {
+    // Not an address.
+  }
+
+  if (!url.startsWith("https://") || !host || !SHOWN_TYPES.has(mime) || !HASH.test(x)) return null
 
   return {
-    id: event.id,
+    x,
     url,
     host,
     mime,
-    title: oneLine(event.tags.find(t => t[0] === "title")?.[1] || "", TITLE_MAX),
-    alt: oneLine(fields.alt || event.content || "", ALT_MAX),
-    dim: fields.dim || "",
-    sensitive: event.tags.some(t => t[0] === "content-warning"),
+    title: oneLine(fields.summary || "", TITLE_MAX),
+    alt: oneLine(fields.alt || "", ALT_MAX),
+    dim: DIM.test(fields.dim || "") ? fields.dim : "",
   }
 }
 
-// Newest first, the owner's own pictures only.
-export const portfolioImages = (
-  ids: string[],
-  events: (EventLike & {content?: string})[],
-  owner: string,
-) => {
-  const byId = new Map(events.map(e => [e.id, e]))
-  const images: PortfolioImage[] = []
+// The pictures a portfolio lists, oldest first, each file once. Malformed entries are skipped.
+const portfolioEntries = (event: EventLike | undefined, owner: string) => {
+  const entries: PortfolioImage[] = []
 
-  for (const id of [...ids].reverse()) {
-    const event = byId.get(id)
-    const image = event && readPortfolioPicture(event, owner)
+  for (const tag of ownPortfolio(event, owner)?.tags || []) {
+    const entry = readEntry(tag)
 
-    if (image) images.push(image)
+    if (entry && !entries.some(e => e.x === entry.x)) entries.push(entry)
   }
 
-  return images
+  return entries
+}
+
+// Newest first, the way the portfolio is shown.
+export const portfolioImages = (event: EventLike | undefined, owner: string) =>
+  portfolioEntries(event, owner).reverse()
+
+export const portfolioCount = (event: EventLike | undefined, owner: string) =>
+  portfolioEntries(event, owner).length
+
+export const portfolioFull = (event: EventLike | undefined, owner: string) =>
+  portfolioCount(event, owner) >= PORTFOLIO_MAX
+
+export const portfolioHas = (event: EventLike | undefined, owner: string, x: string) =>
+  portfolioEntries(event, owner).some(e => e.x === x)
+
+// A content warning on the list covers every picture in it.
+export const portfolioSensitive = (event: EventLike | undefined) =>
+  Boolean(event?.tags.some(t => t[0] === "content-warning"))
+
+// One picture's entry, for the file just uploaded to url.
+export const makePortfolioPicture = ({
+  url,
+  file,
+  title,
+  alt = "",
+  dim = "",
+}: {
+  url: string
+  file: PortfolioFile
+  title: string
+  alt?: string
+  dim?: string
+}) => {
+  const description = oneLine(alt, ALT_MAX)
+  const tag = ["imeta", `url ${url}`, `m ${file.mime}`, `x ${file.x}`, `size ${file.size}`]
+
+  if (DIM.test(dim)) tag.push(`dim ${dim}`)
+
+  tag.push(`summary ${oneLine(title, TITLE_MAX) || "Portfolio image"}`)
+
+  if (description) tag.push(`alt ${description}`)
+
+  return tag
+}
+
+// The new list keeps everything else the old one carried (tags another version of this app may
+// add, entries this version cannot read) and changes only what was asked. It is always newer
+// than the list it replaces, so two quick edits in the same second cannot leave the older one in
+// place.
+const portfolioTemplate = (
+  previous: EventLike | undefined,
+  tags: string[][],
+  now: number,
+): Template => ({
+  kind: PORTFOLIO_KIND,
+  created_at: Math.max(now, (previous?.created_at ?? 0) + 1),
+  content: previous?.content || "",
+  tags: [["d", PORTFOLIO_D], ["title", PORTFOLIO_TITLE], ...tags],
+})
+
+const otherTags = (event: EventLike | undefined) =>
+  (event?.tags || []).filter(t => t[0] !== "d" && t[0] !== "title")
+
+// The size of the event a template becomes, as it is sent to a relay: at most this, never less.
+export const portfolioBytes = (template: Template) =>
+  new TextEncoder().encode(JSON.stringify(template)).length + SIGNED_EXTRA
+
+// Adds one picture at the end. A full portfolio is refused, a longer list made elsewhere is
+// never cut short, and a list that would grow past the size relays take is refused too.
+export const addToPortfolio = (
+  event: EventLike | undefined,
+  owner: string,
+  picture: string[],
+  now = nowSeconds(),
+): Template | {error: string} => {
+  const previous = ownPortfolio(event, owner)
+  const entry = readEntry(picture)
+
+  if (!entry) return {error: "This image's details are not valid, so it was not added."}
+
+  if (portfolioFull(previous, owner)) return {error: PORTFOLIO_FULL_MESSAGE}
+
+  if (portfolioHas(previous, owner, entry.x)) return {error: PORTFOLIO_HAS_MESSAGE}
+
+  const template = portfolioTemplate(previous, [...otherTags(previous), picture], now)
+
+  if (portfolioBytes(template) > PORTFOLIO_MAX_BYTES) return {error: PORTFOLIO_ROOM_MESSAGE}
+
+  return template
+}
+
+// Whether the picture can be added, checked before its file is uploaded so nothing is uploaded
+// for a picture the list would refuse. Its address is not known yet, so the longest one the
+// app's file hosts could give is assumed: a list with room for that has room for the real one.
+export const portfolioRefusal = (
+  event: EventLike | undefined,
+  owner: string,
+  {
+    file,
+    title,
+    alt = "",
+    dim = "",
+  }: {file: PortfolioFile; title: string; alt?: string; dim?: string},
+): {error: string} | null => {
+  const hosts = blossomServers()
+
+  if (hosts.length === 0) return {error: PORTFOLIO_NO_HOST_MESSAGE}
+
+  const host = hosts.reduce((a, b) => (b.length > a.length ? b : a))
+  const url = `${host}/${file.x}.${file.ext}`
+  const next = addToPortfolio(event, owner, makePortfolioPicture({url, file, title, alt, dim}))
+
+  return "error" in next ? next : null
+}
+
+// Takes every entry for the file out of the list. Null when the list does not have it.
+export const removeFromPortfolio = (
+  event: EventLike | undefined,
+  owner: string,
+  x: string,
+  now = nowSeconds(),
+): Template | null => {
+  const previous = ownPortfolio(event, owner)
+  const tags = otherTags(previous)
+  const kept = tags.filter(t => !(t[0] === "imeta" && imetaFields(t).x === x))
+
+  return previous && kept.length < tags.length ? portfolioTemplate(previous, kept, now) : null
 }
