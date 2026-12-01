@@ -9,20 +9,30 @@
   import QRCode from "src/partials/QRCode.svelte"
   import Input from "src/partials/Input.svelte"
   import FilterChip from "src/app/shared/FilterChip.svelte"
+  import OrderReview from "src/app/shared/OrderReview.svelte"
+  import ReviewScoreChip from "src/app/shared/ReviewScoreChip.svelte"
   import {showInfo, showWarning} from "src/partials/Toast.svelte"
   import {
+    ACCEPTED_WITHOUT_REVIEWS,
+    BILL_PERMISSION_FAILED,
+    NO_REVIEW_OF_BUYER,
     ORDER_STATE_LABELS,
+    PRETEND_BILL_WARNING,
+    REVIEW_REASONS,
+    SEND_BILL_ANYWAY,
     fileTypeWord,
     listingFilter,
     msatToSats,
     orderStateLabel,
     plainWords,
     readListing,
+    reviewReason,
     roleWords,
   } from "src/domain"
   import {
     acceptOrder,
     allowFileHost,
+    billChecked,
     cancelOrder,
     commitFile,
     connectOrderChannel,
@@ -35,24 +45,48 @@
     payAndProve,
     processWraps,
     releaseKey,
+    reviewStatus,
+    sellerBillReview,
     sendBill,
     verifyDelivery,
   } from "src/domain"
   import {env, myLoad, publishOrderEvent} from "src/engine"
-  import {app, signer} from "src/engine/core"
+  import {app, canSign, signer} from "src/engine/core"
   import {router} from "src/app/util/router"
+  import {refreshReviewsApart, requestReviewsApart} from "src/app/util/reviews"
 
   let timer
+  let reviewTimer
   let myPubkey = ""
   let ready = false
+
+  // The user and everyone the user trades with: their scores and reviews show on the cards. Each
+  // is asked for alone, so no relay of one learns who else the user trades with.
+  $: reviewPeople = [
+    myPubkey,
+    ...[...$orderThreads.values()].flatMap(t => [t.buyerKey, t.providerKey]),
+  ].filter(Boolean)
+  $: if (ready) requestReviewsApart(reviewPeople)
   const fileInputs = {}
   const verifying = new Set()
 
-  const poll = async () => {
-    const filters = [{kinds: [1059], "#p": [myPubkey]}]
+  // One poll at a time: with a slow login app, a poll can take longer than the 3 seconds between
+  // polls, and two loads at once could each decide alone about an order's confirmation.
+  let polling = false
 
-    await myLoad({relays: env.DEFAULT_RELAYS, filters, skipCache: true}).catch(() => null)
-    await processWraps(app.get().repository.query(filters))
+  const poll = async () => {
+    if (polling) return
+
+    polling = true
+
+    try {
+      const filters = [{kinds: [1059], "#p": [myPubkey]}]
+
+      await myLoad({relays: env.DEFAULT_RELAYS, filters, skipCache: true}).catch(() => null)
+      await processWraps(app.get().repository.query(filters))
+    } finally {
+      polling = false
+    }
 
     for (const thread of $orderThreads.values()) {
       if (
@@ -80,6 +114,8 @@
           return app.get().repository.query(filters, options)
         },
         $signer,
+        // Reviews are set up only by a login that can sign.
+        {reviews: $canSign},
       )) ?? ""
 
     if (!myPubkey) return
@@ -87,10 +123,13 @@
     ready = true
     poll()
     timer = setInterval(poll, 3000)
+    // Reviews of the people in these orders, and of the user, are asked for again now and then.
+    reviewTimer = setInterval(() => refreshReviewsApart(reviewPeople), 60_000)
   })
 
   onDestroy(() => {
     clearInterval(timer)
+    clearInterval(reviewTimer)
 
     for (const url of Object.values(objectUrls)) URL.revokeObjectURL(url as string)
   })
@@ -101,7 +140,11 @@
   const report = ({sent, words}, did) =>
     sent ? showInfo(did) : showWarning(`Not sent. ${plainWords(words)}`)
 
-  const accept = async thread => report(await acceptOrder(thread), "Acceptance sent.")
+  const accept = async thread => {
+    const result = await acceptOrder(thread)
+
+    report(result, result.reviewsOff && $canSign ? ACCEPTED_WITHOUT_REVIEWS : "Acceptance sent.")
+  }
 
   const messages = {}
   const committing = {}
@@ -310,11 +353,25 @@
   const invoices = {}
   const preimages = {}
 
-  const bill = async thread => {
-    const real = invoices[thread.orderId]?.trim()
+  // A real bill carries the seller's permission for a review, which the seller's login signs.
+  // When the login did not sign it, the seller can try again or send the bill without it.
+  const permissionFailed: Record<string, boolean> = {}
 
+  const bill = async (thread, withoutReviews = false) => {
+    const real = invoices[thread.orderId]?.trim()
+    const result = await sendBill(thread, real || "", {withoutReviews})
+
+    if (result.permissionFailed) {
+      permissionFailed[thread.orderId] = true
+
+      return showWarning(
+        result.words ? `Not sent. ${plainWords(result.words)}` : BILL_PERMISSION_FAILED,
+      )
+    }
+
+    permissionFailed[thread.orderId] = false
     report(
-      await sendBill(thread, real || ""),
+      result,
       real ? "Your wallet's bill sent." : "Pretend bill sent. The buyer can now pay it (pretend).",
     )
   }
@@ -537,6 +594,11 @@
               ? `${msatToSats(thread.order.totalMsat).toLocaleString()} sats`
               : ""}
           </span>
+          {#if roleIn(thread) === "buyer"}
+            <ReviewScoreChip pubkey={thread.providerKey} role="seller" alone />
+          {:else if roleIn(thread) === "maker"}
+            <ReviewScoreChip pubkey={thread.buyerKey} role="buyer" alone />
+          {/if}
         </div>
         <span class="whitespace-nowrap rounded bg-neutral-800 px-2 py-1 text-xs text-tinted-400">
           {thread.order ? orderStateLabel(thread.order.state) : "…"}
@@ -608,6 +670,9 @@
             </Button>
           </div>
         {:else if thread.order?.state === "COMMITTED" && !thread.requests.provider}
+          {@const reviews = sellerBillReview(thread)}
+          {@const real = Boolean(invoices[thread.orderId]?.trim())}
+          {@const unsigned = real && permissionFailed[thread.orderId]}
           <div class="mt-2 flex flex-col gap-2">
             <input
               class="rounded border border-solid border-neutral-600 bg-transparent px-3 py-2 text-sm"
@@ -615,9 +680,31 @@
               placeholder="Real trade: paste a Lightning invoice from your wallet for exactly {msatToSats(
                 thread.order.priceMsat,
               ).toLocaleString()} sats (leave empty for a pretend bill)" />
-            <Button class="btn btn-accent self-start" on:click={() => bill(thread)}>
-              {invoices[thread.orderId]?.trim() ? "Send the bill" : "Send a pretend bill"}
-            </Button>
+            {#if real && reviews === "waiting"}
+              <p class="text-sm text-neutral-400">{REVIEW_REASONS.buyerWaiting}</p>
+            {:else if !real && reviews === "ready"}
+              <p class="text-sm text-neutral-400">{PRETEND_BILL_WARNING}</p>
+            {/if}
+            {#if unsigned}
+              <p class="text-sm text-neutral-400">{BILL_PERMISSION_FAILED}</p>
+            {/if}
+            <div class="flex flex-wrap gap-2">
+              <Button class="btn btn-accent" on:click={() => bill(thread)}>
+                {real
+                  ? reviews === "waiting"
+                    ? SEND_BILL_ANYWAY
+                    : "Send the bill"
+                  : "Send a pretend bill"}
+              </Button>
+              {#if unsigned}
+                <Button class="btn btn-low" on:click={() => bill(thread, true)}>
+                  {SEND_BILL_ANYWAY}
+                </Button>
+              {/if}
+            </div>
+            {#if real && (reviews === "waiting" || unsigned)}
+              <p class="text-xs text-neutral-400">{NO_REVIEW_OF_BUYER}</p>
+            {/if}
           </div>
         {:else if thread.order?.state === "PAID" && !thread.release}
           <Button class="btn btn-accent mt-2" on:click={() => release(thread)}>
@@ -628,12 +715,20 @@
       {#if roleIn(thread) === "buyer"}
         {#if thread.order?.state === "AWAITING_PAYMENT" && !thread.settlements.provider && thread.requests.provider}
           <div class="mt-2 flex flex-col gap-2">
-            {#if !thread.vouchers.provider}
+            <!-- A bill with the seller's review permission keeps its code and proof box even when a
+                 pretend payment came for it, so the buyer can still pay it for real. -->
+            {#if !thread.vouchers.provider || thread.review.billCheck?.valid}
+              {@const why = reviewStatus(thread)}
               <p class="text-sm text-neutral-400">
                 Paying is final. Nothing makes the seller send the key after you pay. This test
                 build is for up to 1,000 sats.
               </p>
-              {#if Number(thread.order.totalMsat) <= 1000000}
+              <!-- Said before paying, next to the code: this trade can't be reviewed. -->
+              {#if billChecked(thread) && why.show === "reason" && ["sellerNoSetup", "billNoPermission"].includes(why.reason)}
+                <p class="text-sm text-neutral-400">{reviewReason(why.reason)}</p>
+              {/if}
+              <!-- The bill is checked for a review permission before it can be paid. -->
+              {#if Number(thread.order.totalMsat) <= 1000000 && billChecked(thread)}
                 <QRCode code={thread.requests.provider.invoice} />
               {/if}
               <input
@@ -642,7 +737,7 @@
                 placeholder="Real trade: pay the bill in your wallet, then paste the payment proof your wallet shows after paying, called the preimage (64 letters and digits)" />
             {/if}
             <Button class="btn btn-accent self-start" on:click={() => pay(thread)}>
-              {thread.vouchers.provider
+              {thread.vouchers.provider && !preimages[thread.orderId]?.trim()
                 ? `Pay ${msatToSats(thread.order.totalMsat).toLocaleString()} sats (pretend) and send proof`
                 : "Send the payment proof"}
             </Button>
@@ -711,6 +806,9 @@
             </Button>
           </div>
         {/if}
+      {/if}
+      {#if roleIn(thread) !== "watcher"}
+        <OrderReview {thread} me={myPubkey} {title} />
       {/if}
     </Card>
   {/each}

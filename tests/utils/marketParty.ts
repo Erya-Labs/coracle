@@ -102,10 +102,13 @@ export const stubFetchWithFileHost = () => {
 
 export const tick = (seconds = 60) => vi.setSystemTime(Date.now() + seconds * 1000)
 
-// Pass an earlier party's key and storage to reopen the app as that person.
+// Pass an earlier party's key and storage to reopen the app as that person. With reviews off, the
+// seller's acceptance offers no review values and the buyer sends no confirmation, so the order
+// channel carries only the trade's own messages.
 export const makeParty = async (
   relay: FakeRelay,
   keep?: {sk: Uint8Array; storage: Map<string, string>},
+  {reviews = true}: {reviews?: boolean} = {},
 ) => {
   const sk = keep?.sk ?? generateSecretKey()
   const pk = getPublicKey(sk)
@@ -122,7 +125,9 @@ export const makeParty = async (
   const mod: any = await import("src/domain/marketOrder")
   const signer = new Nip01Signer(Buffer.from(sk).toString("hex"))
 
-  await mod.connectOrderChannel(relay.publish, async (f: any[]) => relay.query(f), signer)
+  await mod.connectOrderChannel(relay.publish, async (f: any[]) => relay.query(f), signer, {
+    reviews,
+  })
 
   const thread = () => [...get(mod.orderThreads as any).values()][0] as any
 

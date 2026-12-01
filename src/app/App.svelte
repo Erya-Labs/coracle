@@ -56,6 +56,8 @@
   import MarketList from "src/app/views/MarketList.svelte"
   import MarketOrders from "src/app/views/MarketOrders.svelte"
   import MarketPortfolio from "src/app/views/MarketPortfolio.svelte"
+  import MarketReviews from "src/app/views/MarketReviews.svelte"
+  import {startReviewQueue} from "src/app/util/reviews"
   import MarketSteps from "src/app/views/MarketSteps.svelte"
   import MediaDetail from "src/app/views/MediaDetail.svelte"
   import NoteCreate from "src/app/views/NoteCreate.svelte"
@@ -182,6 +184,12 @@
   router.register("/market/orders", MarketOrders, {requireSigner: true})
   router.register("/market/steps", MarketSteps)
   router.register("/market/portfolio/:entity", MarketPortfolio, {
+    required: ["pubkey"],
+    serializers: {
+      entity: asPerson,
+    },
+  })
+  router.register("/market/reviews/:entity", MarketReviews, {
     required: ["pubkey"],
     serializers: {
       entity: asPerson,
@@ -426,11 +434,15 @@
 
     const unsubRouter = router.listen()
 
+    // Anonymous marketplace reviews whose random wait is over go out on the next open.
+    const stopReviewQueue = startReviewQueue()
+
     return () => {
       unsubPage()
       unsubModal()
       unsubRouter()
       unsubHistory()
+      stopReviewQueue()
     }
   })
 

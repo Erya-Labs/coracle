@@ -42,7 +42,7 @@ Read the honesty box first.
 
 4. Pick relays. By default `.env.template` points at public relays; both people must share at
    least one **write-enabled relay that accepts kinds 1059, 30402, 30404, 1111 and 9876**
-   (and kind 30078 for portfolios)
+   (and kind 30078 for portfolios, kind 31555 for reviews)
    (Relays → Add Relay). For a private trade, run your own —
    [`nak serve`](https://github.com/fiatjaf/nak) gives you one in one command — and have both
    sides join it. The encrypted file also travels as a relay event, so the deliverable can be
@@ -153,6 +153,206 @@ portfolio with a `content-warning` tag is hidden as a whole while **hide sensiti
 on. Pictures on the app's own file hosts, or through your image proxy, load by themselves; a
 picture on any other host loads only after you tap it, because that host then sees your internet
 address. The **Show media** setting applies.
+
+## Reviews
+
+After a trade, the buyer and the seller can each review the other with one to five stars and an
+optional text, as NENYA-1 §19 defines. The Nenya library builds, checks, verifies and counts every
+review; the app makes the keys, signs, publishes, fetches and shows. Reviews appear only in the
+marketplace, never on a profile page, and nothing about them is fetched while the marketplace is
+off.
+
+### The score
+
+A score reads **+7 from 9 reviews · plus 3 anonymous**, or **No reviews yet**. Each review that
+shows its author's name counts +1 for four or five stars, 0 for three stars and −1 for one or two
+stars. Anonymous reviews are listed after the score and are never added to it. The score is green
+above zero, red below zero and plain at zero.
+
+A score appears beside the seller of an offer, the author of a request, each bidder on a request,
+each listing in the market list, and the other person on each order card (**Seller: …** or
+**Buyer: …**, so a seller sees a new buyer's score before accepting). Tapping a score opens
+**Reviews of …**: the score broken down into good, okay and bad, filters **All**, **As a seller**
+and **As a buyer**, each review with its author, stars, whether the author bought or sold, its
+day and its text, and a folded list of the anonymous reviews, which shows no author. The list
+says how many reviews were hidden because the user muted their authors.
+
+Reviews are fetched from the app's default relays and the read relays (NIP-65) of the people
+shown, with the filter `{"kinds": [31555], "#p": [...], "#t": ["nenya"]}`, at most 100 people per
+request. Each request reaches up to 5 read relays per person and at most 60 in all, beside the
+default relays. My Orders is the exception: the people on it are the ones the user trades with, so
+each of them is asked for in a request of their own, sent to the default relays and that person's
+own read relays only, and the user's own reviews to the default relays and the user's own read
+relays. No relay of one trading partner learns who the others are; the default relays still see
+everyone asked for. Every event a person has is passed to `scoreReviews` with the user's muted
+list; only the reviews it counts are shown. A review counts as the user's own for an order only
+when the user or that order's review key wrote it. Each signature is checked once and its verdict
+kept.
+
+### Who can review, and when
+
+- **The seller** can review the buyer once the buyer's app has confirmed the order, which it does
+  right after the acceptance, and in every later state, cancelled included.
+- **The buyer** can review the seller once the order is paid, including after a dispute, when the
+  seller's bill carried the seller's permission. A free order has no bill, so its seller cannot be
+  reviewed. A cancellation that comes after the payment was proven changes nothing, also on a new
+  device that reads all of an order's messages at once: there a status other than the acceptance
+  is handled after the payment proofs that arrived with it.
+- Before the trade ends, the order card shows a small link. It asks about the other person only
+  while they hold the trade up: **Buyer not paying? Review them** while the seller's bill waits to
+  be paid, and **Seller not responding? Review them** while the paid buyer waits for the key.
+  Otherwise the link reads **Review the buyer** or **Review the seller**. Once the trade ends
+  (settled or disputed for the buyer; key sent or cancelled for the seller) the card shows the
+  full **Review the seller** or **Review the buyer** button.
+- **Pretend trades cannot be reviewed.** How the buyer paid decides, as this device recorded it
+  when the proof was sent: a payment made with a pretend payment's proof is pretend, and a real
+  payment stays real whatever pretend payment arrives later (the seller knows the real proof too,
+  so a late pretend payment carrying it must not block the review). Before paying, a pretend
+  payment for the bill already rules the review out, except for a bill that carries the seller's
+  permission: its QR code and proof box stay, and a proof the buyer types in counts as a real
+  payment even when a pretend payment carried the same proof first. On another device, where that
+  record is missing, the trade counts as pretend when any pretend payment for the bill carries the
+  proof the buyer's own receipt holds. Every pretend payment is kept, so a later one naming another
+  bill hides none. A pretend bill never carries the seller's permission. Before the seller sends
+  one after the buyer confirmed, the bill form warns that it removes the seller's review of the
+  buyer, and a review the seller already posted is withdrawn once the bill went out, whether or not
+  its pretend payment did. A review still waiting on a device that later sees a pretend trade is
+  dropped.
+- A login that cannot sign or encrypt, such as **Login as**, sets up no reviews and offers none.
+
+When an order cannot be reviewed, its card says why in one line: for example, that the seller's
+app did not set up reviews for the trade, that the bill came without review permission, or that
+the buyer's app has not confirmed the order yet. A reason that applies before payment shows right
+above the bill's QR code.
+
+### How a trade is set up for reviews
+
+Each party makes, for each order, a review key (a fresh secp256k1 key pair) and a 32-byte salt.
+
+1. **Acceptance.** The seller's acceptance (`type=3`) carries `["review_key", Q, backup]` and
+   `["review_salt", salt]`, built with `reviewKeyTags`. The rows are not terms. When the seller's
+   login does not make the backup, the order is accepted without them.
+2. **Confirmation.** Once the library has accepted an acceptance that carried these values, the
+   buyer's app sends one `type=7`: its own review key R, its backup, its salt and an order statement
+   (`kind:20404`) signed by the buyer. The app decides only after a whole load of messages was
+   processed, and only when no other load is still opening messages, which may hold its own copy.
+   It sends at most one per order (it records the send, and skips the order when it finds its own
+   copy), and never sends one for a cancelled order, including one the buyer cancelled while the
+   login app was asking, or one whose sealed copies were still waiting for a relay. A cancellation
+   that no relay kept a copy of does not count. A device with no record of the order waits one
+   more full load after it first sees the acceptance, since its own copy of a confirmation sent
+   from another device may come only then; this narrows that gap but can't close it. The order
+   card first says **Confirming this order so the seller can review you. Your login app may ask you
+   to approve.** If the login does not approve, the card offers **Try again**, also after switching
+   accounts and back. The sealed copies are kept until relays took them: when none did, the card
+   says so and **Try again** publishes the same copies again, so it is still one confirmation. A
+   bill whose permission checks out shows that the seller got the confirmation, so the copies
+   still waiting no longer hold the review up.
+3. **Bill.** The seller checks the confirmation with `checkReviewStatementMessage`. A real bill
+   then carries a `review_statement` row: a bill statement signed by the seller, naming the
+   bill's payment hash. When no valid confirmation has arrived, the bill form says so and offers
+   **Send the bill anyway**; the bill is never held back. When the seller's login does not sign
+   the statement, the seller can try again or send the bill without it.
+4. **Check before paying.** Before the pay form shows its QR code, the buyer checks the bill with
+   `checkBillStatement`. When the check fails, the card says, before payment, that this trade
+   cannot be reviewed.
+
+Extra signer prompts per trade: for the buyer, one encryption and one signature for the
+confirmation (plus its sealing); for the seller, one encryption at the acceptance and one
+signature for each real bill. A login with a local key is not prompted.
+
+### Named and anonymous reviews
+
+The form takes one to five stars (**Bad** to **Great**), an optional text, and a required choice
+with no default between **Show my name** and **Don't show my name**. **Post review** stays off
+until stars and a choice are picked. The form explains each choice and adds a line when it
+applies: that a review of a seller carries proof of payment, that bids on requests are public (or,
+on an offer, that a public bid by either person is on it), that the fee collector knows the trade,
+and that a login app will ask for approval.
+
+- **Show my name** publishes a review signed by the user's own key, with the user's salt, to the
+  user's write relays, the subject's read relays and the default relays. Everyone can see that the
+  two people traded, but not what was bought or paid. A user has one named review of each person:
+  a named review after a later trade replaces the earlier one, and the form says so first.
+- **Don't show my name** keeps the review's inputs on this device for a random 1 to 48 hours. Then,
+  the next time the app is open, the app builds the review, signs it with the order's review key,
+  checks it with `decodeReview` and sends it over a new relay connection for each relay, which
+  never logs in (NIP-42) and carries nothing else, to the subject's read relays and the default
+  relays. It never goes through the user's own relays or the app's event store, and carries no
+  `client` tag. Its date is the day it went out. The subject's relays are looked up when the
+  review is queued, so nothing is fetched about the subject over the user's own connections just
+  before it goes out. The queue runs a random 1 to 15 minutes after the app opens, then again a
+  random 10 to 15 minutes after each run ends, and sends only the logged-in account's reviews. It
+  reads each waiting review again just before building it, so one removed or changed while another
+  was going out never goes out as it was. When no relay has taken a review for more than a day past
+  its time, the order card says so; the app keeps trying.
+
+The review's text may not contain the order number, the listing's address, the bill or any title
+the listing is known to have had, and an anonymous review's text may not contain the user's own
+key. The titles are the one the order card shows, the ones this device saw when the order was
+proposed or accepted (kept with the order), and those of every version of the listing the relays
+still hold, so renaming the listing after the trade doesn't let its old title through. When no
+title is known at all, the review is not posted and the app says why.
+
+**Changing and removing.** **Change** publishes a new version from the same trade; **Remove**
+publishes a withdrawal, signed the same way as the review and, for an anonymous review, sent the
+same delayed way. A review still waiting to go out is simply dropped. Changing a named review to an
+anonymous one withdraws the named one first, with the warning that people may already have seen the
+name; changing an anonymous review to a named one warns that the name then shows who wrote the
+anonymous one, and takes the anonymous one down. Each new version is dated after the last one this
+device sent with the same key, kept per key under `nenya-review-versions`, so switching back and
+forth never loses an edit. A version without the name, or its take-down, is also dated after the
+newest version of the same key among the relays' reviews of that person, a take-down included, so
+a review posted again from another device still counts. Those are read from the reviews of the
+person, never asked for by the review key. A review removed, or switched to the name, while it was
+going out is taken down again afterwards, signed with the same key and sent the same delayed way.
+
+The order card follows the relays for a named review: a newer version changed on another device
+shows its stars and text, and a newer withdrawal by the user shows the review as removed. While
+the copy without the name waits to be taken down after a switch to the name, the card shows the
+named review as posted.
+
+A named review after a later trade with the same person replaces the earlier one on the relays. The
+earlier order's card then shows no review, and **Remove** there takes nothing down: the app checks
+which order the user's named review belongs to before withdrawing it.
+
+### Keys and recovery
+
+The review keys and salts are kept in this browser under `nenya-order-secrets`, apart for the buyer
+(`buyerReview`) and the seller (`sellerReview`), so one browser holding both accounts of a trade
+keeps both. Each key's secret is also carried, encrypted with NIP-44 to the user's own key, in the
+user's own copy of the acceptance or confirmation. On a new device, or after this browser's data
+was cleared, the replayed messages bring back the statements and salts, the buyer's payment proof
+comes back from its own payment receipt, and the user's login opens the backup when the key is
+needed. Anonymous reviews waiting to go out are kept under `nenya-review-queue`, and the app's own
+record of posted reviews under `nenya-my-reviews`.
+
+### What reviews leave exposed
+
+No check removes these:
+
+- Anyone can make extra accounts and review themselves, named or anonymous; only a named review
+  lets a reader weigh who wrote it. The reviews list says so.
+- The person reviewed knows who wrote a review of them, an anonymous one included, and could prove
+  it.
+- A review of a seller publishes the payment hash and payment proof of the buyer's payment. Wallet
+  providers and the Lightning nodes that carried the payment can match the review to it, and the
+  payer's wallet provider can learn which node belongs to the seller.
+- People who saw the public bids on a listing may guess who wrote a review and what the trade was.
+- A review's day is public, and relays see when it arrives and from which internet address.
+- A named review shows that its author and the person reviewed traded, and on which day, which
+  narrows down who wrote an anonymous review of its author.
+- A fee recipient holds the order of each trade it takes a fee on and can match an anonymous
+  review's subject and day to those orders.
+- Relays can leave reviews out: a missing review proves nothing.
+
+### Older apps
+
+A buyer's app without reviews never confirms an order. Its seller sees that the buyer's app has not
+confirmed it and, once that buyer has paid without confirming, that the buyer's app didn't confirm
+the order, so the buyer can't be reviewed. The same line covers a buyer whose login declined. A seller's app without reviews offers no review values, and its buyer is told that the
+seller's app did not set up reviews for the trade. An older app ignores a confirmation as an
+unknown message type.
 
 ## Order steps and codes
 

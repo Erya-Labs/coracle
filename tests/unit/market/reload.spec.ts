@@ -1,6 +1,16 @@
 import {afterEach, beforeEach, describe, expect, it, vi} from "vitest"
 import {Nip01Signer} from "@welshman/signer"
-import {FakeRelay, makeListing, makeParty, stubFetch, tick} from "../../utils/marketParty"
+import {
+  FakeRelay,
+  makeListing,
+  makeParty as anyParty,
+  stubFetch,
+  tick,
+} from "../../utils/marketParty"
+
+// These tests count and reorder the trade's own messages, so reviews are off: no confirmation
+// joins them. reviews.spec.ts replays orders with a confirmation.
+const makeParty = (relay: FakeRelay, keep?: any) => anyParty(relay, keep, {reviews: false})
 
 const PNG = new Uint8Array(2048).map((_, i) => i % 251)
 

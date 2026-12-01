@@ -1,4 +1,5 @@
 import {REASONS} from "src/domain/orderSteps"
+import {REVIEW_REFUSAL_WORDS} from "src/domain/reviewLabels"
 
 // The words the market screens show for the nenya library's values. The library names each value
 // with a code such as WANT_TO_SELL; people see everyday words instead. Every function has a safe
@@ -150,6 +151,8 @@ export const REFUSAL_WORDS = new Map<string, string>([
   ["FIELD_TRUNCATED", NOT_AN_INVOICE],
   // Orders: the same words as the step guide (orderSteps.ts)
   ...REASONS.map(({reason, about}): [string, string] => [reason, about]),
+  // Writing a review (reviewLabels.ts)
+  ...REVIEW_REFUSAL_WORDS,
 ])
 
 const CODE = /^[A-Z][A-Z0-9_]+$/

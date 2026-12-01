@@ -2,6 +2,7 @@
   import Card from "src/partials/Card.svelte"
   import Link from "src/partials/Link.svelte"
   import PersonBadgeSmall from "src/app/shared/PersonBadgeSmall.svelte"
+  import ReviewScoreChip from "src/app/shared/ReviewScoreChip.svelte"
   import {router} from "src/app/util/router"
   import {activityLabel, msatToSats, listingActivity, sideBadge} from "src/domain"
 
@@ -27,6 +28,7 @@
           <span class="truncate text-sm text-neutral-400">{listing.summary}</span>
         {/if}
         <PersonBadgeSmall pubkey={listing.authorPubkey} />
+        <ReviewScoreChip pubkey={listing.authorPubkey} small />
       </div>
       <div class="flex flex-col items-end gap-1 whitespace-nowrap">
         <span class="font-bold">{msatToSats(listing.priceMsat).toLocaleString()} sats</span>

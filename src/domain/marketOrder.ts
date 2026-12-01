@@ -3,10 +3,29 @@ import type {ISigner} from "@welshman/signer"
 import {schnorr} from "@noble/curves/secp256k1"
 import {finalizeEvent, generateSecretKey, getPublicKey} from "nostr-tools/pure"
 import {decrypt, encrypt, getConversationKey} from "nostr-tools/nip44"
+import {npubEncode} from "nostr-tools/nip19"
 import {writable} from "svelte/store"
 import {stripMetadata} from "src/util/stripMetadata"
 import {done, failed, reasonCode, sizeWords} from "src/domain/orderSteps"
 import type {Shown} from "src/domain/orderSteps"
+import {
+  REVIEW_KIND,
+  dropQueued,
+  eventJson,
+  lastVersion,
+  later,
+  myReview,
+  myReviews,
+  noteVersion,
+  ownReview,
+  queueAnonymous,
+  queuedFor,
+  reviewSummary,
+  reviewTransport,
+  saveMyReview,
+} from "src/domain/marketReview"
+import {REVIEW_REASONS, REVIEW_WORDS} from "src/domain/reviewLabels"
+import type {ReviewReason} from "src/domain/reviewLabels"
 
 // The whole private side of a trade: proposal, acceptance, bills, payment proofs,
 // commitment, release, delivery checks. Every rule is the nenya library's; this file
@@ -221,6 +240,9 @@ const initState = async (signer: ISigner | undefined) => {
     seenRumors: new Set<string>(),
     waiting: [] as any[],
     held: [] as any[],
+    // Loads running now: a load that ends while another is still opening its messages leaves
+    // the confirmation decision to the last one.
+    loading: 0,
   }
 
   return state
@@ -244,6 +266,26 @@ const saveSecret = (orderId: string, patch: any) => {
   all[orderId] = {...all[orderId], ...patch}
   localStorage.setItem(SECRETS_KEY, JSON.stringify(all))
 }
+
+// A review key, its secret, its backup and the salt, kept apart for each side of an order, so one
+// browser holding both accounts of a trade never overwrites one side with the other.
+// unsent: the buyer's sealed confirmation, kept while no relay has taken it.
+type ReviewSecret = {
+  key?: string
+  secret?: string
+  salt?: string
+  backup?: string
+  sentAt?: string
+  unsent?: any[] | null
+}
+
+const REVIEW_SIDES = {buyer: "buyerReview", seller: "sellerReview"} as const
+
+export const reviewSecretOf = (orderId: string, role: "buyer" | "seller"): ReviewSecret | null =>
+  secrets()[orderId]?.[REVIEW_SIDES[role]] ?? null
+
+const saveReviewSecret = (orderId: string, role: "buyer" | "seller", patch: ReviewSecret) =>
+  saveSecret(orderId, {[REVIEW_SIDES[role]]: {...reviewSecretOf(orderId, role), ...patch}})
 
 // --- threads -------------------------------------------------------------------
 
@@ -294,12 +336,14 @@ const orderEvent = (type: string, f: any = {}) =>
     f.deliveryFailure ?? null,
   )
 
-const envelope = (counterparties: string[], content = "") =>
+const envelope = (counterparties: string[], content = "", extraTags: string[][] = []) =>
   new nenya.JsRumorEnvelope(
     state!.pk,
     String(clock()),
     counterparties.map(pk => [pk]),
     content,
+    undefined,
+    extraTags,
   )
 
 const buildWords = (result: any) =>
@@ -315,13 +359,19 @@ let publish: Publish = () => {
 }
 let loadByFilter: LoadByFilter = async () => []
 
+// Reviews are set up only for a login that can sign and encrypt (not "Login as").
+let reviewSetup = true
+
 export const connectOrderChannel = async (
   p: Publish,
   l: LoadByFilter,
   signer: ISigner | undefined,
+  options: {reviews?: boolean} = {},
 ) => {
   publish = p
   loadByFilter = l
+
+  if (options.reviews !== undefined) reviewSetup = options.reviews
 
   return (await initState(signer))?.pk ?? null
 }
@@ -329,7 +379,25 @@ export const connectOrderChannel = async (
 const sealOne = (event: any, to: string) =>
   new Promise<any>(resolve => nenya.sealAsync(event, to, state!.signer, resolve, state!.env))
 
-const sendRumor = async (built: any, recipients: string[], beforePublish = () => "") => {
+// Every sealed copy must be kept by a relay. The same signed copies can be published again.
+// seen.anyKept tells whether at least one copy was kept, so the message may still reach someone.
+const publishWraps = async (wraps: any[], seen: {anyKept: boolean} = {anyKept: false}) => {
+  const kept = await Promise.all(wraps.map(wrap => publish(wrap)))
+
+  seen.anyKept = kept.some(k => k.ok)
+
+  return kept.every(k => k.ok)
+    ? {sent: true, words: ""}
+    : {sent: false, words: "no relay kept the message"}
+}
+
+// beforePublish sees the sealed copies and may refuse: it answers the refusal's words, or "".
+const sendRumor = async (
+  built: any,
+  recipients: string[],
+  beforePublish: (wraps: any[]) => string = () => "",
+  seen: {anyKept: boolean} = {anyKept: false},
+) => {
   if (!built.ok) return {sent: false, words: buildWords(built)}
 
   const wraps = []
@@ -344,15 +412,11 @@ const sendRumor = async (built: any, recipients: string[], beforePublish = () =>
     if (wraps.length === 1) wraps.push(JSON.parse(sealed.toSelf.json))
   }
 
-  const refused = beforePublish()
+  const refused = beforePublish(wraps)
 
   if (refused) return {sent: false, words: refused}
 
-  const kept = await Promise.all(wraps.map(wrap => publish(wrap)))
-
-  if (!kept.every(k => k.ok)) return {sent: false, words: "no relay kept the message"}
-
-  return {sent: true, words: ""}
+  return publishWraps(wraps, seen)
 }
 
 // --- where the encrypted file lives ------------------------------------------------
@@ -630,10 +694,38 @@ const newThread = (orderId: string): any => ({
   fileUrl: null,
   release: null,
   vouchers: {},
+  allVouchers: [],
   paid: {},
   delivered: null,
   downloads: 0,
   log: [],
+  review: newReviewState(),
+})
+
+// What an order holds for reviews (NENYA-1 §19.2). Rebuilt from the replayed messages on every
+// load, so a new device gets it back.
+const newReviewState = () => ({
+  // The review key and salt the acceptance carried, as readReviewKeyTags read them: the seller's
+  // Q, its backup (useful only to the seller) and its salt.
+  acceptance: null as any,
+  // Seller: buyer's confirmations that came before the seller's own acceptance was read.
+  pending: [] as any[],
+  // Seller: the first valid confirmation from the buyer, with the buyer's statement.
+  buyerStatement: null as any,
+  // Buyer: the review keys, backups and salts of its own confirmations.
+  ownConfirmations: [] as any[],
+  // Buyer: the seller's bill and what checkBillStatement answered about it.
+  billRumor: null as any,
+  billCheck: null as any,
+  billCheckFor: "",
+  // Buyer: the payment proof read back from its own receipt.
+  ownPreimage: null as string | null,
+  // Buyer: sending the confirmation now, or the login did not approve it.
+  confirming: false,
+  confirmFailed: false,
+  // Buyer: on a device with no record of the order, one full load was waited for before
+  // confirming.
+  waited: false,
 })
 
 const feeSighting = (point: string, tags: string[][]) =>
@@ -722,7 +814,17 @@ const handle = (rumor: any): string | void => {
 
       // Only the seller, who issued the bill, can send its practice payment.
       if (voucher.lnsim && thread && [thread.providerKey, state!.pk].includes(rumor.author)) {
-        thread.vouchers[voucher.payee] = voucher
+        const kept = thread.vouchers[voucher.payee]
+        const bill = thread.requests[voucher.payee]
+
+        // Every voucher is kept for the pretend rule, so a later one can't hide an earlier one.
+        // The one the pay form uses is the first for the stored bill.
+        thread.allVouchers = [...thread.allVouchers, voucher]
+
+        if (!(kept && bill && kept.invoice === bill.invoice)) {
+          thread.vouchers[voucher.payee] = voucher
+        }
+
         logLine(
           thread,
           "app",
@@ -814,6 +916,7 @@ const handle = (rumor: any): string | void => {
         thread.acceptedOrder = step.order
         thread.acceptance = rumor
         thread.sightings.push(nenya.acceptanceFeeSighting(rumor).sighting)
+        readAcceptanceReviewKeys(thread, rumor)
       }
 
       logLine(
@@ -843,6 +946,13 @@ const handle = (rumor: any): string | void => {
       )
     }
 
+    touch(thread)
+
+    return
+  }
+
+  if (rumor.kindNumber === 16 && rumor.messageType === "REVIEW_STATEMENT") {
+    readConfirmation(thread, rumor)
     touch(thread)
 
     return
@@ -932,6 +1042,12 @@ const handle = (rumor: any): string | void => {
 
     if (payee === "fee") thread.sightings.push(feeSighting("FEE_PAYMENT_REQUEST", tags))
 
+    // The buyer checks the seller's bill for a review permission before the pay form shows.
+    if (payee === "provider" && state!.pk === thread.buyerKey) {
+      thread.review.billRumor = rumor
+      checkBill(thread)
+    }
+
     stepPayments(thread)
     touch(thread)
 
@@ -968,6 +1084,13 @@ const handle = (rumor: any): string | void => {
     }
 
     thread.settlements[payee] = result.settlement
+
+    // The buyer's own receipt carries its payment proof as the payment row's fourth value, so a
+    // new device gets it back for a review of the seller.
+    if (payee === "provider" && rumor.author === state!.pk) {
+      thread.review.ownPreimage = tagOf(tags, "payment")?.[3] ?? null
+    }
+
     stepPayments(thread)
     touch(thread)
 
@@ -1025,7 +1148,15 @@ const getThreads = () => {
 // Two messages first seen in the same second run in the order a trade makes them.
 const tradeStep = (rumor: any) => {
   if (rumor.messageType === "PROPOSAL") return 0
-  if (rumor.messageType === "STATUS_UPDATE") return 1
+  // Any status other than the acceptance, such as a cancellation, comes after the payment proofs
+  // seen in the same second, so the library refuses it once payment is proven, as it does on the
+  // device that saw them one by one. A late cancellation can't undo a finished trade on a new
+  // device.
+  if (rumor.messageType === "STATUS_UPDATE") {
+    return tagOf(rumor.event.tags, "status")?.[1] === "accepted" ? 1 : 5.5
+  }
+  // The buyer's confirmation follows the acceptance and comes before any bill it permits.
+  if (rumor.messageType === "REVIEW_STATEMENT") return 1.5
   if (rumor.messageType === "DELIVERY_COMMITMENT") return 2
   if (rumor.messageType === "PAYMENT_REQUEST") return 3
   if (rumor.kindNumber === 14) return 4
@@ -1044,6 +1175,20 @@ const RETRIED = ["COULD_NOT_DECRYPT_WRAP", "COULD_NOT_DECRYPT_SEAL"]
 export const processWraps = async (events: any[]) => {
   if (!state) return
 
+  const current = state
+
+  current.loading++
+
+  try {
+    await processLoad(events)
+  } finally {
+    current.loading--
+  }
+
+  if (state === current) await afterLoad()
+}
+
+const processLoad = async (events: any[]) => {
   // One clock reading for the whole batch: a slow signer must not spread it over several
   // seconds, or the order the relay sent the wraps in would replace trade order.
   const now = clock()
@@ -1228,7 +1373,13 @@ export const proposeOrder = async (listing: any) => {
     listing.feeRecipient ?? null,
   )
 
-  return sendRumor(built, [listing.authorPubkey])
+  // The listing's title as the buyer saw it, which a review's text must not contain. It also
+  // records that this device proposed the order.
+  return sendRumor(built, [listing.authorPubkey], () => {
+    noteTitles(orderId, [listing.title])
+
+    return ""
+  })
 }
 
 // An order at a bid's price and terms, accepted before the bid's delivery deadline. The buyer
@@ -1252,12 +1403,18 @@ export const proposeOrderForBid = async (listing: any, bid: any) => {
     String(acceptBy),
   )
 
-  return sendRumor(built, [provider])
+  return sendRumor(built, [provider], () => {
+    noteTitles(orderId, [listing.title])
+
+    return ""
+  })
 }
 
 // A deleted or closed listing takes no more orders, so an order not yet accepted stays so. The
 // library checks the listing's deadlines but not its status, which is the app's to judge.
-export const acceptOrder = async (thread: any) => {
+export const acceptOrder = async (
+  thread: any,
+): Promise<{sent: boolean; words: string; reviewsOff?: boolean}> => {
   const [kind, author, ...d] = thread.item.split(":")
   const events = await loadByFilter(
     [
@@ -1281,14 +1438,21 @@ export const acceptOrder = async (thread: any) => {
     return {sent: false, words: "this listing was deleted or closed, so it takes no more orders"}
   }
 
+  // The title the order was accepted under, which a review's text must not contain.
+  noteTitles(thread.orderId, [read.listing.title])
+
+  // The acceptance carries the seller's review key and salt (NENYA-1 §19.2). They are not terms, and
+  // an acceptance without them is still an acceptance.
+  const setup = await sellerReviewRows(thread)
   const built = nenya.buildAgreementAgainst(
     read.listing,
     state!.env,
-    envelope([thread.buyerKey]),
+    envelope([thread.buyerKey], "", setup.rows),
     thread.proposal,
   )
+  const sent = await sendRumor(built, [thread.buyerKey])
 
-  return sendRumor(built, [thread.buyerKey])
+  return {...sent, reviewsOff: sent.sent && setup.rows.length === 0}
 }
 
 export const cancelOrder = async (thread: any) => {
@@ -1298,8 +1462,31 @@ export const cancelOrder = async (thread: any) => {
   }
 
   const built = nenya.buildStatusUpdate(envelope([thread.providerKey]), thread.orderId, "cancelled")
+  const before = Boolean(secrets()[thread.orderId]?.cancelled)
+  const seen = {anyKept: false}
 
-  return sendRumor(built, [thread.providerKey])
+  // A cancelled order never sends a confirmation for reviews.
+  const sent = await sendRumor(
+    built,
+    [thread.providerKey],
+    () => {
+      saveSecret(thread.orderId, {cancelled: true})
+
+      return ""
+    },
+    seen,
+  )
+
+  // No relay kept any copy, so the order goes on, and so does its confirmation. When one copy
+  // was kept the seller may still get the cancellation, so the order stays cancelled here.
+  if (!sent.sent && !seen.anyKept && !before) saveSecret(thread.orderId, {cancelled: false})
+
+  // A confirmation still waiting for a relay never goes out after the cancellation.
+  if (sent.sent && unsentConfirmation(thread)) {
+    saveReviewSecret(thread.orderId, "buyer", {unsent: null})
+  }
+
+  return sent
 }
 
 // The file is locked once per order: a second commit while the first is still uploading
@@ -1398,7 +1585,11 @@ export const commitFile = async (thread: any, plain: Uint8Array, mimeType: strin
   }
 }
 
-export const sendBill = async (thread: any, realInvoice = "") => {
+export const sendBill = async (
+  thread: any,
+  realInvoice = "",
+  {withoutReviews = false}: {withoutReviews?: boolean} = {},
+): Promise<{sent: boolean; words: string; permissionFailed?: boolean}> => {
   // With a real invoice from the seller's own wallet, the trade is a real one: the
   // buyer pays it in their wallet and proves it with the preimage the wallet shows.
   // Without one, the demo writes a pretend bill and vouchers its preimage across.
@@ -1425,8 +1616,24 @@ export const sendBill = async (thread: any, realInvoice = "") => {
     invoice = writer.write(BigInt(thread.order.priceMsat), await sha256(preimage), clock())
   }
 
+  // A real bill carries the seller's permission for the buyer to review it, when the buyer
+  // confirmed the order (NENYA-1 §19.2). A pretend bill never does.
+  let extraTags: string[][] = []
+
+  if (pasted && !withoutReviews && thread.review.buyerStatement) {
+    const made = await billStatementRows(thread, invoice)
+
+    // Never held back: whether the login declined or the library refused the permission, the
+    // seller is offered the bill without it.
+    if (!made.rows) {
+      return {...(made.refusal ?? {sent: false, words: ""}), permissionFailed: true}
+    }
+
+    extraTags = made.rows
+  }
+
   const built = nenya.buildPaymentRequest(
-    envelope([thread.buyerKey]),
+    envelope([thread.buyerKey], "", extraTags),
     thread.orderId,
     "provider",
     invoice,
@@ -1435,7 +1642,7 @@ export const sendBill = async (thread: any, realInvoice = "") => {
   const sent = await sendRumor(built, [thread.buyerKey], () => {
     const words = already()
 
-    if (!words && !preimage) saveSecret(thread.orderId, {bill: invoice})
+    if (!words) saveSecret(thread.orderId, preimage ? {pretendBill: invoice} : {bill: invoice})
 
     return words
   })
@@ -1443,10 +1650,16 @@ export const sendBill = async (thread: any, realInvoice = "") => {
   if (!sent.sent || !preimage) return sent
 
   const voucher = JSON.stringify({lnsim: 1, payee: "provider", invoice, preimageHex: hex(preimage)})
+  const vouched = await sendRumor(
+    nenya.buildChat(envelope([thread.buyerKey], voucher), thread.orderId),
+    [thread.buyerKey],
+  )
 
-  return sendRumor(nenya.buildChat(envelope([thread.buyerKey], voucher), thread.orderId), [
-    thread.buyerKey,
-  ])
+  // A pretend trade can't be reviewed, so the seller's review of this buyer comes down once the
+  // pretend bill went out, whether or not its pretend payment did.
+  await removeReview(thread).catch(() => null)
+
+  return vouched
 }
 
 export const payAndProve = async (thread: any, realPreimageHex = "") => {
@@ -1455,20 +1668,29 @@ export const payAndProve = async (thread: any, realPreimageHex = "") => {
   if (!stored) return {sent: false, words: "no accepted bill yet"}
 
   let preimageHex = realPreimageHex.trim().toLowerCase()
+  const pretend = pretendVouchers(thread)
 
   if (!preimageHex) {
-    const voucher = thread.vouchers.provider
-
-    if (!voucher)
+    if (!thread.vouchers.provider)
       return {sent: false, words: "no pretend payment yet — for a real bill, paste the preimage"}
-    if (voucher.invoice !== stored.invoice) {
+    if (pretend.length === 0) {
       return {sent: false, words: "the pretend payment is for another bill, not the accepted one"}
     }
 
-    preimageHex = voucher.preimageHex
+    preimageHex = pretend[0].preimageHex
   }
 
-  saveSecret(thread.orderId, {paidPreimageHex: preimageHex})
+  // How it was paid decides whether the buyer may review the seller: a pretend payment never. A
+  // proof the buyer typed in for a bill that carries the seller's review permission is a real
+  // payment, even when the seller also sent that proof as a pretend payment: the seller's wallet
+  // made the bill, so the seller knows the proof and could send it to block the review.
+  const typed = Boolean(realPreimageHex.trim())
+  const real =
+    typed &&
+    (Boolean(thread.review.billCheck?.valid) ||
+      !pretend.some((v: any) => v.preimageHex === preimageHex))
+
+  saveSecret(thread.orderId, {paidPreimageHex: preimageHex, paidVia: real ? "real" : "pretend"})
 
   const built = nenya.buildReceipt(
     envelope([thread.providerKey]),
@@ -1653,3 +1875,1068 @@ const verifyDeliveryOnce = async (thread: any) => {
   )
   touch(thread)
 }
+
+// --- reviews: the order channel's side (NENYA-1 §19.2) -------------------------------------------
+// The seller's acceptance carries its review key Q and a salt. Once the library accepted it, the
+// buyer sends one confirmation (a type=7) with its own review key R, a salt and its signed order
+// statement, which lets the seller review the buyer. A real bill then carries the seller's signed
+// bill statement, which lets the buyer review the seller once paid. Every check is the library's.
+
+const HEX64 = /^[0-9a-f]{64}$/
+
+const reviewRole = (thread: any): "buyer" | "seller" | null =>
+  state?.pk === thread.providerKey ? "seller" : state?.pk === thread.buyerKey ? "buyer" : null
+
+// The review values the acceptance carried, read by the library. The buyer uses Q and the salt
+// only when they were carried; the backup is the seller's, for the seller's own recovery.
+const readAcceptanceReviewKeys = (thread: any, rumor: any) => {
+  const read = nenya.readReviewKeyTags(rumor, thread.providerKey, thread.buyerKey)
+
+  thread.review.acceptance = {
+    kind: read.kind,
+    reviewKey: read.reviewKey ?? null,
+    backup: read.backup ?? null,
+    salt: read.salt ?? null,
+  }
+
+  const pending = thread.review.pending
+
+  thread.review.pending = []
+  pending.forEach((r: any) => readConfirmation(thread, r))
+}
+
+// A buyer's confirmation. The buyer keeps its own copies (they hold its backup and salt); the
+// seller keeps the first one the library finds valid and ignores the rest.
+const readConfirmation = (thread: any, rumor: any) => {
+  if (rumor.author === state!.pk && state!.pk === thread.buyerKey) {
+    const read = nenya.readReviewKeyTags(rumor, thread.providerKey, thread.buyerKey)
+
+    if (
+      read.kind === "carried" &&
+      !thread.review.ownConfirmations.some((c: any) => c.reviewKey === read.reviewKey)
+    ) {
+      thread.review.ownConfirmations = [
+        ...thread.review.ownConfirmations,
+        {reviewKey: read.reviewKey, backup: read.backup, salt: read.salt},
+      ]
+      checkBill(thread)
+    }
+
+    return
+  }
+
+  if (state!.pk !== thread.providerKey || thread.review.buyerStatement) return
+
+  const acceptance = thread.review.acceptance
+
+  if (!acceptance) {
+    thread.review.pending.push(rumor)
+
+    return
+  }
+
+  if (acceptance.kind !== "carried") return
+
+  const check = nenya.checkReviewStatementMessage(
+    rumor,
+    thread.proposal,
+    state!.pk,
+    acceptance.reviewKey,
+    acceptance.salt,
+    state!.env,
+  )
+
+  if (check.valid) {
+    thread.review.buyerStatement = {
+      statement: check.statement,
+      buyerReviewKey: check.buyerReviewKey,
+      buyerSalt: check.buyerSalt,
+    }
+  }
+}
+
+// The buyer's review keys that went out: the one this device recorded, and any read back off its
+// own confirmations.
+const sentReviewKeys = (thread: any) => {
+  const saved = reviewSecretOf(thread.orderId, "buyer")
+  const keys: any[] = []
+
+  if (saved?.sentAt && saved.key && saved.salt) {
+    keys.push({reviewKey: saved.key, salt: saved.salt, backup: saved.backup ?? null})
+  }
+
+  for (const c of thread.review.ownConfirmations) {
+    if (!keys.some(k => k.reviewKey === c.reviewKey)) keys.push(c)
+  }
+
+  return keys
+}
+
+const confirmationSent = (thread: any) => sentReviewKeys(thread).length > 0
+
+const billAsked = (thread: any) =>
+  `${thread.review.billRumor?.idHex}:${sentReviewKeys(thread)
+    .map(k => k.reviewKey)
+    .join(",")}`
+
+// The buyer checks the seller's bill with each review key it sent, and keeps the first valid
+// answer. Run again when another of its keys turns up.
+const checkBill = (thread: any) => {
+  const bill = thread.review.billRumor
+
+  if (!bill || !thread.acceptance || state!.pk !== thread.buyerKey) return
+
+  const keys = sentReviewKeys(thread)
+  const asked = billAsked(thread)
+
+  if (thread.review.billCheckFor === asked) return
+
+  thread.review.billCheckFor = asked
+  thread.review.billCheck = null
+
+  for (const k of keys) {
+    const check = nenya.checkBillStatement(
+      bill,
+      thread.proposal,
+      thread.acceptance,
+      thread.providerKey,
+      k.reviewKey,
+      k.salt,
+      state!.env,
+    )
+
+    thread.review.billCheck = {
+      kind: check.kind,
+      valid: check.valid,
+      statement: check.valid ? check.statement : null,
+      reviewKey: k.reviewKey,
+      salt: k.salt,
+      backup: k.backup,
+    }
+
+    if (check.valid) break
+  }
+
+  // A valid permission shows the seller got the confirmation, so a copy of it that no relay kept
+  // (the buyer's own, say) no longer holds the review up.
+  if (thread.review.billCheck?.valid && reviewSecretOf(thread.orderId, "buyer")?.unsent) {
+    saveReviewSecret(thread.orderId, "buyer", {unsent: null})
+  }
+
+  touch(thread)
+}
+
+// Done before the pay form shows: true once the bill was checked, or when there is nothing to
+// check because the buyer sent no review key.
+export const billChecked = (thread: any) =>
+  !confirmationSent(thread) ||
+  !thread.review.billRumor ||
+  thread.review.billCheckFor === billAsked(thread)
+
+// --- the buyer's confirmation ---------------------------------------------------------------------
+
+// Orders whose confirmation was tried in this window, for each account, and whether the login app
+// then did not approve: a login that did not approve is asked again only on the next open, or
+// when the user taps Try again. Kept apart from the orders, which are built again when the account
+// changes, so switching accounts and back still offers Try again.
+const confirmationTried = new Map<string, boolean>()
+
+const triedKey = (thread: any) => `${state!.pk}:${thread.orderId}`
+
+const confirmFailed = (thread: any) =>
+  Boolean(thread.review.confirmFailed || confirmationTried.get(triedKey(thread)))
+
+const shouldConfirm = (thread: any) =>
+  Boolean(
+    reviewSetup &&
+      state!.pk === thread.buyerKey &&
+      thread.acceptedOrder &&
+      thread.review.acceptance?.kind === "carried" &&
+      !cancelled(thread) &&
+      !confirmationSent(thread) &&
+      !confirmationTried.has(triedKey(thread)),
+  )
+
+// This device saved something for the order: it proposed the order, or acted on it.
+const knownHere = (thread: any) => Boolean(secrets()[thread.orderId])
+
+// A pretend trade can't be reviewed: a review of it still waiting on this device never goes out.
+// Only what waits is dropped, so no login app is asked; what went out before stays out.
+const dropPretendReview = (thread: any) => {
+  const waiting = queuedFor(state!.pk, thread.orderId)
+
+  if (!waiting || waiting.action !== "post" || !pretendTrade(thread)) return
+
+  const record = myReview(state!.pk, thread.orderId)
+
+  dropQueued(state!.pk, thread.orderId)
+
+  if (record && record.reviewKey === waiting.reviewKey && !record.named) {
+    saveMyReview(state!.pk, thread.orderId, {state: record.createdAt ? "posted" : "removed"})
+  }
+}
+
+// Decided only after a whole load was handled, never inside the handling of one message, so a
+// replayed acceptance does not send a second confirmation: one already sent shows up as the
+// buyer's own copy or as this device's record. While a message waits to be opened again, is still
+// being opened, or sits opened in another load not yet handled, the decision waits too, since that
+// message may be the buyer's own copy.
+const afterLoad = async () => {
+  for (const thread of getThreads().values()) {
+    checkBill(thread)
+    dropPretendReview(thread)
+  }
+
+  if (state!.tries.size > 0 || state!.opening.size > 0 || state!.loading > 0) return
+
+  for (const thread of [...getThreads().values()]) {
+    if (unsentConfirmation(thread) && !confirmationTried.has(triedKey(thread))) {
+      confirmationTried.set(triedKey(thread), false)
+      await resendConfirmation(thread)
+    } else if (shouldConfirm(thread)) {
+      // A device with no record of the order waits one more full load after it first saw the
+      // acceptance: a relay may hand over the buyer's own copy of a confirmation sent from another
+      // device only then. This narrows the gap; it can't close it.
+      if (!knownHere(thread) && !thread.review.waited) {
+        thread.review.waited = true
+        continue
+      }
+
+      await confirmOrder(thread)
+    }
+  }
+}
+
+const encryptToSelf = async (text: string) => {
+  try {
+    const sealed = await state!.source.nip44.encrypt(state!.pk, text)
+
+    return typeof sealed === "string" && sealed ? sealed : null
+  } catch {
+    return null
+  }
+}
+
+// An event signed by the user's own login, in the library's object form, or null when the login
+// did not sign it.
+const signWithLogin = async (event: any) => {
+  try {
+    const signed = await state!.source.sign({
+      kind: event.kind,
+      created_at: Number(event.createdAtSeconds),
+      tags: event.tags.map((t: string[]) => [...t]),
+      content: event.content,
+    })
+
+    return signed?.sig && signed.pubkey === state!.pk ? JSON.parse(eventJson(signed)) : null
+  } catch {
+    return null
+  }
+}
+
+// A statement signed by the user's login and read back by the library (§19.3).
+const signStatement = async (event: any) => {
+  const signed = await signWithLogin(event)
+
+  if (!signed) return null
+
+  const check = nenya.checkStatement(eventJson(signed), state!.env)
+
+  return check.verified ? check.statement : null
+}
+
+const randomHex = (count: number) => hex(crypto.getRandomValues(new Uint8Array(count)))
+
+// A review key and salt for one side of an order, made once and backed up to the user's own key.
+const reviewValues = async (orderId: string, role: "buyer" | "seller") => {
+  let values = reviewSecretOf(orderId, role) ?? {}
+
+  if (!values.secret || !values.key || !values.salt) {
+    const sk = generateSecretKey()
+
+    values = {key: getPublicKey(sk), secret: hex(sk), salt: randomHex(32)}
+  }
+
+  if (!values.backup) {
+    const backup = await encryptToSelf(values.secret!)
+
+    if (!backup) return null
+
+    values = {...values, backup}
+  }
+
+  saveReviewSecret(orderId, role, values)
+
+  return values as Required<ReviewSecret>
+}
+
+const sellerReviewRows = async (thread: any) => {
+  if (!reviewSetup) return {rows: [] as string[][]}
+
+  const values = await reviewValues(thread.orderId, "seller")
+
+  if (!values) return {rows: [] as string[][]}
+
+  const rows = nenya.reviewKeyTags(
+    values.key,
+    values.backup,
+    values.salt,
+    state!.pk,
+    thread.buyerKey,
+  )
+
+  return {rows: rows.ok ? rows.rows!.map((r: string[]) => [...r]) : []}
+}
+
+const confirmOrder = async (thread: any) => {
+  const key = triedKey(thread)
+
+  confirmationTried.set(key, false)
+  thread.review.confirming = true
+  thread.review.confirmFailed = false
+  touch(thread)
+
+  // The screen says what is happening before the login app asks.
+  await new Promise(resolve => setTimeout(resolve, 0))
+
+  try {
+    const result = await sendConfirmation(thread)
+
+    thread.review.confirmFailed = !result.sent
+    confirmationTried.set(key, !result.sent)
+
+    return result
+  } finally {
+    thread.review.confirming = false
+    // A bill that came before the confirmation is checked again with the key now sent.
+    checkBill(thread)
+    touch(thread)
+  }
+}
+
+const sendConfirmation = async (thread: any) => {
+  const acceptance = thread.review.acceptance
+  const values = await reviewValues(thread.orderId, "buyer")
+
+  if (!values) return {sent: false, words: "ENCRYPTION_UNAVAILABLE"}
+
+  const built = nenya.buildOrderStatement(
+    state!.pk,
+    acceptance.reviewKey,
+    acceptance.salt,
+    thread.providerKey,
+  )
+
+  if (!built.ok) return {sent: false, words: buildWords(built)}
+
+  const statement = await signStatement(built.event)
+
+  if (!statement) return {sent: false, words: "SIGNATURE_UNAVAILABLE"}
+
+  const message = nenya.buildReviewStatementMessage(
+    envelope([thread.providerKey]),
+    thread.orderId,
+    values.key,
+    values.backup,
+    values.salt,
+    statement.json,
+  )
+
+  // Recorded as sent before it goes out: a confirmation is sent at most once. Its sealed copies
+  // are kept until relays took them, so a send no relay kept goes out again as the same message.
+  // A buyer who cancelled while the login app was asking never sends it.
+  const sent = await sendRumor(message, [thread.providerKey], wraps => {
+    if (reviewSecretOf(thread.orderId, "buyer")?.sentAt) return "this order was already confirmed"
+    if (cancelled(thread)) return "this order was cancelled"
+
+    saveReviewSecret(thread.orderId, "buyer", {sentAt: String(clock()), unsent: wraps})
+
+    return ""
+  })
+
+  if (sent.sent) saveReviewSecret(thread.orderId, "buyer", {unsent: null})
+
+  return sent
+}
+
+const cancelled = (thread: any) =>
+  Boolean(secrets()[thread.orderId]?.cancelled) ||
+  getThreads().get(thread.orderId)?.order?.state === "CANCELLED"
+
+// The sealed copies of a confirmation that went out but that no relay kept.
+const unsentConfirmation = (thread: any) =>
+  state?.pk === thread.buyerKey && reviewSecretOf(thread.orderId, "buyer")?.unsent?.length
+    ? reviewSecretOf(thread.orderId, "buyer")!.unsent!
+    : null
+
+// The same signed copies again: still one confirmation, and no prompt from the login app.
+const resendConfirmation = async (thread: any) => {
+  const wraps = unsentConfirmation(thread)
+
+  if (!wraps) return {sent: false, words: ""}
+
+  // A cancelled order never sends its confirmation, not even one sealed before the cancellation.
+  if (cancelled(thread)) {
+    saveReviewSecret(thread.orderId, "buyer", {unsent: null})
+    touch(thread)
+
+    return {sent: false, words: ""}
+  }
+
+  const sent = await publishWraps(wraps)
+
+  if (sent.sent) saveReviewSecret(thread.orderId, "buyer", {unsent: null})
+
+  touch(thread)
+
+  return sent
+}
+
+// The user tapped Try again after the login app did not approve, or after no relay kept the
+// confirmation.
+export const retryConfirmation = async (thread: any) => {
+  confirmationTried.delete(triedKey(thread))
+
+  if (unsentConfirmation(thread)) return resendConfirmation(thread)
+
+  return shouldConfirm(thread) ? confirmOrder(thread) : {sent: false, words: ""}
+}
+
+// --- the seller's bill ----------------------------------------------------------------------------
+
+const billStatementRows = async (
+  thread: any,
+  invoice: string,
+): Promise<{rows: string[][] | null; refusal?: {sent: boolean; words: string}}> => {
+  const held = thread.review.buyerStatement
+  const built = nenya.buildBillStatement(
+    state!.pk,
+    invoice,
+    held.buyerReviewKey,
+    held.buyerSalt,
+    thread.buyerKey,
+  )
+
+  if (!built.ok) return {rows: null, refusal: {sent: false, words: buildWords(built)}}
+
+  const statement = await signStatement(built.event)
+
+  if (!statement) return {rows: null}
+
+  const rows = nenya.reviewStatementTag(statement)
+
+  return rows.ok
+    ? {rows: rows.rows!.map((r: string[]) => [...r])}
+    : {rows: null, refusal: {sent: false, words: buildWords(rows)}}
+}
+
+// What the seller's bill form says about reviews: "ready" when the buyer confirmed (a pretend
+// bill would then remove the seller's review), "waiting" when the acceptance offered reviews and
+// no confirmation came yet, "none" otherwise.
+export const sellerBillReview = (thread: any) => {
+  if (reviewRole(thread) !== "seller" || pretendTrade(thread)) return "none"
+  if (thread.review.acceptance?.kind !== "carried") return "none"
+
+  return thread.review.buyerStatement ? "ready" : "waiting"
+}
+
+// --- pretend trades ------------------------------------------------------------------------------
+
+// The pretend payments for the seller's bill: every one that names the stored bill, or every one
+// while no bill is stored. All are kept, so a later one naming another bill hides none.
+const pretendVouchers = (thread: any): any[] => {
+  const bill = thread.requests.provider
+
+  return thread.allVouchers.filter(
+    (v: any) => v.payee === "provider" && (!bill || v.invoice === bill.invoice),
+  )
+}
+
+const paidPreimage = (thread: any): string | null =>
+  secrets()[thread.orderId]?.paidPreimageHex ?? thread.review.ownPreimage ?? null
+
+// A pretend trade can't be reviewed. For the seller: it sent a pretend bill. For the buyer: how
+// this device paid decides. A real payment stays real whatever arrives later: the seller knows the
+// real proof too, and could send it as a pretend payment to block the review. Without that record
+// (another device, or cleared data), a pretend payment for the bill makes the trade pretend when
+// the buyer has not paid yet, or paid with that pretend payment's proof. A bill with the seller's
+// review permission can still be paid for real before the buyer paid, so it is not pretend yet.
+export const pretendTrade = (thread: any) => {
+  const saved = secrets()[thread.orderId] ?? {}
+  const vouchers = pretendVouchers(thread)
+
+  if (reviewRole(thread) === "seller") {
+    const bill = thread.requests.provider
+
+    return (
+      vouchers.length > 0 ||
+      Boolean(saved.pretendBill && (!bill || bill.invoice === saved.pretendBill))
+    )
+  }
+
+  if (saved.paidVia === "real") return false
+  if (saved.paidVia === "pretend") return true
+  if (vouchers.length === 0) return false
+
+  const paid = paidPreimage(thread)
+
+  if (!paid) return !thread.review.billCheck?.valid
+
+  return vouchers.some((v: any) => v.preimageHex === paid)
+}
+
+// --- what the order card shows -------------------------------------------------------------------
+
+const SELLER_ENDED = ["RELEASED", "SETTLED", "DISPUTED", "CANCELLED", "EXPIRED"]
+const BUYER_PAID = ["PAID", "RELEASED", "SETTLED", "DISPUTED"]
+const BUYER_ENDED = ["SETTLED", "DISPUTED"]
+
+export type ReviewStatus = {
+  role: "buyer" | "seller" | null
+  subject: string | null
+  // "hidden", "reason", "confirming" or "review".
+  show: "hidden" | "reason" | "confirming" | "review"
+  reason: ReviewReason | null
+  // After the trade ended the full button shows, before it a small link.
+  ended: boolean
+  // Before the end, the other person is the one holding the trade up: the seller's bill waits to
+  // be paid, or the buyer paid and waits for the key. Only then does the small link ask about it.
+  stalled: boolean
+  // The reason comes with a Try again link.
+  retry: boolean
+}
+
+const status = (
+  thread: any,
+  show: ReviewStatus["show"],
+  reason: ReviewReason | null = null,
+  extra: Partial<ReviewStatus> = {},
+): ReviewStatus => {
+  const role = reviewRole(thread)
+
+  return {
+    role,
+    subject: role === "seller" ? thread.buyerKey : role === "buyer" ? thread.providerKey : null,
+    show,
+    reason,
+    ended: false,
+    stalled: false,
+    retry: false,
+    ...extra,
+  }
+}
+
+export const reviewStatus = (thread: any): ReviewStatus => {
+  const role = reviewRole(thread)
+  const orderState = thread.order?.state
+
+  if (!role || !thread.acceptedOrder) return status(thread, "hidden")
+
+  if (role === "seller") {
+    const acceptance = thread.review.acceptance
+
+    if (!reviewSetup) return status(thread, "reason", "noSigner")
+    if (pretendTrade(thread)) return status(thread, "reason", "pretend")
+    if (acceptance?.kind !== "carried") return status(thread, "reason", "ownSetupOff")
+
+    if (!thread.review.buyerStatement) {
+      if (orderState === "CANCELLED") return status(thread, "hidden")
+
+      // A buyer who paid and never confirmed: an app without reviews, or a login that declined.
+      return status(
+        thread,
+        "reason",
+        thread.settlements.provider ? "buyerUnsupported" : "buyerWaiting",
+      )
+    }
+
+    const ended = SELLER_ENDED.includes(orderState)
+
+    return status(thread, "review", null, {
+      ended,
+      stalled: !ended && Boolean(thread.requests.provider) && !thread.settlements.provider,
+    })
+  }
+
+  if (orderState === "CANCELLED") return status(thread, "hidden")
+  if (!reviewSetup) return status(thread, "reason", "noSigner")
+  if (thread.review.confirming) return status(thread, "confirming", "confirming")
+  if (pretendTrade(thread)) return status(thread, "reason", "pretend")
+  if (thread.review.acceptance?.kind !== "carried") return status(thread, "reason", "sellerNoSetup")
+
+  if (!confirmationSent(thread)) {
+    return confirmFailed(thread)
+      ? status(thread, "reason", "confirmFailed", {retry: true})
+      : status(thread, "hidden")
+  }
+
+  const bill = thread.review.billRumor
+
+  // The seller's app set up reviews, but this bill came without its permission: sent before the
+  // confirmation arrived, or sent anyway when the seller's login declined.
+  if (bill && !thread.review.billCheck?.valid) return status(thread, "reason", "billNoPermission")
+  if (unsentConfirmation(thread)) return status(thread, "reason", "confirmUnsent", {retry: true})
+  if (!bill) return status(thread, "hidden")
+  if (!BUYER_PAID.includes(orderState) || !paidPreimage(thread)) return status(thread, "hidden")
+
+  return status(thread, "review", null, {
+    ended: BUYER_ENDED.includes(orderState),
+    stalled: orderState === "PAID",
+  })
+}
+
+// The user's review key for this order and the other person's: a review of the other person
+// names the user's key, and their review of the user names theirs.
+export const reviewKeysOf = (thread: any) => {
+  const role = reviewRole(thread)
+  const acceptance = thread.review.acceptance
+  const q = acceptance?.kind === "carried" ? acceptance.reviewKey : null
+
+  if (role === "seller") {
+    return {myKey: q, theirKey: thread.review.buyerStatement?.buyerReviewKey ?? null}
+  }
+
+  if (role === "buyer") {
+    const check = thread.review.billCheck
+    const mine = check?.valid ? check.reviewKey : (sentReviewKeys(thread)[0]?.reviewKey ?? null)
+
+    return {myKey: mine, theirKey: q}
+  }
+
+  return {myKey: null, theirKey: null}
+}
+
+// --- posting, changing and removing ----------------------------------------------------------------
+
+// The user's side of the order for reviews: who is reviewed, with which key and salt, and where
+// the key's backup is.
+const reviewParty = (thread: any) => {
+  const role = reviewRole(thread)
+  const {myKey, theirKey} = reviewKeysOf(thread)
+
+  if (!role || !myKey) return null
+
+  if (role === "seller") {
+    const acceptance = thread.review.acceptance
+
+    return {
+      role,
+      subject: thread.buyerKey,
+      myKey,
+      theirKey,
+      salt: acceptance.salt,
+      backup: acceptance.backup,
+    }
+  }
+
+  const sent = sentReviewKeys(thread).find(k => k.reviewKey === myKey)
+
+  return {
+    role,
+    subject: thread.providerKey,
+    myKey,
+    theirKey,
+    salt: sent?.salt ?? null,
+    backup: sent?.backup ?? null,
+  }
+}
+
+// The review key's secret, from this device or else from the backup on the user's own copy of
+// the acceptance or confirmation, which only the user's login can open.
+const reviewSecret = async (thread: any, party: any) => {
+  const saved = reviewSecretOf(thread.orderId, party.role)
+
+  if (saved?.secret && saved.key === party.myKey) return saved.secret
+
+  if (!party.backup) return null
+
+  let plain: unknown
+
+  try {
+    plain = await state!.source.nip44.decrypt(state!.pk, party.backup)
+  } catch {
+    return null
+  }
+
+  if (typeof plain !== "string" || !HEX64.test(plain)) return null
+
+  try {
+    if (getPublicKey(unhex(plain)) !== party.myKey) return null
+  } catch {
+    return null
+  }
+
+  saveReviewSecret(thread.orderId, party.role, {
+    key: party.myKey,
+    secret: plain,
+    salt: party.salt,
+    backup: party.backup,
+  })
+
+  return plain
+}
+
+// The created_at of the user's newest named review of this person, or its withdrawal, from any
+// order: a new version must come after it (§19.8).
+const latestNamedVersion = async (subject: string) => {
+  const events = await loadByFilter([
+    {kinds: [REVIEW_KIND], authors: [state!.pk], "#d": [`p:${subject}`]},
+  ]).catch(() => [])
+  const recorded = Object.values(myReviews(state!.pk))
+    .filter(r => r.subject === subject && r.named)
+    .map(r => r.createdAt)
+
+  return [
+    ...events.map((e: any) => String(e.created_at)),
+    ...recorded,
+    lastVersion(state!.pk, subject),
+  ].reduce((a: string | null, b: string | null) => later(a, b), null)
+}
+
+// What the relays hold of the user's reviews of this person: the one from this order, and the
+// user's named one, which can come from another order (a user has one named review of a person).
+// keyVersion is the created_at of the newest version this order's review key signed of this
+// person, review or take-down alike: a new version without the name must come after it (§19.8),
+// also on a device that never sent one. It is read from the reviews of the person, never asked
+// for by the review key, which would tie the key to the user's connection.
+const relayReviews = async (party: any) => {
+  const events = await loadByFilter([
+    {kinds: [REVIEW_KIND], "#p": [party.subject], "#t": ["nenya"]},
+  ]).catch(() => [])
+  const reviews = reviewSummary(party.subject, events).reviews
+  const keyVersion = events
+    .filter(
+      (e: any) =>
+        e.kind === REVIEW_KIND &&
+        e.pubkey === party.myKey &&
+        tagOf(e.tags, "d")?.[1] === `p:${party.subject}`,
+    )
+    .map((e: any) => String(e.created_at))
+    .reduce((a: string | null, b: string | null) => later(a, b), null)
+
+  return {
+    mine: reviews.find(r => ownReview(r, state!.pk, party.myKey)) ?? null,
+    named: reviews.find(r => r.named && r.author === state!.pk) ?? null,
+    keyVersion,
+  }
+}
+
+// The user's review of this order as the relays hold it, for a device with no record of it.
+const postedReview = async (party: any) => {
+  const {mine} = await relayReviews(party)
+
+  return mine ? {named: mine.named, createdAt: String(mine.createdAt)} : null
+}
+
+const GONE = ["removed", "replaced"]
+
+// A named review from another order with the same person, posted from this device at or after
+// this order's own: it took this one's place.
+const laterNamedRecord = (subject: string, orderId: string) => {
+  const own = myReview(state!.pk, orderId)
+
+  return Object.entries(myReviews(state!.pk)).some(
+    ([other, r]) =>
+      other !== orderId &&
+      r.subject === subject &&
+      r.named &&
+      !GONE.includes(r.state) &&
+      Number(r.createdAt ?? 0) >= Number(own?.createdAt ?? 0),
+  )
+}
+
+// A named review for this order replaces the user's named review of the same person from any
+// other order (§19.7), so those orders' records say so and offer no Remove.
+const markReplaced = (subject: string, orderId: string) => {
+  for (const [other, r] of Object.entries(myReviews(state!.pk))) {
+    if (other !== orderId && r.subject === subject && r.named && !GONE.includes(r.state)) {
+      saveMyReview(state!.pk, other, {state: "replaced"})
+    }
+  }
+}
+
+// Every title the order's listing is known to have had, which a review's text must not contain:
+// the one the screen shows, the ones this device saw when the order was proposed or accepted, and
+// those of every version of the listing the relays still hold. A seller can change the title
+// after the trade, so the newest alone is not enough. Null when no title is known at all.
+const knownTitles = async (thread: any, shown?: string | null) => {
+  const [kind, author, ...d] = thread.item.split(":")
+  const events = await loadByFilter(
+    [{kinds: [parseInt(kind)], authors: [author], "#d": [d.join(":")]}],
+    {includeDeleted: true},
+  ).catch(() => [])
+  const loaded = events
+    .filter((e: any) => e.kind === parseInt(kind))
+    .map((e: any) => nenya.decodeListing(JSON.stringify(e)))
+    .filter((read: any) => read?.ok)
+    .map((read: any) => String(read.listing!.title ?? ""))
+  const saved: string[] = secrets()[thread.orderId]?.titles ?? []
+
+  if (loaded.length === 0 && saved.length === 0 && !shown) return null
+
+  const titles = [...new Set([shown ?? "", ...saved, ...loaded].filter(Boolean))]
+
+  noteTitles(thread.orderId, titles)
+
+  return titles
+}
+
+// Kept for the order, so a review can still keep a title out after the listing changed it.
+const noteTitles = (orderId: string, titles: string[]) => {
+  const saved: string[] = secrets()[orderId]?.titles ?? []
+  const added = titles.filter(t => t && !saved.includes(t))
+
+  if (added.length > 0 || !secrets()[orderId]) saveSecret(orderId, {titles: [...saved, ...added]})
+}
+
+const publishWithLogin = async (built: any, expect: string, subject: string) => {
+  if (!built.ok) return {sent: false, words: buildWords(built)}
+
+  const signed = await signWithLogin(built.event)
+
+  if (!signed) return {sent: false, words: REVIEW_WORDS.notSigned}
+
+  if (nenya.decodeReview(eventJson(signed), state!.env).kind !== expect) {
+    return {sent: false, words: REVIEW_WORDS.notChecked}
+  }
+
+  if (!(await reviewTransport().publishNamed(signed, subject))) {
+    return {sent: false, words: REVIEW_WORDS.noRelay}
+  }
+
+  noteVersion(state!.pk, subject, signed.created_at)
+
+  return {sent: true, words: "", createdAt: String(signed.created_at)}
+}
+
+const withdrawNamed = async (subject: string) =>
+  publishWithLogin(
+    nenya.buildReviewWithdrawal(
+      subject,
+      state!.pk,
+      String(clock()),
+      await latestNamedVersion(subject),
+    ),
+    "withdrawn",
+    subject,
+  )
+
+// An anonymous review comes down the way it went out: still waiting, it is simply dropped;
+// already out, a withdrawal signed with the review key waits its own random time.
+const takeDownAnonymous = async (thread: any, party: any, createdAt: string | null) => {
+  const out = [
+    lastVersion(party.myKey, party.subject),
+    (await relayReviews(party)).keyVersion,
+  ].reduce(later, createdAt)
+
+  if (!out) {
+    dropQueued(state!.pk, thread.orderId)
+
+    return {sent: true, words: "", queued: false}
+  }
+
+  const secret = await reviewSecret(thread, party)
+
+  if (!secret) return {sent: false, words: REVIEW_REASONS.lostKey}
+
+  queueAnonymous({
+    owner: state!.pk,
+    orderId: thread.orderId,
+    subject: party.subject,
+    action: "withdraw",
+    reviewKey: party.myKey,
+    secret,
+    previousSeconds: out,
+    relays: await reviewTransport().anonymousRelays(party.subject),
+  })
+
+  return {sent: true, words: "", queued: true}
+}
+
+type ReviewInput = {stars: number; content: string; named: boolean; title?: string}
+
+export const postReview = async (thread: any, input: ReviewInput) => {
+  const party = reviewParty(thread)
+
+  if (!party || reviewStatus(thread).show !== "review") {
+    return {sent: false, words: REVIEW_WORDS.notAvailable}
+  }
+
+  const statement =
+    party.role === "buyer"
+      ? thread.review.billCheck.statement
+      : thread.review.buyerStatement.statement
+  const preimage = party.role === "buyer" ? paidPreimage(thread) : null
+  const invoice = thread.requests.provider?.invoice ?? secrets()[thread.orderId]?.bill ?? ""
+  // The text must not give the trade away: no order number, listing, bill or title. Every title
+  // the listing is known to have had counts, not only its newest, and with none known the review
+  // is not posted, since its text could not be checked.
+  const titles = await knownTitles(thread, input.title)
+
+  if (!titles) return {sent: false, words: REVIEW_WORDS.noTitle}
+
+  const forbidden = [thread.orderId, thread.item, invoice, ...titles].filter(Boolean)
+  const prior = await priorReview(thread, party)
+  const now = String(clock())
+  const base = {
+    role: party.role,
+    subject: party.subject,
+    stars: input.stars,
+    content: input.content,
+    reviewKey: party.myKey,
+  }
+
+  if (input.named) {
+    const built = nenya.buildReview(
+      statement,
+      "NAMED",
+      input.stars,
+      input.content,
+      now,
+      await latestNamedVersion(party.subject),
+      preimage,
+      state!.pk,
+      party.salt,
+      forbidden,
+    )
+    const sent = await publishWithLogin(built, "review", party.subject)
+
+    if (!sent.sent) return sent
+
+    // A version of this review without the name comes down: the named one now counts instead.
+    if (prior && !prior.named) await takeDownAnonymous(thread, party, prior.createdAt)
+
+    saveMyReview(state!.pk, thread.orderId, {
+      ...base,
+      named: true,
+      createdAt: sent.createdAt,
+      state: "posted",
+    })
+    markReplaced(party.subject, thread.orderId)
+
+    return {sent: true, words: "", queued: false}
+  }
+
+  // Without the name, the review must not contain the user's own account either.
+  const hidden = [...forbidden, state!.pk, npubEncode(state!.pk)]
+  const trial = nenya.buildReview(
+    statement,
+    "ANONYMOUS",
+    input.stars,
+    input.content,
+    now,
+    null,
+    preimage,
+    null,
+    null,
+    hidden,
+  )
+
+  if (!trial.ok) return {sent: false, words: buildWords(trial)}
+
+  const secret = await reviewSecret(thread, party)
+
+  if (!secret) return {sent: false, words: REVIEW_REASONS.lostKey}
+
+  // A named version comes down first, or it would keep counting; but only when it is still this
+  // order's, never a later order's review of the same person.
+  if (prior?.named && (await ownsNamed(party, thread.orderId))) {
+    const down = await withdrawNamed(party.subject)
+
+    if (!down.sent) return down
+  }
+
+  const previous = prior && !prior.named ? prior.createdAt : null
+
+  queueAnonymous({
+    owner: state!.pk,
+    orderId: thread.orderId,
+    subject: party.subject,
+    action: "post",
+    reviewKey: party.myKey,
+    secret,
+    // Dated after the newest version this key signed, a take-down included, so a review posted
+    // again from a device that never saw the take-down still counts.
+    previousSeconds: later(previous, (await relayReviews(party)).keyVersion),
+    statementJson: statement.json,
+    stars: input.stars,
+    content: input.content,
+    preimage,
+    forbidden: hidden,
+    relays: await reviewTransport().anonymousRelays(party.subject),
+  })
+  saveMyReview(state!.pk, thread.orderId, {
+    ...base,
+    named: false,
+    createdAt: previous,
+    state: "queued",
+  })
+
+  return {sent: true, words: "", queued: true}
+}
+
+// The user's current review for this order: this device's record, or else what the relays hold.
+// A record that says the review is gone is checked against the relays too, so a review still
+// counted there is never left behind. createdAt is null for an anonymous review that has not gone
+// out yet.
+const priorReview = async (thread: any, party: any) => {
+  const record = myReview(state!.pk, thread.orderId)
+
+  if (record && record.reviewKey === party.myKey && !GONE.includes(record.state)) {
+    return {named: record.named, createdAt: record.createdAt}
+  }
+
+  return postedReview(party)
+}
+
+// Whether the user's named review of this person is still this order's. A named review from a
+// later order replaces it (§19.7), and withdrawing would then take that later review down.
+const ownsNamed = async (party: any, orderId: string) => {
+  const {named} = await relayReviews(party)
+
+  return named ? named.reviewKey === party.myKey : !laterNamedRecord(party.subject, orderId)
+}
+
+export const removeReview = async (thread: any) => {
+  const party = reviewParty(thread)
+
+  if (!party) return {sent: false, words: REVIEW_WORDS.notAvailable, queued: false}
+
+  const posted = await priorReview(thread, party)
+
+  if (!posted) return {sent: true, words: "", queued: false}
+
+  if (posted.named) {
+    // Replaced by a later order's review: only this device's record of it goes.
+    const owned = await ownsNamed(party, thread.orderId)
+
+    if (owned) {
+      const down = await withdrawNamed(party.subject)
+
+      if (!down.sent) return {...down, queued: false}
+    }
+
+    saveMyReview(state!.pk, thread.orderId, {
+      state: owned ? "removed" : "replaced",
+      reviewKey: party.myKey,
+    })
+
+    return {sent: true, words: "", queued: false}
+  }
+
+  const down = await takeDownAnonymous(thread, party, posted.createdAt)
+
+  if (down.sent) {
+    saveMyReview(state!.pk, thread.orderId, {
+      state: down.queued ? "removing" : "removed",
+      reviewKey: party.myKey,
+      named: false,
+      createdAt: posted.createdAt,
+    })
+  }
+
+  return down
+}
+
+// What is waiting on this device for this order's review, for the order card.
+export const queuedReviewOf = (thread: any) => (state ? queuedFor(state.pk, thread.orderId) : null)

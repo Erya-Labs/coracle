@@ -13,6 +13,7 @@
   import PersonBadge from "src/app/shared/PersonBadge.svelte"
   import MarketRefusal from "src/app/shared/MarketRefusal.svelte"
   import PortfolioButton from "src/app/shared/PortfolioButton.svelte"
+  import ReviewScoreChip from "src/app/shared/ReviewScoreChip.svelte"
   import {showInfo, showWarning} from "src/partials/Toast.svelte"
   import {router} from "src/app/util/router"
   import {
@@ -64,6 +65,7 @@
       return app.get().repository.query(filters, options)
     },
     $signer,
+    {reviews: $canSign},
   ).then(pk => {
     orderReady = Boolean(pk)
   })
@@ -324,6 +326,7 @@
       {/if}
     {/if}
     <PersonBadge pubkey={listing.authorPubkey} />
+    <ReviewScoreChip pubkey={listing.authorPubkey} />
     {#if listing.kind === 30402}
       <PortfolioButton pubkey={listing.authorPubkey} label="See the seller's portfolio" />
     {/if}
@@ -351,6 +354,7 @@
                   <p class="text-sm text-neutral-400">{bid.bid.content}</p>
                 {/if}
                 {#if listing.kind === 30404}
+                  <ReviewScoreChip pubkey={bid.bid.bidderPubkey} />
                   <PortfolioButton pubkey={bid.bid.bidderPubkey} label="See portfolio" />
                 {/if}
               </div>
