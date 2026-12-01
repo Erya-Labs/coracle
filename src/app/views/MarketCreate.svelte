@@ -8,9 +8,11 @@
   import {showInfo, showWarning} from "src/partials/Toast.svelte"
   import {router} from "src/app/util/router"
   import {uniq} from "@welshman/lib"
-  import {makeMarketOffer, makeMarketRequest} from "src/domain"
-  import {env, sign} from "src/engine"
-  import {getWriteRelays, pubkey, publisher} from "src/engine/core"
+  import {makeMarketOffer, makeMarketRequest, plainWords} from "src/domain"
+  import {env, sign, userSettings} from "src/engine"
+  import {canSign, getWriteRelays, pubkey, publisher} from "src/engine/core"
+
+  const openMyPortfolio = () => router.at("market/portfolio").of($pubkey).open()
 
   let side = "offer"
   let title = ""
@@ -30,7 +32,7 @@
     })
 
     if (error) {
-      return showWarning(`Nenya refused to build the ${side}: ${error}`)
+      return showWarning(`Your ${side} was not published. ${plainWords(error)}`)
     }
 
     loading = true
@@ -53,8 +55,8 @@
   <FlexColumn>
     <Heading class="text-center">Post a listing</Heading>
     <p class="text-center text-neutral-400">
-      The event is built and checked by the nenya library before it is signed; if the library
-      refuses it, nothing is published.
+      Your listing must pass the marketplace's checks before it is signed; if it does not, nothing
+      is published.
     </p>
     <Field label="Kind of listing">
       <div class="flex gap-4">
@@ -68,6 +70,17 @@
         </label>
       </div>
     </Field>
+    {#if side === "offer" && $userSettings.enable_market && $canSign}
+      <p class="text-sm text-neutral-400">
+        Buyers can see your portfolio on your offer.
+        <button
+          type="button"
+          class="cursor-pointer text-tinted-400 underline"
+          on:click={openMyPortfolio}>
+          Add pictures to your portfolio
+        </button>
+      </p>
+    {/if}
     <Field label={side === "offer" ? "What will you make?" : "What do you want made?"}>
       <Input bind:value={title} placeholder="A 30-second looping animation of a lighthouse" />
     </Field>

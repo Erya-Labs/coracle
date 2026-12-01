@@ -48,11 +48,10 @@
   import PersonCircle from "src/app/shared/PersonCircle.svelte"
   import PersonAbout from "src/app/shared/PersonAbout.svelte"
   import PersonCollections from "src/app/shared/PersonCollections.svelte"
-  import PersonPortfolio from "src/app/shared/PersonPortfolio.svelte"
   import PersonFollowers from "src/app/views/PersonFollowers.svelte"
   import PersonFollows from "src/app/views/PersonFollows.svelte"
   import {makeFeed} from "src/domain"
-  import {myLoad, userMutedPubkeys, userFollows, userSettings, follow, unfollow} from "src/engine"
+  import {myLoad, userMutedPubkeys, userFollows, follow, unfollow} from "src/engine"
   import {router, zap} from "src/app/util"
   import * as nip19 from "nostr-tools/nip19"
   import {tweened} from "svelte/motion"
@@ -83,10 +82,7 @@
   const followers = fromApp($app => $app.use(Wot).followers(pubkey, WotScope.Global).$)
   const npub = nip19.npubEncode(pubkey)
   const profileDisplay = fromApp($app => $app.use(Profiles).display(pubkey).$)
-  const baseTabs = ["notes", "likes", "collections", "relays", "following", "followers"]
-
-  // The portfolio belongs to the marketplace, so it shows only while the marketplace is on.
-  $: tabs = $userSettings.enable_market ? ["notes", "portfolio", ...baseTabs.slice(1)] : baseTabs
+  const tabs = ["notes", "likes", "collections", "relays", "following", "followers"]
 
   const startZap = () =>
     zap({
@@ -257,8 +253,6 @@
     </div>
   {/each}
   <Feed shouldSort maxDepth={1} feed={notesFeed} />
-{:else if activeTab === "portfolio" && $userSettings.enable_market}
-  <PersonPortfolio {pubkey} />
 {:else if activeTab === "likes"}
   <Feed feed={likesFeed} />
 {:else if activeTab === "collections"}

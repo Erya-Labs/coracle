@@ -55,6 +55,7 @@
   import MarketDetail from "src/app/views/MarketDetail.svelte"
   import MarketList from "src/app/views/MarketList.svelte"
   import MarketOrders from "src/app/views/MarketOrders.svelte"
+  import MarketPortfolio from "src/app/views/MarketPortfolio.svelte"
   import MarketSteps from "src/app/views/MarketSteps.svelte"
   import MediaDetail from "src/app/views/MediaDetail.svelte"
   import NoteCreate from "src/app/views/NoteCreate.svelte"
@@ -180,6 +181,12 @@
   router.register("/market/create", MarketCreate, {requireSigner: true})
   router.register("/market/orders", MarketOrders, {requireSigner: true})
   router.register("/market/steps", MarketSteps)
+  router.register("/market/portfolio/:entity", MarketPortfolio, {
+    required: ["pubkey"],
+    serializers: {
+      entity: asPerson,
+    },
+  })
   router.register("/market/:address", MarketDetail, {
     serializers: {
       address: asNaddr("address"),

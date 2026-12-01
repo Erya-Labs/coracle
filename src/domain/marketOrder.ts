@@ -1460,9 +1460,9 @@ export const payAndProve = async (thread: any, realPreimageHex = "") => {
     const voucher = thread.vouchers.provider
 
     if (!voucher)
-      return {sent: false, words: "no voucher yet — for a real bill, paste the preimage"}
+      return {sent: false, words: "no pretend payment yet — for a real bill, paste the preimage"}
     if (voucher.invoice !== stored.invoice) {
-      return {sent: false, words: "the voucher's bill is not the bill nenya accepted"}
+      return {sent: false, words: "the pretend payment is for another bill, not the accepted one"}
     }
 
     preimageHex = voucher.preimageHex

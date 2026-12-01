@@ -130,6 +130,7 @@ router.extend("events", encodeNaddr)
 router.extend("lists", encodeNaddr)
 router.extend("listings", encodeNaddr)
 router.extend("feeds", encodeNaddr)
+router.extend("market/portfolio", (pubkey: string) => nip19.npubEncode(pubkey))
 
 router.extend("notes", (id, {relays = []} = {}) => {
   if (Address.isAddress(id)) {

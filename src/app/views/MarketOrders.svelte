@@ -10,7 +10,16 @@
   import Input from "src/partials/Input.svelte"
   import FilterChip from "src/app/shared/FilterChip.svelte"
   import {showInfo, showWarning} from "src/partials/Toast.svelte"
-  import {listingFilter, msatToSats, readListing} from "src/domain"
+  import {
+    ORDER_STATE_LABELS,
+    fileTypeWord,
+    listingFilter,
+    msatToSats,
+    orderStateLabel,
+    plainWords,
+    readListing,
+    roleWords,
+  } from "src/domain"
   import {
     acceptOrder,
     allowFileHost,
@@ -89,7 +98,8 @@
   const roleIn = thread =>
     myPubkey === thread.providerKey ? "maker" : myPubkey === thread.buyerKey ? "buyer" : "watcher"
 
-  const report = ({sent, words}, did) => (sent ? showInfo(did) : showWarning(`Not sent: ${words}`))
+  const report = ({sent, words}, did) =>
+    sent ? showInfo(did) : showWarning(`Not sent. ${plainWords(words)}`)
 
   const accept = async thread => report(await acceptOrder(thread), "Acceptance sent.")
 
@@ -115,19 +125,6 @@
   const openGuide = () => router.at("market/steps").open()
 
   // --- finding an order: search, filters and news ----------------------------------------
-
-  const STAGES = [
-    ["PROPOSED", "Proposed"],
-    ["ACCEPTED", "Accepted"],
-    ["COMMITTED", "Committed"],
-    ["AWAITING_PAYMENT", "Awaiting payment"],
-    ["PAID", "Paid"],
-    ["RELEASED", "Released"],
-    ["SETTLED", "Settled"],
-    ["CANCELLED", "Cancelled"],
-    ["EXPIRED", "Expired"],
-    ["DISPUTED", "Disputed"],
-  ]
 
   let query = ""
 
@@ -203,6 +200,7 @@
       title,
       thread.orderId,
       thread.order?.state,
+      thread.order ? orderStateLabel(thread.order.state) : "",
       role,
       role === "maker" ? "seller" : "",
       thread.order ? `${msatToSats(thread.order.totalMsat)} sats` : "",
@@ -238,7 +236,9 @@
     e => inFilter(e, filter) || (filter === "news" && keptInUpdates.has(e.thread.orderId)),
   )
   $: count = (f: string) => searched.filter(e => inFilter(e, f)).length
-  $: stages = STAGES.filter(([state]) => entries.some(e => e.thread.order?.state === state))
+  $: stages = ORDER_STATE_LABELS.filter(([state]) =>
+    entries.some(e => e.thread.order?.state === state),
+  )
   // A stage chip goes once its last order moves on; the filter it set goes with it.
   $: if (
     !["all", "open", "closed", "news"].includes(filter) &&
@@ -296,7 +296,10 @@
         : new TextEncoder().encode(messages[thread.orderId])
       const mimeType = file ? typeOf(file) : "text/plain"
 
-      report(await commitFile(thread, plain, mimeType), "Locked, uploaded, and committed.")
+      report(
+        await commitFile(thread, plain, mimeType),
+        `${file ? "File" : "Message"} locked and uploaded. The buyer has its fingerprints now.`,
+      )
     } catch (error) {
       showWarning(`Not sent: ${error instanceof Error ? error.message : String(error)}`)
     } finally {
@@ -312,7 +315,7 @@
 
     report(
       await sendBill(thread, real || ""),
-      real ? "Your wallet's bill sent." : "Pretend bill and payment voucher sent.",
+      real ? "Your wallet's bill sent." : "Pretend bill sent. The buyer can now pay it (pretend).",
     )
   }
 
@@ -377,7 +380,7 @@
     const mime = mimeOf(thread).split(";")[0].toLowerCase()
     const subtype = (mime.split("/")[1] || "bin").replace(/[^a-z0-9]/g, "")
 
-    return `nenya-${thread.orderId.slice(0, 8)}.${EXTENSIONS[mime] || subtype || "bin"}`
+    return `order-${thread.orderId.slice(0, 8)}.${EXTENSIONS[mime] || subtype || "bin"}`
   }
 
   // In pieces, because one call with a whole large file overflows the call stack.
@@ -454,8 +457,8 @@
   {#if !ready}
     <Card>
       <p class="text-neutral-400">
-        The order channel works with any login whose signer supports nip44. If your signer is asking
-        for permission, approve it and reload.
+        Orders work only when your login can send private messages. If your signer app is asking for
+        permission, approve it and reload.
       </p>
     </Card>
   {:else if $orderThreads.size === 0}
@@ -530,14 +533,13 @@
           </span>
           <span class="text-sm text-neutral-400">
             {#if title}Order {thread.orderId.slice(0, 8)}… ·{/if}
-            You are the {roleIn(thread)} · {thread.order
+            {roleWords(roleIn(thread))} · {thread.order
               ? `${msatToSats(thread.order.totalMsat).toLocaleString()} sats`
               : ""}
           </span>
         </div>
-        <span
-          class="whitespace-nowrap rounded bg-neutral-800 px-2 py-1 text-xs uppercase text-tinted-400">
-          {thread.order?.state ?? "…"}
+        <span class="whitespace-nowrap rounded bg-neutral-800 px-2 py-1 text-xs text-tinted-400">
+          {thread.order ? orderStateLabel(thread.order.state) : "…"}
         </span>
       </div>
       {#if thread.log.length > 0}
@@ -602,7 +604,7 @@
               class="btn btn-accent self-start"
               loading={committing[thread.orderId]}
               on:click={() => commit(thread)}>
-              Lock, upload and commit
+              Lock and upload
             </Button>
           </div>
         {:else if thread.order?.state === "COMMITTED" && !thread.requests.provider}
@@ -610,7 +612,7 @@
             <input
               class="rounded border border-solid border-neutral-600 bg-transparent px-3 py-2 text-sm"
               bind:value={invoices[thread.orderId]}
-              placeholder="Real trade: paste a bolt11 invoice from your wallet for exactly {msatToSats(
+              placeholder="Real trade: paste a Lightning invoice from your wallet for exactly {msatToSats(
                 thread.order.priceMsat,
               ).toLocaleString()} sats (leave empty for a pretend bill)" />
             <Button class="btn btn-accent self-start" on:click={() => bill(thread)}>
@@ -637,7 +639,7 @@
               <input
                 class="rounded border border-solid border-neutral-600 bg-transparent px-3 py-2 text-sm"
                 bind:value={preimages[thread.orderId]}
-                placeholder="Real trade: pay the bill in your wallet, then paste the payment preimage (64 hex characters)" />
+                placeholder="Real trade: pay the bill in your wallet, then paste the payment proof your wallet shows after paying, called the preimage (64 letters and digits)" />
             {/if}
             <Button class="btn btn-accent self-start" on:click={() => pay(thread)}>
               {thread.vouchers.provider
@@ -679,7 +681,7 @@
               <img
                 class="max-h-64 rounded"
                 src={deliveredUrl(thread)}
-                alt="The delivered file, verified by nenya" />
+                alt="The delivered file, checked" />
             {:else if kindOf(thread) === "video"}
               <video class="max-h-64 rounded" controls src={deliveredUrl(thread)}>
                 <track kind="captions" />
@@ -699,8 +701,8 @@
               {/if}
             {:else}
               <p class="text-sm">
-                A file ({mimeOf(thread)}, {thread.delivered.length.toLocaleString()} bytes). Save it
-                to open it.
+                A {fileTypeWord(mimeOf(thread))} of {thread.delivered.length.toLocaleString()} bytes.
+                Save it to open it.
               </p>
             {/if}
             <Button class="btn btn-low mt-2" on:click={() => saveDelivery(thread)}>

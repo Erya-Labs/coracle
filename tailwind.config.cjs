@@ -49,7 +49,7 @@ function generateVariants(baseColors) {
 }
 
 module.exports = {
-  content: ["./index.html", "./src/**/*.{js,svelte}"],
+  content: ["./index.html", "./src/**/*.{js,ts,svelte}"],
   darkMode: "class",
   safelist: [
     "w-4",

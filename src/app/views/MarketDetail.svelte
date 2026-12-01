@@ -11,31 +11,37 @@
   import Button from "src/partials/Button.svelte"
   import Spinner from "src/partials/Spinner.svelte"
   import PersonBadge from "src/app/shared/PersonBadge.svelte"
-  import PersonPortfolio from "src/app/shared/PersonPortfolio.svelte"
+  import MarketRefusal from "src/app/shared/MarketRefusal.svelte"
+  import PortfolioButton from "src/app/shared/PortfolioButton.svelte"
   import {showInfo, showWarning} from "src/partials/Toast.svelte"
   import {router} from "src/app/util/router"
   import {
+    activityLabel,
     bidFilters,
     bidActivity,
     connectOrderChannel,
     isOpenListing,
     listingActivity,
     listingFilter,
+    listingStatusLabel,
     makeListingDeletion,
     makeListingRemoval,
     makeMarketBid,
     msatToSats,
+    plainWords,
     proposeOrder,
     proposeOrderForBid,
     listingDeletionFilters,
     readBid,
     readListing,
     removalTimes,
+    sideBadge,
   } from "src/domain"
   import {PublishStatus} from "@welshman/net"
-  import {env, myLoad, publishOrderEvent, sign} from "src/engine"
+  import {env, myLoad, publishOrderEvent, sign, userSettings} from "src/engine"
   import {
     app,
+    canSign,
     deriveEvents,
     getWriteRelays,
     pubkey,
@@ -47,6 +53,8 @@
   export let address
 
   let orderReady = false
+
+  const openMyPortfolio = () => router.at("market/portfolio").of($pubkey).open()
 
   connectOrderChannel(
     publishOrderEvent,
@@ -63,16 +71,16 @@
   const orderThis = async () => {
     const {sent, words} = await proposeOrder(listing)
 
-    if (!sent) return showWarning(`The proposal was not sent: ${words}`)
+    if (!sent) return showWarning(`The proposal was not sent. ${plainWords(words)}`)
 
-    showInfo("Order proposed — the maker has it now.")
+    showInfo("Order proposed — the seller has it now.")
     router.at("market/orders").push()
   }
 
   const orderFromBid = async bid => {
     const {sent, words} = await proposeOrderForBid(listing, bid)
 
-    if (!sent) return showWarning(`The order was not sent: ${words}`)
+    if (!sent) return showWarning(`The order was not sent. ${plainWords(words)}`)
 
     showInfo(
       listing.kind === 30404
@@ -139,7 +147,11 @@
     const {deletionAt, closedAt} = removalTimes(listing)
     const {template, error} = makeListingRemoval(listing, closedAt)
 
-    if (error) return showWarning(`Nenya refused to build the closed listing: ${error}`)
+    if (error) {
+      return showWarning(
+        `The closed copy of the listing could not be made, so nothing was deleted. ${plainWords(error)}`,
+      )
+    }
 
     deleting = true
 
@@ -176,6 +188,12 @@
 
   $: result = $listingEvents.length > 0 ? readListing($listingEvents[0]) : null
   $: listing = result?.ok ? result.listing : null
+  $: side = sideBadge(listing?.side)
+  $: state = !listing
+    ? ""
+    : isOpenListing(listing)
+      ? activityLabel(listingActivity(listing))
+      : listingStatusLabel(listing.status)
   $: bids = $bidEvents.map(event => readBid(event))
   // The bid form starts once at the listing's own price instead of 0.
   $: if (listing && !bidPrefilled) {
@@ -192,7 +210,7 @@
     })
 
     if (error) {
-      return showWarning(`The bid was not published: ${error}`)
+      return showWarning(`The bid was not published. ${plainWords(error)}`)
     }
 
     loading = true
@@ -231,38 +249,37 @@
     {/if}
   {:else if !listing}
     <Card>
-      <p class="text-neutral-400">
-        This event is tagged as a marketplace listing, but nenya refused it: {result.reason}
-        {result.detail ? ` — ${result.detail}` : ""}
-      </p>
+      <MarketRefusal {result} class="text-neutral-400">
+        This event is marked as a marketplace listing, but it did not pass the marketplace's checks,
+        so it is not shown.
+      </MarketRefusal>
     </Card>
   {:else}
     <div class="flex items-center justify-between gap-4">
       <div class="flex items-center gap-3">
-        <span class="rounded bg-neutral-800 px-2 py-1 text-xs uppercase text-tinted-400">
-          {listing.side}
+        <span class="whitespace-nowrap rounded px-2 py-1 text-xs {side.classes}">
+          {side.label}
         </span>
         <h2 class="staatliches text-2xl">{listing.title}</h2>
       </div>
       <div class="flex flex-col items-end whitespace-nowrap">
         <span class="font-bold">{msatToSats(listing.priceMsat).toLocaleString()} sats</span>
-        <span class="text-xs uppercase text-neutral-400">
-          {isOpenListing(listing) ? listingActivity(listing) : listing.status}
-        </span>
+        {#if state}
+          <span class="text-xs text-neutral-400">{state}</span>
+        {/if}
       </div>
     </div>
     {#if listing.status === "UNKNOWN"}
       <Card>
         <p class="text-neutral-400">
-          This listing has a status this app does not recognise ("{listing.statusToken}"). It cannot
-          be ordered or bid on here.
+          This listing has an unknown status. It cannot be ordered or bid on here.
         </p>
       </Card>
     {:else if !isOpenListing(listing)}
       <Card>
         <p class="text-neutral-400">
-          This listing is closed ({listing.status.toLowerCase()}). It can no longer be ordered or
-          bid on.
+          This listing is closed ({listingStatusLabel(listing.status).toLowerCase()}). It can no
+          longer be ordered or bid on.
         </p>
       </Card>
     {/if}
@@ -302,13 +319,13 @@
       </Button>
       {#if !orderReady}
         <p class="text-sm text-neutral-400">
-          Ordering works with any login whose signer supports nip44.
+          Ordering works only when your login can send private messages.
         </p>
       {/if}
     {/if}
     <PersonBadge pubkey={listing.authorPubkey} />
     {#if listing.kind === 30402}
-      <PersonPortfolio pubkey={listing.authorPubkey} compact />
+      <PortfolioButton pubkey={listing.authorPubkey} label="See the seller's portfolio" />
     {/if}
     {#if listing.summary}
       <p class="text-neutral-400">{listing.summary}</p>
@@ -323,6 +340,7 @@
       <h2 class="staatliches text-2xl">Bids</h2>
     </div>
     {#each bids as bid, i (i)}
+      {@const activity = bid.ok ? activityLabel(bidActivity(bid.bid)) : ""}
       <div in:fly={{y: 20}}>
         {#if bid.ok}
           <Card>
@@ -333,12 +351,14 @@
                   <p class="text-sm text-neutral-400">{bid.bid.content}</p>
                 {/if}
                 {#if listing.kind === 30404}
-                  <PersonPortfolio pubkey={bid.bid.bidderPubkey} compact limit={3} />
+                  <PortfolioButton pubkey={bid.bid.bidderPubkey} label="See portfolio" />
                 {/if}
               </div>
               <div class="flex flex-col items-end whitespace-nowrap">
                 <span class="font-bold">{msatToSats(bid.bid.priceMsat).toLocaleString()} sats</span>
-                <span class="text-xs uppercase text-neutral-400">{bidActivity(bid.bid)}</span>
+                {#if activity}
+                  <span class="text-xs text-neutral-400">{activity}</span>
+                {/if}
               </div>
             </div>
             {#if listing.kind === 30404 && $signer && listing.authorPubkey === $pubkey && isOpenListing(listing)}
@@ -360,9 +380,9 @@
           </Card>
         {:else}
           <Card>
-            <p class="text-sm text-neutral-500">
-              A bid on this listing failed nenya's checks and is not shown: {bid.reason}
-            </p>
+            <MarketRefusal result={bid} class="text-sm text-neutral-500">
+              A bid on this listing did not pass the marketplace's checks, so it is not shown.
+            </MarketRefusal>
           </Card>
         {/if}
       </div>
@@ -377,7 +397,7 @@
       <p class="text-neutral-400">No bids yet.</p>
     {:else if listing.kind === 30404 && $signer && listing.authorPubkey === $pubkey && !orderReady && isOpenListing(listing)}
       <p class="text-sm text-neutral-400">
-        Ordering works with any login whose signer supports nip44.
+        Ordering works only when your login can send private messages.
       </p>
     {/if}
     {#if $signer && listing.authorPubkey !== $pubkey && isOpenListing(listing)}
@@ -390,6 +410,14 @@
             <Textarea bind:value={bidContent} placeholder="When you can deliver, questions..." />
           </Field>
           <Button type="submit" class="btn btn-accent" {loading}>Place bid</Button>
+          {#if listing.kind === 30404 && $userSettings.enable_market && $canSign}
+            <button
+              type="button"
+              class="cursor-pointer self-start text-sm text-tinted-400 underline"
+              on:click={openMyPortfolio}>
+              Add pictures to your portfolio
+            </button>
+          {/if}
         </FlexColumn>
       </form>
     {/if}

@@ -8,6 +8,7 @@
   import Input from "src/partials/Input.svelte"
   import FilterChip from "src/app/shared/FilterChip.svelte"
   import MarketListItem from "src/app/shared/MarketListItem.svelte"
+  import MarketRefusal from "src/app/shared/MarketRefusal.svelte"
   import {router} from "src/app/util/router"
   import {
     isOpenListing,
@@ -18,9 +19,11 @@
     sortListings,
   } from "src/domain"
   import {env, myLoad, userSettings} from "src/engine"
-  import {deriveEvents, pubkey, resolveRelays, signer} from "src/engine/core"
+  import {canSign, deriveEvents, pubkey, resolveRelays, signer} from "src/engine/core"
 
   const createListing = () => router.at("market/create").open()
+
+  const openMyPortfolio = () => router.at("market/portfolio").of($pubkey).open()
 
   const events = deriveEvents(marketFilters)
 
@@ -64,10 +67,15 @@
       <i class="fa fa-store fa-lg text-accent" />
       <h2 class="staatliches text-2xl">Marketplace</h2>
     </div>
-    <div class="flex gap-2">
+    <div class="flex flex-wrap gap-2">
       <Button class="btn" disabled={!$signer} on:click={() => router.at("market/orders").push()}>
         <i class="fa fa-handshake" /> My Orders
       </Button>
+      {#if $canSign && $userSettings.enable_market}
+        <Button class="btn" on:click={openMyPortfolio}>
+          <i class="fa fa-images" /> My portfolio
+        </Button>
+      {/if}
       <Button class="btn btn-accent" disabled={!$signer} on:click={createListing}>
         <i class="fa fa-plus" /> Create
       </Button>
@@ -82,8 +90,8 @@
     </Card>
   {/if}
   <p class="text-sm text-neutral-400">
-    Requests and offers for commissioned work, paid in sats. Everything shown here passed the nenya
-    library's checks; anything that failed them is counted below, never rendered as good.
+    Requests and offers for commissioned work, paid in sats. Everything shown here passed the
+    marketplace's checks; anything that did not is counted below and never shown as good.
   </p>
   <Input bind:value={query} placeholder="Search listings">
     <i slot="before" class="fa fa-search" />
@@ -120,14 +128,15 @@
   {#if refused.length > 0}
     <Card>
       <p class="text-sm text-neutral-400">
-        {refused.length}
-        {refused.length === 1 ? "event" : "events"} tagged as marketplace listings failed nenya's checks
-        and {refused.length === 1 ? "is" : "are"} not shown:
+        {refused.length === 1
+          ? "1 event marked as a marketplace listing did not pass the marketplace's checks and is not shown:"
+          : `${refused.length} events marked as marketplace listings did not pass the marketplace's checks and are not shown:`}
       </p>
       {#each refused as { event, result } (event.id)}
-        <p class="text-sm text-neutral-500">
-          {result.reason}{result.detail ? ` — ${result.detail}` : ""}
-        </p>
+        <MarketRefusal
+          {result}
+          fallback="A less common problem; see the technical details."
+          class="mt-2 text-sm text-neutral-500" />
       {/each}
     </Card>
   {/if}

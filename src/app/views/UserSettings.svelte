@@ -167,8 +167,8 @@
     <FieldInline label="Enable the marketplace">
       <Toggle bind:value={values.enable_market} />
       <p slot="info">
-        Shows the Market section: listings, bids and private orders, settled over Lightning and
-        checked by the nenya library. When this is off, {appName} fetches no marketplace data at all.
+        Shows the Market section: listings, bids and private orders, paid over Lightning and checked
+        against the marketplace's rules. When this is off, {appName} fetches no marketplace data at all.
       </p>
     </FieldInline>
     {#if !$hasNip44}

@@ -300,6 +300,13 @@ export const session = derived([sessions, pubkey], ([$sessions, $pubkey]) =>
 
 export const signer = derived(app, $app => $app.user?.signer)
 
+// A "Login as" session has a signer that refuses every signature, so a screen that uploads before
+// it signs checks this instead of `signer`.
+export const canSign = derived(
+  [signer, session],
+  ([$signer, $session]) => Boolean($signer) && $session?.session?.method !== readOnly.method,
+)
+
 export const user = derived(app, $app => User.require($app))
 
 const setUser = ($user?: User) => {

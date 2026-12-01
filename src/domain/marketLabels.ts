@@ -1,0 +1,222 @@
+import {REASONS} from "src/domain/orderSteps"
+
+// The words the market screens show for the nenya library's values. The library names each value
+// with a code such as WANT_TO_SELL; people see everyday words instead. Every function has a safe
+// answer for a value it does not know, so a code never reaches the screen.
+
+export type Badge = {label: string; classes: string}
+
+// Colours from tailwind.config.cjs: success is green and warning is yellow. Dark text reads on
+// both in either theme.
+const SELLING: Badge = {label: "Selling", classes: "bg-success text-black"}
+const BUYING: Badge = {label: "Buying", classes: "bg-warning text-black"}
+const OTHER_SIDE: Badge = {label: "Listing", classes: "bg-neutral-800 text-tinted-400"}
+
+const SIDES = new Map<string, Badge>([
+  ["WANT_TO_SELL", SELLING],
+  ["WANT_TO_BUY", BUYING],
+])
+
+// An offer (kind 30402) is WANT_TO_SELL and a request (kind 30404) is WANT_TO_BUY.
+export const sideBadge = (side: unknown): Badge => ({...(SIDES.get(side as string) ?? OTHER_SIDE)})
+
+// Whether a listing or bid is still within its time. CANNOT_SAY shows nothing.
+const ACTIVITY = new Map<string, string>([
+  ["ACTIVE", "Open"],
+  ["EXPIRED", "Expired"],
+  ["CANNOT_SAY", ""],
+])
+
+export const activityLabel = (activity: unknown) => ACTIVITY.get(activity as string) ?? ""
+
+const LISTING_STATUS = new Map<string, string>([
+  ["ACTIVE", "Open"],
+  ["SOLD", "Sold"],
+  ["AWARDED", "Seller chosen"],
+  ["FULFILLED", "Completed"],
+  ["CANCELLED", "Cancelled"],
+  ["UNKNOWN", "Unknown status"],
+])
+
+export const listingStatusLabel = (status: unknown) =>
+  LISTING_STATUS.get(status as string) ?? "Unknown status"
+
+// Every order state, in the order My Orders lists its filters. COMMITTED means the seller locked
+// and uploaded the delivery, and RELEASED that the seller sent the key that unlocks it.
+export const ORDER_STATE_LABELS: [string, string][] = [
+  ["PROPOSED", "Proposed"],
+  ["ACCEPTED", "Accepted"],
+  ["COMMITTED", "Delivery locked"],
+  ["AWAITING_PAYMENT", "Awaiting payment"],
+  ["PAID", "Paid"],
+  ["RELEASED", "Key sent"],
+  ["SETTLED", "Settled"],
+  ["CANCELLED", "Cancelled"],
+  ["EXPIRED", "Expired"],
+  ["DISPUTED", "Disputed"],
+  ["UNKNOWN", "Unknown"],
+]
+
+const ORDER_STATES = new Map(ORDER_STATE_LABELS)
+
+export const orderStateLabel = (state: unknown) => ORDER_STATES.get(state as string) ?? "Unknown"
+
+// The viewer's part in an order, as a whole phrase.
+const ROLES = new Map<string, string>([
+  ["maker", "You are the seller"],
+  ["buyer", "You are the buyer"],
+])
+
+export const roleWords = (role: unknown) =>
+  ROLES.get(role as string) ?? "You are not the buyer or the seller"
+
+// --- refusals ------------------------------------------------------------------------------
+// The library explains a refusal twice: with a code such as MISSING_REQUIRED_TAG, and with a
+// sentence for developers that quotes the specification's sections and tag names. People see a
+// plain sentence chosen by the code. The code and the library's sentence are kept for the
+// collapsed "Technical details" (refusalDetails), never for the main text.
+
+export const REFUSAL_FALLBACK = "It did not pass the marketplace's checks."
+
+const MISSING = "It is missing required information."
+const MALFORMED = "Some of its information is not written the way the marketplace expects."
+const DUPLICATED = "It gives the same information more than once."
+const TOO_LARGE = "It is too large."
+const NOT_ALLOWED = "It contains information the marketplace does not allow, such as a location."
+const WRONG_LISTING = "It does not match the listing it answers."
+const APPROVE = "If your signer app is asking for permission, approve it and try again."
+const NOT_AN_INVOICE =
+  "This is not a usable Lightning invoice. Copy the whole invoice from your wallet again."
+
+export const REFUSAL_WORDS = new Map<string, string>([
+  // Listings and bids
+  ["MISSING_REQUIRED_TAG", MISSING],
+  ["MISSING_REQUIRED", MISSING],
+  ["TOO_FEW_OCCURRENCES", MISSING],
+  ["CARDINALITY_TOO_FEW", MISSING],
+  ["MISSING_TOPIC", "It is not labelled the way the marketplace expects."],
+  ["SIDE_MISMATCH", "Its labels disagree about whether it is selling or buying."],
+  ["DUPLICATE_TAG", DUPLICATED],
+  ["DOUBLE_BINDING", DUPLICATED],
+  ["FORBIDDEN_TAG", NOT_ALLOWED],
+  ["SELF_REFERENCE", "It refers to itself."],
+  ["INVOICE_IN_PUBLIC_EVENT", "It shows a Lightning invoice in public, which is not allowed."],
+  ["STATUS_OUTSIDE_VOCABULARY", "It has a status this app does not know."],
+  ["UNKNOWN_IS_NOT_EMITTABLE", "It has a status this app does not know."],
+  ["UNSUPPORTED", "It uses a feature this app does not support."],
+  ["LIMIT_EXCEEDED", TOO_LARGE],
+  ["MALFORMED_TAG", MALFORMED],
+  ["MALFORMED_EVENT_FIELD", MALFORMED],
+  ["ROW_IS_NOT_AN_EXTENSION", MALFORMED],
+  ["WRONG_ARITY", MALFORMED],
+  ["NOT_A_LISTING_KIND", "It is not a listing."],
+  ["NOT_A_BID_KIND", "It is not a bid."],
+  ["NOT_A_LISTING_COORDINATE", "It does not point to a listing."],
+  ["SCOPED_BY_EVENT_ID", "It does not point to a listing."],
+  ["SCOPE_DISAGREEMENT", "It points to two different listings."],
+  ["LISTING_KIND_MISMATCH", WRONG_LISTING],
+  ["LISTING_AUTHOR_MISMATCH", WRONG_LISTING],
+  // Any signed event
+  ["ID_MISMATCH", "It was changed after it was signed."],
+  ["EMPTY_TAG", MALFORMED],
+  ["NULL_TAG_ELEMENT", MALFORMED],
+  ["WRONG_LENGTH", MALFORMED],
+  ["NOT_HEX", MALFORMED],
+  ["NEGATIVE_TIMESTAMP", MALFORMED],
+  ["NON_POSITIVE_LIMIT", MALFORMED],
+  ["UNPAIRED_SURROGATE", MALFORMED],
+  ["TOO_MANY_TAGS", TOO_LARGE],
+  ["TAG_VALUE_TOO_LONG", TOO_LARGE],
+  ["CONTENT_TOO_LONG", TOO_LARGE],
+  ["SERIALISED_EVENT_TOO_LARGE", TOO_LARGE],
+  // Deadlines
+  ["LISTING_EXPIRED", "The listing has expired."],
+  ["BID_EXPIRED", "The bid has expired."],
+  ["BID_FOR_ANOTHER_LISTING", "The bid is for another listing."],
+  ["PROPOSAL_EXPIRED", "The time to accept this order has passed."],
+  ["DELIVERY_PASSED", "The delivery deadline has passed."],
+  ["LISTING_CANNOT_SAY", "The app could not tell whether the listing is still open."],
+  ["BID_CANNOT_SAY", "The app could not tell whether the bid is still open."],
+  ["PROPOSAL_CANNOT_SAY", "The app could not tell whether the order is still open."],
+  // Private order messages
+  ["ENCRYPTION_UNAVAILABLE", `Your login could not send a private message. ${APPROVE}`],
+  ["SIGNATURE_UNAVAILABLE", `Your login did not sign the message. ${APPROVE}`],
+  ["SIGNER_PUBLIC_KEY_UNAVAILABLE", `Your login did not sign the message. ${APPROVE}`],
+  // A bill pasted from a wallet
+  ["INVOICE_MALFORMED", NOT_AN_INVOICE],
+  ["INVOICE_UPPERCASE_NOT_PERMITTED", NOT_AN_INVOICE],
+  ["CHECKSUM_INVALID", NOT_AN_INVOICE],
+  ["HRP_INVALID", NOT_AN_INVOICE],
+  ["FIELD_TRUNCATED", NOT_AN_INVOICE],
+  // Orders: the same words as the step guide (orderSteps.ts)
+  ...REASONS.map(({reason, about}): [string, string] => [reason, about]),
+])
+
+const CODE = /^[A-Z][A-Z0-9_]+$/
+
+const isCode = (value: unknown): value is string => typeof value === "string" && CODE.test(value)
+
+const wordsFor = (code: unknown) => (isCode(code) && REFUSAL_WORDS.get(code)) || ""
+
+type Refusal = {reason?: unknown; tagReason?: unknown; detail?: unknown} | null | undefined
+
+// The plain sentence for a refusal, or "" when this app has no words for its code.
+export const refusalReason = (result: Refusal) =>
+  wordsFor(result?.reason) || wordsFor(result?.tagReason)
+
+// The same, for a place that must always say something.
+export const refusalText = (result: Refusal) => refusalReason(result) || REFUSAL_FALLBACK
+
+// What a person can quote when asking for help, shown only behind "Technical details": the codes
+// and the library's own sentence, as "code: X (Y) — detail".
+export const refusalDetails = (result: Refusal) => {
+  const codes = [result?.reason, result?.tagReason].filter(isCode)
+  const [first, ...rest] = codes.filter((code, i) => codes.indexOf(code) === i)
+  const detail = result?.detail
+  const code = first ? `code: ${first}${rest.length > 0 ? ` (${rest.join(", ")})` : ""}` : ""
+
+  return [code, typeof detail === "string" ? detail.trim() : ""].filter(Boolean).join(" — ")
+}
+
+const asSentence = (text: string) => {
+  const sentence = text[0].toUpperCase() + text.slice(1)
+
+  return /[.!?]$/.test(sentence) ? sentence : `${sentence}.`
+}
+
+// For a toast. `words` is either a refusal the app joined as "CODE — TAG_CODE — detail", which
+// becomes the plain sentence for its code (the library's detail is dropped), or one of the app's
+// own sentences, which is kept.
+export const plainWords = (words: unknown) => {
+  if (typeof words !== "string") return REFUSAL_FALLBACK
+
+  const parts = words
+    .split(" — ")
+    .map(part => part.trim())
+    .filter(Boolean)
+  const codes = parts.filter(isCode)
+
+  if (codes.length > 0) return codes.map(wordsFor).find(Boolean) || REFUSAL_FALLBACK
+
+  return parts.length > 0 ? asSentence(parts.join(" — ")) : REFUSAL_FALLBACK
+}
+
+// --- files ---------------------------------------------------------------------------------
+
+const FILE_TYPES = new Map<string, string>([
+  ["image/jpeg", "JPEG image"],
+  ["image/png", "PNG image"],
+  ["image/gif", "GIF image"],
+  ["image/webp", "WebP image"],
+  ["application/pdf", "PDF"],
+  ["application/zip", "ZIP archive"],
+])
+
+// A file type in a word or two, for "a PDF" or "a file"; never the raw type.
+export const fileTypeWord = (mime: unknown) =>
+  FILE_TYPES.get(
+    String(mime ?? "")
+      .split(";")[0]
+      .trim()
+      .toLowerCase(),
+  ) ?? "file"

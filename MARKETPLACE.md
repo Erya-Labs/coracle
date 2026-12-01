@@ -57,9 +57,9 @@ window refreshes itself every few seconds.
 
 1. **Seller — Accept the order.** The acceptance repeats every term; the buyer's app verifies
    that, not the buyer.
-2. **Seller — Lock, upload and commit.** Pick the finished file. It is encrypted in your
-   browser, uploaded as ciphertext, and its fingerprints are sent to the buyer. From this
-   moment the file cannot be swapped.
+2. **Seller — Lock and upload.** Pick the finished file, or write a message to deliver instead.
+   It is encrypted in your browser, uploaded as ciphertext, and its fingerprints are sent to the
+   buyer. From this moment the file cannot be swapped.
 3. **Seller — the bill.** In your own Lightning wallet, create an invoice for **exactly** the
    listed price (the library refuses any other amount), paste it into the invoice field, and
    send. Leave the field empty only if you want a pretend run.
@@ -70,7 +70,7 @@ window refreshes itself every few seconds.
 5. **Seller — Release the key.** Enabled once the payment proof verified.
 6. **Buyer — nothing.** Your app downloads the ciphertext, checks its fingerprint against the
    commitment **before decrypting**, decrypts, checks the content fingerprint too, and only
-   then shows the file. The order ends **SETTLED**.
+   then shows the file. The order ends **Settled**.
 
 Every step marked **Nenya** in an order's details is a check made by the library; the app never
 judges anything itself. [Order steps and codes](#order-steps-and-codes) explains each step and
@@ -100,12 +100,22 @@ Orders, but an order not yet accepted can no longer be accepted.
 
 ## Portfolio
 
-While the marketplace is on, each profile has a **Portfolio** tab: images the person picked to
-show their work before anyone orders. On your own profile, choose a JPEG or PNG (up to 10 MB, at
-most 60 images), give it a title and, if you like, a description, then **Post and add to
-portfolio**. The app removes hidden details such as where a photo was taken; an image it cannot
-clean is refused. The title and description are public. The app uploads the image to a Blossom
-file host, then publishes:
+A portfolio is a set of images a seller picked to show their work before anyone orders. It opens
+in a popup over the current screen and is available only while the marketplace is on.
+
+**Viewing a portfolio.** An offer's page has a **See the seller's portfolio (N)** button, and
+each bid on a request has a **See portfolio (N)** button, so a buyer can judge a bid before
+ordering from it. N is the number of images the person's portfolio lists. A button appears only
+when that number is at least one. To show it, the app fetches only the person's picture set (a
+list of picture post ids); no picture post and no image is fetched until the portfolio is opened.
+
+**Managing your portfolio.** Open **Market → My portfolio**, or **Add pictures to your
+portfolio** in **Create** when _Offer_ is selected or under the bid form on a request. These are
+shown only when your login can sign, so not when you use **Login as**. All three open the same
+popup, where the editor is shown only to the portfolio's owner. Choose a JPEG or PNG (up to 10 MB, at most 60 images), give it a title and, if
+you like, a description, then **Post and add to portfolio**. The app removes hidden details such
+as where a photo was taken; an image it cannot clean is refused. The title and description are
+public. The app uploads the image to a Blossom file host, then publishes:
 
 - a picture post (NIP-68, kind 20) for the image, signed by you, and
 - your picture set (NIP-51, kind 30006, `d` = `portfolio`, title "Portfolio"), listing your
@@ -118,12 +128,11 @@ internet address when you upload. Because the upload key is thrown away, the fil
 deleted from the host later. **Remove** (after a confirmation) takes an image out of the set; the
 picture post stays among your notes, where you can delete it, and the file stays online.
 
-A listing's page shows a few of the seller's portfolio images, and a request's page a few from
-each bidder. Only picture posts written by the profile's owner are shown, whatever the set
-lists, and nothing is shown for people you muted or while the marketplace is off. Pictures on the
-app's own file hosts, or through your image proxy, load by themselves; a picture on any other
-host loads only after you tap it, because that host then sees your internet address. The **Show
-media** and **hide sensitive content** settings apply.
+Only picture posts written by the portfolio's owner are shown, whatever the set lists, so the
+popup may show fewer images than N; when none of them can be shown, it says so. Nothing is shown for people you muted or while the
+marketplace is off. Pictures on the app's own file hosts, or through your image proxy, load by
+themselves; a picture on any other host loads only after you tap it, because that host then sees
+your internet address. The **Show media** and **hide sensitive content** settings apply.
 
 ## Order steps and codes
 
