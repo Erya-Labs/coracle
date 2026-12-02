@@ -17,7 +17,8 @@
   // they are the people the user trades with.
   export let alone = false
 
-  $: enabled = $userSettings.enable_market
+  // Not shown, nor asked for, for a person the user muted, as with the portfolio button.
+  $: enabled = $userSettings.enable_market && !$userMutedPubkeys.has(pubkey)
   $: if (enabled) (alone ? requestReviewsApart : requestReviews)([pubkey])
   $: events = deriveEvents([reviewsOfFilter(pubkey)])
   $: summary = reviewSummary(pubkey, $events, $userMutedPubkeys)

@@ -2360,3 +2360,83 @@ describe("found in the fourth review", () => {
     expect(buyer.state()).toBe("RELEASED")
   })
 })
+
+describe("decided by the user", () => {
+  // A seller who cancels after the buyer paid, before the proof reached it, can still be reviewed
+  // by that buyer: the review carries the proof of payment (NENYA-1 §19.8).
+  it("lets a buyer who paid review a seller who cancelled before the proof arrived", async () => {
+    const ctx = await start()
+    const {seller, buyer, relay} = ctx
+    const {invoice, preimage} = await realBill()
+
+    await toCommitted(ctx)
+    await seller.call((m: any, t: any) => m.sendBill(t, invoice))
+    await both(buyer, seller)
+
+    // The buyer pays in the wallet; the seller cancels before the proof goes out.
+    tick()
+    await sendAsSeller(ctx, (envelope, orderId) =>
+      nenya.buildStatusUpdate(envelope, orderId, "cancelled"),
+    )
+    await buyer.sync()
+
+    expect(buyer.state()).toBe("CANCELLED")
+    expect(use(buyer).lateProofWanted(buyer.thread())).toBe(true)
+    expect(use(buyer).reviewStatus(buyer.thread())).toMatchObject({show: "hidden"})
+
+    expect((await buyer.call((m: any, t: any) => m.payAndProve(t, preimage))).sent).toBe(true)
+    tick()
+    await buyer.sync()
+
+    expect(buyer.state()).toBe("CANCELLED")
+    expect(use(buyer).lateProofWanted(buyer.thread())).toBe(false)
+    expect(use(buyer).reviewStatus(buyer.thread())).toMatchObject({show: "review", ended: true})
+
+    const posted = await buyer.call((m: any, t: any) =>
+      m.postReview(t, {stars: 1, content: "", named: true, title: "Lighthouse"}),
+    )
+
+    expect(posted.sent).toBe(true)
+    expect(summaryOf(buyer, seller.pk).named.total).toMatchObject({count: 1, points: -1})
+
+    // Another device of the buyer reads the proof with the cancellation and can review too.
+    const fresh = await makeReviewer(relay, {sk: buyer.sk, storage: new Map()})
+
+    await fresh.sync()
+    expect(use(fresh).reviewStatus(fresh.thread())).toMatchObject({show: "review"})
+  })
+
+  it("offers no box for a late proof after the buyer's own cancellation", async () => {
+    const ctx = await start()
+    const {seller, buyer} = ctx
+    const {invoice} = await realBill()
+
+    await toCommitted(ctx)
+    await seller.call((m: any, t: any) => m.sendBill(t, invoice))
+    await both(buyer, seller)
+    expect((await buyer.call((m: any, t: any) => m.cancelOrder(t))).sent).toBe(true)
+    tick()
+    await buyer.sync()
+
+    expect(buyer.state()).toBe("CANCELLED")
+    expect(use(buyer).lateProofWanted(buyer.thread())).toBe(false)
+    expect(use(buyer).reviewStatus(buyer.thread())).toMatchObject({show: "hidden"})
+  })
+
+  it("offers no box for a late proof when the cancelled bill was a pretend one", async () => {
+    const ctx = await start()
+    const {seller, buyer} = ctx
+
+    await toCommitted(ctx)
+    await seller.call((m: any, t: any) => m.sendBill(t))
+    await both(buyer, seller)
+    tick()
+    await sendAsSeller(ctx, (envelope, orderId) =>
+      nenya.buildStatusUpdate(envelope, orderId, "cancelled"),
+    )
+    await buyer.sync()
+
+    expect(buyer.state()).toBe("CANCELLED")
+    expect(use(buyer).lateProofWanted(buyer.thread())).toBe(false)
+  })
+})

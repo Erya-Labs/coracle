@@ -175,7 +175,8 @@ each listing in the market list, and the other person on each order card (**Sell
 **Reviews of …**: the score broken down into good, okay and bad, filters **All**, **As a seller**
 and **As a buyer**, each review with its author, stars, whether the author bought or sold, its
 day and its text, and a folded list of the anonymous reviews, which shows no author. The list
-says how many reviews were hidden because the user muted their authors.
+says how many reviews were hidden because the user muted their authors. No score shows, and none
+is fetched, for a person the user muted, as with the portfolio button.
 
 Reviews are fetched from the app's default relays and the read relays (NIP-65) of the people
 shown, with the filter `{"kinds": [31555], "#p": [...], "#t": ["nenya"]}`, at most 100 people per
@@ -200,7 +201,11 @@ user or that order's review key wrote it. Each signature is checked once and its
   right after the acceptance, and in every later state, cancelled included.
 - **The buyer** can review the seller once the order is paid, including after a dispute, when the
   seller's bill carried the seller's permission. A free order has no bill, so its seller cannot be
-  reviewed. A cancellation that comes after the payment was proven changes nothing, also on a new
+  reviewed. When the seller cancelled after the buyer paid, before the payment proof reached it,
+  the buyer's card shows a box for the proof (**Paid before this order was cancelled?**); once the
+  library verifies that proof against the bill, the buyer can review the seller (NENYA-1 §19.8).
+  The box does not show after the buyer's own cancellation from this device, or for a pretend bill.
+  A cancellation that comes after the payment was proven changes nothing, also on a new
   device that reads all of an order's messages at once: there any status other than the
   acceptance, a cancellation from either side included, is handled after the payment proofs that
   arrived with it, so once money has moved the payment counts. The time on a message is never

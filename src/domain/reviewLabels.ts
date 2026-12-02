@@ -240,4 +240,7 @@ export const REVIEW_WORDS = {
   notChecked: "The review didn't pass this app's checks, so it wasn't posted.",
   noTitle:
     "The listing couldn't be loaded, so the app can't check that your review doesn't name it. Try again later.",
+  // On a cancelled order whose real bill the buyer may have paid first.
+  paidBeforeCancel:
+    "Paid before this order was cancelled? Paste the payment proof your wallet showed after paying, so you can review the seller.",
 }

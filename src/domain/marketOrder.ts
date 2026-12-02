@@ -2491,7 +2491,11 @@ export const reviewStatus = (thread: any): ReviewStatus => {
     })
   }
 
-  if (orderState === "CANCELLED") return status(thread, "hidden")
+  // A cancelled order can still be reviewed by a buyer who proved paying the seller's bill: the
+  // seller cancelled after the payment, before the proof reached it (NENYA-1 §19.8).
+  const paidThenCancelled = orderState === "CANCELLED" && Boolean(thread.settlements.provider)
+
+  if (orderState === "CANCELLED" && !paidThenCancelled) return status(thread, "hidden")
   if (!reviewSetup) return status(thread, "reason", "noSigner")
   if (thread.review.confirming) return status(thread, "confirming", "confirming")
   if (pretendTrade(thread)) return status(thread, "reason", "pretend")
@@ -2515,13 +2519,27 @@ export const reviewStatus = (thread: any): ReviewStatus => {
     return status(thread, "reason", "confirmUnsent", {retry: true})
   }
   if (!bill) return status(thread, "hidden")
-  if (!BUYER_PAID.includes(orderState) || !paidPreimage(thread)) return status(thread, "hidden")
+  if (!(BUYER_PAID.includes(orderState) || paidThenCancelled) || !paidPreimage(thread)) {
+    return status(thread, "hidden")
+  }
 
   return status(thread, "review", null, {
-    ended: BUYER_ENDED.includes(orderState),
+    ended: BUYER_ENDED.includes(orderState) || paidThenCancelled,
     stalled: orderState === "PAID",
   })
 }
+
+// A cancelled order whose real bill (one carrying the seller's review permission) the buyer may
+// have paid before the cancellation: the card offers a box for the payment proof, which lets the
+// buyer review the seller. Not after this device cancelled, since it then sends no proof.
+export const lateProofWanted = (thread: any) =>
+  reviewRole(thread) === "buyer" &&
+  thread.order?.state === "CANCELLED" &&
+  Boolean(thread.requests.provider) &&
+  Boolean(thread.review.billCheck?.valid) &&
+  !thread.settlements.provider &&
+  !secrets()[thread.orderId]?.cancelled &&
+  !pretendTrade(thread)
 
 // The user's review key for this order and the other person's: a review of the other person
 // names the user's key, and their review of the user names theirs.

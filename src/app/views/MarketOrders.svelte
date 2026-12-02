@@ -19,6 +19,7 @@
     ORDER_STATE_LABELS,
     PRETEND_BILL_WARNING,
     REVIEW_REASONS,
+    REVIEW_WORDS,
     SEND_BILL_ANYWAY,
     fileTypeWord,
     listingFilter,
@@ -37,6 +38,7 @@
     commitFile,
     connectOrderChannel,
     isClosedOrder,
+    lateProofWanted,
     markSeen,
     MAX_FILE_MB,
     newsCount,
@@ -751,6 +753,23 @@
               !preimages[thread.orderId]?.trim()
                 ? `Pay ${msatToSats(thread.order.totalMsat).toLocaleString()} sats (pretend) and send proof`
                 : "Send the payment proof"}
+            </Button>
+          </div>
+        {/if}
+        <!-- Cancelled after a real bill: a buyer who paid first can still send the proof, which
+             lets it review the seller. -->
+        {#if lateProofWanted(thread)}
+          <div class="mt-2 flex flex-col gap-2">
+            <p class="text-sm text-neutral-400">{REVIEW_WORDS.paidBeforeCancel}</p>
+            <input
+              class="rounded border border-solid border-neutral-600 bg-transparent px-3 py-2 text-sm"
+              bind:value={preimages[thread.orderId]}
+              placeholder="The payment proof, called the preimage (64 letters and digits)" />
+            <Button
+              class="btn btn-low self-start"
+              disabled={!preimages[thread.orderId]?.trim()}
+              on:click={() => pay(thread)}>
+              Send the payment proof
             </Button>
           </div>
         {/if}
