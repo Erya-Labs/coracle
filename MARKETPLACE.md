@@ -286,8 +286,19 @@ hundred at once. When **My Orders** opens, the app therefore asks each relay for
 more come, at most 20 pages of 500 messages at a time, and goes on from there at the next look. While the
 screen stays open, the app asks for the newest messages every 3 seconds. Every 30 seconds it asks page by
 page for all that can have arrived since the last look; the date on a private message can lie up to two days
-before it was sent. A large number of other private messages can therefore delay a message of an order, but
-the app still finds it.
+before it was sent. The first of these pages has no earliest date. A step that waited for days and goes out
+late, with the date it was made, is therefore found too, as long as the user has no more than a few hundred
+newer private messages. A large number of other private messages can delay a message of an order, but the app
+still finds it.
+
+There is one exception. When a relay holds more messages with exactly the same date than it gives at once, it
+gives the same ones each time, and a message of an order with that date can stay hidden. The app asks such a
+relay once more for a larger number. Because it cannot tell whether it then has all of them, **My Orders** says
+that a message can be missing while an order is open. The other person can send the payment proof or the key
+again, in a message with a new date.
+
+The time at which the device first saw a message is saved only for orders the user takes part in. Messages
+under other order numbers take no room on the device.
 
 When the app opens, the kept messages run first, in the order of their numbers, which is the order in
 which they counted. The messages from the relays follow. A clock that was set back, or a message that

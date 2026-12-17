@@ -94,6 +94,7 @@
     env,
     myLoad,
     orderFilter,
+    ordersMayBeMissing,
     publishOrderEvent,
     readOrderMessages,
     recentOrderFilter,
@@ -128,6 +129,7 @@
   const LOOK_AGAIN = 30_000
   let lookedAt = 0
   let loaded = false
+  let crowded = false
 
   // For the deadlines, in seconds. It moves on with each long look.
   let now = Math.floor(Date.now() / 1000)
@@ -155,6 +157,7 @@
         app.get().repository.query([orderFilter(myPubkey)], {includeDeleted: true}),
       )
       loaded = true
+      crowded = ordersMayBeMissing()
     } finally {
       polling = false
     }
@@ -558,6 +561,11 @@
   {:else if ready && $keepFailed}
     <Card>
       <p>{KEPT_WORDS.notSaved}</p>
+    </Card>
+  {/if}
+  {#if ready && crowded && entries.some(e => !e.closed)}
+    <Card>
+      <p>{KEPT_WORDS.crowded}</p>
     </Card>
   {/if}
   {#if !ready}

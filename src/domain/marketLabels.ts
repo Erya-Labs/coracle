@@ -358,6 +358,8 @@ export const KEPT_WORDS = {
   goOnButton: "Go on without them",
   without:
     "You are going on without the orders saved in this browser. An order can be missing, and one you already paid can ask for money again. Look in your wallet before you pay.",
+  crowded:
+    "You got a very large number of private messages at once. A message of an order can be missing here because of that. If a payment proof or a key doesn't arrive, ask the other person to send it again.",
   notSaved:
     "Order messages are not being saved on this device right now. The app keeps trying while this screen is open. If you close it before this notice is gone, an order can be missing later, and one you already paid can ask for money again. Look in your wallet before you pay.",
 }

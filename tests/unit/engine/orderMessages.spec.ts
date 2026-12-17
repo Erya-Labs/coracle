@@ -24,7 +24,7 @@ const answer = (events: any[], filter: any, cap = 500) =>
 const looker = async (answers: Record<string, (filter: any) => any>) => {
   vi.resetModules()
 
-  const {readOrderMessages} = await import("src/engine/orderMessages")
+  const {readOrderMessages, ordersMayBeMissing} = await import("src/engine/orderMessages")
   const got = new Set<string>()
   const asked: Record<string, any[]> = {}
 
@@ -38,7 +38,12 @@ const looker = async (answers: Record<string, (filter: any) => any>) => {
     return {events: events ?? [], ended: events !== null}
   }
 
-  return {got, asked, look: () => readOrderMessages(Object.keys(answers), ME, {ask, wait: 1000})}
+  return {
+    got,
+    asked,
+    ordersMayBeMissing,
+    look: () => readOrderMessages(Object.keys(answers), ME, {ask, wait: 1000}),
+  }
 }
 
 beforeEach(() => {
@@ -160,7 +165,86 @@ describe("reading the messages of orders from a relay", () => {
     await look()
 
     expect(got.has(proof.id)).toBe(true)
-    expect(asked.a.slice(before).every(f => f.since > START - 5 * DAY)).toBe(true)
+    expect(asked.a.slice(before + 1).every(f => f.since > START - 5 * DAY)).toBe(true)
+  })
+
+  it("finds a message that was made long ago and sent only now", async () => {
+    const events = Array.from({length: 300}, (_, i) => message(START - i))
+    const {got, asked, look} = await looker({a: f => answer(events, f)})
+
+    await look()
+
+    const late = message(START - 9 * DAY)
+    const before = asked.a.length
+
+    events.push(late)
+    await look()
+
+    expect(got.has(late.id)).toBe(true)
+    expect(asked.a).toHaveLength(before + 1)
+  })
+
+  it("says that messages can be missing when a relay has too many of one second", async () => {
+    const hidden = message(START - 60)
+    const flood = Array.from({length: 4000}, () => message(START - 60))
+    const {got, asked, look, ordersMayBeMissing} = await looker({
+      a: f => answer([...flood, hidden], f, f.limit),
+      b: f => answer([...flood, hidden], f),
+    })
+
+    expect(ordersMayBeMissing()).toBe(false)
+    await look()
+
+    // Asked for more, one relay gives all of them. The other one gives the same ones again.
+    expect(got.has(hidden.id)).toBe(true)
+    expect(asked.b.filter(f => f.limit > 500)).toHaveLength(1)
+    expect(ordersMayBeMissing()).toBe(true)
+
+    login = {}
+    expect(ordersMayBeMissing()).toBe(false)
+  })
+
+  it("says nothing of the sort for a user with many messages of many dates", async () => {
+    const {look, ordersMayBeMissing} = await looker({
+      a: f =>
+        answer(
+          Array.from({length: 2000}, (_, i) => message(START - i)),
+          f,
+        ),
+    })
+
+    await look()
+
+    expect(ordersMayBeMissing()).toBe(false)
+  })
+
+  it("comes to the end at the date 0, for which some relays give no answer", async () => {
+    const {asked, look} = await looker({
+      a: f => (f.until < 0 ? null : answer([message(0), message(START)], f)),
+    })
+
+    await look()
+    await look()
+
+    expect(asked.a.some(f => f.until < 0)).toBe(false)
+    expect(asked.a[asked.a.length - 1].until).toBe(undefined)
+  })
+
+  it("begins with the newest again when a relay gives no more answers", async () => {
+    const events = Array.from({length: 900}, (_, i) => message(START - i))
+    const {got, look} = await looker({a: f => (f.until ? null : answer(events, f))})
+
+    await look()
+
+    const proof = message(START + 60)
+
+    events.push(proof)
+    await look()
+    await look()
+    expect(got.has(proof.id)).toBe(false)
+
+    await look()
+    expect(got.has(proof.id)).toBe(true)
   })
 
   it("waits longer for a relay that gives messages than for one that gives nothing", async () => {
@@ -181,12 +265,14 @@ describe("reading the messages of orders from a relay", () => {
 
   it("reads all of it again after a change of account, when the app starts with no messages", async () => {
     const order = message(START - 30 * DAY)
-    const {got, look} = await looker({a: f => answer([order], f)})
+    const events = [...Array.from({length: 600}, (_, i) => message(START - i)), order]
+    const {got, look} = await looker({a: f => answer(events, f)})
 
     await look()
+    expect(got.has(order.id)).toBe(true)
     got.clear()
     await look()
-    expect(got.size).toBe(0)
+    expect(got.has(order.id)).toBe(false)
 
     login = {}
     await look()
