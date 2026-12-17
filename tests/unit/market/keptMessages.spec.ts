@@ -96,6 +96,19 @@ const reopen = async (party: any) => {
   return again
 }
 
+const envelope = (from: any, to: any, content = "") =>
+  new nenya.JsRumorEnvelope(from.pk, String(Math.floor(Date.now() / 1000)), [[to.pk]], content)
+
+const cancelFrom = (from: any, to: any, orderId: string) =>
+  sealAs(from, nenya.buildStatusUpdate(envelope(from, to), orderId, "cancelled"), to.pk)
+
+const billFrom = (from: any, to: any, orderId: string, invoice: string) =>
+  sealAs(from, nenya.buildPaymentRequest(envelope(from, to), orderId, "provider", invoice), to.pk)
+
+const keptStatus = (party: any) => get(party.mod.keptOrders)
+
+const billOf = (party: any) => party.thread().requests.provider.invoice
+
 const review = (party: any) =>
   party.call((m: any, t: any) => (t ? m.reviewStatus(t).show : "no order"))
 
@@ -259,9 +272,6 @@ describe("a message that counted", () => {
     expect(buyer.messages.size).toBe(6)
     expect(seller.messages.size).toBe(6)
 
-    const envelope = (from: any, to: any, content = "") =>
-      new nenya.JsRumorEnvelope(from.pk, String(Math.floor(Date.now() / 1000)), [[to.pk]], content)
-
     // A second bill, a late cancellation, the same proof again, a stranger's cancellation, a chat.
     await sealAs(
       seller,
@@ -341,14 +351,13 @@ describe("a message that counted", () => {
     expect((get(reopened.mod.orderThreads as any) as Map<string, any>).size).toBe(1)
   })
 
-  it("is read and kept on a later load when the device failed to", async () => {
+  it("is kept on a later load, in its place, when the device failed to write it", async () => {
     const ctx = await start({reviews: false})
     const {relay, seller, buyer, listing} = ctx
-    const {getAll, bulkPut} = messageStore(buyer.messages)
-    const messages = {getAll: vi.fn(getAll), bulkPut: vi.fn(bulkPut)}
+    const {getAll, append} = messageStore(buyer.messages)
+    const messages = {getAll, append: vi.fn(append)}
 
-    messages.getAll.mockRejectedValueOnce(new Error("no database"))
-    messages.bulkPut.mockRejectedValueOnce(new Error("no room"))
+    messages.append.mockRejectedValueOnce(new Error("no room"))
 
     await buyer.mod.connectOrderChannel(
       relay.publish,
@@ -362,10 +371,350 @@ describe("a message that counted", () => {
     expect(buyer.state()).toBe("PROPOSED")
     expect(buyer.messages.size).toBe(0)
 
+    await seller.sync()
+    await seller.call((m: any, t: any) => m.acceptOrder(t))
     await both(buyer, seller)
 
-    expect(messages.getAll).toHaveBeenCalledTimes(2)
-    expect(buyer.messages.size).toBe(1)
+    expect([...buyer.messages.values()].map(m => m.n)).toEqual([1, 2])
+
+    relay.events = []
+
+    expect((await reopen(buyer)).state()).toBe("ACCEPTED")
+  })
+})
+
+describe("the messages that counted run in the order they counted", () => {
+  // Two minutes between steps, so a clock set back lands inside the trade.
+  const slowly = async (a: any, b: any) => {
+    await both(a, b)
+    tick(120)
+  }
+
+  const paidSlowly = async () => {
+    const ctx = await start()
+    const {seller, buyer, listing} = ctx
+    const {invoice, preimage} = await realBill()
+
+    await buyer.call((m: any) => m.proposeOrder(listing))
+    await slowly(buyer, seller)
+    await seller.call((m: any, t: any) => m.acceptOrder(t))
+    await slowly(buyer, seller)
+    await seller.call((m: any, t: any) => m.commitFile(t, PNG, "image/png"))
+    await slowly(buyer, seller)
+    await seller.call((m: any, t: any) => m.sendBill(t, invoice))
+    await both(buyer, seller)
+    await buyer.call((m: any, t: any) => m.payAndProve(t, preimage))
+    await both(buyer, seller)
+
+    expect(buyer.state()).toBe("PAID")
+
+    return {...ctx, invoice, orderId: buyer.thread().orderId}
+  }
+
+  for (const back of [30, 300, 400]) {
+    it(`when the device's clock went back ${back} seconds before a late bill and a late cancellation`, async () => {
+      const {seller, buyer, invoice, orderId} = await paidSlowly()
+
+      tick(-back)
+      await billFrom(seller, buyer, orderId, (await realBill()).invoice)
+      await cancelFrom(seller, buyer, orderId)
+      await buyer.sync()
+
+      expect(buyer.state()).toBe("PAID")
+
+      const reopened = await reopen(buyer)
+
+      expect(reopened.state()).toBe("PAID")
+      expect(billOf(reopened)).toBe(invoice)
+      expect(await review(reopened)).toBe("review")
+    })
+  }
+
+  it("when the clock went back between two messages that both counted", async () => {
+    const {seller, buyer, listing} = await start()
+    const {invoice, preimage} = await realBill()
+
+    await buyer.call((m: any) => m.proposeOrder(listing))
+    await both(buyer, seller)
+    await seller.call((m: any, t: any) => m.acceptOrder(t))
+    await both(buyer, seller)
+    await seller.call((m: any, t: any) => m.commitFile(t, PNG, "image/png"))
+    await both(buyer, seller)
+    await seller.call((m: any, t: any) => m.sendBill(t, invoice))
+    await both(buyer, seller)
+    tick(600)
+    await cancelFrom(seller, buyer, buyer.thread().orderId)
+    await buyer.sync()
+
+    expect(buyer.state()).toBe("CANCELLED")
+
+    // The buyer had paid before that, and proves it once its clock was set right.
+    tick(-300)
+    await buyer.call((m: any, t: any) => m.payAndProve(t, preimage))
+    await buyer.sync()
+
+    const reopened = await reopen(buyer)
+
+    for (const party of [buyer, reopened]) {
+      expect(party.state()).toBe("CANCELLED")
+      expect(party.thread().settlements.provider).toBeTruthy()
+    }
+  })
+
+  // The login app leaves the request for the buyer's own order unanswered, in a load that opens the
+  // seller's acceptance.
+  const acceptanceFirst = async () => {
+    const ctx = await start()
+    const {relay, seller, buyer, listing} = ctx
+    const {invoice, preimage} = await realBill()
+    const decrypt = buyer.signer.nip44.decrypt
+
+    await buyer.call((m: any) => m.proposeOrder(listing))
+
+    const own = relay.query(wrapsFor(buyer))[0].content
+
+    await seller.sync()
+    await seller.call((m: any, t: any) => m.acceptOrder(t))
+    buyer.signer.nip44.decrypt = async (pk: string, text: string) => {
+      if (text === own) throw new Error("no answer")
+
+      return decrypt(pk, text)
+    }
+    await buyer.sync()
+    buyer.signer.nip44.decrypt = decrypt
+    await both(buyer, seller)
+    await both(buyer, seller)
+    await seller.call((m: any, t: any) => m.commitFile(t, PNG, "image/png"))
+    await both(buyer, seller)
+    await seller.call((m: any, t: any) => m.sendBill(t, invoice))
+    await both(buyer, seller)
+    await buyer.call((m: any, t: any) => m.payAndProve(t, preimage))
+    await both(buyer, seller)
+    await cancelFrom(seller, buyer, buyer.thread().orderId)
+    await both(buyer, seller)
+
+    expect(buyer.state()).toBe("PAID")
+
+    return ctx
+  }
+
+  it("when the acceptance was opened before the buyer's own order", async () => {
+    const {seller, buyer} = await acceptanceFirst()
+    const reopened = await reopen(buyer)
+
+    expect(reopened.state()).toBe("PAID")
+
+    await seller.call((m: any, t: any) => m.releaseKey(t))
+    await reopened.sync()
+
+    expect(reopened.state()).toBe("RELEASED")
+  })
+
+  it("also when an older version kept them, with no number", async () => {
+    const {seller, buyer} = await acceptanceFirst()
+
+    buyer.messages.forEach((m: any) => delete m.n)
+
+    const reopened = await reopen(buyer)
+
+    expect(reopened.state()).toBe("PAID")
+
+    // What counts from now on comes after them.
+    await seller.call((m: any, t: any) => m.releaseKey(t))
+    await reopened.sync()
+
+    expect([...buyer.messages.values()].flatMap((m: any) => m.n ?? [])).toEqual([1])
+    expect((await reopen(reopened)).state()).toBe("RELEASED")
+  })
+
+  it("when two tabs count at the same time and disagree", async () => {
+    const {relay, seller, buyer, listing} = await start({reviews: false})
+    const {invoice, preimage} = await realBill()
+
+    await buyer.call((m: any) => m.proposeOrder(listing))
+    await both(buyer, seller)
+    await seller.call((m: any, t: any) => m.acceptOrder(t))
+    await both(buyer, seller)
+    await seller.call((m: any, t: any) => m.commitFile(t, PNG, "image/png"))
+    await both(buyer, seller)
+    await seller.call((m: any, t: any) => m.sendBill(t, invoice))
+    await both(buyer, seller)
+
+    // The same person, device and kept messages in a second tab.
+    const tab = await makeParty(relay, buyer, {reviews: false})
+
+    await tab.sync()
+
+    expect(tab.state()).toBe("AWAITING_PAYMENT")
+
+    const before = relay.events.length
+
+    await buyer.call((m: any, t: any) => m.payAndProve(t, preimage))
+    await buyer.sync()
+
+    expect(buyer.state()).toBe("PAID")
+
+    // The second tab hears of the seller's cancellation first, and of the payment after it.
+    const proof = relay.events.splice(before)
+
+    await cancelFrom(seller, buyer, buyer.thread().orderId)
+    await tab.sync()
+    relay.events.push(...proof)
+    await tab.sync()
+
+    expect(tab.state()).toBe("CANCELLED")
+
+    const places = [...buyer.messages.values()].map((m: any) => m.n)
+
+    expect(new Set(places).size).toBe(places.length)
+    expect((await reopen(buyer)).state()).toBe("PAID")
+  })
+})
+
+describe("while the kept messages can't be read or opened", () => {
+  // A buyer who paid. The seller then had its first bill deleted and sent another one.
+  const secondBill = async () => {
+    const ctx = await start()
+    const {relay, seller, buyer} = ctx
+    const {invoice, preimage} = await toPaid(ctx)
+    const first = buyer.messages.get(
+      [...buyer.messages.values()].find((m: any) => m.n === 5)!.id,
+    ).wrap
+    const second = await realBill()
+
+    relay.events = relay.events.filter(e => e.id !== first.id)
+    await billFrom(seller, buyer, buyer.thread().orderId, second.invoice)
+    await both(buyer, seller)
+
+    expect(buyer.state()).toBe("PAID")
+
+    return {...ctx, first, invoice, preimage, second}
+  }
+
+  // The buyer's app opened again, with a storage or a login that fails.
+  const openWith = async (buyer: any, {getAll, decrypt}: any) => {
+    tick()
+
+    const again = await makeParty(buyer.relay, buyer)
+    const kept = messageStore(buyer.messages)
+
+    if (decrypt) again.signer.nip44.decrypt = decrypt(again.signer.nip44.decrypt)
+
+    await again.mod.connectOrderChannel(
+      buyer.relay.publish,
+      async (f: any[]) => buyer.relay.query(f),
+      again.signer,
+      {messages: {...kept, getAll: getAll ? getAll(kept.getAll) : kept.getAll}},
+    )
+
+    return again
+  }
+
+  it("nothing counts until a later load reads them", async () => {
+    const {buyer, invoice} = await secondBill()
+    const reopened = await openWith(buyer, {
+      getAll: (read: any) => vi.fn(read).mockRejectedValueOnce(new Error("no database")),
+    })
+
+    expect(keptStatus(reopened)).toBe("reading")
+
+    await reopened.sync()
+
+    expect(keptStatus(reopened)).toBe("unreadable")
+    expect(reopened.thread()).toBeUndefined()
+
+    await reopened.sync()
+
+    expect(keptStatus(reopened)).toBe("read")
+    expect(reopened.state()).toBe("PAID")
+    expect(billOf(reopened)).toBe(invoice)
+  })
+
+  it("the user can go on without them, in a browser that never saves anything", async () => {
+    const {relay, seller, buyer, listing} = await start({reviews: false})
+    const never = async () => {
+      throw new Error("no database")
+    }
+
+    await buyer.mod.connectOrderChannel(
+      relay.publish,
+      async (f: any[]) => relay.query(f),
+      buyer.signer,
+      {messages: {getAll: never, append: never}},
+    )
+    await buyer.call((m: any) => m.proposeOrder(listing))
+
+    for (let i = 0; i < 4; i++) await both(buyer, seller)
+
+    expect(keptStatus(buyer)).toBe("unreadable")
+    expect(buyer.thread()).toBeUndefined()
+
+    buyer.mod.goOnWithoutKept()
+    await both(buyer, seller)
+
+    expect(keptStatus(buyer)).toBe("without")
+    expect(buyer.state()).toBe("PROPOSED")
+
+    await seller.call((m: any, t: any) => m.acceptOrder(t))
+    await both(buyer, seller)
+
+    expect(buyer.state()).toBe("ACCEPTED")
+  })
+
+  it("nothing counts when the login leaves one unanswered, and it is asked 3 times in all", async () => {
+    const {buyer, first, invoice} = await secondBill()
+    let asked = 0
+    const decrypt = (answer: any) => async (pk: string, text: string) => {
+      if (text !== first.content) return answer(pk, text)
+
+      asked++
+      throw new Error("no answer")
+    }
+    const reopened = await openWith(buyer, {decrypt})
+
+    for (const status of ["reading", "reading", "unopened", "unopened"]) {
+      await reopened.sync()
+
+      expect(keptStatus(reopened)).toBe(status)
+      expect(reopened.thread()).toBeUndefined()
+    }
+
+    expect(asked).toBe(3)
+
+    // Going on without it is the user's choice; the next time the app opens, the message counts again.
+    reopened.mod.goOnWithoutKept()
+    await reopened.sync()
+
+    expect(keptStatus(reopened)).toBe("without")
+    expect(reopened.thread()).toBeDefined()
+
+    const answered = await reopen(reopened)
+
+    expect(keptStatus(answered)).toBe("read")
+    expect(answered.state()).toBe("PAID")
+    expect(billOf(answered)).toBe(invoice)
+  })
+
+  it("they run together once the login opened the last one", async () => {
+    const {buyer, first, invoice} = await secondBill()
+    let missed = 0
+    const reopened = await openWith(buyer, {
+      decrypt: (answer: any) => async (pk: string, text: string) => {
+        if (text === first.content && missed++ < 2) throw new Error("no answer")
+
+        return answer(pk, text)
+      },
+    })
+
+    await reopened.sync()
+    await reopened.sync()
+
+    expect(reopened.thread()).toBeUndefined()
+
+    await reopened.sync()
+
+    expect(reopened.state()).toBe("PAID")
+    expect(billOf(reopened)).toBe(invoice)
   })
 })
 

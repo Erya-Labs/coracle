@@ -105,10 +105,16 @@ export const stubFetchWithFileHost = () => {
 export const tick = (seconds = 60) => vi.setSystemTime(Date.now() + seconds * 1000)
 
 // Where an account's counted order messages are kept. Like the browser's database, it answers in the
-// order of the ids, not in the order the messages came.
+// order of the ids, not in the order the messages came, and numbers each message when it is first added.
 export const messageStore = (messages: Map<string, any>) => ({
   getAll: async () => [...messages.values()].sort((a, b) => (a.id < b.id ? -1 : 1)),
-  bulkPut: async (kept: any[]) => kept.forEach(m => messages.set(m.id, structuredClone(m))),
+  append: async (kept: any[]) => {
+    let last = Math.max(0, ...[...messages.values()].map(m => m.n ?? 0))
+
+    for (const m of kept.filter(m => !messages.has(m.id))) {
+      messages.set(m.id, {...structuredClone(m), n: ++last})
+    }
+  },
 })
 
 // Pass an earlier party to reopen the app as that person: the same key and the same device, which

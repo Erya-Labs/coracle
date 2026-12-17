@@ -16,6 +16,7 @@
     ACCEPTED_WITHOUT_REVIEWS,
     BILL_PERMISSION_FAILED,
     FEE_WORDS,
+    KEPT_WORDS,
     NO_REVIEW_OF_BUYER,
     ORDER_STATE_LABELS,
     PRETEND_BILL_WARNING,
@@ -38,7 +39,9 @@
     cancelOrder,
     commitFile,
     connectOrderChannel,
+    goOnWithoutKept,
     isClosedOrder,
+    keptOrders,
     keyDue,
     lateProofWanted,
     markSeen,
@@ -109,6 +112,11 @@
         verifyDelivery(thread).finally(() => verifying.delete(thread.orderId))
       }
     }
+  }
+
+  const goOn = () => {
+    goOnWithoutKept()
+    poll()
   }
 
   onMount(async () => {
@@ -524,12 +532,29 @@
       Step guide
     </button>
   </div>
+  {#if ready && $keptOrders === "without"}
+    <Card>
+      <p class="text-neutral-400">{KEPT_WORDS.without}</p>
+    </Card>
+  {/if}
   {#if !ready}
     <Card>
       <p class="text-neutral-400">
         Orders work only when your login can send private messages. If your signer app is asking for
         permission, approve it and reload.
       </p>
+    </Card>
+  {:else if $keptOrders === "unreadable" || $keptOrders === "unopened"}
+    <Card>
+      <div class="flex flex-col gap-3">
+        <p>{KEPT_WORDS[$keptOrders]}</p>
+        <p class="text-sm text-neutral-400">{KEPT_WORDS.goOn}</p>
+        <Button class="btn btn-low self-start" on:click={goOn}>{KEPT_WORDS.goOnButton}</Button>
+      </div>
+    </Card>
+  {:else if $keptOrders === "reading"}
+    <Card>
+      <p class="py-8 text-center text-neutral-400">{KEPT_WORDS.reading}</p>
     </Card>
   {:else if $orderThreads.size === 0}
     <Card>

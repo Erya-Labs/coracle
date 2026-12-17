@@ -25,6 +25,8 @@ export type IDBStore = {
 export type IDBOptions = {
   name: string
   stores: IDBStore[]
+  // A database that can't be opened is an error, and not an empty one.
+  required?: boolean
 }
 
 export class IDB {
@@ -92,10 +94,20 @@ export class IDB {
     return this.connection
   }
 
+  private getConnection = async () => {
+    const connection = this.resolved ?? (await this.connect())
+
+    if (!connection && this.options.required) {
+      throw new Error(`${this.options.name} can't be opened`)
+    }
+
+    return connection
+  }
+
   table = <T>(name: string) => new IDBTable<T>(this, name)
 
   getAll = async <T>(table: string): Promise<T[]> => {
-    const connection = this.resolved ?? (await this.connect())
+    const connection = await this.getConnection()
 
     if (!connection) return []
 
@@ -109,7 +121,7 @@ export class IDB {
   }
 
   bulkPut = async <T>(table: string, data: Iterable<T>) => {
-    const connection = this.resolved ?? (await this.connect())
+    const connection = await this.getConnection()
 
     if (!connection) return
 
@@ -129,8 +141,26 @@ export class IDB {
     await tx.done
   }
 
+  // Adds the items that are not there yet, each with the next number `n`. In one transaction, so two
+  // tabs never give out the same number, and an item keeps the first one it got.
+  append = async <T extends {id: string; n?: number}>(table: string, data: Iterable<T>) => {
+    const connection = await this.getConnection()
+
+    if (!connection) return
+
+    const tx = connection.transaction(table, "readwrite")
+    const store = tx.objectStore(table)
+    const items: T[] = await store.getAll()
+    const ids = new Set(items.map(item => item.id))
+    let last = items.reduce((n, item) => Math.max(n, item.n ?? 0), 0)
+
+    const added = Array.from(data).filter(item => !ids.has(item.id))
+
+    await Promise.all([...added.map(item => store.put({...item, n: ++last})), tx.done])
+  }
+
   bulkDelete = async (table: string, ids: Iterable<string>) => {
-    const connection = this.resolved ?? (await this.connect())
+    const connection = await this.getConnection()
 
     if (!connection) return
 
@@ -174,6 +204,8 @@ export class IDBTable<T> {
   getAll = () => this.db.getAll<T>(this.name)
 
   bulkPut = (data: Iterable<T>) => this.db.bulkPut(this.name, data)
+
+  append = (data: Iterable<T & {id: string; n?: number}>) => this.db.append(this.name, data)
 
   bulkDelete = (ids: Iterable<string>) => this.db.bulkDelete(this.name, ids)
 }
@@ -219,7 +251,7 @@ export const getDatabaseName = (pubkey?: string) => `coracle-${pubkey || "anonym
 // table it does not know from the main one.
 export const getOrderDatabaseName = (pubkey?: string) => `coracle-orders-${pubkey || "anonymous"}`
 
-type OrderMessage = {id: string; wrap: TrustedEvent; seen: number}
+type OrderMessage = {id: string; wrap: TrustedEvent; seen: number; n?: number}
 
 const onWriteError = (e: unknown) => console.error("Failed to write to storage", e)
 
@@ -250,6 +282,7 @@ export class Storage {
     this.orderDb = new IDB({
       name: getOrderDatabaseName(app.user?.pubkey),
       stores: [{name: "orderMessages", keyPath: "id"}],
+      required: true,
     })
     this.orderMessages = this.orderDb.table("orderMessages")
     this.ready = this.start().catch(e => console.error("Failed to initialize storage", e))

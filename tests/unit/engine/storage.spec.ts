@@ -4,8 +4,13 @@ import {Repository, Tracker} from "@welshman/net"
 // The browser's IndexedDB in memory: just the calls src/engine/storage.ts makes.
 const databases = new Map<string, {version: number; stores: Map<string, Map<string, any>>}>()
 
+// A browser that lets no page save anything, as some private windows do.
+let broken = false
+
 vi.mock("idb", () => ({
   openDB: async (name: string, version?: number, {upgrade}: any = {}) => {
+    if (broken) throw new Error("SecurityError")
+
     const db = databases.get(name) ?? {version: 0, stores: new Map()}
     const keyPaths: Record<string, string> = {relays: "url", handles: "nip05", zappers: "lnurl"}
     const handle = {
@@ -69,6 +74,7 @@ describe("the place order messages are kept in", () => {
     const storage = new Map<string, string>()
 
     databases.clear()
+    broken = false
     vi.stubGlobal("localStorage", {
       getItem: (k: string) => storage.get(k) ?? null,
       setItem: (k: string, v: string) => storage.set(k, v),
@@ -138,6 +144,35 @@ describe("the place order messages are kept in", () => {
 
     expect(app.repository.query([{kinds: [1059]}])).toEqual([])
     expect((await storage.orderMessages.getAll()).map(e => e.id)).toEqual([message.id])
+  })
+
+  it("numbers each message once, in the order they counted, whichever tab it came from", async () => {
+    const tabs = [await open("1".repeat(64)), await open("1".repeat(64))]
+
+    // Kept by an older version, which gave no numbers.
+    await tabs[0].orderMessages.bulkPut([kept("a")])
+    await tabs[0].orderMessages.append([kept("f"), kept("d")])
+    await tabs[1].orderMessages.append([kept("b"), kept("d"), kept("a")])
+    await tabs[0].orderMessages.append([kept("b"), kept("c")])
+
+    const places = (await tabs[1].orderMessages.getAll()).map(m => [m.id[0], m.n])
+
+    expect(Object.fromEntries(places)).toEqual({a: undefined, f: 1, d: 2, b: 3, c: 4})
+  })
+
+  it("is an error, and not an empty list, in a browser that can't open it", async () => {
+    const logged = vi.spyOn(console, "error").mockImplementation(() => {})
+
+    broken = true
+
+    // The app itself starts without its event store.
+    const {orderMessages} = await open("1".repeat(64))
+
+    expect(logged).not.toHaveBeenCalledWith("Failed to initialize storage", expect.anything())
+    await expect(orderMessages.getAll()).rejects.toThrow()
+    await expect(orderMessages.append([kept("d")])).rejects.toThrow()
+
+    logged.mockRestore()
   })
 
   it("is cleared for every account by logging out", async () => {

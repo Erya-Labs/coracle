@@ -213,6 +213,21 @@ export const PAY_WORDS = {
     "This is a real bill. Pay it in your wallet, then paste the payment proof your wallet shows.",
 }
 
+// --- orders saved in this browser --------------------------------------------------------------
+
+// Why My Orders shows no orders, and what going on without them means.
+export const KEPT_WORDS = {
+  reading: "Reading your orders. If your signer app is asking for permission, approve it.",
+  unreadable:
+    "The orders saved in this browser could not be read, so none are shown. Reload the page to try again. It can't work in a private window that never saves anything.",
+  unopened:
+    "Your login did not open all the orders saved in this browser, so none are shown. If your signer app is asking for permission, approve it, then reload the page.",
+  goOn: "You can also go on without them. The app then knows only what the relays still have: an order can be missing, and one you already paid can ask for money again. Look in your wallet before you pay.",
+  goOnButton: "Go on without them",
+  without:
+    "You are going on without the orders saved in this browser. An order can be missing, and one you already paid can ask for money again. Look in your wallet before you pay.",
+}
+
 // --- fees ------------------------------------------------------------------------------------
 
 // Why an order with a fee goes no further here. `paid` is for a buyer whose order is from before

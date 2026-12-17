@@ -208,11 +208,20 @@ export const makeEnvironment = () =>
 // store and the relays lose messages: they drop old ones, and whoever sealed one can ask for its
 // deletion. A message that once counted goes on counting (NENYA-1 §7.1), so every load starts
 // from here. `seen` is when this device first saw the message, which is the moment it is judged at.
-type KeptMessage = {id: string; wrap: any; seen: number}
+// `n` is its place among the messages that counted, given by the store when the message is first added
+// there; one kept by an older version has none.
+type KeptMessage = {id: string; wrap: any; seen: number; n?: number}
 type MessageStore = {
   getAll: () => Promise<KeptMessage[]>
-  bulkPut: (messages: KeptMessage[]) => Promise<void>
+  append: (messages: KeptMessage[]) => Promise<void>
 }
+
+// How far reading those messages has come. With "unreadable" (the device's storage failed) or
+// "unopened" (the login didn't open them all) no order is shown until the user reloads or goes on
+// without them.
+export const keptOrders = writable<"reading" | "read" | "unreadable" | "unopened" | "without">(
+  "reading",
+)
 
 let state: any = null
 let pending: ISigner | undefined
@@ -224,6 +233,7 @@ const initState = async (signer: ISigner | undefined) => {
   state = null
   pending = signer
   orderThreads.set(new Map())
+  keptOrders.set("reading")
 
   if (!signer?.nip44) return null
 
@@ -249,13 +259,20 @@ const initState = async (signer: ISigner | undefined) => {
     opening: new Set<string>(),
     tries: new Map<string, number>(),
     seenRumors: new Set<string>(),
-    messages: {getAll: async () => [], bulkPut: async () => {}} as MessageStore,
-    // The messages that counted before, read once from `messages`.
-    kept: null as KeptMessage[] | null,
+    messages: {getAll: async () => [], append: async () => {}} as MessageStore,
+    // The messages that counted before: those still to be opened, once they were read from
+    // `messages`, how many loads tried to, and those opened.
+    unopened: null as KeptMessage[] | null,
+    openTries: 0,
+    reopened: [] as any[],
+    reading: null as Promise<boolean> | null,
+    keptRan: false,
+    withoutKept: false,
     // Each message opened since, by the id of what was sealed in it, and those that counted and
     // are still to be kept.
     fresh: new Map<string, KeptMessage>(),
     counted: [] as KeptMessage[],
+    keeping: false,
     waiting: [] as any[],
     held: [] as any[],
     // Loads running now: a load that ends while another is still opening its messages leaves
@@ -1274,25 +1291,81 @@ export const processWraps = async (events: any[]) => {
   if (state === current) await afterLoad()
 }
 
+// What counted on this device before runs first, in the order it counted, whatever the clock says of
+// it: what comes later then can't undo it. Until all of it was read and opened nothing else runs
+// either, or a second bill could take the place of the first. Answers whether the rest may run.
+const runKept = async (current: any): Promise<boolean> => {
+  if (current.keptRan) return true
+
+  // A read that failed is tried again with the next load.
+  current.unopened ??= await current.messages.getAll().catch(() => null)
+
+  // A login that declined or didn't answer is asked again on the next loads, 3 times in all.
+  if (state === current && current.unopened && current.openTries < 3) {
+    const declined = []
+
+    for (const message of current.unopened) {
+      const result = await openOne(JSON.stringify(message.wrap))
+
+      if (state !== current) return false
+
+      if (!result.ok && RETRIED.includes(result.reason)) {
+        declined.push(message)
+        continue
+      }
+
+      state.seenWraps.add(message.id)
+
+      if (!result.ok || state.seenRumors.has(result.rumor.idHex)) continue
+
+      state.seenRumors.add(result.rumor.idHex)
+      firstSeen(result.rumor.idHex, message.seen)
+      current.reopened.push({rumor: result.rumor, n: message.n ?? 0})
+    }
+
+    current.unopened = declined
+    current.openTries++
+  }
+
+  // Another account took over while this load waited: its messages are not this load's to handle.
+  if (state !== current) return false
+
+  const missing = !current.unopened ? "unreadable" : current.unopened.length > 0 ? "unopened" : ""
+
+  if (missing && !current.withoutKept) {
+    if (missing === "unreadable" || current.openTries === 3) keptOrders.set(missing)
+
+    return false
+  }
+
+  // Those without a number are from an older version and counted before all others.
+  const reopened = current.reopened.sort((a: any, b: any) => a.n - b.n || bySeen(a.rumor, b.rumor))
+
+  current.keptRan = true
+  keptOrders.set(missing ? "without" : "read")
+  runAll(reopened.map((m: any) => m.rumor))
+
+  return true
+}
+
+// The user goes on with what the relays still hold, from the next load on.
+export const goOnWithoutKept = () => {
+  if (state) state.withoutKept = true
+}
+
 const processLoad = async (events: any[]) => {
   const current = state
   // One clock reading for the whole batch: a slow signer must not spread it over several
   // seconds, or the order the relay sent the wraps in would replace trade order.
   const now = clock()
   const opened = []
-  // A read that failed is tried again with the next load.
-  const kept = current.kept ?? (await current.messages.getAll().catch(() => null))
 
-  // Another account took over while this load waited: its messages are not this load's to handle.
-  if (state !== current) return
+  current.reading ??= runKept(current).finally(() => (current.reading = null))
 
-  current.kept ??= kept
+  // The same messages are passed in again with the next load.
+  if (!(await current.reading) || state !== current) return
 
-  const messages = [...(current.kept ?? []), ...events.map(wrap => ({wrap, seen: now}))]
-
-  for (const message of messages) {
-    const {wrap} = message
-
+  for (const wrap of events) {
     if (state.seenWraps.has(wrap.id) || state.opening.has(wrap.id)) continue
 
     state.opening.add(wrap.id)
@@ -1321,24 +1394,24 @@ const processLoad = async (events: any[]) => {
 
     state.seenRumors.add(rumor.idHex)
 
-    const seen = firstSeen(rumor.idHex, message.seen)
-
-    if (!current.kept?.includes(message as KeptMessage)) {
-      state.fresh.set(rumor.idHex, {id: wrap.id, wrap, seen})
-    }
-
+    state.fresh.set(rumor.idHex, {id: wrap.id, wrap, seen: firstSeen(rumor.idHex, now)})
     opened.push(rumor)
   }
 
-  // In the order this device first saw them, then by trade step; never by the sender's clock.
-  const waiting = [...state.waiting, ...opened].sort(
-    (a, b) => firstSeen(a.idHex) - firstSeen(b.idHex) || tradeStep(a) - tradeStep(b),
-  )
+  const waiting = [...state.waiting, ...opened].sort(bySeen)
 
   state.waiting = []
+  runAll(waiting)
+  void keepCounted(current)
+}
 
+// In the order this device first saw them, then by trade step; never by the sender's clock.
+const bySeen = (a: any, b: any) =>
+  firstSeen(a.idHex) - firstSeen(b.idHex) || tradeStep(a) - tradeStep(b)
+
+const runAll = (rumors: any[]) => {
   // A message whose order has not arrived yet waits for the next batch.
-  for (const rumor of waiting) {
+  for (const rumor of rumors) {
     if (rumor.messageType !== "PROPOSAL" && !getThreads().has(orderOf(rumor))) {
       state.waiting.push(rumor)
       continue
@@ -1346,12 +1419,25 @@ const processLoad = async (events: any[]) => {
 
     run(rumor, 1)
   }
+}
 
-  // A write that failed is tried again with the next load.
-  const counted = state.counted.splice(0)
+// One write at a time, so the messages are kept in the order they counted.
+const keepCounted = async (current: any) => {
+  if (current.keeping) return
 
-  if (counted.length > 0) {
-    current.messages.bulkPut(counted).catch(() => current.counted.push(...counted))
+  current.keeping = true
+
+  try {
+    while (current.counted.length > 0) {
+      const counted = [...current.counted]
+
+      await current.messages.append(counted)
+      current.counted.splice(0, counted.length)
+    }
+  } catch {
+    // Tried again with the next load.
+  } finally {
+    current.keeping = false
   }
 }
 

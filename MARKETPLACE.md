@@ -119,12 +119,24 @@ messages over time, and the sender of a message can ask for its deletion. Each m
 changed an order is therefore also kept in this browser, in a database of its own (IndexedDB,
 `coracle-orders-<public key>`, table `orderMessages`). It then counts for good, as NENYA-1 §7.1
 requires, whatever the relays or the event store do with it. The messages are kept sealed, as they
-arrived, each with the time this device first saw it, and nothing removes a single one. A finished
-order takes about 20 kilobytes. A message that changed nothing, such as a refused bill, is not kept.
+arrived, each with the time this device first saw it and a running number, and nothing removes a single
+one. A finished order takes about 20 kilobytes. A message that changed nothing, such as a refused bill,
+is not kept.
+
+When the app opens, the kept messages run first, in the order of their numbers, which is the order in
+which they counted. The messages from the relays follow. A clock that was set back, or a message that
+arrives late, therefore does not change what an order has already reached.
 
 - An order's messages are kept from the moment the user sends one in it: the order itself, its
   acceptance or a cancellation. An order from someone else that the user has not answered is not kept,
   so nobody can fill the device with orders. If its sender has it deleted, it leaves the list.
+- No order is shown until all kept messages were read and opened. When the browser's database cannot
+  be read, or the login does not open every kept message in three attempts, **My Orders** shows no
+  orders and says why. An order worked out from the relays alone could ask for a payment that was
+  already made. Reloading the page tries again.
+- In some private windows the database never works. **Go on without them** continues with what the
+  relays still hold, until the page is reloaded. An order can then be missing, and one that was already
+  paid can ask for money again. A warning stays on the screen.
 - A message that its sender set to expire is refused and never counts.
 - Each account on a device has its own such database.
 - Logging out deletes the databases of all accounts on the device, together with the order secrets,
@@ -513,6 +525,9 @@ below; the full set is defined in the [Nenya library](https://github.com/Erya-La
 - A buyer can end an order with **Cancel the order**
   until they press **Send the payment proof**, even if that proof is then refused. A
   cancellation does not get back a payment already made.
+- **My Orders** says that the saved orders could not be read or opened → approve the request in the
+  signer app if there is one, then reload the page. [Where orders are kept](#where-orders-are-kept)
+  explains what **Go on without them** means.
 - Settings or messages reset after a reload → a signer extension is fighting the dev signer
   over `window.nostr`. Disable the extension for this site and log in again.
 - Both sides hold signed, timestamped evidence of every step (the proposal, the acceptance,
