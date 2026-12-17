@@ -55,15 +55,20 @@ const realBill = async () => {
   }
 }
 
-const toBill = async ({seller, buyer, listing}: any) => {
-  const bill = await realBill()
-
+const toCommitted = async ({seller, buyer, listing}: any) => {
   await buyer.call((m: any) => m.proposeOrder(listing))
   await both(buyer, seller)
   await seller.call((m: any, t: any) => m.acceptOrder(t))
   await both(buyer, seller)
   await seller.call((m: any, t: any) => m.commitFile(t, PNG, "image/png"))
   await both(buyer, seller)
+}
+
+const toBill = async (ctx: any) => {
+  const {seller, buyer} = ctx
+  const bill = await realBill()
+
+  await toCommitted(ctx)
   await seller.call((m: any, t: any) => m.sendBill(t, bill.invoice))
   await both(buyer, seller)
 
@@ -830,6 +835,72 @@ describe("an order this device paid", () => {
       expect(ctx.relay.events.length).toBe(count)
       expect(secretsOf(reopened).paidPreimageHex).toBe(preimage)
     }
+  })
+
+  // One tab counts the first bill. It is gone when the other tab loads, which counts the second.
+  const toTwoBills = async (ctx: any) => {
+    const {relay, seller, buyer} = ctx
+
+    await toCommitted(ctx)
+
+    const tab = await makeParty(relay, buyer)
+
+    await tab.sync()
+
+    const {orderId} = buyer.thread()
+    const [first, second] = [await realBill(), await realBill()]
+    const before = [...relay.events]
+
+    await billFrom(seller, buyer, orderId, first.invoice)
+    await buyer.sync()
+    relay.events = before
+    await billFrom(seller, buyer, orderId, second.invoice)
+    tick()
+    await tab.sync()
+
+    expect(billOf(buyer)).toBe(first.invoice)
+    expect(billOf(tab)).toBe(second.invoice)
+
+    return {tab, second}
+  }
+
+  it("keeps the bill it paid after a reload, also when another tab counted another one before", async () => {
+    // With the paid bill noted, and with the buyer's own proof alone.
+    for (const noted of [true, false]) {
+      const ctx = await start()
+      const {tab, second} = await toTwoBills(ctx)
+
+      await tab.call((m: any, t: any) => m.payAndProve(t, second.preimage))
+      tick()
+      await tab.sync()
+
+      expect(tab.state()).toBe("PAID")
+      if (!noted) forgetSecret(ctx.buyer, "paidBill", "paidPreimageHex")
+
+      const reopened = await reopen(ctx.buyer)
+
+      expect(reopened.state()).toBe("PAID")
+      expect(billOf(reopened)).toBe(second.invoice)
+    }
+  })
+
+  it("keeps the bill it paid also while the proof still waits for a relay", async () => {
+    const ctx = await start()
+    const {tab, second} = await toTwoBills(ctx)
+
+    ctx.relay.refuse = () => true
+    await tab.call((m: any, t: any) => m.payAndProve(t, second.preimage))
+
+    const reopened = await reopen(ctx.buyer)
+
+    expect(reopened.state()).toBe("AWAITING_PAYMENT")
+    expect(await paidFlags(reopened)).toEqual({here: true, other: false})
+
+    ctx.relay.refuse = () => false
+    tick()
+    await reopened.sync()
+    await reopened.sync()
+    expect(reopened.state()).toBe("PAID")
   })
 
   it("says that it was paid when its bill was lost and no other came", async () => {

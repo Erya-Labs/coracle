@@ -1545,6 +1545,31 @@ export const processWraps = async (events: any[]) => {
   if (state === current) await afterLoad()
 }
 
+// The bill to the seller in a bill, or the one a payment proof names.
+const billIn = (rumor: any) =>
+  tagOf(rumor.event.tags, "payee")?.[1] === "fee" ? null : tagOf(rumor.event.tags, "payment")?.[2]
+
+// The bill the user paid runs before any other bill of its order. Two tabs can each have counted
+// another one, and the first one that runs is the bill of the order.
+const paidBillFirst = (rumors: any[]) => {
+  const ordered = [...rumors]
+
+  for (const orderId of new Set(rumors.map(orderOf))) {
+    const own = rumors.filter(r => orderOf(r) === orderId && billIn(r))
+    const proof = own.find(r => r.kindNumber === 17 && r.author === state!.pk)
+    const paid = secrets()[orderId]?.paidBill ?? (proof && billIn(proof))
+    const bills = own.filter(r => r.messageType === "PAYMENT_REQUEST")
+    const bill = bills.find(r => billIn(r) === paid)
+
+    if (!bill || bill === bills[0]) continue
+
+    ordered.splice(ordered.indexOf(bill), 1)
+    ordered.splice(ordered.indexOf(bills[0]), 0, bill)
+  }
+
+  return ordered
+}
+
 // What counted on this device before runs first, in the order it counted, whatever the clock says of
 // it: what comes later then can't undo it. Until all of it was read and opened nothing else runs
 // either, or a second bill could take the place of the first. Answers whether the rest may run.
@@ -1607,7 +1632,7 @@ const runKept = async (current: any): Promise<boolean> => {
 
   current.keptRan = true
   keptOrders.set(missing ? "without" : "read")
-  runAll(reopened.map((m: any) => m.rumor))
+  runAll(paidBillFirst(reopened.map((m: any) => m.rumor)))
 
   return true
 }
