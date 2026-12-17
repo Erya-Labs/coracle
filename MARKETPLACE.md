@@ -114,8 +114,8 @@ messages over time, and the sender of a message can ask for its deletion. Each m
 changed an order is therefore also kept in this browser, in the table `orderMessages` of the
 account's own database (IndexedDB, `coracle-<public key>`). It then counts for good, as NENYA-1 §7.1
 requires, whatever the relays or the event store do with it. The messages are kept sealed, as they
-arrived, and nothing removes a single one. An order holds about ten of them, a few kilobytes each. A
-message that changed nothing, such as a refused bill, is not kept.
+arrived, and nothing removes a single one. A finished order takes about 20 kilobytes. A message that
+changed nothing, such as a refused bill, is not kept.
 
 - A message that its sender set to expire is refused and never counts.
 - Each account on a device has a database of its own.
