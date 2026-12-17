@@ -99,8 +99,11 @@ describe("many private messages", () => {
     const first = await countUses(seller, seller.sync)
 
     expect(seller.state()).toBe("PROPOSED")
-    // Nor do they fill the device: the times are saved only for orders the user takes part in.
-    expect(first.set).toBe(0)
+    // Nor do they fill the device: the times are saved only for orders that have a card.
+    expect(first.set).toBe(1)
+    expect(Object.keys(JSON.parse(seller.storage.get(FIRST_SEEN)!))).toEqual([
+      seller.thread().proposal.idHex,
+    ])
 
     tick(3)
 

@@ -116,6 +116,41 @@ describe("an order under attack", () => {
     expect(again.state()).toBe("COMMITTED")
   })
 
+  it("keeps the first proposal on reopen before acceptance, when a relay gives the second one first", async () => {
+    const {relay, seller, buyer, listing} = await start()
+
+    await buyer.call((m: any) => m.proposeOrder(listing))
+    await both(buyer, seller)
+
+    const before = seller.thread()
+    const now = String(Math.floor(Date.now() / 1000))
+    const built = nenya.buildProposal(
+      new nenya.JsRumorEnvelope(buyer.pk, now, [[seller.pk]], ""),
+      before.orderId,
+      listing.coordinate,
+      new nenya.JsOrderTerms("1000", null, String(Number(now) + 3600), null),
+      null,
+    )
+
+    expect(built.ok).toBe(true)
+
+    const count = relay.events.length
+
+    await sealAs(buyer, built, seller.pk)
+    tick()
+    await seller.sync()
+    expect(seller.thread().order.priceMsat).toBe(before.order.priceMsat)
+
+    relay.events.unshift(...relay.events.splice(count))
+
+    const again = await makeParty(relay, seller)
+
+    await again.sync()
+
+    expect(again.thread().order.priceMsat).toBe(before.order.priceMsat)
+    expect(again.state()).toBe("PROPOSED")
+  })
+
   it("ignores a proposal sent to me that names someone else's listing", async () => {
     const {relay, seller} = await start()
     const other = await makeParty(relay)

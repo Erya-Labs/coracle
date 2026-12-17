@@ -109,7 +109,7 @@ let savedText: string | null = null
 let savedTimes: Record<string, number> = {}
 
 // Every message this window saw. Anyone can send thousands that name orders nobody knows, so only those of
-// the user's own orders are saved (keepSeen).
+// orders that have a card here are saved (keepSeen).
 const seenTimes: Record<string, number> = {}
 
 // When this device first saw these messages, which are noted as seen now when it didn't.
@@ -2002,14 +2002,15 @@ const processLoad = async (events: any[]) => {
   void keepCounted(current)
 }
 
-// The times of an order's messages are saved once the user takes part in it, as the messages are (count).
+// The times of an order's messages are saved once the order has a card here, also before the user
+// answers it: after a reload the first proposal under its number must still come first.
 const keepSeen = () => {
   const saved = secrets()
   const threads = getThreads()
   const ids: string[] = []
 
   for (const [orderId, unsaved] of state.unsavedSeen) {
-    if (!saved[orderId] && !threads.get(orderId)?.joined) continue
+    if (!saved[orderId] && !threads.has(orderId)) continue
 
     ids.push(...unsaved)
     state.unsavedSeen.delete(orderId)
