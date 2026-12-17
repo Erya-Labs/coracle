@@ -1540,10 +1540,10 @@ const tradeStep = (rumor: any) => {
     // Any other status, a cancellation from either side included, comes after the payment proofs
     // seen in the same second, so the library refuses it once payment is proven: when money has
     // moved, the payment counts. A late cancellation can't undo a finished trade on a new device.
-    // One split remains, and only the buyer can cause it: a cancellation from one of the buyer's
-    // devices that the seller's device applied first, then a payment from another of the buyer's
-    // devices. The seller's device stays cancelled; a device that reads both at once shows paid.
-    // payAndProve refuses on a device that sent a cancellation, so one device can't do this.
+    // One split remains, and only the buyer can cause it: a cancellation that the seller's device
+    // applied first, then a payment proof. The seller's device stays cancelled; a device that reads
+    // both at once shows paid. payAndProve refuses once a relay took the cancellation, so it takes a
+    // second device of the buyer's, or a cancellation that a relay took while its answer got lost.
     return 5.5
   }
   // The buyer's confirmation follows the acceptance and comes before any bill it permits.

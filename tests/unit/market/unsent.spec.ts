@@ -7,6 +7,7 @@ import {
   NOT_TAKEN,
   PAY_WORDS,
   TOO_LATE,
+  UNSENT_WORDS,
 } from "src/domain/marketLabels"
 import {expiryOf, validExamples} from "src/util/bolt11.js"
 import {FakeRelay, makeListing, makeParty, sealAs, stubFetch, tick} from "../../utils/marketParty"
@@ -931,6 +932,25 @@ describe("a cancellation that waits", () => {
 
     expect(seller.state()).toBe("PAID")
     expect(ctx.buyer.state()).toBe("PAID")
+  })
+
+  it("may have reached the seller, where the order then stays cancelled, as the card says", async () => {
+    const ctx = await start()
+    const {relay, seller, buyer} = ctx
+
+    await upTo(ctx, "AWAITING_PAYMENT")
+    relay.lose = (e: any) => e.kind === 1059
+    expect((await cancel(ctx)).waiting).toBe(true)
+    relay.lose = () => false
+    await seller.sync()
+    expect(await unsent(buyer)).toBe("cancel")
+    expect(UNSENT_WORDS.cancel).toContain("may not have reached the seller")
+    expect(PAY_WORDS.paidFirst).toContain("the order stays cancelled there")
+
+    expect((await pay(ctx)).sent).toBe(true)
+    await settled(buyer, seller)
+    expect(buyer.state()).toBe("PAID")
+    expect(seller.state()).toBe("CANCELLED")
   })
 })
 

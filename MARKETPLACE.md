@@ -150,7 +150,10 @@ While a **payment proof** waits, the card shows no code to pay and offers no can
 fits the bill also goes out when the seller cancelled meanwhile.
 
 While a **cancellation** waits, the card shows no code to pay either. A buyer who paid before cancelling
-can still paste the payment proof. When it fits the bill, it goes out instead of the cancellation.
+can still paste the payment proof. When it fits the bill, the app sends it and stops sending the
+cancellation. The seller may already have the cancellation, because a relay can take it while its answer
+gets lost. The order then stays cancelled for the seller and is paid for the buyer, who has to contact the
+seller.
 
 A seller's order at **Key sent** offers **Send the key again** as long as this browser has the key. The
 seller's app cannot see whether the buyer opened the file. The message is the same as the first one, so
@@ -346,10 +349,11 @@ user or that order's review key wrote it. Each signature is checked once and its
   arrived with it, so once money has moved the payment counts. The time on a message is never
   used to order them (NENYA-1 §4.6 forbids it). Once a cancellation went out, the buyer's device
   hides the pay form and sends no payment proof, just as it sends no cancellation once the buyer sent
-  a proof. One split remains, and only the buyer can cause it: a buyer who cancels on one device and
-  then pays from another, when the seller's device applied the cancellation first. The seller's
-  device stays cancelled and refuses the proof; a device that reads both at once shows the order
-  paid.
+  a proof. One split remains, and only the buyer can cause it: a buyer who cancels and whose payment
+  proof goes out after the seller's device applied the cancellation. It takes another device of the
+  buyer's, or a cancellation that a relay took while its answer got lost (see
+  [A step that was not sent yet](#a-step-that-was-not-sent-yet)). The seller's device stays cancelled;
+  a device that reads both at once shows the order paid.
 - Before the trade ends, the order card shows a small link. It asks about the other person only
   while they hold the trade up: **Buyer not paying? Review them** while the seller's bill waits to
   be paid, and **Seller not responding? Review them** while the paid buyer waits for the key.

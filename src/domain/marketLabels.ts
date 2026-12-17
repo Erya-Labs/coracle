@@ -222,8 +222,7 @@ export const UNSENT_WORDS = {
   proof:
     "Your payment proof was not sent yet, so the seller doesn't know you paid. Don't pay again.",
   key: "The key was not sent yet, so the buyer can't open the file.",
-  cancel:
-    "Your cancellation was not sent yet, so the seller doesn't know about it. Don't pay this order.",
+  cancel: "Your cancellation may not have reached the seller yet. Don't pay this order.",
   again: "The app tries again by itself while this screen is open.",
   sending: "Sending…",
   button: "Send again",
@@ -243,7 +242,7 @@ export const PAY_WORDS = {
     "You already paid this order. This is a different bill for it, so don't pay again. If you didn't get your file, contact the seller.",
   paid: "You already paid this bill. Send the payment proof again if the order doesn't move on.",
   paidFirst:
-    "Did you pay before you cancelled? Paste the payment proof. It then goes out instead of the cancellation.",
+    "Did you pay before you cancelled? Paste the payment proof. If the seller already got the cancellation, the order stays cancelled there. Then contact the seller.",
   notThisBill: "This payment proof doesn't fit the bill. Check that you copied all of it.",
   paidLost:
     "You already paid this order, but some of its messages can't be found any more, so it can't go on here. Don't pay again. If you didn't get your file, contact the seller.",
