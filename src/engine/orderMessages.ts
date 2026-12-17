@@ -54,7 +54,6 @@ const places = new Map<string, {since: number; began?: number; until?: number}>(
 const readRelay = async (url: string, pubkey: string, ask: Ask) => {
   const key = `${pubkey} ${url}`
   const {since, began = now(), until: start} = places.get(key) ?? {since: 0}
-  const seen = new Set<string>()
   let until = start ?? Infinity
 
   for (let i = 0; i < PAGES; i++) {
@@ -71,16 +70,11 @@ const readRelay = async (url: string, pubkey: string, ask: Ask) => {
       return ended
     }
 
-    const size = seen.size
+    until = Math.min(until, ...events.map(e => e.created_at))
 
-    for (const {id, created_at} of events) {
-      seen.add(id)
-      until = Math.min(until, created_at)
-    }
-
-    // The next page begins with the second this one ended in, which can hold more messages, and with the
-    // second before it once nothing new came.
-    if (seen.size === size) until--
+    // The next page begins with the second this one ended in, which can hold more messages. A page that is
+    // all of one second would only come again, so the next one begins with the second before it.
+    if (events.every(e => e.created_at === until)) until--
 
     places.set(key, {since, began, until})
   }
