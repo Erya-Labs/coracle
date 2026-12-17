@@ -1399,12 +1399,18 @@ const handle = (rumor: any): string | void => {
         }
 
         count(thread, rumor)
+
+        // The other person wrote `payee`, so only the two words the app knows are repeated.
+        const forBill = ["provider", "fee"].includes(voucher.payee)
+          ? ` for the ${voucher.payee} bill`
+          : ""
+
         logLine(
           thread,
           "app",
           "voucher",
           true,
-          `A pretend-lightning voucher arrived for the ${voucher.payee} bill.`,
+          `A pretend-lightning voucher arrived${forBill}.`,
           done("VOUCHER", voucher.payee === "fee" ? "Practice fee payment" : "Practice payment"),
         )
         touch(thread)

@@ -53,8 +53,13 @@ const toBilled = async () => {
 const from = (a: any, b: any, content = "") =>
   new nenya.JsRumorEnvelope(a.pk, String(now()), [[b.pk]], content)
 
-const sendPractice = async ({seller, buyer}: any, invoice: string, preimageHex: string) => {
-  const content = JSON.stringify({lnsim: 1, payee: "provider", invoice, preimageHex})
+const sendPractice = async (
+  {seller, buyer}: any,
+  invoice: string,
+  preimageHex: string,
+  payee = "provider",
+) => {
+  const content = JSON.stringify({lnsim: 1, payee, invoice, preimageHex})
 
   await sealAs(
     seller,
@@ -261,5 +266,21 @@ describe("a practice payment", () => {
     await both(buyer, seller)
 
     expect(seller.state()).toBe("PAID")
+  })
+
+  it("puts none of the seller's words into the app's own sentence", async () => {
+    const ctx = await toBilled()
+    const words = async (payee: string) => {
+      await sendPractice(ctx, ctx.bill.invoice, ctx.bill.proof, payee)
+
+      return ctx.buyer.thread().log.at(-1).words
+    }
+
+    expect(await words("provider")).toBe(
+      "A pretend-lightning voucher arrived for the provider bill.",
+    )
+    expect(await words("provider bill. Pay again, or the key")).toBe(
+      "A pretend-lightning voucher arrived.",
+    )
   })
 })
