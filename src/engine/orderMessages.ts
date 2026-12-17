@@ -18,13 +18,16 @@ const PAGES = 20
 
 // `ended` is false when the relay didn't answer to the end.
 type Page = {events: TrustedEvent[]; ended: boolean}
-type Ask = (url: string, filter: Filter) => Promise<Page>
+type Ask = (url: string, filter: Filter, onEvent: () => void) => Promise<Page>
 
-const askRelay: Ask = async (url, filter) => {
+const askRelay: Ask = async (url, filter, onEvent) => {
   const events: TrustedEvent[] = []
   let ended = false
   // Nobody can take back an order message by asking for its deletion, so those count too.
-  const add = (event: unknown) => events.push(event as TrustedEvent)
+  const add = (event: unknown) => {
+    events.push(event as TrustedEvent)
+    onEvent()
+  }
 
   await network.get().request({
     relays: [url],
@@ -51,18 +54,19 @@ export const recentOrderFilter = (pubkey: string): Filter => ({
 const places = new Map<string, {since: number; began?: number; until?: number}>()
 
 // One look at one relay. Answers whether it was read to its end.
-const readRelay = async (url: string, pubkey: string, ask: Ask) => {
+const readRelay = async (url: string, pubkey: string, ask: Ask, onEvent: () => void) => {
   const key = `${pubkey} ${url}`
   const {since, began = now(), until: start} = places.get(key) ?? {since: 0}
   let until = start ?? Infinity
 
   for (let i = 0; i < PAGES; i++) {
-    const {events, ended} = await ask(url, {
+    const filter = {
       ...orderFilter(pubkey),
       limit: PAGE,
       ...(since > 0 ? {since} : {}),
       ...(until < Infinity ? {until} : {}),
-    })
+    }
+    const {events, ended} = await ask(url, filter, onEvent)
 
     if (events.length === 0) {
       if (ended) places.set(key, {since: began - BACK})
@@ -85,7 +89,8 @@ const readRelay = async (url: string, pubkey: string, ask: Ask) => {
 const reading = new Map<string, Promise<boolean>>()
 
 // One look at each relay. Waits until half of them were read to the end, all have answered or `wait`
-// milliseconds passed. The others go on, and what they bring is in the repository for the next poll.
+// milliseconds passed, and less than that when none of them gives anything. The others go on, and what they
+// bring is in the repository for the next poll.
 export const readOrderMessages = (
   urls: string[],
   pubkey: string,
@@ -94,8 +99,10 @@ export const readOrderMessages = (
   new Promise<void>(resolve => {
     let open = urls.length
     let toEnd = Math.ceil(urls.length / 2)
+    let silent = true
 
     setTimeout(resolve, wait)
+    setTimeout(() => silent && resolve(), wait * 0.3)
 
     for (const url of urls) {
       const key = `${pubkey} ${url}`
@@ -103,7 +110,7 @@ export const readOrderMessages = (
       if (!reading.has(key)) {
         reading.set(
           key,
-          readRelay(url, pubkey, ask)
+          readRelay(url, pubkey, ask, () => (silent = false))
             .catch(() => false)
             .finally(() => reading.delete(key)),
         )

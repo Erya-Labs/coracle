@@ -895,7 +895,7 @@
                   ? "Only if you paid this bill in your wallet: the payment proof, called the preimage (64 letters and digits)"
                   : "Real trade: pay the bill in your wallet, then paste the payment proof your wallet shows after paying, called the preimage (64 letters and digits)"} />
             {#if typed && typed === wrongProofs[thread.orderId]}
-              <p class="text-sm text-danger">{PAY_WORDS.notThisBill}</p>
+              <p class="text-sm">{PAY_WORDS.notThisBill}</p>
             {/if}
             <Button
               class="btn btn-accent self-start"
@@ -917,7 +917,7 @@
               bind:value={preimages[thread.orderId]}
               placeholder="The payment proof, called the preimage (64 letters and digits)" />
             {#if preimages[thread.orderId]?.trim() && preimages[thread.orderId].trim() === wrongProofs[thread.orderId]}
-              <p class="text-sm text-danger">{PAY_WORDS.notThisBill}</p>
+              <p class="text-sm">{PAY_WORDS.notThisBill}</p>
             {/if}
             <Button
               class="btn btn-low self-start"

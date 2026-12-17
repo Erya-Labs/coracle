@@ -19,16 +19,17 @@ const answer = (events: any[], filter: any, cap = 500) =>
     .slice(0, Math.min(cap, filter.limit))
 
 // Looks at the relays and notes what they were asked for and what they gave.
-const looker = async (answers: Record<string, (filter: any) => any[] | null>) => {
+const looker = async (answers: Record<string, (filter: any) => any>) => {
   vi.resetModules()
 
   const {readOrderMessages} = await import("src/engine/orderMessages")
   const got = new Set<string>()
   const asked: Record<string, any[]> = {}
 
-  const ask = async (url: string, filter: any) => {
-    const events = answers[url](filter)
+  const ask = async (url: string, filter: any, onEvent: () => void) => {
+    const events = await answers[url](filter)
 
+    if (events?.length) onEvent()
     ;(asked[url] ??= []).push(filter)
     events?.forEach(e => got.add(e.id))
 
@@ -127,6 +128,22 @@ describe("reading the messages of orders from a relay", () => {
 
     expect(got.has(proof.id)).toBe(true)
     expect(asked.a.slice(before).every(f => f.since > START - 5 * DAY)).toBe(true)
+  })
+
+  it("waits longer for a relay that gives messages than for one that gives nothing", async () => {
+    const slow = (ms: number) => new Promise(resolve => setTimeout(() => resolve([]), ms))
+    const giving = await looker({a: f => (f.until ? slow(5000) : [message(START)])})
+    const mute = await looker({a: () => slow(5000)})
+    const time = async (look: () => Promise<void>) => {
+      const start = performance.now()
+
+      await look()
+
+      return performance.now() - start
+    }
+
+    expect(await time(mute.look)).toBeLessThan(600)
+    expect(await time(giving.look)).toBeGreaterThan(900)
   })
 
   it("takes no answer for the end", async () => {
