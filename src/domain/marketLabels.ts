@@ -209,6 +209,9 @@ export const plainWords = (words: unknown) => {
 // Why a step of an order was not sent, and what each card says until it is.
 export const NOT_TAKEN =
   "The connection may be down. The app tries again by itself while My Orders is open."
+export const TOO_LATE = "It is too late for this step now."
+export const BILL_RAN_OUT =
+  "This bill has run out, so nobody can pay it any more. Make a new one in your wallet. If it is new, check that this device shows the right time."
 
 export const UNSENT_WORDS = {
   order: "This order was not sent yet, so the seller doesn't know about it.",
@@ -225,6 +228,8 @@ export const UNSENT_WORDS = {
   sending: "Sending…",
   button: "Send again",
   keyAgain: "Send the key again",
+  ranOut:
+    "Your last bill ran out before the app could tell whether the buyer got it. If your wallet shows that it was paid, don't send another one. The order goes on when the buyer's payment proof arrives.",
 }
 
 // --- paying ----------------------------------------------------------------------------------

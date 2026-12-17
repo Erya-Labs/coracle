@@ -40,6 +40,7 @@
     acceptOrder,
     allowFileHost,
     billChecked,
+    billRanOut,
     cancelOrder,
     cancelledHere,
     canSendKeyAgain,
@@ -763,6 +764,9 @@
           {@const real = Boolean(invoices[thread.orderId]?.trim())}
           {@const unsigned = real && permissionFailed[thread.orderId]}
           <div class="mt-2 flex flex-col gap-2">
+            {#if billRanOut(thread)}
+              <p class="text-sm">{UNSENT_WORDS.ranOut}</p>
+            {/if}
             <input
               class="rounded border border-solid border-neutral-600 bg-transparent px-3 py-2 text-sm"
               bind:value={invoices[thread.orderId]}

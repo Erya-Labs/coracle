@@ -135,8 +135,16 @@ because the connection broke:
   different ones.
 - A relay can take a message and the answer to the app can get lost. When the other person then sends the
   next step, the app counts the user's own step first.
-- A step that makes no sense any more is not sent, for example a bill after the buyer cancelled. An order
-  is sent only as long as the seller can still accept it, which is at most two days.
+- A step that makes no sense any more is not sent, for example a bill after the buyer cancelled.
+- An order and its acceptance are sent only as long as the seller can still accept the order, which is at
+  most two days. A bill is sent only until it runs out. The app keeps a message that is too late to send. If
+  the next step of the other person shows that the message arrived after all, it counts as of the time it
+  was made.
+- When a bill ran out in this way, the seller's card offers the form for another bill. It tells the seller
+  to look in the wallet first. A payment proof fits only the bill that was paid, so a seller whose bill was
+  paid waits for the proof and sends no other bill.
+
+A bill that has already run out when the seller pastes it is not sent, and the app says so.
 
 While a **payment proof** waits, the card shows no code to pay and offers no cancellation. A proof that
 fits the bill also goes out when the seller cancelled meanwhile.

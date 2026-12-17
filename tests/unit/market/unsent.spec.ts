@@ -1,7 +1,14 @@
 import {afterEach, beforeEach, describe, expect, it, vi} from "vitest"
 import * as nenya from "nenya"
 import {generateSecretKey} from "nostr-tools/pure"
-import {LOCKED_FOR_OTHER, NOT_TAKEN, PAY_WORDS} from "src/domain/marketLabels"
+import {
+  BILL_RAN_OUT,
+  LOCKED_FOR_OTHER,
+  NOT_TAKEN,
+  PAY_WORDS,
+  TOO_LATE,
+} from "src/domain/marketLabels"
+import {expiryOf, validExamples} from "src/util/bolt11.js"
 import {FakeRelay, makeListing, makeParty, sealAs, stubFetch, tick} from "../../utils/marketParty"
 
 // A step of the user's counts only once a relay took the copy for the other person. Every party here has
@@ -537,7 +544,7 @@ describe("a step that makes no sense any more", () => {
       ctx.seller = await reopen(ctx.seller)
       await settled(ctx.seller, buyer)
 
-      // Refused on both sides.
+      // It never went out.
       expect(ctx.seller.state()).toBe("COMMITTED")
       expect(buyer.state()).toBe("COMMITTED")
 
@@ -548,6 +555,201 @@ describe("a step that makes no sense any more", () => {
       expect(ctx.seller.state()).toBe("AWAITING_PAYMENT")
     })
   }
+})
+
+describe("a step whose time ran out while the app thought it was not sent", () => {
+  // Opened again, and the first look ends before anything came from the relays.
+  const reopenSlowly = async (party: any, options = {reviews: false}) => {
+    const again = await makeParty(party.relay, party, options)
+
+    await again.call((m: any) => m.processWraps([]))
+    tick(3)
+
+    return again
+  }
+
+  // The relay took the bill, its answer was lost, and the seller is back two days later.
+  const billedInVain = async () => {
+    const ctx = await start()
+    const {relay, buyer} = ctx
+
+    await upTo(ctx, "COMMITTED")
+    relay.lose = (e: any) => e.kind === 1059
+    expect((await bill(ctx)).waiting).toBe(true)
+    relay.lose = () => false
+    await buyer.sync()
+    expect(buyer.state()).toBe("AWAITING_PAYMENT")
+    tick(2 * 86_400)
+    ctx.seller = await reopenSlowly(ctx.seller)
+    await ctx.seller.sync()
+
+    return ctx
+  }
+
+  it("is a bill the buyer paid in time, which counts when the payment proof comes", async () => {
+    const ctx = await billedInVain()
+    const {relay, seller, buyer} = ctx
+    const {orderId} = seller.thread()
+    const before = gotBy(relay, buyer).length
+    const kept = waitingOf(seller).unsent[seller.pk].bill
+
+    // The card offers another bill and says that this one may be paid.
+    expect(seller.state()).toBe("COMMITTED")
+    expect(await unsent(seller)).toBe(null)
+    expect(await seller.call((m: any, t: any) => m.billRanOut(t))).toBe(true)
+
+    // It goes out no more, whatever is pressed.
+    expect(await seller.call((m: any) => m.sendWaiting(orderId, "bill"))).toEqual({
+      sent: false,
+      words: TOO_LATE,
+    })
+    expect(await bill(ctx)).toEqual({sent: false, words: BILL_RAN_OUT})
+    expect(gotBy(relay, buyer)).toHaveLength(before)
+    expect(waitingOf(seller).unsent[seller.pk].bill).toEqual(kept)
+
+    expect((await pay(ctx)).sent).toBe(true)
+    await settled(buyer, seller)
+    expect(seller.state()).toBe("PAID")
+    expect(seller.thread().log.filter((l: any) => !l.ok)).toEqual([])
+
+    ctx.seller = await reopen(seller)
+    expect(ctx.seller.state()).toBe("PAID")
+    expect((await release(ctx)).sent).toBe(true)
+    await settled(ctx.seller, buyer)
+    expect(buyer.state()).toBe("RELEASED")
+  })
+
+  it("is a bill that gives way to the one the buyer paid, sent from another device", async () => {
+    const ctx = await start()
+    const {relay, seller, buyer} = ctx
+
+    await upTo(ctx, "COMMITTED")
+    relay.refuse = () => true
+    await bill(ctx)
+    relay.refuse = () => false
+
+    const other = await makeParty(relay, {sk: seller.sk, storage: new Map()}, {reviews: false})
+
+    await other.sync()
+    Object.assign(ctx, await realBill())
+    tick()
+    expect((await other.call((m: any, t: any) => m.sendBill(t, ctx.invoice))).sent).toBe(true)
+    await buyer.sync()
+    expect((await pay(ctx)).sent).toBe(true)
+    await both(buyer, seller)
+
+    expect(seller.thread().requests.provider.invoice).toBe(ctx.invoice)
+    expect(seller.state()).toBe("PAID")
+  })
+
+  it("is a pretend bill, after which the seller can send another", async () => {
+    const ctx = await start()
+
+    await upTo(ctx, "COMMITTED")
+    Object.assign(ctx, {invoice: "", preimage: ""})
+    ctx.relay.refuse = () => true
+    await bill(ctx)
+    ctx.relay.refuse = () => false
+    tick(2 * 86_400)
+    ctx.seller = await reopen(ctx.seller)
+
+    // Its pretend payment waits with it.
+    expect(await unsent(ctx.seller)).toBe(null)
+    expect(await ctx.seller.call((m: any, t: any) => m.billRanOut(t))).toBe(false)
+
+    expect((await bill(ctx)).sent).toBe(true)
+    await settled(ctx.seller, ctx.buyer)
+    expect((await pay(ctx)).sent).toBe(true)
+    await settled(ctx.buyer, ctx.seller)
+    expect(ctx.seller.state()).toBe("PAID")
+  })
+
+  it("is an order the seller accepted in time", async () => {
+    const ctx = await start()
+    const {relay, seller, buyer} = ctx
+
+    relay.lose = (e: any) => e.kind === 1059
+    expect((await propose(ctx)).waiting).toBe(true)
+    relay.lose = () => false
+    await seller.sync()
+    expect((await accept(ctx)).sent).toBe(true)
+    tick(3 * 86_400)
+    ctx.buyer = await reopenSlowly(buyer)
+    expect(ctx.buyer.thread()).toBeUndefined()
+    await settled(ctx.buyer, seller)
+
+    expect(ctx.buyer.thread().orderId).toBe(seller.thread().orderId)
+    expect((await cancel(ctx)).sent).toBe(true)
+    await both(ctx.buyer, seller)
+    expect(seller.state()).toBe("CANCELLED")
+  })
+
+  it("is an acceptance the buyer confirmed in time", async () => {
+    const ctx = await start({reviews: true})
+    const {relay, seller, buyer} = ctx
+
+    await propose(ctx)
+    await both(buyer, seller)
+    relay.lose = (e: any) => e.kind === 1059
+    expect((await accept(ctx)).waiting).toBe(true)
+    relay.lose = () => false
+
+    const before = gotBy(relay, seller)
+
+    await buyer.sync()
+    expect(buyer.state()).toBe("ACCEPTED")
+
+    // The order is there with the first look, the confirmation only later.
+    const late = relay.events.filter(
+      e => gotBy(relay, seller).includes(e.id) && !before.includes(e.id),
+    )
+
+    expect(late).toHaveLength(1)
+    relay.events = relay.events.filter(e => !late.includes(e))
+    tick(3 * 86_400)
+    ctx.seller = await reopen(seller, {reviews: true})
+    expect(ctx.seller.state()).toBe("PROPOSED")
+    relay.events.push(...late)
+    await settled(ctx.seller, buyer)
+
+    expect(ctx.seller.state()).toBe("ACCEPTED")
+    expect(ctx.seller.thread().log.filter((l: any) => !l.ok)).toEqual([])
+  })
+
+  it("is none that went out just in time, however late the relay answers", async () => {
+    const ctx = await start()
+    const {relay, seller, buyer} = ctx
+    const {publish} = relay
+
+    await upTo(ctx, "COMMITTED")
+    tick(expiryOf(ctx.invoice) - now() - 5)
+    relay.publish = async (e: any) => {
+      const answer = await publish(e)
+
+      if (e.tags.some((t: string[]) => t[1] === buyer.pk)) await buyer.sync()
+
+      seller.enter()
+      tick(8)
+
+      return answer
+    }
+    expect((await bill(ctx)).sent).toBe(true)
+    relay.publish = publish
+    await settled(seller, buyer)
+
+    expect(buyer.state()).toBe("AWAITING_PAYMENT")
+    expect(seller.state()).toBe("AWAITING_PAYMENT")
+  })
+
+  it("is judged by the time the bill itself names", async () => {
+    const doc = await (await fetch("/vectors/bolt11/11-payment-encoding.md")).text()
+    const named = (words: string) =>
+      expiryOf(validExamples(doc).find(e => e.heading.includes(words))!.invoice)
+
+    expect(named("a donation")).toBe(1496314658 + 3600)
+    expect(named("$3 for a cup of coffee")).toBe(1496314658 + 60)
+    expect(named("within one week")).toBe(1572468703 + 604_800)
+  })
 })
 
 describe("another step of the same kind while one waits", () => {

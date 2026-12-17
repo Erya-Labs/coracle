@@ -6,6 +6,7 @@ import {finalizeEvent, generateSecretKey, getPublicKey} from "nostr-tools/pure"
 import {decrypt, encrypt, getConversationKey} from "nostr-tools/nip44"
 import {npubEncode} from "nostr-tools/nip19"
 import {writable} from "svelte/store"
+import {billWriter, expiryOf, paymentHashOf} from "src/util/bolt11.js"
 import {stripMetadata} from "src/util/stripMetadata"
 import {done, failed, reasonCode, sizeWords} from "src/domain/orderSteps"
 import type {Shown} from "src/domain/orderSteps"
@@ -25,7 +26,14 @@ import {
   reviewTransport,
   saveMyReview,
 } from "src/domain/marketReview"
-import {FEE_WORDS, LOCKED_FOR_OTHER, NOT_TAKEN, PAY_WORDS} from "src/domain/marketLabels"
+import {
+  BILL_RAN_OUT,
+  FEE_WORDS,
+  LOCKED_FOR_OTHER,
+  NOT_TAKEN,
+  PAY_WORDS,
+  TOO_LATE,
+} from "src/domain/marketLabels"
 import {REVIEW_REASONS, REVIEW_WORDS} from "src/domain/reviewLabels"
 import type {ReviewReason} from "src/domain/reviewLabels"
 
@@ -361,7 +369,7 @@ type Waiting = {
   at: number
   // What it says, to tell whether the user asks for the same thing again.
   what?: string
-  // An order is of no use after its seller's time to accept it.
+  // An order and its acceptance are of no use after the seller's time to accept, nor a bill after it ran out.
   until?: number
   // A relay took it, or the other person sent what only someone who got it can send.
   taken?: boolean
@@ -540,12 +548,15 @@ export const sendWaiting = async (
     return same
   }
 
+  const started = clock()
+
   sending.add(key)
-  lastTry.set(key, clock())
+  lastTry.set(key, started)
   redraw()
 
   try {
     if (!waiting.taken) {
+      if (isLapsed(waiting)) return {sent: false, words: TOO_LATE}
       if (!(await publish(waiting.wraps[0])).ok) {
         return {sent: false, words: NOT_TAKEN, waiting: true}
       }
@@ -553,7 +564,7 @@ export const sendWaiting = async (
       // This app judges the message at the time it went out, as the other person's does, however late it
       // reads its own copy. A cancellation has no deadline, and gives way to a payment proof seen with
       // it (tradeStep).
-      if (step !== "cancel") firstSeen(waiting.id)
+      if (step !== "cancel") firstSeen(waiting.id, started)
 
       if (!update({taken: true})) return {sent: true, words: ""}
     }
@@ -601,11 +612,30 @@ const heldBack = (thread: any, step: OwnStep) =>
 
 const isUnsent = (waiting?: Waiting) => Boolean(waiting && !waiting.taken && !waiting.answered)
 
+// Its time is over, so it goes out no more: sent now, it would be refused. It is kept, because the other
+// person may have got it in time and only the relay's answer was lost (noteAnswered).
+const isLapsed = (waiting?: Waiting) => isUnsent(waiting) && clock() >= (waiting!.until ?? Infinity)
+
+const goesOut = (waiting?: Waiting) => isUnsent(waiting) && !isLapsed(waiting)
+
+// The seller's last real bill ran out that way, so the buyer may have paid it.
+export const billRanOut = (thread: any) => {
+  const {bill} = waitingOf(thread.orderId)
+
+  return isLapsed(bill) && bill!.what === secrets()[thread.orderId].bill
+}
+
 // The step of this order that the other person doesn't have yet, for its card. The confirmation has a
 // line of its own there.
 export const unsentStep = (thread: any) => {
   const waiting = waitingOf(thread.orderId)
-  const step = STEPS.find(s => s !== "confirm" && isUnsent(waiting[s]) && !heldBack(thread, s))
+  const step = STEPS.find(
+    s =>
+      s !== "confirm" &&
+      goesOut(waiting[s]) &&
+      !(s === "practice" && isLapsed(waiting.bill)) &&
+      !heldBack(thread, s),
+  )
 
   return step ? {step, sending: sending.has(waitingKey(thread.orderId, step, state!.pk))} : null
 }
@@ -614,7 +644,7 @@ export const unsentStep = (thread: any) => {
 export const unsentOrders = () =>
   state
     ? allWaiting()
-        .filter(w => w.step === "order" && isUnsent(w.waiting))
+        .filter(w => w.step === "order" && goesOut(w.waiting))
         .map(({orderId}) => ({
           orderId,
           title: secrets()[orderId].titles?.[0] ?? "",
@@ -643,7 +673,9 @@ const noteAnswered = (rumors: any[]) => {
       r =>
         orderOf(r) === orderId &&
         r.author === to &&
-        (step === "order" || ANSWERS[step]?.includes(tradeStep(r))),
+        (step === "order" || ANSWERS[step]?.includes(tradeStep(r))) &&
+        // The payment proof can be for a bill sent from another device.
+        (step !== "bill" || billIn(r) === waiting.what),
     )
 
     if (!answered) continue
@@ -665,10 +697,10 @@ const LAST_STATE: Partial<Record<OwnStep, string>> = {
   cancel: "AWAITING_PAYMENT",
 }
 
-// The order ended, or went on with another message for this step, sent from another device.
+// The order ended, or went on with another message for this step, sent from another device. An order that
+// was never sent can only run out of time (isLapsed).
 const isOutdated = (thread: any, step: OwnStep, waiting: Waiting) => {
-  if (!isUnsent(waiting) || state!.seenRumors.has(waiting.id)) return false
-  if (step === "order") return clock() > waiting.until!
+  if (step === "order" || !isUnsent(waiting) || state!.seenRumors.has(waiting.id)) return false
   if (step === "confirm") return cancelled(thread)
 
   const orderState = thread.order?.state
@@ -956,7 +988,6 @@ let billWriterInstance: any = null
 
 const getBillWriter = async () => {
   if (!billWriterInstance) {
-    const {billWriter} = await import("src/util/bolt11.js")
     const doc = await fetch("/vectors/bolt11/11-payment-encoding.md").then(r => r.text())
 
     billWriterInstance = billWriter(doc)
@@ -1923,11 +1954,7 @@ const sendOrder = async (orderId: string, built: any, to: string, title: string)
   const tags: string[][] = built.event.tags.map((t: string[]) => [...t])
   const what = JSON.stringify(tags.filter(([name]) => !["order", "expiration"].includes(name)))
   const same = allWaiting().find(
-    w =>
-      w.step === "order" &&
-      isUnsent(w.waiting) &&
-      w.waiting.what === what &&
-      !isOutdated(null, "order", w.waiting),
+    w => w.step === "order" && goesOut(w.waiting) && w.waiting.what === what,
   )
 
   if (same) return sendWaiting(same.orderId, "order")
@@ -2008,7 +2035,9 @@ export const acceptOrder = async (thread: any): Promise<Sent & {reviewsOff?: boo
     envelope([thread.buyerKey], "", setup.rows),
     thread.proposal,
   )
-  const sent = await sendStep(thread.orderId, "accept", built, thread.buyerKey)
+  const sent = await sendStep(thread.orderId, "accept", built, thread.buyerKey, {
+    until: Number(thread.order.expirationSeconds ?? Infinity),
+  })
 
   return {...sent, reviewsOff: sent.sent && setup.rows.length === 0}
 }
@@ -2152,6 +2181,15 @@ export const commitFile = async (thread: any, plain: Uint8Array, mimeType: strin
   }
 }
 
+// When a bill runs out. One that can't be read is for the library to refuse.
+const endOf = (invoice: string) => {
+  try {
+    return expiryOf(invoice)
+  } catch {
+    return Infinity
+  }
+}
+
 export const sendBill = async (
   thread: any,
   realInvoice = "",
@@ -2170,12 +2208,14 @@ export const sendBill = async (
   let invoice = pasted.toLowerCase().replace(/^lightning:/, "")
   let preimage: Uint8Array | null = null
   // A send that looked failed may still have reached the buyer, who keeps the first bill it
-  // reads. Only a bill this device's library refused can be replaced. Asked again once
-  // sealed, because another send may have gone out while the signer was busy.
+  // reads. Only a bill this device's library refused can be replaced, or one that ran out before
+  // a relay took it. Asked again once sealed, because another send may have gone out while the
+  // signer was busy.
   const already = () => {
     const {bill, refusedBill} = secrets()[orderId] ?? {}
     const waiting = waitingOf(orderId, me).bill
 
+    if (isLapsed(waiting)) return ""
     if (bill && bill !== refusedBill && invoice !== bill) {
       return "a real bill was already sent for this order; paste that same bill again"
     }
@@ -2193,6 +2233,11 @@ export const sendBill = async (
     preimage = crypto.getRandomValues(new Uint8Array(32))
     invoice = writer.write(BigInt(thread.order.priceMsat), await sha256(preimage), clock())
   }
+
+  const until = endOf(invoice)
+
+  // Also the last one again, which is kept as it was sealed.
+  if (clock() >= until) return {sent: false, words: BILL_RAN_OUT}
 
   // A real bill carries the seller's permission for the buyer to review it, when the buyer
   // confirmed the order (NENYA-1 §19.2). A pretend bill never does.
@@ -2217,7 +2262,7 @@ export const sendBill = async (
     invoice,
   )
 
-  const bill = await sealStep(built, thread.buyerKey, {what: invoice})
+  const bill = await sealStep(built, thread.buyerKey, {what: invoice, until})
 
   if (!bill.waiting) return {sent: false, words: bill.words}
 
@@ -2239,7 +2284,7 @@ export const sendBill = async (
   if (already()) return {sent: false, words: already()}
 
   // One that still waits goes out instead: the buyer never gets two different ones.
-  if (!isUnsent(waitingOf(orderId, me).bill)) {
+  if (!goesOut(waitingOf(orderId, me).bill)) {
     saveWaiting(
       orderId,
       me,
@@ -2685,11 +2730,8 @@ export const billChecked = (thread: any) =>
 
 // --- the bill this device paid ---------------------------------------------------------------------
 
-const proofFits = async (bill: string, proof: string) => {
-  const {paymentHashOf} = await import("src/util/bolt11.js")
-
-  return HEX64.test(proof) && hex(await sha256(unhex(proof))) === hex(paymentHashOf(bill)!)
-}
+const proofFits = async (bill: string, proof: string) =>
+  HEX64.test(proof) && hex(await sha256(unhex(proof))) === hex(paymentHashOf(bill)!)
 
 // The bill this device paid is noted once the proof in the user's own payment message fits the bill
 // that message names. The proof alone is saved before anything checks it, so it may be mistyped, and

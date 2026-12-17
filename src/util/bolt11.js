@@ -179,6 +179,15 @@ export function paymentHashOf(invoice) {
   return p ? bytesOf(p.groups).slice(0, 32) : null
 }
 
+const numberOf = groups => groups.reduce((n, group) => n * 32 + group, 0)
+
+/** When a bill runs out, in unix seconds. One that names no time runs out after an hour (BOLT-11). */
+export function expiryOf(invoice) {
+  const parts = decompose(invoice)
+  const [expiry] = fieldsOf(parts, "x")
+  return numberOf(parts.timestamp) + (expiry ? numberOf(expiry.groups) : 3600)
+}
+
 /** The bill rules nenya's own reader applies: mainnet, one payment hash, a secret, one description. */
 function usable(parts) {
   if (networkPrefix(parts.hrp) !== "lnbc") return false
