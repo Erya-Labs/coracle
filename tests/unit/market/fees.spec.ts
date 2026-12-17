@@ -1,6 +1,7 @@
 import {afterEach, beforeEach, describe, expect, it, vi} from "vitest"
 import * as nenya from "nenya"
 import {finalizeEvent, generateSecretKey} from "nostr-tools/pure"
+import {decrypt, getConversationKey} from "nostr-tools/nip44"
 import {FEE_WORDS} from "src/domain/marketLabels"
 import {FakeRelay, makeParty, sealAs, stubFetch, tick} from "../../utils/marketParty"
 
@@ -131,8 +132,9 @@ const proposeWithFee = async ({buyer, seller, taker}: any, listing: any, bps = 1
   await both(buyer, seller)
 }
 
-// An order with a fee, from before this app refused them, up to the two bills.
-const oldOrder = async (ctx: any, {sameHash = false} = {}) => {
+// An order with a fee, from before this app refused them, up to the two bills. The bill for the fee comes
+// second, or first, or later from sendFee.
+const oldOrder = async (ctx: any, {sameHash = false, feeBill = "second"} = {}) => {
   const {seller, buyer, taker} = ctx
   const listing = await publishListing(seller, "offer", 1, taker.pk)
 
@@ -163,17 +165,53 @@ const oldOrder = async (ctx: any, {sameHash = false} = {}) => {
     price.invoice,
   )
 
+  const sendFee = async () => {
+    await sealAs(
+      taker,
+      nenya.buildFeeRequestFromProposal(
+        from(taker, buyer.pk),
+        buyer.thread().proposal,
+        fee.invoice,
+      ),
+      buyer.pk,
+    )
+    await both(buyer, seller)
+  }
+
+  if (feeBill === "first") await sendFee()
   await sealAs(seller, asked, buyer.pk, {own: true})
-  await sealAs(
-    taker,
-    nenya.buildFeeRequestFromProposal(from(taker, buyer.pk), buyer.thread().proposal, fee.invoice),
-    buyer.pk,
-  )
   await both(buyer, seller)
+  if (feeBill === "second") await sendFee()
 
-  expect(buyer.state()).toBe(sameHash ? "COMMITTED" : "AWAITING_PAYMENT")
+  const waiting = sameHash || feeBill === "later"
 
-  return {price, fee}
+  // Before any payment the buyer's order waits for both bills.
+  expect(buyer.state()).toBe(waiting ? "COMMITTED" : "AWAITING_PAYMENT")
+  expect(seller.state()).toBe("COMMITTED")
+
+  return {price, fee, sendFee}
+}
+
+// The same person on the same device, opened again.
+const reopen = async (party: any) => {
+  const again = await makeParty(party.relay, party)
+
+  await again.sync()
+
+  return again
+}
+
+// The same person on a device that never saw the order.
+const newDevice = (party: any) => reopen({...party, storage: new Map(), messages: new Map()})
+
+const dropFeeBill = ({relay, buyer, taker}: any) => {
+  relay.events = relay.events.filter((e: any) => {
+    if (e.kind !== 1059 || e.tags[0][1] !== buyer.pk) return true
+
+    const seal = JSON.parse(decrypt(e.content, getConversationKey(buyer.sk, e.pubkey)))
+
+    return seal.pubkey !== taker.pk
+  })
 }
 
 beforeEach(() => {
@@ -338,21 +376,149 @@ describe("an order with a fee from before this app refused them", () => {
     await buyer.call((m: any, t: any) => m.payAndProve(t, price.preimage))
     await both(buyer, seller)
 
-    // The fee's bill never comes to the seller, so its own copy of the order stops here.
-    expect(seller.state()).toBe("COMMITTED")
+    // The fee's bill never comes to the seller. The proven payment is enough.
+    expect(seller.state()).toBe("PAID")
     expect(await seen(seller)).toMatchObject({due: true, closed: false, review: "reason"})
 
     await seller.call((m: any, t: any) => m.releaseKey(t))
     await both(buyer, seller)
 
     expect(buyer.state()).toBe("RELEASED")
+    expect(seller.state()).toBe("RELEASED")
     expect(await seen(seller)).toMatchObject({due: false, closed: true})
+    expect(await seen(await reopen(seller))).toMatchObject({due: false, closed: true})
+  })
 
-    const reopened = await makeParty(seller.relay, seller)
+  it("reads the same on both sides after a reload and on a new device, also without the fee's bill", async () => {
+    for (const lost of [false, true]) {
+      const ctx = await start()
+      const {seller, buyer} = ctx
+      const {price} = await oldOrder(ctx)
+      const states = async (party: any) => [
+        party.state(),
+        (await reopen(party)).state(),
+        (await newDevice(party)).state(),
+      ]
 
-    await reopened.sync()
+      if (lost) dropFeeBill(ctx)
 
-    expect(await seen(reopened)).toMatchObject({due: false, closed: true})
+      // Unpaid, a device without the fee's bill still waits for it.
+      expect(await states(seller)).toEqual(["COMMITTED", "COMMITTED", "COMMITTED"])
+      expect(await states(buyer)).toEqual([
+        "AWAITING_PAYMENT",
+        "AWAITING_PAYMENT",
+        lost ? "COMMITTED" : "AWAITING_PAYMENT",
+      ])
+
+      await buyer.call((m: any, t: any) => m.payAndProve(t, price.preimage))
+      await both(buyer, seller)
+
+      for (const party of [seller, buyer]) {
+        expect(await states(party)).toEqual(["PAID", "PAID", "PAID"])
+      }
+
+      await seller.call((m: any, t: any) => m.releaseKey(t))
+      await both(buyer, seller)
+
+      for (const party of [seller, buyer]) {
+        expect(await states(party)).toEqual(["RELEASED", "RELEASED", "RELEASED"])
+      }
+
+      const fresh = await newDevice(buyer)
+
+      await fresh.call((m: any, t: any) => m.verifyDelivery(t))
+      expect(fresh.state()).toBe("SETTLED")
+
+      // Both bills have expired since, and the devices kept what counted.
+      tick(86_400)
+      expect((await reopen(seller)).state()).toBe("RELEASED")
+      expect((await reopen(buyer)).state()).toBe("RELEASED")
+    }
+  })
+
+  it("stays paid on both sides when a cancellation comes after the proven payment", async () => {
+    for (const by of ["buyer", "seller"]) {
+      const ctx = await start()
+      const {relay, seller, buyer} = ctx
+      const {price} = await oldOrder(ctx)
+      // A device of the buyer that has not read the proof yet when it cancels.
+      const other = await newDevice(buyer)
+
+      await buyer.call((m: any, t: any) => m.payAndProve(t, price.preimage))
+      await both(buyer, seller)
+
+      const count = relay.events.length
+
+      if (by === "buyer") {
+        expect((await other.call((m: any, t: any) => m.cancelOrder(t))).sent).toBe(true)
+      } else {
+        await sealAs(
+          seller,
+          nenya.buildStatusUpdate(from(seller, buyer.pk), seller.thread().orderId, "cancelled"),
+          buyer.pk,
+          {own: true},
+        )
+      }
+
+      const cancelled = relay.events.slice(count).filter(e => e.tags[0][1] === seller.pk)
+
+      expect(cancelled.length).toBe(1)
+      await both(buyer, seller)
+
+      // A seller's device where the last version of this app let the cancellation count and kept it.
+      const kept = new Map(seller.messages)
+      const n = Math.max(...[...kept.values()].map((m: any) => m.n)) + 1
+
+      expect(kept.has(cancelled[0].id)).toBe(false)
+      kept.set(cancelled[0].id, {
+        id: cancelled[0].id,
+        wrap: cancelled[0],
+        seen: Number(now()),
+        n,
+      })
+
+      const sellers = [
+        seller,
+        await reopen(seller),
+        await newDevice(seller),
+        await reopen({...seller, messages: kept}),
+      ]
+
+      for (const party of sellers) {
+        expect(party.state()).toBe("PAID")
+        expect(await party.call((m: any, t: any) => m.keyDue(t))).toBe(true)
+      }
+
+      await other.sync()
+
+      for (const party of [buyer, await reopen(buyer), await newDevice(buyer)]) {
+        expect(party.state()).toBe("PAID")
+      }
+
+      expect((await sellers[3].call((m: any, t: any) => m.releaseKey(t))).sent).toBe(true)
+      await both(buyer, seller)
+
+      expect([buyer.state(), seller.state()]).toEqual(["RELEASED", "RELEASED"])
+    }
+  })
+
+  it("takes the fee's bill after the payment, which changes nothing", async () => {
+    const ctx = await start()
+    const {seller, buyer} = ctx
+    const {price, sendFee} = await oldOrder(ctx, {feeBill: "later"})
+
+    await buyer.call((m: any, t: any) => m.payAndProve(t, price.preimage))
+    await both(buyer, seller)
+    expect(buyer.state()).toBe("PAID")
+
+    await sendFee()
+
+    expect(Object.keys(buyer.thread().requests)).toEqual(["provider", "fee"])
+    expect(buyer.thread().order.feeOpen).toBe(true)
+
+    for (const party of [buyer, seller, await reopen(buyer), await newDevice(buyer)]) {
+      expect(party.state()).toBe("PAID")
+    }
   })
 
   it("comes back paid when an older version had left it waiting for the fee", async () => {
@@ -367,24 +533,37 @@ describe("an order with a fee from before this app refused them", () => {
     // for the messages that counted.
     buyer.messages.clear()
 
-    const reopened = await makeParty(buyer.relay, buyer)
-
-    await reopened.sync()
-
-    expect(reopened.state()).toBe("PAID")
+    expect((await reopen(buyer)).state()).toBe("PAID")
   })
 
-  it("refuses a fee bill that one proof would pay together with the seller's", async () => {
-    const ctx = await start()
-    const {buyer} = ctx
+  it("refuses a fee bill that one proof would pay together with the seller's, whichever came first", async () => {
+    for (const feeBill of ["first", "second"]) {
+      const ctx = await start()
+      const {seller, buyer} = ctx
+      const {price} = await oldOrder(ctx, {sameHash: true, feeBill})
 
-    await oldOrder(ctx, {sameHash: true})
+      for (const party of [buyer, await reopen(buyer), await newDevice(buyer)]) {
+        expect(party.state()).toBe("COMMITTED")
+        expect(Object.keys(party.thread().requests)).toEqual(["provider"])
+        expect(party.thread().requests.provider.invoice).toBe(price.invoice)
+        expect(party.thread().sightings.some((s: any) => s.point === "FEE_PAYMENT_REQUEST")).toBe(
+          false,
+        )
+        expect(party.thread().log.at(-1)).toMatchObject({
+          ok: false,
+          code: 303,
+          reason: "INVOICE_STORED_FOR_OTHER_PAYEE",
+        })
+      }
 
-    expect(Object.keys(buyer.thread().requests)).toEqual(["provider"])
-    expect(buyer.thread().log.at(-1)).toMatchObject({
-      ok: false,
-      reason: "INVOICE_STORED_FOR_OTHER_PAYEE",
-    })
+      // A buyer who had paid the seller is paid up once the proof is out.
+      await buyer.call((m: any, t: any) => m.payAndProve(t, price.preimage))
+      await both(buyer, seller)
+
+      for (const party of [buyer, seller, await reopen(buyer), await newDevice(buyer)]) {
+        expect(party.state()).toBe("PAID")
+      }
+    }
   })
 
   it("records the fee's proof next to the payment, before it or after it", async () => {

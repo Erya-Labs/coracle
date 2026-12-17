@@ -697,7 +697,7 @@
           <Button class="btn btn-accent mt-2" on:click={() => release(thread)}>
             Release the key
           </Button>
-        {:else if fee && !thread.release && ["PROPOSED", "ACCEPTED", "COMMITTED", "AWAITING_PAYMENT"].includes(thread.order?.state)}
+        {:else if fee && cancellableStates.includes(thread.order?.state)}
           <p class="mt-2 text-sm text-neutral-400">{FEE_WORDS.order}</p>
         {:else if thread.order?.state === "PROPOSED"}
           <Button class="btn btn-accent mt-2" on:click={() => accept(thread)}>

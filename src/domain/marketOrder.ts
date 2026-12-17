@@ -246,6 +246,7 @@ const initState = async (signer: ISigner | undefined) => {
   const store = new nenya.JsPaymentRequestStore(
     (orderIdHex: string, payee: string) => records.get(`${orderIdHex}:${payee}`) ?? null,
     (record: any) => records.set(`${record.orderIdHex}:${record.payee}`, record),
+    (orderIdHex: string, payee: string) => records.delete(`${orderIdHex}:${payee}`),
   )
 
   state = {
@@ -814,9 +815,13 @@ const stepPayments = (thread: any) => {
     )
   }
 
-  // The payment to the seller makes the order paid. A fee's is recorded next to it, before or
-  // after, and never holds the order back (NENYA-1 §9.2).
-  if (thread.order?.state === "AWAITING_PAYMENT" && thread.settlements.provider) {
+  // The payment to the seller makes the order paid, also when a fee's bill is missing (NENYA-1 §11.2):
+  // that bill goes to the buyer alone, and a new device may not get it either. A fee's payment is
+  // recorded next to it, before or after, and never holds the order back (§9.2).
+  if (
+    ["COMMITTED", "AWAITING_PAYMENT"].includes(thread.order?.state) &&
+    thread.settlements.provider
+  ) {
     const step = nenya.stepOrder(
       state!.machine,
       thread.order,
@@ -1089,6 +1094,7 @@ const handle = (rumor: any): string | void => {
       state!.store,
       state!.env,
       thread.sightings.slice(),
+      thread.order,
     )
 
     if (waits(accepted)) return buildWords(accepted)
@@ -1120,6 +1126,20 @@ const handle = (rumor: any): string | void => {
     count(thread, rumor)
 
     if (payee === "fee") thread.sightings.push(feeSighting("FEE_PAYMENT_REQUEST", tags))
+
+    // One payment would settle both bills, so the library dropped the fee's, which came first.
+    if (thread.requests.fee && !state!.store.find(orderId, "fee")) {
+      delete thread.requests.fee
+      thread.sightings = thread.sightings.filter((s: any) => s.point !== "FEE_PAYMENT_REQUEST")
+      logLine(
+        thread,
+        "nenya",
+        "acceptPaymentRequest",
+        false,
+        "Nenya dropped the fee bill: one payment would settle it together with the seller's.",
+        failed(303, "INVOICE_STORED_FOR_OTHER_PAYEE"),
+      )
+    }
 
     // The buyer checks the seller's bill for a review permission before the pay form shows.
     if (payee === "provider" && state!.pk === thread.buyerKey) {
@@ -1181,21 +1201,6 @@ const handle = (rumor: any): string | void => {
 
   if (rumor.kindNumber === 15) {
     const read = (n: string) => tagOf(tags, n)?.[1] ?? null
-    const release = {keyHex: read("decryption-key"), nonceHex: read("decryption-nonce")}
-
-    // The seller's own key message. It moves no order that stopped before the bills (see keyDue),
-    // and only notes that the key is out.
-    const own = rumor.author === state!.pk && rumor.author === thread.providerKey
-
-    if (own && thread.order?.state === "COMMITTED" && keyDue(thread)) {
-      thread.release = release
-      count(thread, rumor)
-      logLine(thread, "app", "release", true, "The key is sent.", done("KEY", "Key released"))
-      touch(thread)
-
-      return
-    }
-
     const step = nenya.stepOrderWithRelease(
       state!.machine,
       thread.order,
@@ -1209,7 +1214,7 @@ const handle = (rumor: any): string | void => {
     if (step.order) thread.order = step.order
 
     if (step.ok) {
-      thread.release = release
+      thread.release = {keyHex: read("decryption-key"), nonceHex: read("decryption-nonce")}
       count(thread, rumor)
     }
 
@@ -1557,7 +1562,7 @@ const FINAL_STATES = ["SETTLED", "CANCELLED", "EXPIRED", "DISPUTED"]
 
 export const isClosedOrder = (thread: any, role: string) =>
   FINAL_STATES.includes(thread.order?.state) ||
-  (role === "maker" && (thread.order?.state === "RELEASED" || Boolean(thread.release)))
+  (role === "maker" && thread.order?.state === "RELEASED")
 
 // The people whose reviews My Orders shows: the user first, then everyone in the user's orders.
 // With openOnly, only the people in orders still open, for the refresh while the screen stays
@@ -1970,13 +1975,8 @@ export const payAndProve = async (thread: any, realPreimageHex = "") => {
   return sendRumor(built, [thread.providerKey])
 }
 
-// The seller still has to send the key: the payment is proven. The seller's copy of an order with a
-// fee stops at COMMITTED, because the fee's bill goes to the buyer alone, so there the buyer's proof
-// is what tells.
-export const keyDue = (thread: any) =>
-  !thread.release &&
-  (thread.order?.state === "PAID" ||
-    (thread.order?.state === "COMMITTED" && Boolean(thread.settlements.provider)))
+// The seller still has to send the key: the payment is proven.
+export const keyDue = (thread: any) => thread.order?.state === "PAID"
 
 export const releaseKey = async (thread: any) => {
   const secret = secrets()[thread.orderId]
@@ -2759,7 +2759,7 @@ export const reviewStatus = (thread: any): ReviewStatus => {
       )
     }
 
-    const ended = SELLER_ENDED.includes(orderState) || Boolean(thread.release)
+    const ended = SELLER_ENDED.includes(orderState)
 
     return status(thread, "review", null, {
       ended,

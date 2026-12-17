@@ -67,7 +67,8 @@ export const STEPS: Step[] = [
   {
     name: "BILLS",
     by: "Nenya",
-    about: "Every bill the order needs has arrived. The order now waits for payment.",
+    about:
+      "Every bill the order needs has arrived. The order now waits for payment. The bill for a fee goes to the buyer alone, so the seller's order skips this step when there is a fee.",
   },
   {
     name: "VOUCHER",
@@ -83,7 +84,8 @@ export const STEPS: Step[] = [
   {
     name: "PAID",
     by: "Nenya",
-    about: "The payment to the seller is proven. The order is paid.",
+    about:
+      "The payment to the seller is proven. The order is paid, also when a fee has not been paid yet.",
   },
   {
     name: "KEY",
@@ -274,6 +276,11 @@ export const REASONS: Reason[] = [
   {
     reason: "REQUEST_ALREADY_STORED",
     about: "This order already has a bill. The first bill still stands; pay that one.",
+  },
+  {
+    reason: "INVOICE_STORED_FOR_OTHER_PAYEE",
+    about:
+      "One payment would settle the fee's bill together with the seller's, so the fee's bill does not count. The seller's bill stands.",
   },
   {
     reason: "PREIMAGE_MISMATCH",

@@ -103,15 +103,20 @@ such a limit). It reads the fee from the order itself, not only from the listing
 - A seller cannot accept an order that arrives with a fee, and its card says so. The seller sends no
   bill for such an order.
 - An order with a fee from before the app had this rule shows no code to pay. The buyer can cancel
-  it. A buyer who already paid the seller's bill can still send the payment proof, and the seller's
-  card then offers **Release the key**. A seller whose buyer has not paid such an order is not asked
-  to review the buyer.
-- In such an order the fee's bill may settle with the same payment proof as the seller's. The app
-  refuses that bill, and the buyer's order stays at **Delivery locked**, also when the buyer already
-  paid the seller.
+  it. A buyer who already paid the seller's bill can still send the payment proof while the order is at
+  **Awaiting payment**, and the seller's card then offers **Release the key**. A seller whose buyer has
+  not paid such an order is not asked to review the buyer.
+- The bill for the fee goes to the buyer alone. The seller's order therefore stays at **Delivery
+  locked** until the buyer's payment proof arrives, and then becomes **Paid**. It never shows the step
+  `BILLS`. The same happens on a device of the buyer that no longer gets the bill for the fee from the
+  relays.
+- In such an order the fee's bill may settle with the same payment proof as the seller's. The app then
+  drops the fee's bill, whichever of the two came first, and shows code `303`. The buyer's order stays
+  at **Delivery locked**, and becomes **Paid** when the buyer already sent the payment proof.
 
-A proven payment to the seller makes an order paid, also when a fee is still open (NENYA-1 §9.2), so
-a fee never holds back the file or the review.
+A proven payment to the seller makes an order paid, also when a fee is still open or the bill for it
+never came (NENYA-1 §9.2 and §11.2). A fee therefore never holds back the file or the review, and a
+cancellation that arrives after the payment proof changes nothing, as in an order without a fee.
 
 ## An order that was already paid
 
@@ -476,23 +481,23 @@ over a line in a desktop browser shows its full account.
 
 ### Steps
 
-| Step       | By    | Meaning                                                                                                                                                    |
-| ---------- | ----- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `OPEN`     | Nenya | The buyer's order was read and checked, and the order was opened at the agreed price.                                                                      |
-| `ACCEPT`   | Nenya | The seller accepted the order. The acceptance repeats every term of the order exactly.                                                                     |
-| `STRIP`    | App   | Before locking a JPEG or PNG picture, the seller's app removed details such as place, time and camera. Other pictures, video and audio are sent unchanged. |
-| `COMMIT`   | Nenya | The seller locked the file, uploaded it and sent its fingerprints. From this point the file cannot be swapped.                                             |
-| `BILL`     | Nenya | The seller's Lightning bill was checked against the agreed price and stored. Only this bill can settle the order.                                          |
-| `BILLS`    | Nenya | Every bill the order needs has arrived. The order now waits for payment.                                                                                   |
-| `VOUCHER`  | App   | A practice payment arrived. No money moved.                                                                                                                |
-| `PROOF`    | Nenya | The buyer's payment secret (the preimage) matches the bill. This proves the bill was paid.                                                                 |
-| `PAID`     | Nenya | The payment to the seller is proven. The order is paid.                                                                                                    |
-| `KEY`      | Nenya | The seller released the key that unlocks the file, and it matches the commitment.                                                                          |
-| `HOST`     | App   | The file is on a file host this app does not use by default. Downloading it shows that host your internet address, so the app asks first.                  |
-| `DOWNLOAD` | App   | The locked file was downloaded.                                                                                                                            |
-| `CHECK`    | Nenya | The downloaded file matches the fingerprint the seller committed to. Only then is it unlocked.                                                             |
-| `DELIVER`  | Nenya | The unlocked file matches what the seller committed to. The order is complete.                                                                             |
-| `STATUS`   | Nenya | Another status message arrived, such as a cancellation.                                                                                                    |
+| Step       | By    | Meaning                                                                                                                                                                         |
+| ---------- | ----- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `OPEN`     | Nenya | The buyer's order was read and checked, and the order was opened at the agreed price.                                                                                           |
+| `ACCEPT`   | Nenya | The seller accepted the order. The acceptance repeats every term of the order exactly.                                                                                          |
+| `STRIP`    | App   | Before locking a JPEG or PNG picture, the seller's app removed details such as place, time and camera. Other pictures, video and audio are sent unchanged.                      |
+| `COMMIT`   | Nenya | The seller locked the file, uploaded it and sent its fingerprints. From this point the file cannot be swapped.                                                                  |
+| `BILL`     | Nenya | The seller's Lightning bill was checked against the agreed price and stored. Only this bill can settle the order.                                                               |
+| `BILLS`    | Nenya | Every bill the order needs has arrived. The order now waits for payment. The bill for a fee goes to the buyer alone, so the seller's order skips this step when there is a fee. |
+| `VOUCHER`  | App   | A practice payment arrived. No money moved.                                                                                                                                     |
+| `PROOF`    | Nenya | The buyer's payment secret (the preimage) matches the bill. This proves the bill was paid.                                                                                      |
+| `PAID`     | Nenya | The payment to the seller is proven. The order is paid, also when a fee has not been paid yet.                                                                                  |
+| `KEY`      | Nenya | The seller released the key that unlocks the file, and it matches the commitment.                                                                                               |
+| `HOST`     | App   | The file is on a file host this app does not use by default. Downloading it shows that host your internet address, so the app asks first.                                       |
+| `DOWNLOAD` | App   | The locked file was downloaded.                                                                                                                                                 |
+| `CHECK`    | Nenya | The downloaded file matches the fingerprint the seller committed to. Only then is it unlocked.                                                                                  |
+| `DELIVER`  | Nenya | The unlocked file matches what the seller committed to. The order is complete.                                                                                                  |
+| `STATUS`   | Nenya | Another status message arrived, such as a cancellation.                                                                                                                         |
 
 ### Problem codes
 
@@ -532,19 +537,20 @@ Codes are grouped like HTTP status codes: the first digit names the stage.
 A code in capitals after a problem code is the Nenya library's own reason. The most common ones are
 below; the full set is defined in the [Nenya library](https://github.com/Erya-Labs/Nenya).
 
-| Reason                              | Meaning                                                                                                  |
-| ----------------------------------- | -------------------------------------------------------------------------------------------------------- |
-| `INVOICE_AMOUNT_MISMATCH`           | The bill is not for exactly the agreed price.                                                            |
-| `INVOICE_AMOUNT_MISSING`            | The bill has no amount. Make one with the amount filled in.                                              |
-| `INVOICE_EXPIRED`                   | The bill had expired when it was checked.                                                                |
-| `INVOICE_STATIC_ADDRESS`            | A Lightning address was sent instead of a one-time invoice.                                              |
-| `REQUEST_ALREADY_STORED`            | This order already has a bill. The first bill still stands; pay that one.                                |
-| `PREIMAGE_MISMATCH`                 | The secret does not match the bill. Often the payment hash was pasted instead.                           |
-| `PREIMAGE_MALFORMED`                | The secret is not 64 lowercase hexadecimal characters.                                                   |
-| `RECEIPT_NOT_FROM_BUYER`            | Someone other than the buyer sent the payment proof, so it does not count. The buyer can still send one. |
-| `ACCEPTANCE_DEADLINE_PASSED`        | The seller accepted after the order's deadline.                                                          |
-| `RELEASE_DOES_NOT_MATCH_COMMITMENT` | The key message does not match the file the seller committed to.                                         |
-| `WRONG_STATE_FOR_EVENT`             | The message came before the order was ready for it.                                                      |
+| Reason                              | Meaning                                                                                                                         |
+| ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| `INVOICE_AMOUNT_MISMATCH`           | The bill is not for exactly the agreed price.                                                                                   |
+| `INVOICE_AMOUNT_MISSING`            | The bill has no amount. Make one with the amount filled in.                                                                     |
+| `INVOICE_EXPIRED`                   | The bill had expired when it was checked.                                                                                       |
+| `INVOICE_STATIC_ADDRESS`            | A Lightning address was sent instead of a one-time invoice.                                                                     |
+| `REQUEST_ALREADY_STORED`            | This order already has a bill. The first bill still stands; pay that one.                                                       |
+| `INVOICE_STORED_FOR_OTHER_PAYEE`    | One payment would settle the fee's bill together with the seller's, so the fee's bill does not count. The seller's bill stands. |
+| `PREIMAGE_MISMATCH`                 | The secret does not match the bill. Often the payment hash was pasted instead.                                                  |
+| `PREIMAGE_MALFORMED`                | The secret is not 64 lowercase hexadecimal characters.                                                                          |
+| `RECEIPT_NOT_FROM_BUYER`            | Someone other than the buyer sent the payment proof, so it does not count. The buyer can still send one.                        |
+| `ACCEPTANCE_DEADLINE_PASSED`        | The seller accepted after the order's deadline.                                                                                 |
+| `RELEASE_DOES_NOT_MATCH_COMMITMENT` | The key message does not match the file the seller committed to.                                                                |
+| `WRONG_STATE_FOR_EVENT`             | The message came before the order was ready for it.                                                                             |
 
 ## If something goes wrong
 
