@@ -1,0 +1,150 @@
+import {afterEach, beforeEach, describe, expect, it, vi} from "vitest"
+import {finalizeEvent, generateSecretKey, getEventHash, getPublicKey} from "nostr-tools/pure"
+import {encrypt, getConversationKey} from "nostr-tools/nip44"
+import {FakeRelay, makeListing, makeParty, stubFetch, tick} from "../../utils/marketParty"
+
+// Anyone can send the user thousands of private messages. My Orders asks for news every 3 seconds, so the
+// list of when each message was first seen must not be read again for each of them.
+
+const FIRST_SEEN = "nenya-first-seen"
+
+const now = () => Math.floor(Date.now() / 1000)
+
+const privateMessage = (to: string, tags: string[][] = []) => {
+  const sk = generateSecretKey()
+  const wrapSk = generateSecretKey()
+  const rumor: any = {
+    kind: 14,
+    created_at: now(),
+    tags: [["p", to], ...tags],
+    content: "hi",
+    pubkey: getPublicKey(sk),
+  }
+
+  rumor.id = getEventHash(rumor)
+
+  const seal = finalizeEvent(
+    {
+      kind: 13,
+      created_at: now(),
+      tags: [],
+      content: encrypt(JSON.stringify(rumor), getConversationKey(sk, to)),
+    },
+    sk,
+  )
+  const wrap = {
+    kind: 1059,
+    created_at: now(),
+    tags: [["p", to]],
+    content: encrypt(JSON.stringify(seal), getConversationKey(wrapSk, to)),
+  }
+
+  return JSON.parse(JSON.stringify(finalizeEvent(wrap, wrapSk)))
+}
+
+// Counts how often the list is read and written while something runs.
+const countUses = async (party: any, work: () => Promise<unknown>) => {
+  const {storage} = party
+  const uses = {get: 0, set: 0}
+  const {get, set} = storage
+
+  storage.get = (k: string) => {
+    if (k === FIRST_SEEN) uses.get++
+
+    return get.call(storage, k)
+  }
+  storage.set = (k: string, v: string) => {
+    if (k === FIRST_SEEN) uses.set++
+
+    return set.call(storage, k, v)
+  }
+
+  await work()
+  Object.assign(storage, {get, set})
+
+  return uses
+}
+
+const start = async () => {
+  const relay = new FakeRelay()
+  const seller = await makeParty(relay, undefined, {reviews: false})
+  const buyer = await makeParty(relay, undefined, {reviews: false})
+
+  await buyer.call(async (m: any) => m.proposeOrder(await makeListing(seller)))
+  tick()
+
+  return {relay, seller, buyer}
+}
+
+beforeEach(() => {
+  vi.useFakeTimers({toFake: ["Date"], now: Date.UTC(2026, 10, 5, 12)})
+  stubFetch()
+})
+
+afterEach(() => {
+  vi.useRealTimers()
+  vi.unstubAllGlobals()
+})
+
+describe("many private messages", () => {
+  it("that name orders nobody knows cost a few reads of the list, not some for each message", async () => {
+    const {relay, seller} = await start()
+
+    for (let i = 0; i < 60; i++) {
+      relay.events.push(
+        privateMessage(seller.pk, [["order", Buffer.from(generateSecretKey()).toString("hex")]]),
+      )
+    }
+
+    const first = await countUses(seller, seller.sync)
+
+    expect(seller.state()).toBe("PROPOSED")
+    expect(first.set).toBeLessThan(10)
+
+    tick(3)
+
+    const later = await countUses(seller, seller.sync)
+
+    expect(later.get).toBeLessThan(10)
+    expect(later.set).toBe(0)
+  })
+
+  it("that name no order are not noted at all", async () => {
+    const {relay, seller} = await start()
+
+    await seller.sync()
+
+    const before = seller.storage.get(FIRST_SEEN)
+
+    for (let i = 0; i < 20; i++) relay.events.push(privateMessage(seller.pk))
+
+    tick(3)
+    await seller.sync()
+
+    expect(seller.storage.get(FIRST_SEEN)).toBe(before)
+  })
+
+  it("are judged by the time another window saw them first", async () => {
+    const {relay, seller} = await start()
+    const second = await makeParty(relay, seller, {reviews: false})
+
+    await seller.sync()
+
+    const noted = JSON.parse(seller.storage.get(FIRST_SEEN)!)
+
+    tick(3600)
+    await second.sync()
+    expect(JSON.parse(seller.storage.get(FIRST_SEEN)!)).toEqual(noted)
+
+    // Each window notes what the other one wrote meanwhile, and keeps it.
+    await second.call((m: any, t: any) => m.acceptOrder(t))
+    await second.sync()
+    tick(3600)
+
+    const all = JSON.parse(seller.storage.get(FIRST_SEEN)!)
+
+    await seller.sync()
+    expect(Object.keys(all).length).toBeGreaterThan(Object.keys(noted).length)
+    expect(JSON.parse(seller.storage.get(FIRST_SEEN)!)).toEqual(all)
+  })
+})

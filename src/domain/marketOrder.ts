@@ -98,22 +98,38 @@ let judgedAt: number | null = null
 
 const FIRST_SEEN_KEY = "nenya-first-seen"
 
-const firstSeen = (id: string, now = clock()) => {
-  let all: any = {}
+// The list as it was last read or written here. With thousands of messages it is long, so it is parsed
+// again only when another window changed it.
+let seenText: string | null = null
+let seenTimes: Record<string, number> = {}
 
-  try {
-    all = JSON.parse(localStorage.getItem(FIRST_SEEN_KEY) || "{}")
-  } catch {
-    all = {}
+// When this device first saw these messages, which are noted as seen now when it didn't.
+const firstSeenAll = (ids: string[], now = clock()) => {
+  const text = localStorage.getItem(FIRST_SEEN_KEY)
+
+  if (text !== seenText) {
+    try {
+      seenTimes = JSON.parse(text || "{}")
+    } catch {
+      seenTimes = {}
+    }
+
+    seenText = text
   }
 
-  if (all[id]) return all[id]
+  const added = ids.filter(id => !seenTimes[id])
 
-  all[id] = now
-  localStorage.setItem(FIRST_SEEN_KEY, JSON.stringify(all))
+  if (added.length > 0) {
+    for (const id of added) seenTimes[id] = now
 
-  return all[id]
+    seenText = JSON.stringify(seenTimes)
+    localStorage.setItem(FIRST_SEEN_KEY, seenText)
+  }
+
+  return seenTimes
 }
+
+const firstSeen = (id: string, now = clock()) => firstSeenAll([id], now)[id]
 
 // --- keys, signer, environment -------------------------------------------------
 
@@ -1689,6 +1705,7 @@ const runKept = async (current: any): Promise<boolean> => {
   }
 
   // Those without a number are from an older version and counted before all others.
+  const bySeen = seenOrder(current.reopened.map((m: any) => m.rumor))
   const reopened = current.reopened.sort((a: any, b: any) => a.n - b.n || bySeen(a.rumor, b.rumor))
 
   current.keptRan = true
@@ -1710,6 +1727,23 @@ const processLoad = async (events: any[]) => {
   // seconds, or the order the relay sent the wraps in would replace trade order.
   const now = clock()
   const opened: any[] = []
+  let unnoted: any[] = []
+  let notedAt = now
+
+  // The first-seen times of a long load are written once a second, not for each message.
+  const noteSeen = () => {
+    const seen = firstSeenAll(
+      unnoted.map(m => m.rumor.idHex),
+      now,
+    )
+
+    for (const {rumor, wrap} of unnoted) {
+      state.fresh.set(rumor.idHex, {id: wrap.id, wrap, seen: seen[rumor.idHex]})
+    }
+
+    unnoted = []
+    notedAt = clock()
+  }
 
   current.reading ??= runKept(current).finally(() => (current.reading = null))
 
@@ -1744,13 +1778,17 @@ const processLoad = async (events: any[]) => {
 
       const rumor = result.rumor
 
-      if (state.seenRumors.has(rumor.idHex)) continue
+      // A private message that names no order is none of ours.
+      if (!orderOf(rumor) || state.seenRumors.has(rumor.idHex)) continue
 
       state.seenRumors.add(rumor.idHex)
-
-      state.fresh.set(rumor.idHex, {id: wrap.id, wrap, seen: firstSeen(rumor.idHex, now)})
       opened.push(rumor)
+      unnoted.push({rumor, wrap})
+
+      if (clock() > notedAt) noteSeen()
     }
+
+    noteSeen()
   }
 
   await open(events)
@@ -1773,8 +1811,9 @@ const processLoad = async (events: any[]) => {
 
   if (state !== current) return
 
-  const waiting = [...state.waiting, ...opened].sort(bySeen)
+  const waiting = [...state.waiting, ...opened]
 
+  waiting.sort(seenOrder(waiting))
   state.waiting = []
   runAll(waiting)
   noteOtherBillPaid()
@@ -1782,8 +1821,11 @@ const processLoad = async (events: any[]) => {
 }
 
 // In the order this device first saw them, then by trade step; never by the sender's clock.
-const bySeen = (a: any, b: any) =>
-  firstSeen(a.idHex) - firstSeen(b.idHex) || tradeStep(a) - tradeStep(b)
+const seenOrder = (rumors: any[]) => {
+  const seen = firstSeenAll(rumors.map(r => r.idHex))
+
+  return (a: any, b: any) => seen[a.idHex] - seen[b.idHex] || tradeStep(a) - tradeStep(b)
+}
 
 const runAll = (rumors: any[]) => {
   // A message whose order has not arrived yet waits for the next batch.

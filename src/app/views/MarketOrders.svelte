@@ -78,7 +78,14 @@
     unsentStep,
     verifyDelivery,
   } from "src/domain"
-  import {env, myLoad, publishOrderEvent} from "src/engine"
+  import {
+    env,
+    myLoad,
+    orderFilter,
+    publishOrderEvent,
+    readOrderMessages,
+    recentOrderFilter,
+  } from "src/engine"
   import {app, canSign, signer} from "src/engine/core"
   import {storage} from "src/engine/storage"
   import {router} from "src/app/util/router"
@@ -104,17 +111,34 @@
   // polls, and two loads at once could each decide alone about an order's confirmation.
   let polling = false
 
+  // Each relay is read page by page when the screen opens and every 30 seconds after that, so no number of
+  // other messages can hide one of an order. In between only the newest are asked for.
+  const LOOK_AGAIN = 30_000
+  let lookedAt = 0
+  let loaded = false
+
   const poll = async () => {
     if (polling) return
 
     polling = true
 
     try {
-      const filters = [{kinds: [1059], "#p": [myPubkey]}]
+      if (Date.now() - lookedAt >= LOOK_AGAIN) {
+        lookedAt = Date.now()
+        await readOrderMessages(env.DEFAULT_RELAYS, myPubkey)
+      } else {
+        await myLoad({
+          relays: env.DEFAULT_RELAYS,
+          filters: [recentOrderFilter(myPubkey)],
+          skipCache: true,
+        }).catch(() => null)
+      }
 
-      await myLoad({relays: env.DEFAULT_RELAYS, filters, skipCache: true}).catch(() => null)
       // Nobody can take back an order message by asking for its deletion.
-      await processWraps(app.get().repository.query(filters, {includeDeleted: true}))
+      await processWraps(
+        app.get().repository.query([orderFilter(myPubkey)], {includeDeleted: true}),
+      )
+      loaded = true
     } finally {
       polling = false
     }
@@ -589,8 +613,12 @@
     {#if unsentNew.length === 0}
       <Card>
         <p class="py-8 text-center text-neutral-400">
-          No orders yet. Open an offer in the market and choose "Order this", or open your own
-          request and choose "Order from this bid".
+          {#if loaded}
+            No orders yet. Open an offer in the market and choose "Order this", or open your own
+            request and choose "Order from this bid".
+          {:else}
+            {KEPT_WORDS.looking}
+          {/if}
         </p>
       </Card>
     {/if}

@@ -268,6 +268,7 @@ export const LOGOUT_WORDS = {
 // Why My Orders shows no orders, and what going on without them means.
 export const KEPT_WORDS = {
   reading: "Reading your orders. If your signer app is asking for permission, approve it.",
+  looking: "Looking for your orders. This takes longer when you have many private messages.",
   unreadable:
     "The orders saved in this browser could not be read, so none are shown. Reload the page to try again. It can't work in a private window that never saves anything.",
   unopened:

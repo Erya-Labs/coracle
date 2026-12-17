@@ -230,6 +230,14 @@ arrived, each with the time this device first saw it and a running number, and n
 one. A finished order takes about 20 kilobytes. A message that changed nothing, such as a refused bill,
 is not kept.
 
+A relay cannot tell the messages of an order from other private messages, and it gives only its newest few
+hundred at once. When **My Orders** opens, the app therefore asks each relay for them page by page until no
+more come, at most 20 pages of 500 messages at a time, and goes on from there at the next look. While the
+screen stays open, the app asks for the newest messages every 3 seconds. Every 30 seconds it asks page by
+page for all that can have arrived since the last look; the date on a private message can lie up to two days
+before it was sent. A large number of other private messages can therefore delay a message of an order, but
+the app still finds it.
+
 When the app opens, the kept messages run first, in the order of their numbers, which is the order in
 which they counted. The messages from the relays follow. A clock that was set back, or a message that
 arrives late, therefore does not change what an order has already reached.
