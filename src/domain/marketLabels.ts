@@ -249,6 +249,20 @@ export const PAY_WORDS = {
     "You already paid this order, but some of its messages can't be found any more, so it can't go on here. Don't pay again. If you didn't get your file, contact the seller.",
 }
 
+// --- logging out -------------------------------------------------------------------------------
+
+// What logging out removes for good, said before the button. `key` and `paid` are about one order.
+export const LOGOUT_WORDS = {
+  ask: "Do you want to log out?",
+  clears: "This removes everything the app saved on this device, for every account you used here.",
+  lost: "These orders need something that is saved only on this device. After you log out, it is gone for good.",
+  key: "The key of your locked file. The buyer doesn't have it yet, and nobody can open the file without it.",
+  paid: "The note that you paid this order. Without it, the app may ask you for the money again.",
+  logOut: "Log out",
+  stay: "Stay logged in",
+  clearing: "Clearing your local database...",
+}
+
 // --- orders saved in this browser --------------------------------------------------------------
 
 // Why My Orders shows no orders, and what going on without them means.

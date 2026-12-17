@@ -176,6 +176,10 @@ From then on **My Orders** never shows a code to pay for that order again:
 - If the order has the same bill but the proof was lost, the card offers only the box for the proof, so
   that the buyer can send it again.
 
+Another device, or this one after logging out, has no note of the payment. When the relays still have the
+payment proof that the user sent, and it fits the bill it names, the device notes that bill as paid as soon
+as the order has another bill. The card then says that the order was already paid, and shows no code.
+
 A proof that does not fit the bill, such as a mistyped one, is neither sent nor remembered, and the buyer
 can still pay. An older version of the app sent such a proof. It pays nothing, so the buyer can cancel
 the order after it too. A practice payment, which the app makes itself, is not a payment and is not
@@ -245,6 +249,12 @@ arrives late, therefore does not change what an order has already reached.
   not answer within 10 seconds, **My Orders** says that order messages are not being saved on this device.
 - A message that its sender set to expire is refused and never counts.
 - Each account on a device has its own such database.
+- Opening the logout page deletes nothing. The page asks first, and only its button **Log out** clears the
+  device. Before the button it names each order that would lose something for good: a locked file whose key
+  the buyer does not have yet, an order the user paid, and a step that was not sent yet. It reads this from
+  what is saved on the device for all accounts, so **My Orders** does not have to be open. It leaves out the
+  orders that **My Orders** showed as finished. An order from an older version of the app is named until
+  **My Orders** was opened once after the update.
 - Logging out deletes the databases of all accounts on the device, together with the order secrets,
   the first-seen times and the review records. After that, and on a new device, an order comes back
   only as far as the relays still hold its messages. An order whose bill has expired since then comes

@@ -31,9 +31,11 @@ import {
   FEE_WORDS,
   KEY_WORDS,
   LOCKED_FOR_OTHER,
+  LOGOUT_WORDS,
   NOT_TAKEN,
   PAY_WORDS,
   TOO_LATE,
+  UNSENT_WORDS,
   lockedFileWords,
   otherFileLocked,
 } from "src/domain/marketLabels"
@@ -283,6 +285,8 @@ const initState = async (signer: ISigner | undefined) => {
     seenRumors: new Set<string>(),
     // The practice payments whose secret fits the bill they name, by message id.
     fitting: new Set<string>(),
+    // The bill the user's own payment proof paid, by order, when this device has no note of it.
+    proven: new Map<string, string>(),
     messages: {getAll: async () => [], append: async () => {}} as MessageStore,
     // The messages that counted before: the read of them from `messages` and whether it took too
     // long, those still to be opened, how many loads tried to, and those opened.
@@ -638,17 +642,15 @@ export const billRanOut = (thread: any) => {
   return isLapsed(bill) && bill!.what === secrets()[thread.orderId].bill
 }
 
-// The step of this order that the other person doesn't have yet, for its card. The confirmation has a
-// line of its own there.
-export const unsentStep = (thread: any) => {
-  const waiting = waitingOf(thread.orderId)
-  const step = STEPS.find(
-    s =>
-      s !== "confirm" &&
-      goesOut(waiting[s]) &&
-      !(s === "practice" && isLapsed(waiting.bill)) &&
-      !heldBack(thread, s),
+// The steps of an order that the other person doesn't have yet. The confirmation has a line of its own.
+const stepsToSend = (waiting: Partial<Record<OwnStep, Waiting>>) =>
+  STEPS.filter(
+    s => s !== "confirm" && goesOut(waiting[s]) && !(s === "practice" && isLapsed(waiting.bill)),
   )
+
+// The one its card shows.
+export const unsentStep = (thread: any) => {
+  const step = stepsToSend(waitingOf(thread.orderId)).find(s => !heldBack(thread, s))
 
   return step ? {step, sending: sending.has(waitingKey(thread.orderId, step, state!.pk))} : null
 }
@@ -1692,6 +1694,7 @@ const runKept = async (current: any): Promise<boolean> => {
   current.keptRan = true
   keptOrders.set(missing ? "without" : "read")
   runAll(paidBillFirst(reopened.map((m: any) => m.rumor)))
+  noteOtherBillPaid()
 
   return true
 }
@@ -1774,6 +1777,7 @@ const processLoad = async (events: any[]) => {
 
   state.waiting = []
   runAll(waiting)
+  noteOtherBillPaid()
   void keepCounted(current)
 }
 
@@ -1930,6 +1934,38 @@ const FINAL_STATES = ["SETTLED", "CANCELLED", "EXPIRED", "DISPUTED"]
 export const isClosedOrder = (thread: any, role: string) =>
   FINAL_STATES.includes(thread.order?.state) ||
   (role === "maker" && thread.order?.state === "RELEASED")
+
+// Saved with the order, apart for each side, because logging out asks about it without the messages.
+const noteEnded = () => {
+  const saved = secrets()
+
+  for (const thread of getThreads().values()) {
+    const role = state!.pk === thread.providerKey ? "maker" : "buyer"
+    const {ended} = saved[thread.orderId] ?? {}
+
+    if (saved[thread.orderId] && !ended?.[role] && isClosedOrder(thread, role)) {
+      saveSecret(thread.orderId, {ended: {...ended, [role]: true}})
+    }
+  }
+}
+
+// What logging out would remove for good, of every account on this device: for each order that is not
+// known to be finished, its saved title and why. Read without the messages, since My Orders may never
+// have been opened.
+export const lostOnLogout = (): {orderId: string; title: string; reasons: string[]}[] =>
+  Object.entries(secrets()).flatMap(([orderId, saved]: any) => {
+    const {ended = {}, titles = [], unsent = {}, keyHex, paidBill, paidPreimageHex, paidVia} = saved
+    const paid = paidBill || (paidPreimageHex && paidVia !== "pretend")
+    const steps = Object.values(unsent).flatMap((waiting: any) => stepsToSend(waiting))
+    const reasons = [
+      ...(keyHex && !ended.maker ? [LOGOUT_WORDS.key] : []),
+      ...(paid && !ended.buyer ? [LOGOUT_WORDS.paid] : []),
+      // The key has a reason of its own.
+      ...steps.filter(step => step !== "key").map(step => UNSENT_WORDS[step]),
+    ]
+
+    return reasons.length > 0 ? [{orderId, title: titles[0] ?? "", reasons}] : []
+  })
 
 // The people whose reviews My Orders shows: the user first, then everyone in the user's orders.
 // With openOnly, only the people in orders still open, for the refresh while the screen stays
@@ -2857,19 +2893,33 @@ const proofFits = async (bill: string, proof: string) =>
 // sent the same proof as a practice payment: the seller knows the proof of a real payment too. Noted
 // before the messages run, so no other bill shows its code.
 const notePaidBills = async (rumors: any[]) => {
-  const own = state!.pk
+  const {pk: own, proven} = state!
 
-  for (const rumor of rumors.filter(r => r.kindNumber === 17 && r.author === own)) {
-    const saved = secrets()[rumor.orderIdHex] ?? {}
-    const [, , bill, proof] = tagOf(rumor.event.tags, "payment") ?? []
+  for (const rumor of rumors.filter(r => r.kindNumber === 17 && r.author === own && billIn(r))) {
+    const orderId = rumor.orderIdHex
+    const [, , bill, proof] = tagOf(rumor.event.tags, "payment")!
+
+    if (secrets()[orderId]?.paidBill || !(await proofFits(bill, proof).catch(() => false))) continue
+
+    const saved = secrets()[orderId] ?? {}
+
+    // Sent from another device, or before this one was cleared. Without a note of how it was paid, it
+    // counts as a payment once the order has another bill.
+    if (proof !== saved.paidPreimageHex) proven.set(orderId, bill)
     // An older version saved only how the order was paid.
-    const typed = saved.paidTyped ?? saved.paidVia === "real"
+    else if (saved.paidTyped ?? saved.paidVia === "real") saveSecret(orderId, {paidBill: bill})
+  }
+}
 
-    if (saved.paidBill || !typed || proof !== saved.paidPreimageHex) continue
+// Run right after the messages, so no other bill of an order the user paid ever shows its code.
+const noteOtherBillPaid = () => {
+  for (const [orderId, bill] of state!.proven) {
+    const {requests, settlements} = getThreads().get(orderId) ?? {}
 
-    if (await proofFits(bill, proof).catch(() => false)) {
-      saveSecret(rumor.orderIdHex, {paidBill: bill})
-    }
+    if (!requests?.provider || requests.provider.invoice === bill || settlements.provider) continue
+
+    state!.proven.delete(orderId)
+    saveSecret(orderId, {paidBill: bill})
   }
 }
 
@@ -2972,6 +3022,8 @@ const afterLoad = async () => {
     dropPretendReview(thread)
     moveOldConfirmation(thread)
   }
+
+  noteEnded()
 
   const current = state!
 
