@@ -204,6 +204,29 @@ export const plainWords = (words: unknown) => {
   return parts.length > 0 ? asSentence(parts.join(" — ")) : REFUSAL_FALLBACK
 }
 
+// --- sending ---------------------------------------------------------------------------------
+
+// Why a step of an order was not sent, and what each card says until it is.
+export const NOT_TAKEN =
+  "The connection may be down. The app tries again by itself while My Orders is open."
+
+export const UNSENT_WORDS = {
+  order: "This order was not sent yet, so the seller doesn't know about it.",
+  accept: "Your acceptance was not sent yet, so the buyer doesn't know about it.",
+  file: "Your message about the locked file was not sent yet, so the buyer doesn't know about it.",
+  bill: "Your bill was not sent yet, so the buyer can't pay it.",
+  practice: "The pretend payment for your bill was not sent yet, so the buyer can't pay it.",
+  proof:
+    "Your payment proof was not sent yet, so the seller doesn't know you paid. Don't pay again.",
+  key: "The key was not sent yet, so the buyer can't open the file.",
+  cancel:
+    "Your cancellation was not sent yet, so the seller doesn't know about it. Don't pay this order.",
+  again: "The app tries again by itself while this screen is open.",
+  sending: "Sending…",
+  button: "Send again",
+  keyAgain: "Send the key again",
+}
+
 // --- paying ----------------------------------------------------------------------------------
 
 // Why the buyer's payment proof was not sent.
@@ -214,6 +237,9 @@ export const PAY_WORDS = {
   paidOther:
     "You already paid this order. This is a different bill for it, so don't pay again. If you didn't get your file, contact the seller.",
   paid: "You already paid this bill. Send the payment proof again if the order doesn't move on.",
+  paidFirst:
+    "Did you pay before you cancelled? Paste the payment proof. It then goes out instead of the cancellation.",
+  notThisBill: "This payment proof doesn't fit the bill, so it was not sent.",
   paidLost:
     "You already paid this order, but some of its messages can't be found any more, so it can't go on here. Don't pay again. If you didn't get your file, contact the seller.",
 }

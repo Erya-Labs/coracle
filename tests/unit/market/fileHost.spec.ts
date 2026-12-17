@@ -239,6 +239,7 @@ describe("delivering through a Blossom file host", () => {
     const saved = secrets[seller.thread().orderId]
 
     saved.url = `https://other.example/${saved.x}`
+    delete saved.unsent
     seller.storage.set("nenya-order-secrets", JSON.stringify(secrets))
 
     await seller.call((m: any, t: any) => m.commitFile(t, plain, "application/pdf"))

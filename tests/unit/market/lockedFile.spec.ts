@@ -218,6 +218,28 @@ describe("a file locked for one order", () => {
     ).toEqual(refused)
   })
 
+  it("never goes out for another order when no relay took it at first", async () => {
+    const ctx = await start()
+    const {relay, seller, buyer, big} = ctx
+
+    await buyer.call((m: any) => m.proposeOrder(big))
+    await both(buyer, seller)
+    await seller.call((m: any, t: any) => m.acceptOrder(t))
+    await both(buyer, seller)
+    relay.refuse = (e: any) => e.kind === 1059
+    await seller.call((m: any, t: any) => m.commitFile(t, PNG, "image/png"))
+    relay.refuse = () => false
+
+    const again = await swap(ctx, await publishOffer(seller, "Sketch", 21), "21000")
+
+    await again.call((m: any, t: any) => m.acceptOrder(t))
+    await both(buyer, again)
+    await both(buyer, again)
+
+    expect(again.state()).toBe("ACCEPTED")
+    expect(buyer.state()).toBe("ACCEPTED")
+  })
+
   it("is billed and opened as before when an older version locked it", async () => {
     const {seller, buyer, big} = await start()
 

@@ -32,13 +32,16 @@ export class FakeRelay {
 
   refuse = (e: any) => false
 
+  // Takes the message, but its answer never arrives.
+  lose = (e: any) => false
+
   publish = async (e: any) => {
     if (this.refuse(e)) return {ok: false}
     if (JSON.stringify(["EVENT", e]).length > this.maxMessage) return {ok: false}
     if (!verifyEvent(e)) throw new Error(`relay: bad signature on kind ${e.kind}`)
     if (!this.events.find(x => x.id === e.id)) this.events.push(e)
 
-    return {ok: true}
+    return {ok: !this.lose(e)}
   }
 
   query = (filters: any[]) => this.events.filter(e => filters.some(f => matches(e, f)))
@@ -121,15 +124,28 @@ export const messageStore = (messages: Map<string, any>) => ({
 // is its localStorage and the place its counted order messages are kept. Pass only a key and an
 // empty storage for a new device. With reviews off, the seller's acceptance offers no review values
 // and the buyer sends no confirmation, so the order channel carries only the trade's own messages.
+// Pass `events` for an app with an event store: like the real one, it holds every message the app
+// publishes, also when no relay takes it.
 export const makeParty = async (
   relay: FakeRelay,
-  keep?: {sk: Uint8Array; storage: Map<string, string>; messages?: Map<string, any>},
+  keep?: {
+    sk: Uint8Array
+    storage: Map<string, string>
+    messages?: Map<string, any>
+    events?: Map<string, any>
+  },
   {reviews = true}: {reviews?: boolean} = {},
 ) => {
   const sk = keep?.sk ?? generateSecretKey()
   const pk = getPublicKey(sk)
   const storage = keep?.storage ?? new Map<string, string>()
   const messages = keep?.messages ?? new Map<string, any>()
+  const events = keep?.events
+  const publish = (e: any) => {
+    events?.set(e.id, e)
+
+    return relay.publish(e)
+  }
   const enter = () =>
     vi.stubGlobal("localStorage", {
       getItem: (k: string) => storage.get(k) ?? null,
@@ -142,7 +158,7 @@ export const makeParty = async (
   const mod: any = await import("src/domain/marketOrder")
   const signer = new Nip01Signer(Buffer.from(sk).toString("hex"))
 
-  await mod.connectOrderChannel(relay.publish, async (f: any[]) => relay.query(f), signer, {
+  await mod.connectOrderChannel(publish, async (f: any[]) => relay.query(f), signer, {
     reviews,
     messages: messageStore(messages),
   })
@@ -154,6 +170,7 @@ export const makeParty = async (
     pk,
     storage,
     messages,
+    events,
     relay,
     signer,
     mod,
@@ -162,7 +179,11 @@ export const makeParty = async (
     state: () => thread()?.order?.state,
     sync: async () => {
       enter()
-      await mod.processWraps(relay.query([{kinds: [1059], "#p": [pk]}]))
+      const held = [...(events?.values() ?? [])].filter(
+        e => e.kind === 1059 && e.tags.some((t: string[]) => t[0] === "p" && t[1] === pk),
+      )
+
+      await mod.processWraps([...relay.query([{kinds: [1059], "#p": [pk]}]), ...held])
     },
     call: async (fn: (m: any, t: any) => any) => {
       enter()

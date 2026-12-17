@@ -79,6 +79,9 @@ const realBill = async () => {
 
 const secretsOf = (party: any) => JSON.parse(party.storage.get("nenya-order-secrets") || "{}")
 
+const unsentConfirmation = (party: any) =>
+  secretsOf(party)[party.thread().orderId].unsent?.[party.pk]?.confirm
+
 // A party's order module, read with that party's own storage.
 const use = (party: any) => {
   party.enter()
@@ -1206,10 +1209,11 @@ describe("found in review", () => {
       retry: true,
     })
 
-    const kept = secretsOf(buyer)[buyer.thread().orderId].buyerReview.unsent.map((w: any) => w.id)
+    const kept = unsentConfirmation(buyer).wraps.map((w: any) => w.id)
 
-    // Loading again does not send a second confirmation.
-    await both(buyer, seller)
+    // Loading again right away does not send a second confirmation.
+    await buyer.sync()
+    await seller.sync()
     expect(await confirmationsSent(ctx)).toBe(0)
 
     expect((await buyer.call((m: any, t: any) => m.retryConfirmation(t))).sent).toBe(true)
@@ -1218,7 +1222,7 @@ describe("found in review", () => {
     expect(await confirmationsSent(ctx)).toBe(1)
     expect(kept.every((id: string) => relay.events.some(e => e.id === id))).toBe(true)
     expect(seller.thread().review.buyerStatement).toBeTruthy()
-    expect(secretsOf(buyer)[buyer.thread().orderId].buyerReview.unsent).toBeNull()
+    expect(unsentConfirmation(buyer)).toBeUndefined()
     expect(use(buyer).reviewStatus(buyer.thread()).show).toBe("hidden")
   })
 
@@ -1589,7 +1593,7 @@ describe("found in the second review", () => {
     expect(summaryOf(buyer, seller.pk).anonymous.total.count).toBe(0)
   })
 
-  it("keeps sending the confirmation when no relay kept the buyer's cancellation", async () => {
+  it("sends no confirmation while the buyer's cancellation waits for a relay", async () => {
     const ctx = await start()
     const {seller, buyer, listing, relay} = ctx
 
@@ -1602,9 +1606,14 @@ describe("found in the second review", () => {
     await both(buyer, seller)
     await seller.sync()
 
-    expect(buyer.state()).toBe("ACCEPTED")
-    expect(await confirmationsSent(ctx)).toBe(1)
-    expect(use(seller).reviewStatus(seller.thread())).toMatchObject({show: "review"})
+    expect(await confirmationsSent(ctx)).toBe(0)
+
+    // It went out with that load, so it counts on both sides with the next.
+    await both(buyer, seller)
+
+    expect(buyer.state()).toBe("CANCELLED")
+    expect(seller.state()).toBe("CANCELLED")
+    expect(await confirmationsSent(ctx)).toBe(0)
   })
 
   it("never sends a confirmation no relay kept once the buyer cancelled", async () => {
@@ -1620,7 +1629,7 @@ describe("found in the second review", () => {
     relay.refuse = () => false
 
     expect(await confirmationsSent(ctx)).toBe(0)
-    expect(secretsOf(buyer)[buyer.thread().orderId].buyerReview.unsent).toBeTruthy()
+    expect(unsentConfirmation(buyer)).toBeTruthy()
     expect((await buyer.call((m: any, t: any) => m.cancelOrder(t))).sent).toBe(true)
     expect((await buyer.call((m: any, t: any) => m.retryConfirmation(t))).sent).toBe(false)
 
@@ -1663,7 +1672,7 @@ describe("found in the second review", () => {
     await again.sync()
 
     expect(await confirmationsSent(ctx)).toBe(0)
-    expect(secretsOf(again)[again.thread().orderId].buyerReview.unsent).toBeNull()
+    expect(unsentConfirmation(again)).toBeUndefined()
   })
 
   it("drops the seller's waiting review when a pretend bill went out but its pretend payment did not", async () => {
@@ -1940,7 +1949,7 @@ describe("found in the second review", () => {
     await seller.sync()
 
     expect(seller.thread().review.buyerStatement).toBeTruthy()
-    expect(secretsOf(buyer)[buyer.thread().orderId].buyerReview.unsent).toBeTruthy()
+    expect(unsentConfirmation(buyer)).toBeTruthy()
 
     await seller.call((m: any, t: any) => m.commitFile(t, PNG, "image/png"))
     await both(buyer, seller)
@@ -2062,7 +2071,10 @@ describe("found in the third review", () => {
     // The copy to the seller is kept, the buyer's own copy is not.
     relay.refuse = (e: any) => e.tags.some((t: string[]) => t[0] === "p" && t[1] === buyer.pk)
     await buyer.sync()
-    relay.refuse = () => false
+
+    const [, own] = unsentConfirmation(buyer).wraps
+
+    relay.refuse = (e: any) => e.id === own.id
     await seller.sync()
 
     await seller.call((m: any, t: any) => m.commitFile(t, PNG, "image/png"))
@@ -2079,11 +2091,13 @@ describe("found in the third review", () => {
     expect(await ownConfirmations(buyer)).toBe(0)
 
     // The app opened again: the buyer's own copy goes out.
+    relay.refuse = () => false
+
     const again = await makeReviewer(relay, {sk: buyer.sk, storage: buyer.storage})
 
     await again.sync()
     expect(await ownConfirmations(buyer)).toBe(1)
-    expect(secretsOf(again)[again.thread().orderId].buyerReview.unsent).toBeNull()
+    expect(unsentConfirmation(again)).toBeUndefined()
 
     // A new device finds it, sends no second confirmation, and can review the seller.
     const fresh = await makeReviewer(relay, {sk: buyer.sk, storage: new Map()})

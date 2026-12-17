@@ -70,7 +70,9 @@ window refreshes itself every few seconds.
    paste it, and send. The seller's app checks it against the bill's payment hash — a wrong
    secret is refused. Both apps count only a proof that the buyer sent: the seller's wallet made
    the bill, so the seller knows the secret too.
-5. **Seller — Release the key.** Enabled once the payment proof verified.
+5. **Seller — Release the key.** Enabled once the payment proof verified. If the buyer says that the key
+   did not arrive, use **Send the key again** (see [A step that was not sent
+   yet](#a-step-that-was-not-sent-yet)).
 6. **Buyer — nothing.** Your app downloads the ciphertext, checks its fingerprint against the
    commitment **before decrypting**, decrypts, checks the content fingerprint too, and only
    then shows the file. The order ends **Settled**.
@@ -117,6 +119,34 @@ such a limit). It reads the fee from the order itself, not only from the listing
 A proven payment to the seller makes an order paid, also when a fee is still open or the bill for it
 never came (NENYA-1 §9.2 and §11.2). A fee therefore never holds back the file or the review, and a
 cancellation that arrives after the payment proof changes nothing, as in an order without a fee.
+
+## A step that was not sent yet
+
+A step of an order counts once a relay took the message for the other person. The app saves the message
+before it sends it. This applies to the order itself, the acceptance, the message about the locked file,
+the bill, the payment proof, the key and a cancellation. When no relay takes the message, for example
+because the connection broke:
+
+- The order stays at the state before that step, for both sides. The card says that the step was not sent
+  yet. An order whose first message waits has a card of its own above the others.
+- The app sends the same message again about every 30 seconds while **My Orders** is open, also after a
+  reload. **Send again** does so at once.
+- No other bill and no other file can be sent in place of one that waits, so the buyer never gets two
+  different ones.
+- A relay can take a message and the answer to the app can get lost. When the other person then sends the
+  next step, the app counts the user's own step first.
+- A step that makes no sense any more is not sent, for example a bill after the buyer cancelled. An order
+  is sent only as long as the seller can still accept it, which is at most two days.
+
+While a **payment proof** waits, the card shows no code to pay and offers no cancellation. A proof that
+fits the bill also goes out when the seller cancelled meanwhile.
+
+While a **cancellation** waits, the card shows no code to pay either. A buyer who paid before cancelling
+can still paste the payment proof. When it fits the bill, it goes out instead of the cancellation.
+
+A seller's order at **Key sent** offers **Send the key again** as long as this browser has the key. The
+seller's app cannot see whether the buyer opened the file. The message is the same as the first one, so
+the app of a buyer who already has it ignores it.
 
 ## An order that was already paid
 
@@ -300,8 +330,8 @@ user or that order's review key wrote it. Each signature is checked once and its
   acceptance, a cancellation from either side included, is handled after the payment proofs that
   arrived with it, so once money has moved the payment counts. The time on a message is never
   used to order them (NENYA-1 §4.6 forbids it). Once a cancellation went out, the buyer's device
-  hides the pay form and sends no payment proof, just as it sends no cancellation once a proof went
-  out. One split remains, and only the buyer can cause it: a buyer who cancels on one device and
+  hides the pay form and sends no payment proof, just as it sends no cancellation once the buyer sent
+  a proof. One split remains, and only the buyer can cause it: a buyer who cancels on one device and
   then pays from another, when the seller's device applied the cancellation first. The seller's
   device stays cancelled and refuses the proof; a device that reads both at once shows the order
   paid.
@@ -347,17 +377,18 @@ Each party makes, for each order, a review key (a fresh secp256k1 key pair) and 
    It sends at most one per order (it records the send, and skips the order when it finds its own
    copy), and never sends one for a cancelled order, including one the buyer cancelled while the
    login app was asking, or one whose sealed copies were still waiting for a relay. A cancellation
-   that no relay kept a copy of does not count. A device with no record of the order waits one
+   that still waits for a relay counts here too. A device with no record of the order waits one
    more full load after it first sees the acceptance, since its own copy of a confirmation sent
    from another device may come only then; this narrows that gap but can't close it. The order
    card first says **Confirming this order so the seller can review you. Your login app may ask you
    to approve.** If the login does not approve, the card offers **Try again**, also after switching
    accounts and back. The sealed copies are kept until relays took them: when none did, the card
-   says so and **Try again** publishes the same copies again, so it is still one confirmation. A
-   bill whose permission checks out shows that the seller got the confirmation, so the copies
-   still waiting no longer hold the review up. They are still published again each time the app
-   opens, since another device of the buyer needs the buyer's own copy to find the review key;
-   without it, that device would send a second confirmation and could not review.
+   says so. The app publishes the same copies again about every 30 seconds while **My Orders** is
+   open, and **Try again** does so at once, so it is still one confirmation. A bill whose permission
+   checks out shows that the seller got the confirmation, so the copies still waiting no longer hold
+   the review up. They are still published again, since another device of the buyer needs the buyer's
+   own copy to find the review key; without it, that device would send a second confirmation and
+   could not review.
 3. **Bill.** The seller checks the confirmation with `checkReviewStatementMessage`. A real bill
    then carries a `review_statement` row: a bill statement signed by the seller, naming the
    bill's payment hash. When no valid confirmation has arrived, the bill form says so and offers
@@ -561,6 +592,8 @@ below; the full set is defined in the [Nenya library](https://github.com/Erya-La
 - A buyer can end an order with **Cancel the order**
   until they press **Send the payment proof**, even if that proof is then refused. A
   cancellation does not get back a payment already made.
+- A card says that a step was not sent yet → check the connection and keep **My Orders** open. The app
+  sends it again by itself. See [A step that was not sent yet](#a-step-that-was-not-sent-yet).
 - **My Orders** says that the saved orders could not be read or opened → approve the request in the
   signer app if there is one, then reload the page. [Where orders are kept](#where-orders-are-kept)
   explains what **Go on without them** means.

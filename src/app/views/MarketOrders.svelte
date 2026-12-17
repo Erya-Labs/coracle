@@ -11,6 +11,7 @@
   import FilterChip from "src/app/shared/FilterChip.svelte"
   import OrderReview from "src/app/shared/OrderReview.svelte"
   import ReviewScoreChip from "src/app/shared/ReviewScoreChip.svelte"
+  import UnsentStep from "src/app/shared/UnsentStep.svelte"
   import {showInfo, showWarning} from "src/partials/Toast.svelte"
   import {
     ACCEPTED_WITHOUT_REVIEWS,
@@ -25,6 +26,7 @@
     REVIEW_REASONS,
     REVIEW_WORDS,
     SEND_BILL_ANYWAY,
+    UNSENT_WORDS,
     fileTypeWord,
     listingFilter,
     msatToSats,
@@ -39,6 +41,8 @@
     allowFileHost,
     billChecked,
     cancelOrder,
+    cancelledHere,
+    canSendKeyAgain,
     commitFile,
     connectOrderChannel,
     goOnWithoutKept,
@@ -63,6 +67,9 @@
     reviewStatus,
     sellerBillReview,
     sendBill,
+    sendWaiting,
+    unsentOrders,
+    unsentStep,
     verifyDelivery,
   } from "src/domain"
   import {env, myLoad, publishOrderEvent} from "src/engine"
@@ -164,8 +171,10 @@
   const roleIn = thread =>
     myPubkey === thread.providerKey ? "maker" : myPubkey === thread.buyerKey ? "buyer" : "watcher"
 
-  const report = ({sent, words}, did) =>
-    sent ? showInfo(did) : showWarning(`Not sent. ${plainWords(words)}`)
+  const report = ({sent, words, waiting = false}, did) =>
+    sent ? showInfo(did) : showWarning(`Not sent${waiting ? " yet" : ""}. ${plainWords(words)}`)
+
+  const again = async (orderId, step) => report(await sendWaiting(orderId, step), "Sent.")
 
   const accept = async thread => {
     const result = await acceptOrder(thread)
@@ -294,6 +303,7 @@
             ? entry.news > 0
             : entry.thread.order?.state === f
 
+  $: unsentNew = $orderThreads && ready ? unsentOrders() : []
   $: entries = toEntries($orderThreads, myPubkey, titles)
   $: words = query.toLowerCase().split(/\s+/).filter(Boolean)
   $: searched = entries.filter(e => matches(e, words))
@@ -563,12 +573,14 @@
       <p class="py-8 text-center text-neutral-400">{KEPT_WORDS.reading}</p>
     </Card>
   {:else if $orderThreads.size === 0}
-    <Card>
-      <p class="py-8 text-center text-neutral-400">
-        No orders yet. Open an offer in the market and choose "Order this", or open your own request
-        and choose "Order from this bid".
-      </p>
-    </Card>
+    {#if unsentNew.length === 0}
+      <Card>
+        <p class="py-8 text-center text-neutral-400">
+          No orders yet. Open an offer in the market and choose "Order this", or open your own
+          request and choose "Order from this bid".
+        </p>
+      </Card>
+    {/if}
   {:else}
     <Input bind:value={query} placeholder="Search orders">
       <i slot="before" class="fa fa-search" />
@@ -615,12 +627,20 @@
       </Card>
     {/if}
   {/if}
+  {#each unsentNew as { orderId, title, sending } (orderId)}
+    <Card>
+      <span class="truncate font-bold">{title || `Order ${orderId.slice(0, 8)}…`}</span>
+      <UnsentStep step="order" {sending} on:click={() => again(orderId, "order")} />
+    </Card>
+  {/each}
   {#each shown as { thread, news, title } (thread.orderId)}
     {@const open = Boolean(showDetails[thread.orderId])}
     {@const last = thread.log[thread.log.length - 1]}
     {@const lines = open ? thread.log : last && (!last.ok || news > 0) ? [last] : []}
     {@const fee = orderHasFee(thread)}
     {@const paid = paidHere(thread)}
+    {@const unsent = unsentStep(thread)}
+    {@const stopped = cancelledHere(thread)}
     <Card>
       <div class="flex items-center justify-between gap-4">
         <div class="flex min-w-0 flex-col">
@@ -691,13 +711,23 @@
           {/each}
         </div>
       {/if}
-      {#if roleIn(thread) === "maker"}
+      {#if unsent}
+        <UnsentStep {...unsent} on:click={() => again(thread.orderId, unsent.step)} />
+      {/if}
+      {#if roleIn(thread) === "maker" && !unsent}
         {#if lockedForOther(thread) && !isClosedOrder(thread, "maker")}
           <p class="mt-2 text-sm text-neutral-400">{LOCKED_FOR_OTHER}</p>
         {:else if keyDue(thread)}
           <Button class="btn btn-accent mt-2" on:click={() => release(thread)}>
             Release the key
           </Button>
+        {:else if canSendKeyAgain(thread)}
+          <button
+            type="button"
+            class="mt-2 cursor-pointer text-sm text-tinted-400 underline"
+            on:click={() => release(thread)}>
+            {UNSENT_WORDS.keyAgain}
+          </button>
         {:else if fee && cancellableStates.includes(thread.order?.state)}
           <p class="mt-2 text-sm text-neutral-400">{FEE_WORDS.order}</p>
         {:else if thread.order?.state === "PROPOSED"}
@@ -766,16 +796,17 @@
         {#if fee && cancellableStates.includes(thread.order?.state) && !thread.settlements.provider}
           <p class="mt-2 text-sm text-neutral-400">{FEE_WORDS.order}</p>
         {/if}
-        <!-- Hidden once a cancellation went out: a proof sent after it would race it. -->
+        <!-- Hidden once a cancellation went out: a proof sent after it would race it. While it has
+             not, a buyer who paid first can still send the proof. -->
         {#if paidAndLost(thread)}
           <p class="mt-2 text-sm">{PAY_WORDS.paidLost}</p>
         {:else if thread.order?.state === "AWAITING_PAYMENT" && paidOtherBill(thread)}
           <p class="mt-2 text-sm">{PAY_WORDS.paidOther}</p>
-        {:else if thread.order?.state === "AWAITING_PAYMENT" && !thread.settlements.provider && thread.requests.provider && !cancelSent[thread.orderId]}
+        {:else if thread.order?.state === "AWAITING_PAYMENT" && !thread.settlements.provider && thread.requests.provider && unsent?.step !== "proof" && !cancelSent[thread.orderId] && (!stopped || unsent?.step === "cancel")}
           <div class="mt-2 flex flex-col gap-2">
             <!-- A bill with the seller's review permission keeps its code and proof box even when a
                  pretend payment came for it, so the buyer can still pay it for real. -->
-            {#if fee || paid || !thread.vouchers.provider || thread.review.billCheck?.valid}
+            {#if fee || paid || stopped || !thread.vouchers.provider || thread.review.billCheck?.valid}
               {@const why = reviewStatus(thread)}
               {#if fee}
                 <!-- An order from before this app refused fees: no code to pay, only the box for the
@@ -783,6 +814,8 @@
                 <p class="text-sm text-neutral-400">{FEE_WORDS.paid}</p>
               {:else if paid}
                 <p class="text-sm text-neutral-400">{PAY_WORDS.paid}</p>
+              {:else if stopped}
+                <p class="text-sm text-neutral-400">{PAY_WORDS.paidFirst}</p>
               {:else}
                 <p class="text-sm text-neutral-400">
                   Paying is final. Nothing makes the seller send the key after you pay. This test
@@ -800,7 +833,7 @@
               <input
                 class="rounded border border-solid border-neutral-600 bg-transparent px-3 py-2 text-sm"
                 bind:value={preimages[thread.orderId]}
-                placeholder={fee || paid
+                placeholder={fee || paid || stopped
                   ? "The payment proof, called the preimage (64 letters and digits)"
                   : "Real trade: pay the bill in your wallet, then paste the payment proof your wallet shows after paying, called the preimage (64 letters and digits)"} />
             {/if}
@@ -808,10 +841,11 @@
                  payment, which would block the buyer's review. -->
             <Button
               class="btn btn-accent self-start"
-              disabled={(fee || paid) && !preimages[thread.orderId]?.trim()}
+              disabled={(fee || paid || stopped) && !preimages[thread.orderId]?.trim()}
               on:click={() => pay(thread)}>
               {!fee &&
               !paid &&
+              !stopped &&
               thread.vouchers.provider &&
               !thread.review.billCheck?.valid &&
               !preimages[thread.orderId]?.trim()
@@ -822,7 +856,7 @@
         {/if}
         <!-- Cancelled after a real bill: a buyer who paid first can still send the proof, which
              lets it review the seller. -->
-        {#if lateProofWanted(thread)}
+        {#if lateProofWanted(thread) && !unsent}
           <div class="mt-2 flex flex-col gap-2">
             <p class="text-sm text-neutral-400">{REVIEW_WORDS.paidBeforeCancel}</p>
             <input
@@ -837,7 +871,7 @@
             </Button>
           </div>
         {/if}
-        {#if cancellableStates.includes(thread.order?.state) && !thread.settlements.provider && !paid && !cancelSent[thread.orderId]}
+        {#if cancellableStates.includes(thread.order?.state) && !thread.settlements.provider && !paid && !unsent && !cancelSent[thread.orderId]}
           <div class="mt-2 flex flex-col gap-2">
             {#if thread.order.state === "AWAITING_PAYMENT"}
               <p class="text-sm text-neutral-400">

@@ -190,14 +190,14 @@ describe("a trade between two parties", () => {
 
     await toCommitted(ctx)
 
-    relay.refuse = (e: any) => e.kind === 1059 && e.tags.some((t: string[]) => t[1] === seller.pk)
+    relay.lose = (e: any) => e.kind === 1059 && e.tags.some((t: string[]) => t[1] === buyer.pk)
 
     expect((await seller.call((m: any, t: any) => m.sendBill(t, right))).sent).toBe(false)
     await both(buyer, seller)
 
     expect(buyer.state()).toBe("AWAITING_PAYMENT")
 
-    relay.refuse = () => false
+    relay.lose = () => false
 
     for (const field of [other, ""]) {
       const result = await seller.call((m: any, t: any) => m.sendBill(t, field))
@@ -234,14 +234,14 @@ describe("a trade between two parties", () => {
 
     expect(lastWords(seller)).toContain("INVOICE_AMOUNT_MISMATCH")
 
-    relay.refuse = (e: any) => e.kind === 1059 && e.tags.some((t: string[]) => t[1] === seller.pk)
+    relay.lose = (e: any) => e.kind === 1059 && e.tags.some((t: string[]) => t[1] === buyer.pk)
 
     expect((await seller.call((m: any, t: any) => m.sendBill(t, right))).sent).toBe(false)
     await both(buyer, seller)
 
     expect(buyer.state()).toBe("AWAITING_PAYMENT")
 
-    relay.refuse = () => false
+    relay.lose = () => false
 
     const reopened = await makeParty(relay, {sk: seller.sk, storage: seller.storage})
 

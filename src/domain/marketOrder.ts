@@ -25,7 +25,7 @@ import {
   reviewTransport,
   saveMyReview,
 } from "src/domain/marketReview"
-import {FEE_WORDS, LOCKED_FOR_OTHER, PAY_WORDS} from "src/domain/marketLabels"
+import {FEE_WORDS, LOCKED_FOR_OTHER, NOT_TAKEN, PAY_WORDS} from "src/domain/marketLabels"
 import {REVIEW_REASONS, REVIEW_WORDS} from "src/domain/reviewLabels"
 import type {ReviewReason} from "src/domain/reviewLabels"
 
@@ -311,7 +311,7 @@ const saveSecret = (orderId: string, patch: any) => {
 
 // A review key, its secret, its backup and the salt, kept apart for each side of an order, so one
 // browser holding both accounts of a trade never overwrites one side with the other.
-// unsent: the buyer's sealed confirmation, kept while no relay has taken it.
+// unsent: the buyer's sealed confirmation, as an older version kept it (see Waiting).
 type ReviewSecret = {
   key?: string
   secret?: string
@@ -328,6 +328,67 @@ export const reviewSecretOf = (orderId: string, role: "buyer" | "seller"): Revie
 
 const saveReviewSecret = (orderId: string, role: "buyer" | "seller", patch: ReviewSecret) =>
   saveSecret(orderId, {[REVIEW_SIDES[role]]: {...reviewSecretOf(orderId, role), ...patch}})
+
+// --- the user's own steps that are not out yet ---------------------------------
+
+// A message of the user counts here only once a relay took the copy for the other person: what
+// counted counts for good, so a key that never left this device would show as sent for ever. Both
+// sealed copies are saved before the first one goes out, for each account, and the same ones are
+// sent again until relays took them.
+const STEPS = [
+  "order",
+  "accept",
+  "confirm",
+  "file",
+  "bill",
+  "practice",
+  "proof",
+  "key",
+  "cancel",
+] as const
+
+export type OwnStep = (typeof STEPS)[number]
+
+type Waiting = {
+  // The copy for the other person and the user's own.
+  wraps: any[]
+  // The id of the message sealed in them, and when it was sealed.
+  id: string
+  at: number
+  // What it says, to tell whether the user asks for the same thing again.
+  what?: string
+  // An order is of no use after its seller's time to accept it.
+  until?: number
+  // No relay took the other person's copy, as far as this device knows.
+  failed?: boolean
+  // A relay took it, or the other person sent what only someone who got it can send.
+  taken?: boolean
+  answered?: boolean
+}
+
+const waitingOf = (orderId: string, me = state!.pk): Partial<Record<OwnStep, Waiting>> =>
+  secrets()[orderId]?.unsent?.[me] ?? {}
+
+const allWaiting = (me = state!.pk) =>
+  Object.entries(secrets()).flatMap(([orderId, saved]: any) =>
+    STEPS.filter(step => saved.unsent?.[me]?.[step]).map(step => ({
+      orderId,
+      step,
+      waiting: saved.unsent[me][step] as Waiting,
+    })),
+  )
+
+// A step saved as undefined is forgotten.
+const saveWaiting = (
+  orderId: string,
+  me: string,
+  steps: Partial<Record<OwnStep, Waiting>>,
+  patch = {},
+) => {
+  const unsent = secrets()[orderId]?.unsent
+
+  saveSecret(orderId, {...patch, unsent: {...unsent, [me]: {...unsent?.[me], ...steps}}})
+}
 
 // --- threads -------------------------------------------------------------------
 
@@ -425,44 +486,224 @@ export const connectOrderChannel = async (
 const sealOne = (event: any, to: string) =>
   new Promise<any>(resolve => nenya.sealAsync(event, to, state!.signer, resolve, state!.env))
 
-// Every sealed copy must be kept by a relay. The same signed copies can be published again.
-// seen.anyKept tells whether at least one copy was kept, so the message may still reach someone.
-const publishWraps = async (wraps: any[], seen: {anyKept: boolean} = {anyKept: false}) => {
-  const kept = await Promise.all(wraps.map(wrap => publish(wrap)))
+type Sent = {sent: boolean; words: string; waiting?: boolean}
 
-  seen.anyKept = kept.some(k => k.ok)
+const sealStep = async (
+  built: any,
+  to: string,
+  about: {what?: string; until?: number} = {},
+): Promise<{waiting?: Waiting; words: string}> => {
+  if (!built.ok) return {words: buildWords(built)}
 
-  return kept.every(k => k.ok)
-    ? {sent: true, words: ""}
-    : {sent: false, words: "no relay kept the message"}
+  const sealed = await sealOne(built.event, to)
+
+  if (!sealed.ok) return {words: buildWords(sealed)}
+
+  const wraps = [sealed.toRecipient, sealed.toSelf].map((copy: any) => JSON.parse(copy.json))
+  const {id} = JSON.parse(built.event.unsignedJson().value)
+
+  return {waiting: {wraps, id, at: clock(), ...about}, words: ""}
 }
 
-// beforePublish sees the sealed copies and may refuse: it answers the refusal's words, or "".
-const sendRumor = async (
-  built: any,
-  recipients: string[],
-  beforePublish: (wraps: any[]) => string = () => "",
-  seen: {anyKept: boolean} = {anyKept: false},
-) => {
-  if (!built.ok) return {sent: false, words: buildWords(built)}
+// The steps being sent in this window, and when each was last tried.
+const sending = new Set<string>()
+const lastTry = new Map<string, number>()
+const RESEND_PAUSE = 30
 
-  const wraps = []
+const waitingKey = (orderId: string, step: OwnStep, me: string) => `${me}:${orderId}:${step}`
 
-  for (const to of recipients) {
-    const sealed = await sealOne(built.event, to)
+const redraw = () => orderThreads.update(m => new Map(m))
 
-    if (!sealed.ok) return {sent: false, words: buildWords(sealed)}
+// Sends a waiting step: the copy for the other person first, the user's own only once a relay took
+// that one. A relay that gets the same copy twice keeps one.
+export const sendWaiting = async (
+  orderId: string,
+  step: OwnStep,
+  me = state!.pk,
+): Promise<Sent> => {
+  const key = waitingKey(orderId, step, me)
+  const waiting = waitingOf(orderId, me)[step]
+  const thread = getThreads().get(orderId)
 
-    wraps.push(JSON.parse(sealed.toRecipient.json))
-
-    if (wraps.length === 1) wraps.push(JSON.parse(sealed.toSelf.json))
+  if (!waiting) return {sent: true, words: ""}
+  if (["file", "bill", "key"].includes(step) && thread && lockedForOther(thread)) {
+    return {sent: false, words: LOCKED_FOR_OTHER}
   }
 
-  const refused = beforePublish(wraps)
+  // Another tab may have finished it, or the user replaced it, while this one was sending.
+  const update = (patch: Partial<Waiting> | null) => {
+    const now = waitingOf(orderId, me)[step]
+    const same = now?.id === waiting.id
 
-  if (refused) return {sent: false, words: refused}
+    if (same) saveWaiting(orderId, me, {[step]: patch ? {...now, ...patch} : undefined})
 
-  return publishWraps(wraps, seen)
+    return same
+  }
+
+  sending.add(key)
+  lastTry.set(key, clock())
+  redraw()
+
+  try {
+    if (!waiting.taken) {
+      if (!(await publish(waiting.wraps[0])).ok) {
+        update({failed: true})
+
+        return {sent: false, words: NOT_TAKEN, waiting: true}
+      }
+
+      // This app judges the message at the time it went out, however late it reads its own copy. A
+      // cancellation has no deadline, and gives way to a payment proof seen with it (tradeStep).
+      if (step !== "cancel") firstSeen(waiting.id, waiting.failed ? clock() : waiting.at)
+
+      if (!update({taken: true})) return {sent: true, words: ""}
+    }
+
+    if ((await publish(waiting.wraps[1])).ok) update(null)
+
+    // A pretend trade can't be reviewed, so the seller's review of this buyer comes down once the
+    // pretend bill went out.
+    const pretend = step === "bill" && secrets()[orderId].pretendBill === waiting.what
+
+    if (pretend && !waiting.taken && thread) {
+      await removeReview(thread).catch(() => null)
+    }
+
+    return {sent: true, words: ""}
+  } finally {
+    sending.delete(key)
+    redraw()
+  }
+}
+
+const sendStep = async (
+  orderId: string,
+  step: OwnStep,
+  built: any,
+  to: string,
+  {patch, ...about}: {patch?: any; what?: string; until?: number} = {},
+): Promise<Sent> => {
+  const me = state!.pk
+  const {waiting, words} = await sealStep(built, to, about)
+
+  if (!waiting) return {sent: false, words}
+
+  // When another tab sealed this step while the login was busy, that one goes out.
+  if (!isUnsent(waitingOf(orderId, me)[step])) {
+    saveWaiting(orderId, me, {[step]: waiting}, patch)
+  }
+
+  return sendWaiting(orderId, step, me)
+}
+
+const isUnsent = (waiting?: Waiting) => Boolean(waiting && !waiting.taken && !waiting.answered)
+
+// The step of this order that the other person doesn't have yet, for its card. The confirmation has a
+// line of its own there.
+export const unsentStep = (thread: any) => {
+  const waiting = waitingOf(thread.orderId)
+  const step = STEPS.find(s => s !== "confirm" && isUnsent(waiting[s]))
+
+  return step ? {step, sending: sending.has(waitingKey(thread.orderId, step, state!.pk))} : null
+}
+
+// The orders that no relay took yet. They have no thread: nothing of them counts.
+export const unsentOrders = () =>
+  state
+    ? allWaiting()
+        .filter(w => w.step === "order" && isUnsent(w.waiting))
+        .map(({orderId}) => ({
+          orderId,
+          title: secrets()[orderId].titles?.[0] ?? "",
+          sending: sending.has(waitingKey(orderId, "order", state!.pk)),
+        }))
+    : []
+
+// What the other person sends only after getting a step, as tradeStep numbers it. Any message answers an
+// order.
+const ANSWERS: Partial<Record<OwnStep, number[]>> = {
+  accept: [1.5, 5],
+  file: [5],
+  bill: [5],
+  practice: [5],
+  proof: [6],
+}
+
+// A relay can take a message and its answer get lost. When the other person then answers the step, it
+// counts, before the answer, and as of the time it was sealed.
+const noteAnswered = (rumors: any[]) => {
+  const unsent = allWaiting().filter(w => isUnsent(w.waiting))
+
+  for (const {orderId, step, waiting} of unsent) {
+    const to = tagOf(waiting.wraps[0].tags, "p")?.[1]
+    const answered = rumors.some(
+      r =>
+        orderOf(r) === orderId &&
+        r.author === to &&
+        (step === "order" || ANSWERS[step]?.includes(tradeStep(r))),
+    )
+
+    if (!answered) continue
+
+    firstSeen(waiting.id, waiting.at)
+    saveWaiting(orderId, state!.pk, {[step]: {...waiting, answered: true}})
+  }
+}
+
+// The last state of the order in which each step still makes sense.
+const PROGRESS = ["PROPOSED", "ACCEPTED", "COMMITTED", "AWAITING_PAYMENT", "PAID"]
+const LAST_STATE: Partial<Record<OwnStep, string>> = {
+  accept: "PROPOSED",
+  file: "ACCEPTED",
+  bill: "COMMITTED",
+  practice: "AWAITING_PAYMENT",
+  proof: "AWAITING_PAYMENT",
+  key: "PAID",
+  cancel: "AWAITING_PAYMENT",
+}
+
+// The order ended, or went on with another message for this step, sent from another device.
+const isOutdated = (thread: any, step: OwnStep, waiting: Waiting) => {
+  if (!isUnsent(waiting) || state!.seenRumors.has(waiting.id)) return false
+  if (step === "order") return clock() > waiting.until!
+  if (step === "confirm") return cancelled(thread)
+
+  const orderState = thread.order?.state
+
+  // Whoever paid proves it also after a cancellation from the seller.
+  if (step === "proof" && orderState === "CANCELLED" && paidHere(thread)) {
+    return Boolean(thread.settlements.provider)
+  }
+
+  return !PROGRESS.slice(0, PROGRESS.indexOf(LAST_STATE[step]!) + 1).includes(orderState)
+}
+
+// Run after each load. One that no relay takes is tried again after a pause.
+const resendWaiting = async () => {
+  const me = state!.pk
+
+  await Promise.all(
+    allWaiting().map(async ({orderId, step, waiting}) => {
+      const thread = getThreads().get(orderId)
+
+      if (!thread && step !== "order") return
+
+      if (isOutdated(thread, step, waiting)) {
+        return saveWaiting(
+          orderId,
+          me,
+          {[step]: undefined, ...(step === "bill" ? {practice: undefined} : {})},
+          step === "cancel" ? {cancelled: false} : {},
+        )
+      }
+
+      // A practice payment is for the bill before it.
+      if (step === "practice" && isUnsent(waitingOf(orderId, me).bill)) return
+      if (clock() - (lastTry.get(waitingKey(orderId, step, me)) ?? 0) < RESEND_PAUSE) return
+
+      await sendWaiting(orderId, step, me)
+    }),
+  )
 }
 
 // --- where the encrypted file lives ------------------------------------------------
@@ -742,6 +983,7 @@ const newThread = (orderId: string): any => ({
   commitmentRumor: null,
   fileUrl: null,
   release: null,
+  releaseRumor: null,
   vouchers: {},
   allVouchers: [],
   paid: {},
@@ -1221,6 +1463,7 @@ const handle = (rumor: any): string | void => {
 
     if (step.ok) {
       thread.release = {keyHex: read("decryption-key"), nonceHex: read("decryption-nonce")}
+      thread.releaseRumor = rumor
       count(thread, rumor)
     }
 
@@ -1379,45 +1622,62 @@ const processLoad = async (events: any[]) => {
   // One clock reading for the whole batch: a slow signer must not spread it over several
   // seconds, or the order the relay sent the wraps in would replace trade order.
   const now = clock()
-  const opened = []
+  const opened: any[] = []
 
   current.reading ??= runKept(current).finally(() => (current.reading = null))
 
   // The same messages are passed in again with the next load.
   if (!(await current.reading) || state !== current) return
 
-  for (const wrap of events) {
-    if (state.seenWraps.has(wrap.id) || state.opening.has(wrap.id)) continue
+  const open = async (wraps: any[]) => {
+    for (const wrap of wraps) {
+      if (state.seenWraps.has(wrap.id) || state.opening.has(wrap.id)) continue
 
-    state.opening.add(wrap.id)
+      state.opening.add(wrap.id)
 
-    const result = await openOne(JSON.stringify(wrap))
+      const result = await openOne(JSON.stringify(wrap))
 
-    if (state !== current) return
+      if (state !== current) return
 
-    const tries = (state.tries.get(wrap.id) ?? 0) + 1
+      const tries = (state.tries.get(wrap.id) ?? 0) + 1
 
-    state.opening.delete(wrap.id)
+      state.opening.delete(wrap.id)
 
-    if (!result.ok && RETRIED.includes(result.reason) && tries < 3) {
-      state.tries.set(wrap.id, tries)
-      continue
+      if (!result.ok && RETRIED.includes(result.reason) && tries < 3) {
+        state.tries.set(wrap.id, tries)
+        continue
+      }
+
+      state.tries.delete(wrap.id)
+      state.seenWraps.add(wrap.id)
+
+      if (!result.ok) continue
+
+      const rumor = result.rumor
+
+      if (state.seenRumors.has(rumor.idHex)) continue
+
+      state.seenRumors.add(rumor.idHex)
+
+      state.fresh.set(rumor.idHex, {id: wrap.id, wrap, seen: firstSeen(rumor.idHex, now)})
+      opened.push(rumor)
     }
-
-    state.tries.delete(wrap.id)
-    state.seenWraps.add(wrap.id)
-
-    if (!result.ok) continue
-
-    const rumor = result.rumor
-
-    if (state.seenRumors.has(rumor.idHex)) continue
-
-    state.seenRumors.add(rumor.idHex)
-
-    state.fresh.set(rumor.idHex, {id: wrap.id, wrap, seen: firstSeen(rumor.idHex, now)})
-    opened.push(rumor)
   }
+
+  await open(events)
+
+  if (state !== current) return
+
+  // The user's own steps that the other person has, when no relay handed back the user's own copy.
+  noteAnswered(opened)
+  await open(
+    allWaiting()
+      .filter(w => !isUnsent(w.waiting))
+      .map(w => w.waiting.wraps[1])
+      .filter(own => !events.some(e => e.id === own.id)),
+  )
+
+  if (state !== current) return
 
   await notePaidBills(opened)
 
@@ -1620,12 +1880,31 @@ export const proposeOrder = async (listing: any) => {
 
   if (built.ok && hasFee(built.event)) return {sent: false, words: FEE_WORDS.offer}
 
-  // The listing's title as the buyer saw it, which a review's text must not contain. It also
-  // records that this device proposed the order.
-  return sendRumor(built, [listing.authorPubkey], () => {
-    noteTitles(orderId, [listing.title])
+  return sendOrder(orderId, built, listing.authorPubkey, listing.title)
+}
 
-    return ""
+// An order pressed again while the same one has not gone out is still one order.
+const sendOrder = async (orderId: string, built: any, to: string, title: string) => {
+  if (!built.ok) return {sent: false, words: buildWords(built)}
+
+  const tags: string[][] = built.event.tags.map((t: string[]) => [...t])
+  const what = JSON.stringify(tags.filter(([name]) => !["order", "expiration"].includes(name)))
+  const same = allWaiting().find(
+    w =>
+      w.step === "order" &&
+      isUnsent(w.waiting) &&
+      w.waiting.what === what &&
+      !isOutdated(null, "order", w.waiting),
+  )
+
+  if (same) return sendWaiting(same.orderId, "order")
+
+  return sendStep(orderId, "order", built, to, {
+    what,
+    until: Number(tagOf(tags, "expiration")![1]),
+    // The listing's title as the buyer saw it, which a review's text must not contain. It also
+    // records that this device proposed the order.
+    patch: {titles: [title].filter(Boolean)},
   })
 }
 
@@ -1652,19 +1931,14 @@ export const proposeOrderForBid = async (listing: any, bid: any) => {
 
   if (built.ok && hasFee(built.event)) return {sent: false, words: FEE_WORDS.bid}
 
-  return sendRumor(built, [provider], () => {
-    noteTitles(orderId, [listing.title])
-
-    return ""
-  })
+  return sendOrder(orderId, built, provider, listing.title)
 }
 
 // A deleted or closed listing takes no more orders, so an order not yet accepted stays so. The
 // library checks the listing's deadlines but not its status, which is the app's to judge.
-export const acceptOrder = async (
-  thread: any,
-): Promise<{sent: boolean; words: string; reviewsOff?: boolean}> => {
+export const acceptOrder = async (thread: any): Promise<Sent & {reviewsOff?: boolean}> => {
   if (orderHasFee(thread)) return {sent: false, words: FEE_WORDS.order}
+  if (waitingOf(thread.orderId).accept) return sendWaiting(thread.orderId, "accept")
 
   const [kind, author, ...d] = thread.item.split(":")
   const events = await loadByFilter(
@@ -1701,7 +1975,7 @@ export const acceptOrder = async (
     envelope([thread.buyerKey], "", setup.rows),
     thread.proposal,
   )
-  const sent = await sendRumor(built, [thread.buyerKey])
+  const sent = await sendStep(thread.orderId, "accept", built, thread.buyerKey)
 
   return {...sent, reviewsOff: sent.sent && setup.rows.length === 0}
 }
@@ -1712,33 +1986,21 @@ export const cancelOrder = async (thread: any) => {
     return {sent: false, words: "a payment proof was already sent for this order"}
   }
 
-  const built = nenya.buildStatusUpdate(envelope([thread.providerKey]), thread.orderId, "cancelled")
-  const before = Boolean(secrets()[thread.orderId]?.cancelled)
-  const seen = {anyKept: false}
+  if (waitingOf(thread.orderId).cancel) return sendWaiting(thread.orderId, "cancel")
 
-  // A cancelled order never sends a confirmation for reviews.
-  const sent = await sendRumor(
-    built,
-    [thread.providerKey],
-    () => {
-      saveSecret(thread.orderId, {cancelled: true})
-
-      return ""
-    },
-    seen,
+  // Noted before it goes out: from then on the order shows no code to pay and sends no confirmation
+  // for reviews.
+  return sendStep(
+    thread.orderId,
+    "cancel",
+    nenya.buildStatusUpdate(envelope([thread.providerKey]), thread.orderId, "cancelled"),
+    thread.providerKey,
+    {patch: {cancelled: true}},
   )
-
-  // No relay kept any copy, so the order goes on, and so does its confirmation. When one copy
-  // was kept the seller may still get the cancellation, so the order stays cancelled here.
-  if (!sent.sent && !seen.anyKept && !before) saveSecret(thread.orderId, {cancelled: false})
-
-  // A confirmation still waiting for a relay never goes out after the cancellation.
-  if (sent.sent && unsentConfirmation(thread)) {
-    saveReviewSecret(thread.orderId, "buyer", {unsent: null})
-  }
-
-  return sent
 }
+
+// The user cancelled the order on this device, whether or not a relay took that yet.
+export const cancelledHere = (thread: any) => Boolean(secrets()[thread.orderId]?.cancelled)
 
 // The file is locked once per order: a second commit while the first is still uploading
 // would make a second key and a second file.
@@ -1851,7 +2113,7 @@ export const commitFile = async (thread: any, plain: Uint8Array, mimeType: strin
       saved.url,
     )
 
-    return await sendRumor(built, [thread.buyerKey])
+    return await sendStep(thread.orderId, "file", built, thread.buyerKey)
   } finally {
     committing.delete(thread.orderId)
   }
@@ -1861,9 +2123,12 @@ export const sendBill = async (
   thread: any,
   realInvoice = "",
   {withoutReviews = false}: {withoutReviews?: boolean} = {},
-): Promise<{sent: boolean; words: string; permissionFailed?: boolean}> => {
+): Promise<Sent & {permissionFailed?: boolean}> => {
   if (orderHasFee(thread)) return {sent: false, words: FEE_WORDS.order}
   if (lockedForOther(thread)) return {sent: false, words: LOCKED_FOR_OTHER}
+
+  const me = state!.pk
+  const {orderId} = thread
 
   // With a real invoice from the seller's own wallet, the trade is a real one: the
   // buyer pays it in their wallet and proves it with the preimage the wallet shows.
@@ -1875,10 +2140,15 @@ export const sendBill = async (
   // reads. Only a bill this device's library refused can be replaced. Asked again once
   // sealed, because another send may have gone out while the signer was busy.
   const already = () => {
-    const {bill, refusedBill} = secrets()[thread.orderId] ?? {}
+    const {bill, refusedBill} = secrets()[orderId] ?? {}
+    const waiting = waitingOf(orderId, me).bill
 
-    return bill && bill !== refusedBill && invoice !== bill
-      ? "a real bill was already sent for this order; paste that same bill again"
+    if (bill && bill !== refusedBill && invoice !== bill) {
+      return "a real bill was already sent for this order; paste that same bill again"
+    }
+
+    return pasted && isUnsent(waiting) && waiting!.what !== invoice
+      ? "a pretend bill for this order is still waiting to be sent"
       : ""
   }
 
@@ -1914,27 +2184,40 @@ export const sendBill = async (
     invoice,
   )
 
-  const sent = await sendRumor(built, [thread.buyerKey], () => {
-    const words = already()
+  const bill = await sealStep(built, thread.buyerKey, {what: invoice})
 
-    if (!words) saveSecret(thread.orderId, preimage ? {pretendBill: invoice} : {bill: invoice})
+  if (!bill.waiting) return {sent: false, words: bill.words}
 
-    return words
-  })
+  // Sealed together, so a pretend bill that goes out later still has its pretend payment.
+  const practice = preimage
+    ? await sealStep(
+        nenya.buildChat(
+          envelope(
+            [thread.buyerKey],
+            JSON.stringify({lnsim: 1, payee: "provider", invoice, preimageHex: hex(preimage)}),
+          ),
+          orderId,
+        ),
+        thread.buyerKey,
+      )
+    : null
 
-  if (!sent.sent || !preimage) return sent
+  if (practice && !practice.waiting) return {sent: false, words: practice.words}
+  if (already()) return {sent: false, words: already()}
 
-  const voucher = JSON.stringify({lnsim: 1, payee: "provider", invoice, preimageHex: hex(preimage)})
-  const vouched = await sendRumor(
-    nenya.buildChat(envelope([thread.buyerKey], voucher), thread.orderId),
-    [thread.buyerKey],
-  )
+  // One that still waits goes out instead: the buyer never gets two different ones.
+  if (!isUnsent(waitingOf(orderId, me).bill)) {
+    saveWaiting(
+      orderId,
+      me,
+      {bill: bill.waiting, practice: practice?.waiting},
+      preimage ? {pretendBill: invoice} : {bill: invoice},
+    )
+  }
 
-  // A pretend trade can't be reviewed, so the seller's review of this buyer comes down once the
-  // pretend bill went out, whether or not its pretend payment did.
-  await removeReview(thread).catch(() => null)
+  const sent = await sendWaiting(orderId, "bill", me)
 
-  return vouched
+  return sent.sent ? sendWaiting(orderId, "practice", me) : sent
 }
 
 export const payAndProve = async (thread: any, realPreimageHex = "") => {
@@ -1942,14 +2225,24 @@ export const payAndProve = async (thread: any, realPreimageHex = "") => {
 
   if (!stored) return {sent: false, words: "no accepted bill yet"}
 
+  let preimageHex = realPreimageHex.trim().toLowerCase()
+  const typed = Boolean(preimageHex)
+  const fits = typed && (await proofFits(stored.invoice, preimageHex).catch(() => false))
+  const {cancel, proof} = waitingOf(thread.orderId)
+
   // A cancellation already went out, so a proof sent now would race it: the seller's device, which
   // may have read the cancellation first, would end the order cancelled while a device that reads
-  // both at once ends it paid. The same way, cancelOrder refuses once a proof went out.
-  if (secrets()[thread.orderId]?.cancelled) return {sent: false, words: PAY_WORDS.cancelled}
+  // both at once ends it paid. The same way, cancelOrder refuses once a proof went out. A
+  // cancellation that still waits gives way to the proof of a buyer who paid.
+  if (cancelledHere(thread) && !(fits && isUnsent(cancel))) {
+    return {
+      sent: false,
+      words: typed && isUnsent(cancel) ? PAY_WORDS.notThisBill : PAY_WORDS.cancelled,
+    }
+  }
 
   if (paidOtherBill(thread)) return {sent: false, words: PAY_WORDS.paidOther}
 
-  let preimageHex = realPreimageHex.trim().toLowerCase()
   const pretend = pretendVouchers(thread)
 
   // A proof the buyer typed in is for a bill already paid in their wallet, in an order from before
@@ -1974,19 +2267,29 @@ export const payAndProve = async (thread: any, realPreimageHex = "") => {
   // proof the buyer typed in for a bill that carries the seller's review permission is a real
   // payment, even when the seller also sent that proof as a pretend payment: the seller's wallet
   // made the bill, so the seller knows the proof and could send it to block the review.
-  const typed = Boolean(realPreimageHex.trim())
   const real =
     typed &&
     (Boolean(thread.review.billCheck?.valid) ||
       !pretend.some((v: any) => v.preimageHex === preimageHex))
 
-  saveSecret(thread.orderId, {paidPreimageHex: preimageHex, paidVia: real ? "real" : "pretend"})
-
-  // Noted here too, because the login may never open the user's own copy of the proof.
-  if (real && (await proofFits(stored.invoice, preimageHex).catch(() => false))) {
-    saveSecret(thread.orderId, {paidBill: stored.invoice})
-    touch(thread)
+  // The proof of a payment, or the same one again, goes out as it was sealed.
+  if (proof && (proof.what === preimageHex || paidHere(thread))) {
+    return sendWaiting(thread.orderId, "proof")
   }
+
+  // The paid bill is noted here too, because the login may never open the user's own copy of the proof.
+  saveWaiting(
+    thread.orderId,
+    state!.pk,
+    {cancel: undefined, proof: undefined},
+    {
+      paidPreimageHex: preimageHex,
+      paidVia: real ? "real" : "pretend",
+      cancelled: false,
+      ...(real && fits ? {paidBill: stored.invoice} : {}),
+    },
+  )
+  touch(thread)
 
   const built = nenya.buildReceipt(
     envelope([thread.providerKey]),
@@ -1996,17 +2299,34 @@ export const payAndProve = async (thread: any, realPreimageHex = "") => {
     preimageHex,
   )
 
-  return sendRumor(built, [thread.providerKey])
+  return sendStep(thread.orderId, "proof", built, thread.providerKey, {what: preimageHex})
 }
 
 // The seller still has to send the key: the payment is proven.
 export const keyDue = (thread: any) => thread.order?.state === "PAID"
 
-export const releaseKey = async (thread: any) => {
+// The key went out, but a relay may have lost it since, or an older version of the app counted a key
+// that no relay took. The seller's device never learns whether the buyer opened the file.
+export const canSendKeyAgain = (thread: any) =>
+  state?.pk === thread.providerKey &&
+  thread.order?.state === "RELEASED" &&
+  Boolean(secrets()[thread.orderId]?.keyHex) &&
+  !lockedForOther(thread)
+
+export const releaseKey = async (thread: any): Promise<Sent> => {
   const secret = secrets()[thread.orderId]
+  const {key} = waitingOf(thread.orderId)
 
   if (!secret?.keyHex) return {sent: false, words: "this window never locked the file"}
   if (lockedForOther(thread)) return {sent: false, words: LOCKED_FOR_OTHER}
+  if (key && (isUnsent(key) || keyDue(thread))) return sendWaiting(thread.orderId, "key")
+
+  // The same message in a new wrap: a buyer who has it ignores it.
+  if (canSendKeyAgain(thread)) {
+    const same = {ok: true, event: thread.releaseRumor.event}
+
+    return sendStep(thread.orderId, "key", same, thread.buyerKey)
+  }
 
   // The library takes the settlement itself and throws on none.
   if (!thread.settlements.provider) return {sent: false, words: "no verified payment yet"}
@@ -2019,7 +2339,7 @@ export const releaseKey = async (thread: any) => {
     secret.nonceHex,
   )
 
-  return sendRumor(built, [thread.buyerKey])
+  return sendStep(thread.orderId, "key", built, thread.buyerKey)
 }
 
 // The buyer agreed to fetch the file from a host this app does not use by itself.
@@ -2420,15 +2740,18 @@ const afterLoad = async () => {
   for (const thread of getThreads().values()) {
     checkBill(thread)
     dropPretendReview(thread)
+    moveOldConfirmation(thread)
   }
 
+  const current = state!
+
+  await resendWaiting()
+
+  if (state !== current) return
   if (state!.tries.size > 0 || state!.opening.size > 0 || state!.loading > 0) return
 
   for (const thread of [...getThreads().values()]) {
-    if (unsentConfirmation(thread) && !confirmationTried.has(triedKey(thread))) {
-      confirmationTried.set(triedKey(thread), false)
-      await resendConfirmation(thread)
-    } else if (shouldConfirm(thread)) {
+    if (shouldConfirm(thread)) {
       // A device with no record of the order waits one more full load after it first saw the
       // acceptance: a relay may hand over the buyer's own copy of a confirmation sent from another
       // device only then. This narrows the gap; it can't close it.
@@ -2577,54 +2900,35 @@ const sendConfirmation = async (thread: any) => {
     statement.json,
   )
 
-  // Recorded as sent before it goes out: a confirmation is sent at most once. Its sealed copies
-  // are kept until relays took them, so a send no relay kept goes out again as the same message.
+  const me = state!.pk
+  const {waiting, words} = await sealStep(message, thread.providerKey)
+
+  if (!waiting) return {sent: false, words}
+
   // A buyer who cancelled while the login app was asking never sends it.
-  const sent = await sendRumor(message, [thread.providerKey], wraps => {
-    if (reviewSecretOf(thread.orderId, "buyer")?.sentAt) return "this order was already confirmed"
-    if (cancelled(thread)) return "this order was cancelled"
+  if (reviewSecretOf(thread.orderId, "buyer")?.sentAt) {
+    return {sent: false, words: "this order was already confirmed"}
+  }
+  if (cancelled(thread)) return {sent: false, words: "this order was cancelled"}
 
-    saveReviewSecret(thread.orderId, "buyer", {sentAt: String(clock()), unsent: wraps})
+  // Recorded as sent before it goes out: a confirmation is sent at most once.
+  saveReviewSecret(thread.orderId, "buyer", {sentAt: String(clock())})
+  saveWaiting(thread.orderId, me, {confirm: waiting})
 
-    return ""
-  })
-
-  if (sent.sent) saveReviewSecret(thread.orderId, "buyer", {unsent: null})
-
-  return sent
+  return sendWaiting(thread.orderId, "confirm", me)
 }
 
 const cancelled = (thread: any) =>
-  Boolean(secrets()[thread.orderId]?.cancelled) ||
-  getThreads().get(thread.orderId)?.order?.state === "CANCELLED"
+  cancelledHere(thread) || getThreads().get(thread.orderId)?.order?.state === "CANCELLED"
 
-// The sealed copies of a confirmation that went out but that no relay kept.
-const unsentConfirmation = (thread: any) =>
-  state?.pk === thread.buyerKey && reviewSecretOf(thread.orderId, "buyer")?.unsent?.length
-    ? reviewSecretOf(thread.orderId, "buyer")!.unsent!
-    : null
+// An older version kept the copies of a confirmation in a place of their own.
+const moveOldConfirmation = (thread: any) => {
+  const wraps = state!.pk === thread.buyerKey && reviewSecretOf(thread.orderId, "buyer")?.unsent
 
-// The same signed copies again: still one confirmation, and no prompt from the login app.
-const resendConfirmation = async (thread: any) => {
-  const wraps = unsentConfirmation(thread)
+  if (!wraps || !wraps.length) return
 
-  if (!wraps) return {sent: false, words: ""}
-
-  // A cancelled order never sends its confirmation, not even one sealed before the cancellation.
-  if (cancelled(thread)) {
-    saveReviewSecret(thread.orderId, "buyer", {unsent: null})
-    touch(thread)
-
-    return {sent: false, words: ""}
-  }
-
-  const sent = await publishWraps(wraps)
-
-  if (sent.sent) saveReviewSecret(thread.orderId, "buyer", {unsent: null})
-
-  touch(thread)
-
-  return sent
+  saveReviewSecret(thread.orderId, "buyer", {unsent: null})
+  saveWaiting(thread.orderId, state!.pk, {confirm: {wraps, id: wraps[1].id, at: clock()}})
 }
 
 // The user tapped Try again after the login app did not approve, or after no relay kept the
@@ -2632,7 +2936,9 @@ const resendConfirmation = async (thread: any) => {
 export const retryConfirmation = async (thread: any) => {
   confirmationTried.delete(triedKey(thread))
 
-  if (unsentConfirmation(thread)) return resendConfirmation(thread)
+  if (waitingOf(thread.orderId).confirm && !cancelled(thread)) {
+    return sendWaiting(thread.orderId, "confirm")
+  }
 
   return shouldConfirm(thread) ? confirmOrder(thread) : {sent: false, words: ""}
 }
@@ -2816,10 +3122,8 @@ export const reviewStatus = (thread: any): ReviewStatus => {
   // The seller's app set up reviews, but this bill came without its permission: sent before the
   // confirmation arrived, or sent anyway when the seller's login declined.
   if (bill && !thread.review.billCheck?.valid) return status(thread, "reason", "billNoPermission")
-  // A valid permission shows the seller got the confirmation, so a copy of it that no relay kept
-  // (the buyer's own, say) no longer holds the review up. That copy is still sent again on each
-  // later open, since another device of the buyer needs it to find the review key.
-  if (unsentConfirmation(thread) && !thread.review.billCheck?.valid) {
+  // A valid permission shows the seller got the confirmation, so it no longer holds the review up.
+  if (isUnsent(waitingOf(thread.orderId).confirm) && !thread.review.billCheck?.valid) {
     return status(thread, "reason", "confirmUnsent", {retry: true})
   }
   if (!bill) return status(thread, "hidden")
@@ -2842,7 +3146,7 @@ export const lateProofWanted = (thread: any) =>
   Boolean(thread.requests.provider) &&
   Boolean(thread.review.billCheck?.valid) &&
   !thread.settlements.provider &&
-  !secrets()[thread.orderId]?.cancelled &&
+  !cancelledHere(thread) &&
   !paidOtherBill(thread) &&
   !pretendTrade(thread)
 

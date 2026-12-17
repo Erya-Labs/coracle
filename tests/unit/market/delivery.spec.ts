@@ -1,4 +1,5 @@
 import {afterEach, beforeEach, describe, expect, it, vi} from "vitest"
+import {NOT_TAKEN} from "src/domain/marketLabels"
 import {FakeRelay, makeListing, makeParty, stubFetch, tick} from "../../utils/marketParty"
 
 const file = (size: number) => new Uint8Array(size).map((_, i) => i % 251)
@@ -109,7 +110,7 @@ describe("delivering the locked file", () => {
 
     const r = await buyer.call((m: any, t: any) => m.cancelOrder(t))
 
-    expect(r).toEqual({sent: false, words: "no relay kept the message"})
+    expect(r).toEqual({sent: false, words: NOT_TAKEN, waiting: true})
   })
 })
 
@@ -127,9 +128,14 @@ describe("committing again after a copy was not kept", () => {
   const keyHex = (party: any) =>
     JSON.parse(party.storage.get("nenya-order-secrets"))[party.thread().orderId].keyHex
 
-  // Refuses the wraps addressed to one party, commits, then commits again with all kept.
-  const commitTwice = async (relay: FakeRelay, seller: any, buyer: any, refused: string) => {
-    relay.refuse = (e: any) => e.kind === 1059 && e.tags.some((t: string[]) => t[1] === refused)
+  // Fails at the buyer's copy, commits, then commits again with all kept.
+  const commitTwice = async (
+    relay: FakeRelay,
+    seller: any,
+    buyer: any,
+    fail: "refuse" | "lose",
+  ) => {
+    relay[fail] = (e: any) => e.kind === 1059 && e.tags.some((t: string[]) => t[1] === buyer.pk)
 
     const first = await seller.call((m: any, t: any) => m.commitFile(t, file(2048), "image/png"))
     await both(buyer, seller)
@@ -138,7 +144,7 @@ describe("committing again after a copy was not kept", () => {
 
     expect(first.sent).toBe(false)
 
-    relay.refuse = () => false
+    relay[fail] = () => false
 
     const second = await seller.call((m: any, t: any) => m.commitFile(t, file(99), "image/jpeg"))
     await both(buyer, seller)
@@ -150,11 +156,11 @@ describe("committing again after a copy was not kept", () => {
     return states
   }
 
-  it("sends the same commitment when the seller's own copy was not kept", async () => {
+  it("sends the same commitment when the relay kept the buyer's copy but its answer was lost", async () => {
     const relay = new FakeRelay()
     const {seller, buyer} = await toAccepted(relay)
 
-    expect(await commitTwice(relay, seller, buyer, seller.pk)).toEqual(["COMMITTED", "ACCEPTED"])
+    expect(await commitTwice(relay, seller, buyer, "lose")).toEqual(["COMMITTED", "ACCEPTED"])
 
     const commits = buyer.thread().log.filter((l: any) => l.call === "stepOrderWithCommitment")
 
@@ -176,7 +182,7 @@ describe("committing again after a copy was not kept", () => {
     const relay = new FakeRelay()
     const {seller, buyer} = await toAccepted(relay)
 
-    await commitTwice(relay, seller, buyer, buyer.pk)
+    await commitTwice(relay, seller, buyer, "refuse")
 
     expect(buyer.state()).toBe("COMMITTED")
   })

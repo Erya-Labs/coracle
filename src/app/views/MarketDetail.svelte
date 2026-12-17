@@ -72,9 +72,16 @@
     orderReady = Boolean(pk)
   })
 
-  const orderThis = async () => {
-    const {sent, words} = await proposeOrder(listing)
+  // My Orders shows the order and sends it again.
+  const notSentYet = words => {
+    showWarning(`The order was not sent yet. ${words}`)
+    router.at("market/orders").push()
+  }
 
+  const orderThis = async () => {
+    const {sent, words, waiting} = await proposeOrder(listing)
+
+    if (waiting) return notSentYet(words)
     if (!sent) return showWarning(`The proposal was not sent. ${plainWords(words)}`)
 
     showInfo("Order proposed — the seller has it now.")
@@ -82,8 +89,9 @@
   }
 
   const orderFromBid = async bid => {
-    const {sent, words} = await proposeOrderForBid(listing, bid)
+    const {sent, words, waiting} = await proposeOrderForBid(listing, bid)
 
+    if (waiting) return notSentYet(words)
     if (!sent) return showWarning(`The order was not sent. ${plainWords(words)}`)
 
     showInfo(
