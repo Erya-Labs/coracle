@@ -213,6 +213,17 @@ export const PAY_WORDS = {
     "This is a real bill. Pay it in your wallet, then paste the payment proof your wallet shows.",
 }
 
+// --- fees ------------------------------------------------------------------------------------
+
+// Why an order with a fee goes no further here. `paid` is for a buyer whose order is from before
+// this app refused them.
+export const FEE_WORDS = {
+  offer: "This offer adds a fee this app can't pay yet, so you can't order it here.",
+  bid: "This bid adds a fee this app can't pay yet, so you can't order from it here.",
+  order: "This order adds a fee this app can't pay yet, so it can't go on here.",
+  paid: "Already paid the seller's bill? Send the payment proof.",
+}
+
 // --- files ---------------------------------------------------------------------------------
 
 const FILE_TYPES = new Map<string, string>([

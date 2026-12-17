@@ -1,0 +1,391 @@
+import {afterEach, beforeEach, describe, expect, it, vi} from "vitest"
+import * as nenya from "nenya"
+import {finalizeEvent, generateSecretKey} from "nostr-tools/pure"
+import {FEE_WORDS} from "src/domain/marketLabels"
+import {FakeRelay, makeParty, sealAs, stubFetch, tick} from "../../utils/marketParty"
+
+// The app can't show or pay a fee yet, so it takes part in no order that has one. 1 basis point,
+// 0.01 %, is the smallest fee there is.
+
+const PNG = new Uint8Array(512).map((_, i) => i % 251)
+
+const PRICE = "900000"
+
+const hex = (bytes: Uint8Array) => Buffer.from(bytes).toString("hex")
+
+const now = () => String(Math.floor(Date.now() / 1000))
+
+const both = async (a: any, b: any) => {
+  tick()
+  await a.sync()
+  await b.sync()
+  await a.sync()
+}
+
+const signed = (built: any, sk: Uint8Array): any => {
+  if (!built.ok) throw new Error(`${built.reason} ${built.detail}`)
+
+  const {kind, content, tags, createdAtSeconds} = built.event
+
+  return finalizeEvent(
+    {kind, content, tags: tags.map((t: string[]) => [...t]), created_at: Number(createdAtSeconds)},
+    sk,
+  )
+}
+
+// An offer or a request, with a fee when bps is given, as another client could publish it.
+const publishListing = async (party: any, side: "offer" | "request", bps?: number, to?: string) => {
+  const market: any = await import("src/domain/market")
+  const build = side === "offer" ? nenya.buildListingOffer : nenya.buildListingRequest
+  const authored = new nenya.JsAuthoredListing(
+    party.pk,
+    now(),
+    "one",
+    "Portrait",
+    PRICE,
+    "",
+    null,
+    null,
+    null,
+    null,
+    [],
+    [],
+    null,
+    "Portrait",
+    1,
+    [],
+    bps,
+    to,
+  )
+  const event = signed(build(authored), party.sk)
+
+  await party.relay.publish(event)
+
+  const read = market.readListing(event)
+
+  if (!read.ok) throw new Error(read.reason)
+
+  return read.listing
+}
+
+const publishBid = async (party: any, listing: any, bps?: number, to?: string) => {
+  const market: any = await import("src/domain/market")
+  const authored = new nenya.JsAuthoredBid(
+    party.pk,
+    now(),
+    listing.coordinate,
+    PRICE,
+    "",
+    null,
+    null,
+    bps,
+    to,
+  )
+  const event = signed(nenya.buildBid(authored), party.sk)
+
+  await party.relay.publish(event)
+
+  const read = market.readBid(event)
+
+  if (!read.ok) throw new Error(read.reason)
+
+  return read.bid
+}
+
+const bill = async (msat: string, preimage = crypto.getRandomValues(new Uint8Array(32))) => {
+  const {billWriter} = await import("src/util/bolt11.js")
+  const doc = await (await fetch("/vectors/bolt11/11-payment-encoding.md")).text()
+  const hash = new Uint8Array(await crypto.subtle.digest("SHA-256", preimage))
+
+  return {
+    invoice: billWriter(doc).write(BigInt(msat), hash, Number(now())),
+    preimage: hex(preimage),
+  }
+}
+
+const from = (party: any, to: string) => new nenya.JsRumorEnvelope(party.pk, now(), [[to]], "")
+
+const start = async () => {
+  const relay = new FakeRelay()
+  const seller = await makeParty(relay)
+  const buyer = await makeParty(relay)
+  // The seller's second key, which takes the fee.
+  const taker = await makeParty(relay)
+
+  return {relay, seller, buyer, taker}
+}
+
+// An order with a fee on an offer without one, as another client could send it.
+const proposeWithFee = async ({buyer, seller, taker}: any, listing: any, bps = 1) => {
+  const deadline = String(Number(now()) + 2 * 86_400)
+  const built = nenya.buildProposalAgainst(
+    listing,
+    buyer.mod.makeEnvironment(),
+    from(buyer, seller.pk),
+    hex(generateSecretKey()),
+    new nenya.JsOrderTerms(PRICE, bps, deadline, null),
+    taker.pk,
+  )
+
+  await sealAs(buyer, built, seller.pk, {own: true})
+  await both(buyer, seller)
+}
+
+// An order with a fee, from before this app refused them, up to the two bills.
+const oldOrder = async (ctx: any, {sameHash = false} = {}) => {
+  const {seller, buyer, taker} = ctx
+  const listing = await publishListing(seller, "offer", 1, taker.pk)
+
+  await proposeWithFee(ctx, listing)
+
+  const agreed = nenya.buildAgreementAgainst(
+    listing,
+    seller.mod.makeEnvironment(),
+    from(seller, buyer.pk),
+    seller.thread().proposal,
+  )
+
+  await sealAs(seller, agreed, buyer.pk, {own: true})
+  await both(buyer, seller)
+  await seller.call((m: any, t: any) => m.commitFile(t, PNG, "image/png"))
+  await both(buyer, seller)
+
+  const order = buyer.thread().order
+  const price = await bill(order.priceMsat)
+  const fee = await bill(
+    order.feeMsat,
+    sameHash ? new Uint8Array(Buffer.from(price.preimage, "hex")) : undefined,
+  )
+  const asked = nenya.buildPaymentRequest(
+    from(seller, buyer.pk),
+    buyer.thread().orderId,
+    "provider",
+    price.invoice,
+  )
+
+  await sealAs(seller, asked, buyer.pk, {own: true})
+  await sealAs(
+    taker,
+    nenya.buildFeeRequestFromProposal(from(taker, buyer.pk), buyer.thread().proposal, fee.invoice),
+    buyer.pk,
+  )
+  await both(buyer, seller)
+
+  expect(buyer.state()).toBe(sameHash ? "COMMITTED" : "AWAITING_PAYMENT")
+
+  return {price, fee}
+}
+
+beforeEach(() => {
+  vi.useFakeTimers({toFake: ["Date"], now: Date.UTC(2026, 10, 5, 12)})
+  stubFetch()
+})
+
+afterEach(() => {
+  vi.useRealTimers()
+  vi.unstubAllGlobals()
+})
+
+describe("an order with a fee", () => {
+  it("is not sent from an offer that adds one", async () => {
+    const {relay, seller, buyer, taker} = await start()
+
+    for (const bps of [1, 500, 10_000]) {
+      const listing = await publishListing(seller, "offer", bps, taker.pk)
+      const count = relay.events.length
+
+      expect(await buyer.call((m: any) => m.proposeOrder(listing))).toEqual({
+        sent: false,
+        words: FEE_WORDS.offer,
+      })
+      expect(relay.events.length).toBe(count)
+    }
+  })
+
+  it("is not sent from a bid that adds one, on a request or on an offer", async () => {
+    const {relay, seller, buyer, taker} = await start()
+    const request = await publishListing(buyer, "request")
+    const offer = await publishListing(seller, "offer")
+
+    for (const [listing, bidder] of [
+      [request, seller],
+      [offer, buyer],
+    ]) {
+      const bid = await publishBid(bidder, listing, 1, taker.pk)
+      const count = relay.events.length
+
+      expect(await buyer.call((m: any) => m.proposeOrderForBid(listing, bid))).toEqual({
+        sent: false,
+        words: FEE_WORDS.bid,
+      })
+      expect(relay.events.length).toBe(count)
+    }
+  })
+
+  it("is judged by its own terms: a bid without a fee on an offer with one is ordered", async () => {
+    const {seller, buyer, taker} = await start()
+    const offer = await publishListing(seller, "offer", 1, taker.pk)
+    const bid = await publishBid(buyer, offer)
+
+    expect((await buyer.call((m: any) => m.proposeOrderForBid(offer, bid))).sent).toBe(true)
+    await both(buyer, seller)
+    expect((await seller.call((m: any, t: any) => m.acceptOrder(t))).sent).toBe(true)
+  })
+
+  it("is not accepted when it arrives at the seller of an offer without one", async () => {
+    const ctx = await start()
+    const {relay, seller} = ctx
+
+    await proposeWithFee(ctx, await publishListing(seller, "offer"))
+
+    expect(seller.state()).toBe("PROPOSED")
+    expect(await seller.call((m: any, t: any) => m.orderHasFee(t))).toBe(true)
+
+    const count = relay.events.length
+
+    expect(await seller.call((m: any, t: any) => m.acceptOrder(t))).toEqual({
+      sent: false,
+      words: FEE_WORDS.order,
+    })
+    expect(relay.events.length).toBe(count)
+  })
+
+  it("is refused also when the fee rounds to nothing", async () => {
+    const ctx = await start()
+    const {buyer, seller} = ctx
+    const market: any = await import("src/domain/market")
+    const listing = await publishListing(seller, "offer")
+    const deadline = String(Number(now()) + 86_400)
+
+    expect(market.msatToSats(listing.priceMsat)).toBe(900)
+
+    // 1 basis point of 1 sat is a tenth of a millisatoshi.
+    await sealAs(
+      buyer,
+      nenya.buildProposalAgainst(
+        listing,
+        buyer.mod.makeEnvironment(),
+        from(buyer, seller.pk),
+        hex(generateSecretKey()),
+        new nenya.JsOrderTerms("1000", 1, deadline, null),
+        ctx.taker.pk,
+      ),
+      seller.pk,
+    )
+    await both(buyer, seller)
+
+    expect(seller.thread().order.feeMsat).toBe("0")
+    expect((await seller.call((m: any, t: any) => m.acceptOrder(t))).words).toBe(FEE_WORDS.order)
+  })
+})
+
+describe("an order with a fee from before this app refused them", () => {
+  it("gets no new bill, and no payment but one already made", async () => {
+    const ctx = await start()
+    const {relay, seller, buyer} = ctx
+
+    await oldOrder(ctx)
+
+    const count = relay.events.length
+    const again = await bill(PRICE)
+
+    for (const invoice of ["", again.invoice]) {
+      expect(await seller.call((m: any, t: any) => m.sendBill(t, invoice))).toEqual({
+        sent: false,
+        words: FEE_WORDS.order,
+      })
+    }
+
+    expect(await buyer.call((m: any, t: any) => m.payAndProve(t))).toEqual({
+      sent: false,
+      words: FEE_WORDS.order,
+    })
+    expect(relay.events.length).toBe(count)
+  })
+
+  it("is paid, delivered and closed once the seller's bill is proven, with the fee left open", async () => {
+    const ctx = await start()
+    const {seller, buyer} = ctx
+    const {price} = await oldOrder(ctx)
+
+    expect((await buyer.call((m: any, t: any) => m.payAndProve(t, price.preimage))).sent).toBe(true)
+    await both(buyer, seller)
+
+    expect(buyer.state()).toBe("PAID")
+    expect(buyer.thread().order.feeOpen).toBe(true)
+
+    expect((await seller.call((m: any, t: any) => m.releaseKey(t))).sent).toBe(true)
+    await both(buyer, seller)
+    await buyer.call((m: any, t: any) => m.verifyDelivery(t))
+
+    expect(buyer.state()).toBe("SETTLED")
+  })
+
+  it("comes back paid when an older version had left it waiting for the fee", async () => {
+    const ctx = await start()
+    const {seller, buyer} = ctx
+    const {price} = await oldOrder(ctx)
+
+    await buyer.call((m: any, t: any) => m.payAndProve(t, price.preimage))
+    await both(buyer, seller)
+
+    // What an older version left on the device: its event store and first-seen times, but no place
+    // for the messages that counted.
+    buyer.messages.clear()
+
+    const reopened = await makeParty(buyer.relay, buyer)
+
+    await reopened.sync()
+
+    expect(reopened.state()).toBe("PAID")
+  })
+
+  it("refuses a fee bill that one proof would pay together with the seller's", async () => {
+    const ctx = await start()
+    const {buyer} = ctx
+
+    await oldOrder(ctx, {sameHash: true})
+
+    expect(Object.keys(buyer.thread().requests)).toEqual(["provider"])
+    expect(buyer.thread().log.at(-1)).toMatchObject({
+      ok: false,
+      reason: "INVOICE_STORED_FOR_OTHER_PAYEE",
+    })
+  })
+
+  it("records the fee's proof next to the payment, before it or after it", async () => {
+    for (const first of ["provider", "fee"]) {
+      const ctx = await start()
+      const {seller, buyer, taker} = ctx
+      const {price, fee} = await oldOrder(ctx)
+      const id = buyer.thread().orderId
+      const proofs: Record<string, any> = {
+        provider: () =>
+          nenya.buildReceipt(from(buyer, seller.pk), id, "provider", price.invoice, price.preimage),
+        fee: () =>
+          nenya.buildReceipt(
+            from(buyer, taker.pk),
+            id,
+            "fee",
+            fee.invoice,
+            fee.preimage,
+            taker.pk,
+            undefined,
+            new nenya.JsOrderTerms(PRICE, 1, null, null),
+          ),
+      }
+
+      for (const payee of [first, first === "fee" ? "provider" : "fee"]) {
+        await sealAs(buyer, proofs[payee](), payee === "fee" ? taker.pk : seller.pk, {own: true})
+        await both(buyer, seller)
+
+        expect(buyer.state()).toBe(
+          buyer.thread().settlements.provider ? "PAID" : "AWAITING_PAYMENT",
+        )
+      }
+
+      expect(buyer.thread().order.feeReceiptVerified).toBe(true)
+      expect(buyer.thread().order.feeOpen).toBe(false)
+    }
+  })
+})

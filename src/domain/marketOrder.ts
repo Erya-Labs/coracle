@@ -24,7 +24,7 @@ import {
   reviewTransport,
   saveMyReview,
 } from "src/domain/marketReview"
-import {PAY_WORDS} from "src/domain/marketLabels"
+import {FEE_WORDS, PAY_WORDS} from "src/domain/marketLabels"
 import {REVIEW_REASONS, REVIEW_WORDS} from "src/domain/reviewLabels"
 import type {ReviewReason} from "src/domain/reviewLabels"
 
@@ -743,6 +743,12 @@ const agreedTerms = (thread: any) => {
   )
 }
 
+// The app can't show or pay a fee yet, so it takes part in no order that has one, however small
+// (NENYA-1 §8.1 allows such a limit). Read from the message that was signed, or is about to be.
+const hasFee = (event: any) => Number(tagOf(event.tags, "fee")?.[1] ?? 0) !== 0
+
+export const orderHasFee = (thread: any) => hasFee(thread.proposal.event)
+
 // The library keeps a bill or a proof whatever the order's state, so a bill that came before
 // the commitment, or a proof before the seller's own copy of it, moves the order on later.
 const stepPayments = (thread: any) => {
@@ -1413,6 +1419,8 @@ export const proposeOrder = async (listing: any) => {
     listing.feeRecipient ?? null,
   )
 
+  if (built.ok && hasFee(built.event)) return {sent: false, words: FEE_WORDS.offer}
+
   // The listing's title as the buyer saw it, which a review's text must not contain. It also
   // records that this device proposed the order.
   return sendRumor(built, [listing.authorPubkey], () => {
@@ -1443,6 +1451,8 @@ export const proposeOrderForBid = async (listing: any, bid: any) => {
     String(acceptBy),
   )
 
+  if (built.ok && hasFee(built.event)) return {sent: false, words: FEE_WORDS.bid}
+
   return sendRumor(built, [provider], () => {
     noteTitles(orderId, [listing.title])
 
@@ -1455,6 +1465,8 @@ export const proposeOrderForBid = async (listing: any, bid: any) => {
 export const acceptOrder = async (
   thread: any,
 ): Promise<{sent: boolean; words: string; reviewsOff?: boolean}> => {
+  if (orderHasFee(thread)) return {sent: false, words: FEE_WORDS.order}
+
   const [kind, author, ...d] = thread.item.split(":")
   const events = await loadByFilter(
     [
@@ -1630,6 +1642,8 @@ export const sendBill = async (
   realInvoice = "",
   {withoutReviews = false}: {withoutReviews?: boolean} = {},
 ): Promise<{sent: boolean; words: string; permissionFailed?: boolean}> => {
+  if (orderHasFee(thread)) return {sent: false, words: FEE_WORDS.order}
+
   // With a real invoice from the seller's own wallet, the trade is a real one: the
   // buyer pays it in their wallet and proves it with the preimage the wallet shows.
   // Without one, the demo writes a pretend bill and vouchers its preimage across.
@@ -1714,6 +1728,10 @@ export const payAndProve = async (thread: any, realPreimageHex = "") => {
 
   let preimageHex = realPreimageHex.trim().toLowerCase()
   const pretend = pretendVouchers(thread)
+
+  // A proof the buyer typed in is for a bill already paid in their wallet, in an order from before
+  // this app refused fees, so it still goes out.
+  if (!preimageHex && orderHasFee(thread)) return {sent: false, words: FEE_WORDS.order}
 
   if (!preimageHex) {
     // A bill with the seller's review permission is a real one: the seller's wallet made it. A

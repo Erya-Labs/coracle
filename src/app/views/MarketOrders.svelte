@@ -15,6 +15,7 @@
   import {
     ACCEPTED_WITHOUT_REVIEWS,
     BILL_PERMISSION_FAILED,
+    FEE_WORDS,
     NO_REVIEW_OF_BUYER,
     ORDER_STATE_LABELS,
     PRETEND_BILL_WARNING,
@@ -43,6 +44,7 @@
     MAX_FILE_MB,
     newsCount,
     orderChannelCapable,
+    orderHasFee,
     orderThreads,
     payAndProve,
     processWraps,
@@ -583,6 +585,7 @@
     {@const open = Boolean(showDetails[thread.orderId])}
     {@const last = thread.log[thread.log.length - 1]}
     {@const lines = open ? thread.log : last && (!last.ok || news > 0) ? [last] : []}
+    {@const fee = orderHasFee(thread)}
     <Card>
       <div class="flex items-center justify-between gap-4">
         <div class="flex min-w-0 flex-col">
@@ -654,7 +657,9 @@
         </div>
       {/if}
       {#if roleIn(thread) === "maker"}
-        {#if thread.order?.state === "PROPOSED"}
+        {#if fee && ["PROPOSED", "ACCEPTED", "COMMITTED"].includes(thread.order?.state)}
+          <p class="mt-2 text-sm text-neutral-400">{FEE_WORDS.order}</p>
+        {:else if thread.order?.state === "PROPOSED"}
           <Button class="btn btn-accent mt-2" on:click={() => accept(thread)}>
             Accept the order
           </Button>
@@ -721,24 +726,33 @@
         {/if}
       {/if}
       {#if roleIn(thread) === "buyer"}
+        {#if fee && cancellableStates.includes(thread.order?.state) && !thread.settlements.provider}
+          <p class="mt-2 text-sm text-neutral-400">{FEE_WORDS.order}</p>
+        {/if}
         <!-- Hidden once a cancellation went out: a proof sent after it would race it. -->
         {#if thread.order?.state === "AWAITING_PAYMENT" && !thread.settlements.provider && thread.requests.provider && !cancelSent[thread.orderId]}
           <div class="mt-2 flex flex-col gap-2">
             <!-- A bill with the seller's review permission keeps its code and proof box even when a
                  pretend payment came for it, so the buyer can still pay it for real. -->
-            {#if !thread.vouchers.provider || thread.review.billCheck?.valid}
+            {#if fee || !thread.vouchers.provider || thread.review.billCheck?.valid}
               {@const why = reviewStatus(thread)}
-              <p class="text-sm text-neutral-400">
-                Paying is final. Nothing makes the seller send the key after you pay. This test
-                build is for up to 1,000 sats.
-              </p>
-              <!-- Said before paying, next to the code: this trade can't be reviewed. -->
-              {#if billChecked(thread) && why.show === "reason" && ["sellerNoSetup", "billNoPermission"].includes(why.reason)}
-                <p class="text-sm text-neutral-400">{reviewReason(why.reason)}</p>
-              {/if}
-              <!-- The bill is checked for a review permission before it can be paid. -->
-              {#if Number(thread.order.totalMsat) <= 1000000 && billChecked(thread)}
-                <QRCode code={thread.requests.provider.invoice} />
+              {#if fee}
+                <!-- An order from before this app refused fees: no code to pay, only the box for the
+                     proof of a bill already paid. -->
+                <p class="text-sm text-neutral-400">{FEE_WORDS.paid}</p>
+              {:else}
+                <p class="text-sm text-neutral-400">
+                  Paying is final. Nothing makes the seller send the key after you pay. This test
+                  build is for up to 1,000 sats.
+                </p>
+                <!-- Said before paying, next to the code: this trade can't be reviewed. -->
+                {#if billChecked(thread) && why.show === "reason" && ["sellerNoSetup", "billNoPermission"].includes(why.reason)}
+                  <p class="text-sm text-neutral-400">{reviewReason(why.reason)}</p>
+                {/if}
+                <!-- The bill is checked for a review permission before it can be paid. -->
+                {#if Number(thread.order.totalMsat) <= 1000000 && billChecked(thread)}
+                  <QRCode code={thread.requests.provider.invoice} />
+                {/if}
               {/if}
               <input
                 class="rounded border border-solid border-neutral-600 bg-transparent px-3 py-2 text-sm"
@@ -747,8 +761,12 @@
             {/if}
             <!-- A bill with the seller's review permission is a real one, so it offers no pretend
                  payment, which would block the buyer's review. -->
-            <Button class="btn btn-accent self-start" on:click={() => pay(thread)}>
-              {thread.vouchers.provider &&
+            <Button
+              class="btn btn-accent self-start"
+              disabled={fee && !preimages[thread.orderId]?.trim()}
+              on:click={() => pay(thread)}>
+              {!fee &&
+              thread.vouchers.provider &&
               !thread.review.billCheck?.valid &&
               !preimages[thread.orderId]?.trim()
                 ? `Pay ${msatToSats(thread.order.totalMsat).toLocaleString()} sats (pretend) and send proof`

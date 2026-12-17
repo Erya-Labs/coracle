@@ -17,6 +17,7 @@
   import {showInfo, showWarning} from "src/partials/Toast.svelte"
   import {router} from "src/app/util/router"
   import {
+    FEE_WORDS,
     activityLabel,
     bidFilters,
     bidActivity,
@@ -316,13 +317,17 @@
       {/if}
     {/if}
     {#if listing.kind === 30402 && $signer && listing.authorPubkey !== $pubkey && isOpenListing(listing)}
-      <Button class="btn btn-accent" disabled={!orderReady} on:click={orderThis}>
-        <i class="fa fa-handshake" /> Order this
-      </Button>
-      {#if !orderReady}
-        <p class="text-sm text-neutral-400">
-          Ordering works only when your login can send private messages.
-        </p>
+      {#if listing.feeBasisPoints}
+        <p class="text-sm text-neutral-400">{FEE_WORDS.offer}</p>
+      {:else}
+        <Button class="btn btn-accent" disabled={!orderReady} on:click={orderThis}>
+          <i class="fa fa-handshake" /> Order this
+        </Button>
+        {#if !orderReady}
+          <p class="text-sm text-neutral-400">
+            Ordering works only when your login can send private messages.
+          </p>
+        {/if}
       {/if}
     {/if}
     <PersonBadge pubkey={listing.authorPubkey} />
@@ -346,6 +351,7 @@
       {@const activity = bid.ok ? activityLabel(bidActivity(bid.bid)) : ""}
       <div in:fly={{y: 20}}>
         {#if bid.ok}
+          {@const buyer = listing.kind === 30404 ? listing.authorPubkey : bid.bid.bidderPubkey}
           <Card>
             <div class="flex items-center justify-between gap-4">
               <div class="flex min-w-0 flex-col gap-1">
@@ -365,21 +371,24 @@
                 {/if}
               </div>
             </div>
-            {#if listing.kind === 30404 && $signer && listing.authorPubkey === $pubkey && isOpenListing(listing)}
-              <Button
-                class="btn btn-accent mt-3"
-                disabled={!orderReady}
-                on:click={() => orderFromBid(bid.bid)}>
-                <i class="fa fa-handshake" /> Order from this bid
-              </Button>
-            {/if}
-            {#if listing.kind === 30402 && $signer && bid.bid.bidderPubkey === $pubkey && isOpenListing(listing)}
-              <Button
-                class="btn btn-accent mt-3"
-                disabled={!orderReady || !(msatToSats(bid.bid.priceMsat) > 0)}
-                on:click={() => orderFromBid(bid.bid)}>
-                <i class="fa fa-handshake" /> Order at my bid price
-              </Button>
+            {#if $signer && buyer === $pubkey && isOpenListing(listing)}
+              {#if bid.bid.feeBasisPoints}
+                <p class="mt-3 text-sm text-neutral-400">{FEE_WORDS.bid}</p>
+              {:else if listing.kind === 30404}
+                <Button
+                  class="btn btn-accent mt-3"
+                  disabled={!orderReady}
+                  on:click={() => orderFromBid(bid.bid)}>
+                  <i class="fa fa-handshake" /> Order from this bid
+                </Button>
+              {:else}
+                <Button
+                  class="btn btn-accent mt-3"
+                  disabled={!orderReady || !(msatToSats(bid.bid.priceMsat) > 0)}
+                  on:click={() => orderFromBid(bid.bid)}>
+                  <i class="fa fa-handshake" /> Order at my bid price
+                </Button>
+              {/if}
             {/if}
           </Card>
         {:else}

@@ -90,6 +90,22 @@ each problem code.
   were last opened. Opening an order's details, or **Mark all as seen**, clears its update. The
   app looks for messages only while **My Orders** is open; it sends no phone notifications.
 
+## Fees
+
+An offer or a bid can add a fee, paid to a third person on top of the price. This app cannot show
+or pay a fee yet, so it takes part in no order that has one, however small (NENYA-1 §8.1 allows
+such a limit). It reads the fee from the order itself, not only from the listing:
+
+- An offer or a bid with a fee shows a sentence that says so in place of its order button. An offer
+  with a fee can still be ordered from a bid that has none.
+- A seller cannot accept an order that arrives with a fee, and its card says so. The seller sends no
+  bill for such an order.
+- An order with a fee from before the app had this rule shows no code to pay. The buyer can cancel
+  it. A buyer who already paid the seller's bill can still send the payment proof.
+
+A proven payment to the seller makes an order paid, also when a fee is still open (NENYA-1 §9.2), so
+a fee never holds back the file or the review.
+
 ## Deleting a listing
 
 The author of a listing can delete it from the listing's page with **Delete**. The app publishes
