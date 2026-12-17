@@ -1,7 +1,9 @@
 import {afterEach, beforeEach, describe, expect, it, vi} from "vitest"
 
+let login = {}
+
 // The app's network is not needed here: each test hands in the relays it asks.
-vi.mock("src/engine/core", () => ({network: {}}))
+vi.mock("src/engine/core", () => ({network: {}, app: {get: () => login}}))
 
 const DAY = 86_400
 const START = Date.UTC(2026, 10, 5, 12) / 1000
@@ -144,6 +146,20 @@ describe("reading the messages of orders from a relay", () => {
 
     expect(await time(mute.look)).toBeLessThan(600)
     expect(await time(giving.look)).toBeGreaterThan(900)
+  })
+
+  it("reads all of it again after a change of account, when the app starts with no messages", async () => {
+    const order = message(START - 30 * DAY)
+    const {got, look} = await looker({a: f => answer([order], f)})
+
+    await look()
+    got.clear()
+    await look()
+    expect(got.size).toBe(0)
+
+    login = {}
+    await look()
+    expect(got.has(order.id)).toBe(true)
   })
 
   it("takes no answer for the end", async () => {

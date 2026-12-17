@@ -1,7 +1,7 @@
 import {DAY, now} from "@welshman/lib"
 import {WRAP} from "@welshman/util"
 import type {Filter, TrustedEvent} from "@welshman/util"
-import {network} from "src/engine/core"
+import {app, network} from "src/engine/core"
 
 // The messages of orders are private messages, so a relay can't tell which of them an order needs, and it
 // gives only its newest few hundred at once. A look therefore asks for them page by page.
@@ -49,17 +49,30 @@ export const recentOrderFilter = (pubkey: string): Filter => ({
   since: now() - BACK,
 })
 
-// How far each relay was read for each account: whatever is dated before `since` was read. A look that is
-// not finished began at `began` and goes on at `until`.
-const places = new Map<string, {since: number; began?: number; until?: number}>()
+// How far each relay was read: whatever is dated before `since` was read. A look that is not finished began
+// at `began` and goes on at `until`.
+type Place = {since: number; began?: number; until?: number}
+type Reader = {places: Map<string, Place>; reading: Map<string, Promise<boolean>>}
+
+// One for each login. After a change of account the repository is a new one, so all is asked for again.
+const readers = new WeakMap<object, Reader>()
+
+const getReader = () => {
+  const login = app.get()
+
+  if (!readers.has(login)) readers.set(login, {places: new Map(), reading: new Map()})
+
+  return readers.get(login)!
+}
 
 // One look at one relay. Answers whether it was read to its end.
 const readRelay = async (url: string, pubkey: string, ask: Ask, onEvent: () => void) => {
-  const key = `${pubkey} ${url}`
-  const {since, began = now(), until: start} = places.get(key) ?? {since: 0}
+  const reader = getReader()
+  const {places} = reader
+  const {since, began = now(), until: start} = places.get(url) ?? {since: 0}
   let until = start ?? Infinity
 
-  for (let i = 0; i < PAGES; i++) {
+  for (let i = 0; i < PAGES && getReader() === reader; i++) {
     const filter = {
       ...orderFilter(pubkey),
       limit: PAGE,
@@ -69,7 +82,7 @@ const readRelay = async (url: string, pubkey: string, ask: Ask, onEvent: () => v
     const {events, ended} = await ask(url, filter, onEvent)
 
     if (events.length === 0) {
-      if (ended) places.set(key, {since: began - BACK})
+      if (ended) places.set(url, {since: began - BACK})
 
       return ended
     }
@@ -80,13 +93,11 @@ const readRelay = async (url: string, pubkey: string, ask: Ask, onEvent: () => v
     // all of one second would only come again, so the next one begins with the second before it.
     if (events.every(e => e.created_at === until)) until--
 
-    places.set(key, {since, began, until})
+    places.set(url, {since, began, until})
   }
 
   return false
 }
-
-const reading = new Map<string, Promise<boolean>>()
 
 // One look at each relay. Waits until half of them were read to the end, all have answered or `wait`
 // milliseconds passed, and less than that when none of them gives anything. The others go on, and what they
@@ -97,6 +108,7 @@ export const readOrderMessages = (
   {ask = askRelay, wait = 10_000}: {ask?: Ask; wait?: number} = {},
 ) =>
   new Promise<void>(resolve => {
+    const {reading} = getReader()
     let open = urls.length
     let toEnd = Math.ceil(urls.length / 2)
     let silent = true
@@ -105,18 +117,16 @@ export const readOrderMessages = (
     setTimeout(() => silent && resolve(), wait * 0.3)
 
     for (const url of urls) {
-      const key = `${pubkey} ${url}`
-
-      if (!reading.has(key)) {
+      if (!reading.has(url)) {
         reading.set(
-          key,
+          url,
           readRelay(url, pubkey, ask, () => (silent = false))
             .catch(() => false)
-            .finally(() => reading.delete(key)),
+            .finally(() => reading.delete(url)),
         )
       }
 
-      reading.get(key)!.then(ended => {
+      reading.get(url)!.then(ended => {
         open--
         if (ended) toEnd--
         if (open === 0 || toEnd === 0) resolve()
