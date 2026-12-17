@@ -106,6 +106,23 @@ such a limit). It reads the fee from the order itself, not only from the listing
 A proven payment to the seller makes an order paid, also when a fee is still open (NENYA-1 §9.2), so
 a fee never holds back the file or the review.
 
+## Where orders are kept
+
+The messages of an order are private messages on the relays. The app reads them again each time it
+opens and works out the state of every order from them. Relays and the app's own event store lose
+messages over time, and the sender of a message can ask for its deletion. Each message that
+changed an order is therefore also kept in this browser, in the table `orderMessages` of the
+account's own database (IndexedDB, `coracle-<public key>`). It then counts for good, as NENYA-1 §7.1
+requires, whatever the relays or the event store do with it. The messages are kept sealed, as they
+arrived, and nothing removes a single one. An order holds about ten of them, a few kilobytes each. A
+message that changed nothing, such as a refused bill, is not kept.
+
+- A message that its sender set to expire is refused and never counts.
+- Each account on a device has a database of its own.
+- Logging out deletes the databases of all accounts on the device, together with the order secrets,
+  the first-seen times and the review records. After that, and on a new device, an order comes back
+  only as far as the relays still hold its messages.
+
 ## Deleting a listing
 
 The author of a listing can delete it from the listing's page with **Delete**. The app publishes

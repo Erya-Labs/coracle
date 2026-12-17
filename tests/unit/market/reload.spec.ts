@@ -214,7 +214,8 @@ describe("reopening the app", () => {
     tick()
 
     const mine = relay.query([{kinds: [1059], "#p": [buyer.pk]}])
-    const b2 = await makeParty(relay, buyer)
+    // A device that never had the order: one that did still has it.
+    const b2 = await makeParty(relay, {sk: buyer.sk, storage: new Map()})
 
     expect(mine.length).toBe(2)
 

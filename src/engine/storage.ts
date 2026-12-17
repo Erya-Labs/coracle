@@ -187,6 +187,7 @@ const TABLES: IDBStore[] = [
   {name: "zappers", keyPath: "lnurl"},
   {name: "plaintext", keyPath: "key"},
   {name: "wraps", keyPath: "id"},
+  {name: "orderMessages", keyPath: "id"},
 ]
 
 const EVENT_LIMIT = 10_000
@@ -220,6 +221,10 @@ const onWriteError = (e: unknown) => console.error("Failed to write to storage",
 export class Storage {
   ready: Promise<void>
 
+  // The market order messages that counted on this device. The events table loses a message that
+  // expired or that its sender deleted; nothing is ever removed from this one.
+  orderMessages: IDBTable<TrustedEvent>
+
   private db: IDB
   private eventCount = 0
   private unsubscribers: Unsubscriber[] = []
@@ -236,6 +241,7 @@ export class Storage {
 
   constructor(private readonly app: IApp) {
     this.db = new IDB({name: getDatabaseName(app.user?.pubkey), stores: TABLES})
+    this.orderMessages = this.db.table("orderMessages")
     this.ready = this.start().catch(e => console.error("Failed to initialize storage", e))
   }
 

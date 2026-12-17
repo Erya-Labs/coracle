@@ -57,6 +57,7 @@
   } from "src/domain"
   import {env, myLoad, publishOrderEvent} from "src/engine"
   import {app, canSign, signer} from "src/engine/core"
+  import {storage} from "src/engine/storage"
   import {router} from "src/app/util/router"
   import {refreshReviewsApart, reviewsForVisit} from "src/app/util/reviews"
 
@@ -89,7 +90,8 @@
       const filters = [{kinds: [1059], "#p": [myPubkey]}]
 
       await myLoad({relays: env.DEFAULT_RELAYS, filters, skipCache: true}).catch(() => null)
-      await processWraps(app.get().repository.query(filters))
+      // Nobody can take back an order message by asking for its deletion.
+      await processWraps(app.get().repository.query(filters, {includeDeleted: true}))
     } finally {
       polling = false
     }
@@ -121,7 +123,7 @@
         },
         $signer,
         // Reviews are set up only by a login that can sign.
-        {reviews: $canSign},
+        {reviews: $canSign, messages: storage.get()?.orderMessages},
       )) ?? ""
 
     if (!myPubkey) return
