@@ -496,6 +496,7 @@ describe("file type", () => {
     expect(fileTypeWord("image/webp")).toBe("WebP image")
     expect(fileTypeWord("application/pdf")).toBe("PDF")
     expect(fileTypeWord("application/zip")).toBe("ZIP archive")
+    expect(fileTypeWord("font/otf")).toBe("OpenType font")
   })
 
   it("reads a type however it is written", () => {
@@ -512,7 +513,16 @@ describe("file type", () => {
     expect(typeOfEnding("Holiday.JPEG")).toBe("image/jpeg")
     expect(typeOfEnding("book.tar.gz")).toBe("application/gzip")
 
-    for (const name of ["setup.exe", "page.html", "noending", ""]) {
+    for (const ending of ["otf", "ttf", "woff", "woff2", "ai", "eps", "json", "aac"]) {
+      const type = typeOfEnding(`work.${ending}`)
+
+      expect(deliveredFile(new Uint8Array(64), type)).toMatchObject({
+        type: ending === "aac" ? "audio/aac" : "application/octet-stream",
+        ending,
+      })
+    }
+
+    for (const name of ["setup.exe", "page.html", "letter.doc", "noending", ""]) {
       expect(typeOfEnding(name)).toBe("")
     }
   })

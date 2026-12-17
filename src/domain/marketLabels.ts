@@ -476,7 +476,8 @@ const OFFICE = "application/vnd.openxmlformats-officedocument"
 
 // Every file type this app knows: its name, how it is written, the usual way first, and the endings of
 // its files. A type that isn't here is a "file" that is saved as .bin, so the other person's word never
-// becomes the ending of a file. Programs and web pages are left out.
+// becomes the ending of a file. Programs, web pages and the older Office files, which can hold programs
+// without showing it in the ending, are left out.
 const FILE_TYPES = (
   [
     ["JPEG image", "image/jpeg image/jpg", "jpg jpeg"],
@@ -489,6 +490,8 @@ const FILE_TYPES = (
     ["BMP image", "image/bmp image/x-ms-bmp", "bmp"],
     ["SVG drawing", "image/svg+xml", "svg"],
     ["Photoshop file", "image/vnd.adobe.photoshop application/x-photoshop", "psd"],
+    ["Illustrator file", "application/illustrator application/vnd.adobe.illustrator", "ai"],
+    ["EPS drawing", "application/postscript application/eps image/x-eps", "eps"],
     ["MP4 video", "video/mp4", "mp4"],
     ["QuickTime video", "video/quicktime", "mov"],
     ["WebM video", "video/webm", "webm"],
@@ -499,9 +502,11 @@ const FILE_TYPES = (
     ["WAV sound", "audio/wav audio/x-wav audio/wave audio/vnd.wave", "wav"],
     ["Ogg sound", "audio/ogg", "ogg"],
     ["FLAC sound", "audio/flac audio/x-flac", "flac"],
+    ["AAC sound", "audio/aac audio/x-aac", "aac"],
     ["text", "text/plain", "txt"],
     ["Markdown text", "text/markdown", "md"],
     ["CSV table", "text/csv", "csv"],
+    ["JSON data", "application/json", "json"],
     ["PDF", "application/pdf", "pdf"],
     ["EPUB book", "application/epub+zip", "epub"],
     ["Word document", `${OFFICE}.wordprocessingml.document`, "docx"],
@@ -511,6 +516,10 @@ const FILE_TYPES = (
     ["OpenDocument table", "application/vnd.oasis.opendocument.spreadsheet", "ods"],
     ["OpenDocument slides", "application/vnd.oasis.opendocument.presentation", "odp"],
     ["RTF document", "application/rtf text/rtf", "rtf"],
+    ["OpenType font", "font/otf application/x-font-otf", "otf"],
+    ["TrueType font", "font/ttf application/x-font-ttf", "ttf"],
+    ["WOFF font", "font/woff application/font-woff", "woff"],
+    ["WOFF2 font", "font/woff2", "woff2"],
     ["ZIP archive", "application/zip application/x-zip-compressed", "zip"],
     ["7-Zip archive", "application/x-7z-compressed", "7z"],
     ["RAR archive", "application/vnd.rar application/x-rar-compressed", "rar"],

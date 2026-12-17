@@ -142,8 +142,9 @@ the seller says:
 
 - A picture is shown, and can be saved with **Save picture**, only when its first bytes are those of a JPEG,
   PNG, GIF, WebP or AVIF picture.
-- A saved file gets its ending from the list, which has common types of pictures, video, sound, text,
-  documents and archives. A file of any other type is saved with the ending `.bin`.
+- A saved file gets its ending from the list, which has common types of pictures, drawings, video, sound,
+  text, data, documents, fonts and archives. A file of any other type is saved with the ending `.bin`. This
+  includes the older Office types (`.doc`, `.xls`, `.ppt`), because such a file can contain a program.
 - An SVG drawing can be saved but is not shown, because it can contain a program. A web page is shown as
   plain text and saved as `.bin`.
 
