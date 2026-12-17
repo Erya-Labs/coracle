@@ -52,10 +52,13 @@
     keptOrders,
     keyDue,
     lateProofWanted,
+    lockedFile,
     lockedForOther,
     markSeen,
     MAX_FILE_MB,
     newsCount,
+    noBillReason,
+    noKeyReason,
     orderChannelCapable,
     orderHasFee,
     orderThreads,
@@ -380,7 +383,7 @@
       const mimeType = file ? typeOf(file) : "text/plain"
 
       report(
-        await commitFile(thread, plain, mimeType),
+        await commitFile(thread, plain, mimeType, file?.name),
         `${file ? "File" : "Message"} locked and uploaded. The buyer has its fingerprints now.`,
       )
     } catch (error) {
@@ -724,9 +727,14 @@
       {#if unsent}
         <UnsentStep {...unsent} on:click={() => again(thread.orderId, unsent.step)} />
       {/if}
+      {#if roleIn(thread) === "maker" && lockedFile(thread)}
+        <p class="mt-2 break-words text-sm text-neutral-400">Locked file: {lockedFile(thread)}</p>
+      {/if}
       {#if roleIn(thread) === "maker" && !unsent}
         {#if lockedForOther(thread) && !isClosedOrder(thread, "maker")}
           <p class="mt-2 text-sm text-neutral-400">{LOCKED_FOR_OTHER}</p>
+        {:else if keyDue(thread) && noKeyReason(thread)}
+          <p class="mt-2 text-sm">{noKeyReason(thread)}</p>
         {:else if keyDue(thread)}
           <Button class="btn btn-accent mt-2" on:click={() => release(thread)}>
             Release the key
@@ -763,6 +771,11 @@
               Lock and upload
             </Button>
           </div>
+        {:else if thread.order?.state === "COMMITTED" && !thread.requests.provider && noBillReason(thread)}
+          {#if billRanOut(thread)}
+            <p class="mt-2 text-sm">{UNSENT_WORDS.ranOut}</p>
+          {/if}
+          <p class="mt-2 text-sm text-neutral-400">{noBillReason(thread)}</p>
         {:else if thread.order?.state === "COMMITTED" && !thread.requests.provider}
           {@const reviews = sellerBillReview(thread)}
           {@const real = Boolean(invoices[thread.orderId]?.trim())}

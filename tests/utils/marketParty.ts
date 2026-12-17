@@ -192,6 +192,17 @@ export const makeParty = async (
   }
 }
 
+// The storage of another device of the same seller, which has the key of the order's locked file and
+// nothing else of the order.
+export const withKeyOf = (party: any) => {
+  const {orderId} = party.thread()
+  const {unsent, bill, pretendBill, ...lock} = JSON.parse(party.storage.get("nenya-order-secrets"))[
+    orderId
+  ]
+
+  return new Map([["nenya-order-secrets", JSON.stringify({[orderId]: lock})]])
+}
+
 export const makeListing = async (seller: any) => {
   const market: any = await import("src/domain/market")
   const {template, error} = market.makeMarketOffer({

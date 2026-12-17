@@ -338,12 +338,18 @@ describe("a trade between two parties", () => {
     expect(results.map((r: any) => r.sent)).toEqual([true, false])
     expect(results[1].words).toContain("already sent")
 
-    const forged = await buyer.call((m: any, t: any) =>
-      m.sendBill({...t, buyerKey: seller.pk}, right),
+    const now = String(Math.floor(Date.now() / 1000))
+
+    await sealAs(
+      buyer,
+      nenya.buildPaymentRequest(
+        new nenya.JsRumorEnvelope(buyer.pk, now, [[seller.pk]], ""),
+        seller.thread().orderId,
+        "provider",
+        right,
+      ),
+      seller.pk,
     )
-
-    expect(forged.sent).toBe(true)
-
     await both(buyer, seller)
 
     expect(lastWords(seller)).toContain("Nenya refused the bill")

@@ -6,7 +6,14 @@ import {schnorr} from "@noble/curves/secp256k1"
 import {Nip01Signer} from "@welshman/signer"
 import {PAY_WORDS} from "src/domain/marketLabels"
 import {REVIEW_WORDS} from "src/domain/reviewLabels"
-import {FakeRelay, makeListing, makeParty, stubFetch, tick} from "../../utils/marketParty"
+import {
+  FakeRelay,
+  makeListing,
+  makeParty,
+  stubFetch,
+  tick,
+  withKeyOf,
+} from "../../utils/marketParty"
 
 // Reviews over the order channel (NENYA-1 §19.2): the seller's acceptance offers review values,
 // the buyer confirms once, a real bill carries the seller's permission, and each side can then
@@ -1706,7 +1713,7 @@ describe("found in the second review", () => {
     await toCommitted(ctx)
     await seller.call((m: any, t: any) => m.postReview(t, {stars: 1, content: "", named: false}))
 
-    const other = await makeReviewer(relay, {sk: seller.sk, storage: new Map()})
+    const other = await makeReviewer(relay, {sk: seller.sk, storage: withKeyOf(seller)})
 
     await other.sync()
     expect((await other.call((m: any, t: any) => m.sendBill(t))).sent).toBe(true)

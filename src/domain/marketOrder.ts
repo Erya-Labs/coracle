@@ -29,10 +29,13 @@ import {
 import {
   BILL_RAN_OUT,
   FEE_WORDS,
+  KEY_WORDS,
   LOCKED_FOR_OTHER,
   NOT_TAKEN,
   PAY_WORDS,
   TOO_LATE,
+  lockedFileWords,
+  otherFileLocked,
 } from "src/domain/marketLabels"
 import {REVIEW_REASONS, REVIEW_WORDS} from "src/domain/reviewLabels"
 import type {ReviewReason} from "src/domain/reviewLabels"
@@ -540,7 +543,9 @@ export const sendWaiting = async (
   const thread = getThreads().get(orderId)
 
   if (!waiting) return {sent: true, words: ""}
-  if (thread && heldBack(thread, step)) return {sent: false, words: LOCKED_FOR_OTHER}
+  if (thread && !waiting.taken && heldBack(thread, step)) {
+    return {sent: false, words: heldBack(thread, step)}
+  }
 
   // Another tab may have finished it, or the user replaced it, while this one was sending.
   const update = (patch: Partial<Waiting> | null) => {
@@ -610,9 +615,13 @@ const sendStep = async (
   return sendWaiting(orderId, step, me)
 }
 
-// A file, its bill and its key are for the order the file was locked for.
-const heldBack = (thread: any, step: OwnStep) =>
-  ["file", "bill", "key"].includes(step) && lockedForOther(thread)
+// Why a file, its bill or its key doesn't go out, or "" when it may.
+const heldBack = (thread: any, step: OwnStep) => {
+  if (step === "bill" || step === "practice") return noBillReason(thread)
+  if (step === "key") return noKeyReason(thread)
+
+  return step === "file" && lockedForOther(thread) ? LOCKED_FOR_OTHER : ""
+}
 
 const isUnsent = (waiting?: Waiting) => Boolean(waiting && !waiting.taken && !waiting.answered)
 
@@ -1019,6 +1028,8 @@ const newThread = (orderId: string): any => ({
   settlements: {},
   commitment: null,
   commitmentRumor: null,
+  // The fingerprint of each locked file the seller's account promised, also one that doesn't count.
+  promised: [] as string[],
   fileUrl: null,
   release: null,
   releaseRumor: null,
@@ -1330,6 +1341,12 @@ const handle = (rumor: any): string | void => {
   }
 
   if (rumor.kindNumber === 16 && rumor.messageType === "DELIVERY_COMMITMENT") {
+    const x = nenya.decodeCommitment(rumor).commitment?.commitment.xHex
+
+    if (x && rumor.author === thread.providerKey && !thread.promised.includes(x)) {
+      thread.promised = [...thread.promised, x]
+    }
+
     const step = nenya.stepOrderWithCommitment(
       state!.machine,
       thread.order,
@@ -2109,74 +2126,142 @@ export const lockedForOther = (thread: any) => {
   )
 }
 
-export const commitFile = async (thread: any, plain: Uint8Array, mimeType: string) => {
-  if (committing.has(thread.orderId)) {
-    return {sent: false, words: "this order's file is still being locked and uploaded"}
-  }
+// This device has the key of the file the order promises.
+const keyHere = (thread: any) => {
+  const {keyHex, x} = secrets()[thread.orderId] ?? {}
+
+  return Boolean(keyHex) && x === thread.commitment?.xHex
+}
+
+// Why this device sends no bill for the order, or "" when it may: a buyer who pays needs the key.
+export const noBillReason = (thread: any) => {
+  if (lockedForOther(thread)) return LOCKED_FOR_OTHER
+  if (thread.promised.length > 1) return KEY_WORDS.twoFiles
+
+  return keyHere(thread) ? "" : KEY_WORDS.noBill
+}
+
+// Why it sends no key, or "" when it may.
+export const noKeyReason = (thread: any) => {
+  if (lockedForOther(thread)) return LOCKED_FOR_OTHER
+
+  return keyHere(thread) ? "" : KEY_WORDS.noKey
+}
+
+const fileOf = ({name, mimeType, size}: any) =>
+  lockedFileWords({name, mimeType, size: Number(size) - 16})
+
+// The file this device locked for the order, for the seller's card.
+export const lockedFile = (thread: any) => {
+  const saved = secrets()[thread.orderId]
+  const counts = !thread.commitment || keyHere(thread)
+
+  return saved?.url && counts && !lockedForOther(thread) ? fileOf(saved) : ""
+}
+
+// In one window at a time, where the browser can tell.
+export const commitFile = async (
+  thread: any,
+  plain: Uint8Array,
+  mimeType: string,
+  name = "",
+): Promise<Sent> => {
+  const busy = {sent: false, words: "this order's file is still being locked and uploaded"}
+
+  if (committing.has(thread.orderId)) return busy
 
   committing.add(thread.orderId)
 
   try {
-    // Committing again resends the very same rumor, so the buyer never sees a second key.
-    let saved = secrets()[thread.orderId]
+    const locks = globalThis.navigator?.locks
+    const lockAndSend = () => lockAndSendFile(thread, plain, mimeType, name)
 
-    if (lockedForOther(thread)) return {sent: false, words: LOCKED_FOR_OTHER}
-
-    if (!saved?.url) {
-      if (plain.length === 0) return {sent: false, words: "the file is empty"}
-
-      if (plain.length > MAX_FILE_BYTES) {
-        return {sent: false, words: `the file is over ${MAX_FILE_MB} MB`}
-      }
-
-      const clean = stripMetadata(plain)
-
-      // A picture whose metadata could not be removed is not sent at all.
-      if (clean.format && !clean.checked) {
-        return {
-          sent: false,
-          words: "this picture could not be read, so its place and time details were not removed",
-        }
-      }
-
-      // The file's own first bytes name its type when they show a JPEG or PNG.
-      const type = clean.format ? `image/${clean.format}` : mimeType
-
-      if (clean.removed > 0) {
-        logLine(
-          thread,
-          "app",
-          "strip",
-          true,
-          `Removed ${clean.removed} metadata part(s), such as place, time and camera, before locking.`,
-          done("STRIP", "Metadata removed"),
+    return locks
+      ? await locks.request(`nenya-file-${thread.orderId}`, {ifAvailable: true}, held =>
+          held ? lockAndSend() : busy,
         )
-      } else if (!clean.format && /^(image|video|audio)\//.test(type)) {
-        logLine(
-          thread,
-          "app",
-          "strip",
-          true,
-          `Metadata is removed from JPEG and PNG only; this ${type} file is sent as it is.`,
-          done("STRIP", "Sent unchanged"),
-        )
+      : await lockAndSend()
+  } finally {
+    committing.delete(thread.orderId)
+  }
+}
+
+const lockAndSendFile = async (
+  thread: any,
+  plain: Uint8Array,
+  mimeType: string,
+  name: string,
+): Promise<Sent> => {
+  const {orderId} = thread
+  const me = state!.pk
+
+  if (lockedForOther(thread)) return {sent: false, words: LOCKED_FOR_OTHER}
+  if (thread.commitment && !keyHere(thread)) return {sent: false, words: KEY_WORDS.noBill}
+  if (plain.length === 0) return {sent: false, words: "the file is empty"}
+
+  if (plain.length > MAX_FILE_BYTES) {
+    return {sent: false, words: `the file is over ${MAX_FILE_MB} MB`}
+  }
+
+  const clean = stripMetadata(plain)
+
+  // A picture whose metadata could not be removed is not sent at all.
+  if (clean.format && !clean.checked) {
+    return {
+      sent: false,
+      words: "this picture could not be read, so its place and time details were not removed",
+    }
+  }
+
+  const ox = hex(await sha256(clean.bytes))
+  let saved = secrets()[orderId]
+
+  // A locked file that was never sealed into a message for the buyer gives way to another one.
+  if (!saved?.url || (saved.unsealed && saved.ox !== ox)) {
+    // The file's own first bytes name its type when they show a JPEG or PNG.
+    const type = clean.format ? `image/${clean.format}` : mimeType
+
+    if (clean.removed > 0) {
+      logLine(
+        thread,
+        "app",
+        "strip",
+        true,
+        `Removed ${clean.removed} metadata part(s), such as place, time and camera, before locking.`,
+        done("STRIP", "Metadata removed"),
+      )
+    } else if (!clean.format && /^(image|video|audio)\//.test(type)) {
+      logLine(
+        thread,
+        "app",
+        "strip",
+        true,
+        `Metadata is removed from JPEG and PNG only; this ${type} file is sent as it is.`,
+        done("STRIP", "Sent unchanged"),
+      )
+    }
+
+    touch(thread)
+
+    const locked = await lockFile(clean.bytes)
+    const url = await uploadBlob(locked.blob, locked.x)
+
+    if (!url) {
+      return {
+        sent: false,
+        words:
+          locked.blob.length > RELAY_BLOB_MAX
+            ? "no file host accepted the locked file"
+            : "no file host or relay kept the locked file",
       }
+    }
 
-      touch(thread)
+    const before = saved?.x
 
-      const locked = await lockFile(clean.bytes)
-      const url = await uploadBlob(locked.blob, locked.x)
+    saved = secrets()[orderId]
 
-      if (!url) {
-        return {
-          sent: false,
-          words:
-            locked.blob.length > RELAY_BLOB_MAX
-              ? "no file host accepted the locked file"
-              : "no file host or relay kept the locked file",
-        }
-      }
-
+    // One that another window locked or sealed meanwhile stays.
+    if (!saved?.url || (saved.unsealed && saved.x === before)) {
       saved = {
         keyHex: hex(locked.key),
         nonceHex: hex(locked.nonce),
@@ -2184,24 +2269,35 @@ export const commitFile = async (thread: any, plain: Uint8Array, mimeType: strin
         ox: locked.ox,
         size: String(locked.blob.length),
         mimeType: type,
+        name,
         url,
         at: String(clock()),
         lockedFor: {item: thread.item, priceMsat: thread.order.priceMsat},
+        unsealed: true,
       }
-      saveSecret(thread.orderId, saved)
+      saveSecret(orderId, saved)
     }
-
-    const built = nenya.buildCommitment(
-      new nenya.JsRumorEnvelope(state!.pk, saved.at, [[thread.buyerKey]]),
-      thread.orderId,
-      new nenya.JsCommitment(saved.x, saved.ox, saved.mimeType, saved.size),
-      saved.url,
-    )
-
-    return await sendStep(thread.orderId, "file", built, thread.buyerKey)
-  } finally {
-    committing.delete(thread.orderId)
   }
+
+  if (saved.ox !== ox) return {sent: false, words: otherFileLocked(fileOf(saved))}
+
+  // Committing again resends the very same rumor, so the buyer never sees a second key.
+  const built = nenya.buildCommitment(
+    new nenya.JsRumorEnvelope(me, saved.at, [[thread.buyerKey]]),
+    orderId,
+    new nenya.JsCommitment(saved.x, saved.ox, saved.mimeType, saved.size),
+    saved.url,
+  )
+  const {waiting, words} = await sealStep(built, thread.buyerKey)
+
+  if (!waiting) return {sent: false, words}
+  if (secrets()[orderId]?.x !== saved.x) return {sent: false, words: KEY_WORDS.changed}
+
+  if (!isUnsent(waitingOf(orderId, me).file)) {
+    saveWaiting(orderId, me, {file: waiting}, {unsealed: false})
+  }
+
+  return sendWaiting(orderId, "file", me)
 }
 
 // When a bill runs out. One that can't be read is for the library to refuse.
@@ -2219,7 +2315,7 @@ export const sendBill = async (
   {withoutReviews = false}: {withoutReviews?: boolean} = {},
 ): Promise<Sent & {permissionFailed?: boolean}> => {
   if (orderHasFee(thread)) return {sent: false, words: FEE_WORDS.order}
-  if (lockedForOther(thread)) return {sent: false, words: LOCKED_FOR_OTHER}
+  if (noBillReason(thread)) return {sent: false, words: noBillReason(thread)}
 
   const me = state!.pk
   const {orderId} = thread
@@ -2413,17 +2509,13 @@ export const keyDue = (thread: any) => thread.order?.state === "PAID"
 // The key went out, but a relay may have lost it since, or an older version of the app counted a key
 // that no relay took. The seller's device never learns whether the buyer opened the file.
 export const canSendKeyAgain = (thread: any) =>
-  state?.pk === thread.providerKey &&
-  thread.order?.state === "RELEASED" &&
-  Boolean(secrets()[thread.orderId]?.keyHex) &&
-  !lockedForOther(thread)
+  state?.pk === thread.providerKey && thread.order?.state === "RELEASED" && !noKeyReason(thread)
 
 export const releaseKey = async (thread: any): Promise<Sent> => {
   const secret = secrets()[thread.orderId]
   const {key} = waitingOf(thread.orderId)
 
-  if (!secret?.keyHex) return {sent: false, words: "this window never locked the file"}
-  if (lockedForOther(thread)) return {sent: false, words: LOCKED_FOR_OTHER}
+  if (noKeyReason(thread)) return {sent: false, words: noKeyReason(thread)}
   if (key && (isUnsent(key) || keyDue(thread))) return sendWaiting(thread.orderId, "key")
 
   // The same message in a new wrap: a buyer who has it ignores it.

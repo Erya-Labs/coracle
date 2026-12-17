@@ -59,12 +59,13 @@ window refreshes itself every few seconds.
    that, not the buyer.
 2. **Seller — Lock and upload.** Pick the finished file, or write a message to deliver instead.
    It is encrypted in your browser, uploaded as ciphertext, and its fingerprints are sent to the
-   buyer. From this moment the file cannot be swapped. The key stays in this browser, saved with the
-   item and the price of the order it was made for (see [The key of a locked
-   file](#the-key-of-a-locked-file)).
+   buyer. From this moment the file cannot be swapped. Your card names it, with its type and its
+   size. The key stays in this browser, saved with the item and the price of the order it was made
+   for (see [The key of a locked file](#the-key-of-a-locked-file)).
 3. **Seller — the bill.** In your own Lightning wallet, create an invoice for **exactly** the
    listed price (the library refuses any other amount), paste it into the invoice field, and
-   send. Leave the field empty only if you want a pretend run.
+   send. Leave the field empty only if you want a pretend run. The bill goes out only from the
+   browser that has the key of the locked file.
 4. **Buyer — pay and prove.** Pay the invoice in your wallet, copy the **payment preimage**
    (wallets show it on the payment detail screen, sometimes as "secret" or "proof of payment"),
    paste it, and send. Your app first checks it against the bill's payment hash. A secret that does
@@ -192,6 +193,26 @@ order from a bid it is the bid's price, and editing the listing afterwards chang
 A key saved by an older version of the app has no item and price with it. It works as before, with one
 exception: when an order has no bill yet, and was accepted after the file was locked or is not accepted at
 all, the key is taken to be for another order.
+
+The key is only in the browser that locked the file. It is not stored on the relays, so another device or
+another browser of the same seller does not have it:
+
+- A device without the key of the file that the order promises sends no bill, also no pretend one, and no
+  key. The card says so in place of the form. The seller sends the bill from the browser that locked the
+  file. If that key is gone, the buyer has to cancel and order again.
+- When the order is paid and the key is on another device, the card says that too. A device that has the
+  right key always offers **Release the key** for a paid order.
+- Two windows of one browser lock one file for an order. The first one counts, and the other window says
+  that another file is already locked.
+- Two devices of one account can each lock a file before they know of each other. The buyer's app takes the
+  one it sees first, and the other device cannot tell which. A device that sees both sends no bill. The buyer
+  has to cancel and order again.
+
+The card of the seller names the locked file from the moment it is locked. When a file was locked but the
+message for the buyer was never made, for example because the seller declined it in the signer app, another
+file can be picked and takes its place. Once the message was made, another file is refused, and the app
+names the one that is locked. An order whose file was locked by an older version of the app is treated as if
+the message was made.
 
 ## Where orders are kept
 

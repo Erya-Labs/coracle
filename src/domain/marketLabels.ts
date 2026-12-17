@@ -1,4 +1,4 @@
-import {REASONS} from "src/domain/orderSteps"
+import {REASONS, sizeWords} from "src/domain/orderSteps"
 import {REVIEW_REFUSAL_WORDS} from "src/domain/reviewLabels"
 
 // The words the market screens show for the nenya library's values. The library names each value
@@ -271,6 +271,36 @@ export const KEPT_WORDS = {
 // Why the seller's app sends no bill and no key.
 export const LOCKED_FOR_OTHER =
   "The file locked under this order number was for another order, with another item or price. No bill and no key is sent for this one. Ask the buyer to order again."
+
+export const KEY_WORDS = {
+  noBill:
+    "The file for this order was locked on another device or in another browser, and its key is only there. Send the bill from there. If that key is gone, ask the buyer to cancel and order again.",
+  twoFiles:
+    "Two different files were locked for this order, for example on two devices. The buyer's app knows only one of them, so no bill is sent. Ask the buyer to cancel and order again.",
+  noKey:
+    "The buyer paid, but the key of the locked file is not on this device. Send it from the device or the browser where you locked the file. If that key is gone, contact the buyer.",
+  changed: "Another window changed the locked file of this order. Reload the page.",
+}
+
+// A locked file as its seller knows it: the name it was picked under, its type and its size.
+export const lockedFileWords = ({
+  name,
+  mimeType,
+  size,
+}: {
+  name?: string
+  mimeType: string
+  size: number
+}) => {
+  const type = fileTypeWord(mimeType)
+
+  if (name) return `${name} (${type === "file" ? "" : `${type}, `}${sizeWords(size)})`
+
+  return `a ${mimeType === "text/plain" ? "text" : type} (${sizeWords(size)})`
+}
+
+export const otherFileLocked = (file: string) =>
+  `Another file is already locked for this order: ${file}. If it is the wrong one, ask the buyer to cancel and order again.`
 
 // --- fees ------------------------------------------------------------------------------------
 

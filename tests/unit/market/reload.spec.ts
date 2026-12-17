@@ -425,6 +425,7 @@ describe("reopening the app", () => {
     tick()
     await seller.call((m: any, t: any) => m.commitFile(t, PNG, "image/png"))
     tick()
+    await seller.sync()
     await seller.call((m: any, t: any) => m.sendBill(t))
     tick()
 

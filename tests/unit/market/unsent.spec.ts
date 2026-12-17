@@ -10,7 +10,15 @@ import {
   UNSENT_WORDS,
 } from "src/domain/marketLabels"
 import {expiryOf, validExamples} from "src/util/bolt11.js"
-import {FakeRelay, makeListing, makeParty, sealAs, stubFetch, tick} from "../../utils/marketParty"
+import {
+  FakeRelay,
+  makeListing,
+  makeParty,
+  sealAs,
+  stubFetch,
+  tick,
+  withKeyOf,
+} from "../../utils/marketParty"
 
 // A step of the user's counts only once a relay took the copy for the other person. Every party here has
 // an event store, which holds what the app published also when no relay took it.
@@ -629,7 +637,11 @@ describe("a step whose time ran out while the app thought it was not sent", () =
     await bill(ctx)
     relay.refuse = () => false
 
-    const other = await makeParty(relay, {sk: seller.sk, storage: new Map()}, {reviews: false})
+    const other = await makeParty(
+      relay,
+      {sk: seller.sk, storage: withKeyOf(seller)},
+      {reviews: false},
+    )
 
     await other.sync()
     Object.assign(ctx, await realBill())
@@ -813,10 +825,11 @@ describe("another step of the same kind while one waits", () => {
     relay.refuse = () => false
 
     const other = new Uint8Array(99).fill(7)
+    const second = await seller.call((m: any, t: any) => m.commitFile(t, other, "image/png"))
 
-    expect((await seller.call((m: any, t: any) => m.commitFile(t, other, "image/png"))).sent).toBe(
-      true,
-    )
+    expect(second.sent).toBe(false)
+    expect(second.words).toContain("Another file is already locked")
+    tick()
     await settled(seller, buyer)
     expect(gotBy(relay, buyer).slice(before)).toEqual([file.wraps[0].id])
     expect(buyer.thread().commitment.xHex).toBe(seller.thread().commitment.xHex)

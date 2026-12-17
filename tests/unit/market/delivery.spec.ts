@@ -146,7 +146,7 @@ describe("committing again after a copy was not kept", () => {
 
     relay[fail] = () => false
 
-    const second = await seller.call((m: any, t: any) => m.commitFile(t, file(99), "image/jpeg"))
+    const second = await seller.call((m: any, t: any) => m.commitFile(t, file(2048), "image/png"))
     await both(buyer, seller)
 
     expect(second.sent).toBe(true)
