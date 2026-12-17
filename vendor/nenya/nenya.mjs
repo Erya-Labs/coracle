@@ -51,8 +51,8 @@ import {
   mapOf1xd03cq9cnmy8 as mapOf,
   UnsupportedOperationException_init_$Create$1usmxm8d6ijjz as UnsupportedOperationException_init_$Create$,
   hashCodeq5arwsb9dgti as hashCode,
-  KtList3hktaavzmj137 as KtList,
   MutableIterablez3x4ksk1fmrm as MutableIterable,
+  KtList3hktaavzmj137 as KtList,
   KtSetjrjc7fhfd6b9 as KtSet,
   ArrayList_init_$Create$3c5f9d0lbt4oq as ArrayList_init_$Create$_1,
   emptySetcxexqki71qfa as emptySet,
@@ -203,8 +203,8 @@ initMetadataForClass(Built_1, 'Built');
 initMetadataForClass(Refused_2, 'Refused');
 initMetadataForClass(Message, 'Message');
 initMetadataForObject(RumorWriter, 'RumorWriter');
-initMetadataForClass(ReadOnlyList, 'ReadOnlyList', VOID, VOID, [KtList, MutableIterable, Collection]);
-initMetadataForClass(ReadOnlySet, 'ReadOnlySet', VOID, VOID, [MutableIterable, Collection, KtSet]);
+initMetadataForClass(ReadOnlyList, 'ReadOnlyList', VOID, VOID, [MutableIterable, KtList, Collection]);
+initMetadataForClass(ReadOnlySet, 'ReadOnlySet', VOID, VOID, [KtSet, MutableIterable, Collection]);
 initMetadataForClass(ReadOnlyIterator, 'ReadOnlyIterator');
 initMetadataForClass(ReadOnlyListIterator, 'ReadOnlyListIterator');
 initMetadataForClass(ConformanceStatus, 'ConformanceStatus', VOID, Enum);
