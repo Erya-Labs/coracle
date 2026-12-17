@@ -322,6 +322,9 @@ export const PAY_WORDS = {
   paidOther:
     "You already paid this order. This is a different bill for it, so don't pay again. If you didn't get your file, contact the seller.",
   paid: "You already paid this bill. Send the payment proof again if the order doesn't move on.",
+  waitsForKey:
+    "Now the seller sends the key. If the seller says that no payment proof arrived, send it again. That costs nothing.",
+  proofAgain: "Send the payment proof again",
   paidFirst:
     "Did you pay before you cancelled? Paste the payment proof. If the seller already got the cancellation, the order stays cancelled there. Then contact the seller.",
   notThisBill:

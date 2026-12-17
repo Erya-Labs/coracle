@@ -51,6 +51,7 @@
     cancelOrder,
     cancelledHere,
     canSendKeyAgain,
+    canSendProofAgain,
     checkFile,
     commitFile,
     connectOrderChannel,
@@ -84,6 +85,7 @@
     reviewStatus,
     sellerBillReview,
     sendBill,
+    sendProofAgain,
     sendWaiting,
     unsentOrders,
     unsentStep,
@@ -447,6 +449,8 @@
 
     report(result, real ? "Payment proof sent." : "Paid (pretend) and payment proof sent.")
   }
+
+  const proveAgain = async thread => report(await sendProofAgain(thread), "Payment proof sent.")
 
   const release = async thread => report(await releaseKey(thread), "Key sent to the buyer.")
 
@@ -932,6 +936,15 @@
                 : "Send the payment proof"}
             </Button>
           </div>
+        {/if}
+        {#if canSendProofAgain(thread) && !unsent}
+          <p class="mt-2 text-sm text-neutral-400">{PAY_WORDS.waitsForKey}</p>
+          <button
+            type="button"
+            class="cursor-pointer text-sm text-tinted-400 underline"
+            on:click={() => proveAgain(thread)}>
+            {PAY_WORDS.proofAgain}
+          </button>
         {/if}
         <!-- Cancelled after a real bill: a buyer who paid first can still send the proof, which
              lets it review the seller. -->

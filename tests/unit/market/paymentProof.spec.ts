@@ -85,6 +85,55 @@ afterEach(() => {
 })
 
 describe("a payment proof", () => {
+  it("can be sent again until the key comes, when the seller never got it", async () => {
+    const {relay, seller, buyer, bill} = await toBilled()
+    const sent = relay.events.length
+
+    expect(await buyer.call((m: any, t: any) => m.canSendProofAgain(t))).toBe(false)
+    await buyer.call((m: any, t: any) => m.payAndProve(t, bill.proof))
+
+    // The relay lost the seller's copy.
+    relay.events = relay.events.filter(
+      (e: any, i: number) => i < sent || !e.tags.some((t: string[]) => t[1] === seller.pk),
+    )
+    await both(buyer, seller)
+    expect([buyer.state(), seller.state()]).toEqual(["PAID", "AWAITING_PAYMENT"])
+
+    tick(3 * 86_400)
+    expect(await buyer.call((m: any, t: any) => m.canSendProofAgain(t))).toBe(true)
+    expect(await seller.call((m: any, t: any) => m.canSendProofAgain(t))).toBe(false)
+    expect((await buyer.call((m: any, t: any) => m.sendProofAgain(t))).sent).toBe(true)
+    await both(buyer, seller)
+    expect([buyer.state(), seller.state()]).toEqual(["PAID", "PAID"])
+
+    // A seller who has it ignores another one.
+    const log = seller.thread().log.length
+
+    await buyer.call((m: any, t: any) => m.sendProofAgain(t))
+    await both(buyer, seller)
+    expect(seller.thread().log).toHaveLength(log)
+
+    await seller.call((m: any, t: any) => m.releaseKey(t))
+    await both(seller, buyer)
+    expect(await buyer.call((m: any, t: any) => m.canSendProofAgain(t))).toBe(false)
+  })
+
+  it("that no relay took the second time waits like the first one", async () => {
+    const {relay, seller, buyer, bill} = await toBilled()
+
+    await buyer.call((m: any, t: any) => m.payAndProve(t, bill.proof))
+    await both(buyer, seller)
+    relay.refuse = () => true
+
+    expect((await buyer.call((m: any, t: any) => m.sendProofAgain(t))).waiting).toBe(true)
+    expect(await buyer.call((m: any, t: any) => m.unsentStep(t))).toMatchObject({step: "proof"})
+
+    relay.refuse = () => false
+    tick()
+    await both(buyer, seller)
+    expect(await buyer.call((m: any, t: any) => m.unsentStep(t))).toBe(null)
+  })
+
   it("is neither saved nor sent when it doesn't fit the bill, such as the payment hash", async () => {
     const {relay, seller, buyer, bill} = await toBilled()
     const sent = relay.events.length

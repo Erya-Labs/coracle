@@ -211,6 +211,10 @@ A seller's order at **Key sent** offers **Send the key again** as long as this b
 seller's app cannot see whether the buyer opened the file. The message is the same as the first one, so
 the app of a buyer who already has it ignores it.
 
+A buyer's order at **Paid** offers **Send the payment proof again** until the key arrives, because a relay can
+lose the proof, or other messages can hide it from the seller's app. It is the same payment proof in a new
+private message, so the app of a seller who already has it ignores it.
+
 ## An order that was already paid
 
 When a payment proof fits the bill it was sent for, this browser remembers which bill the buyer paid.

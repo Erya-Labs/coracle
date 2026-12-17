@@ -1204,6 +1204,7 @@ const newThread = (orderId: string): any => ({
   sightings: [],
   requests: {},
   settlements: {},
+  proofRumor: null,
   commitment: null,
   commitmentRumor: null,
   // The fingerprint of each locked file the seller's account promised, also one that doesn't count.
@@ -1675,6 +1676,7 @@ const handle = (rumor: any): string | void => {
     // new device gets it back for a review of the seller.
     if (payee === "provider" && rumor.author === state!.pk) {
       thread.review.ownPreimage = tagOf(tags, "payment")?.[3] ?? null
+      thread.proofRumor = rumor
     }
 
     stepPayments(thread)
@@ -2777,6 +2779,21 @@ export const payAndProve = async (thread: any, realPreimageHex = "") => {
   )
 
   return sendStep(thread.orderId, "proof", built, thread.providerKey, {what: preimageHex})
+}
+
+// The proof went out and counts here, but a relay may have lost it since, or the seller never got it.
+export const canSendProofAgain = (thread: any) =>
+  state?.pk === thread.buyerKey && thread.order?.state === "PAID" && Boolean(thread.proofRumor)
+
+// The same message in a new wrap: a seller who has it ignores it.
+export const sendProofAgain = async (thread: any): Promise<Sent> => {
+  if (isUnsent(waitingOf(thread.orderId).proof)) return sendWaiting(thread.orderId, "proof")
+
+  const same = {ok: true, event: thread.proofRumor.event}
+
+  return sendStep(thread.orderId, "proof", same, thread.providerKey, {
+    what: thread.review.ownPreimage,
+  })
 }
 
 // The seller still has to send the key: the payment is proven.
