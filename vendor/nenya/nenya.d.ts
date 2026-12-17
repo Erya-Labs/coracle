@@ -47,6 +47,7 @@ export declare class JsBuildResult {
     get tag(): Nullable<string>;
     get tagReason(): Nullable<string>;
     get detail(): Nullable<string>;
+    get checksNotPerformedHere(): Nullable<Array<string>>;
     toString(): string;
 }
 export declare function capabilities(): JsCapabilities;
@@ -213,6 +214,7 @@ export declare class JsListing {
     get coordinate(): string;
     get title(): string;
     get priceMsat(): string;
+    get totalMsat(): string;
     get status(): string;
     get side(): string;
     get statusToken(): Nullable<string>;
@@ -244,6 +246,7 @@ export declare class JsBid {
     get listingKind(): number;
     get listingAuthorPubkey(): string;
     get priceMsat(): string;
+    get totalMsat(): string;
     get rootRelayHint(): Nullable<string>;
     get parentRelayHint(): Nullable<string>;
     get expirationSeconds(): Nullable<string>;
@@ -284,6 +287,7 @@ export declare class JsListingResult {
     get tag(): Nullable<string>;
     get tagReason(): Nullable<string>;
     get detail(): Nullable<string>;
+    get notPerformedHere(): Array<string>;
     toString(): string;
 }
 export declare class JsBidResult {
@@ -296,6 +300,7 @@ export declare class JsBidResult {
     get tag(): Nullable<string>;
     get tagReason(): Nullable<string>;
     get detail(): Nullable<string>;
+    get notPerformedHere(): Array<string>;
     toString(): string;
 }
 export declare class JsAuthoredListing {

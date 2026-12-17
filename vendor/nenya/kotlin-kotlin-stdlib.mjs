@@ -83,26 +83,26 @@ initMetadataForClass(arrayIterator$1);
 initMetadataForObject(Digit, 'Digit');
 initMetadataForInterface(Comparator, 'Comparator');
 initMetadataForClass(AbstractCollection, 'AbstractCollection', VOID, VOID, [Collection]);
-initMetadataForClass(AbstractMutableCollection, 'AbstractMutableCollection', VOID, AbstractCollection, [AbstractCollection, Collection, MutableIterable]);
+initMetadataForClass(AbstractMutableCollection, 'AbstractMutableCollection', VOID, AbstractCollection, [AbstractCollection, MutableIterable, Collection]);
 initMetadataForClass(IteratorImpl, 'IteratorImpl');
 initMetadataForClass(ListIteratorImpl, 'ListIteratorImpl', VOID, IteratorImpl);
-initMetadataForClass(AbstractMutableList, 'AbstractMutableList', VOID, AbstractMutableCollection, [AbstractMutableCollection, MutableIterable, KtList, Collection]);
+initMetadataForClass(AbstractMutableList, 'AbstractMutableList', VOID, AbstractMutableCollection, [AbstractMutableCollection, KtList, MutableIterable, Collection]);
 initMetadataForClass(SubList, 'SubList', VOID, AbstractMutableList);
 initMetadataForClass(AbstractMap, 'AbstractMap', VOID, VOID, [KtMap]);
 initMetadataForClass(AbstractMutableMap, 'AbstractMutableMap', VOID, AbstractMap, [AbstractMap, KtMap]);
-initMetadataForClass(AbstractMutableSet, 'AbstractMutableSet', VOID, AbstractMutableCollection, [AbstractMutableCollection, KtSet, MutableIterable, Collection]);
+initMetadataForClass(AbstractMutableSet, 'AbstractMutableSet', VOID, AbstractMutableCollection, [AbstractMutableCollection, MutableIterable, Collection, KtSet]);
 initMetadataForCompanion(Companion_2);
-initMetadataForClass(ArrayList, 'ArrayList', ArrayList_init_$Create$, AbstractMutableList, [AbstractMutableList, MutableIterable, KtList, Collection]);
+initMetadataForClass(ArrayList, 'ArrayList', ArrayList_init_$Create$, AbstractMutableList, [AbstractMutableList, KtList, MutableIterable, Collection]);
 initMetadataForClass(HashMap, 'HashMap', HashMap_init_$Create$, AbstractMutableMap, [AbstractMutableMap, KtMap]);
-initMetadataForClass(HashMapKeys, 'HashMapKeys', VOID, AbstractMutableSet, [KtSet, MutableIterable, Collection, AbstractMutableSet]);
-initMetadataForClass(HashMapValues, 'HashMapValues', VOID, AbstractMutableCollection, [Collection, MutableIterable, AbstractMutableCollection]);
-initMetadataForClass(HashMapEntrySetBase, 'HashMapEntrySetBase', VOID, AbstractMutableSet, [KtSet, MutableIterable, Collection, AbstractMutableSet]);
+initMetadataForClass(HashMapKeys, 'HashMapKeys', VOID, AbstractMutableSet, [MutableIterable, Collection, KtSet, AbstractMutableSet]);
+initMetadataForClass(HashMapValues, 'HashMapValues', VOID, AbstractMutableCollection, [MutableIterable, Collection, AbstractMutableCollection]);
+initMetadataForClass(HashMapEntrySetBase, 'HashMapEntrySetBase', VOID, AbstractMutableSet, [MutableIterable, Collection, KtSet, AbstractMutableSet]);
 initMetadataForClass(HashMapEntrySet, 'HashMapEntrySet', VOID, HashMapEntrySetBase);
 initMetadataForClass(HashMapKeysDefault$iterator$1);
 initMetadataForClass(HashMapKeysDefault, 'HashMapKeysDefault', VOID, AbstractMutableSet);
 initMetadataForClass(HashMapValuesDefault$iterator$1);
 initMetadataForClass(HashMapValuesDefault, 'HashMapValuesDefault', VOID, AbstractMutableCollection);
-initMetadataForClass(HashSet, 'HashSet', HashSet_init_$Create$, AbstractMutableSet, [AbstractMutableSet, KtSet, MutableIterable, Collection]);
+initMetadataForClass(HashSet, 'HashSet', HashSet_init_$Create$, AbstractMutableSet, [AbstractMutableSet, MutableIterable, Collection, KtSet]);
 initMetadataForCompanion(Companion_3);
 initMetadataForClass(Itr, 'Itr');
 initMetadataForClass(KeysItr, 'KeysItr', VOID, Itr);
@@ -150,7 +150,7 @@ initMetadataForClass(InternalHashMap, 'InternalHashMap', InternalHashMap_init_$C
 initMetadataForObject(EmptyHolder, 'EmptyHolder');
 initMetadataForClass(LinkedHashMap, 'LinkedHashMap', LinkedHashMap_init_$Create$, HashMap, [HashMap, KtMap]);
 initMetadataForObject(EmptyHolder_0, 'EmptyHolder');
-initMetadataForClass(LinkedHashSet, 'LinkedHashSet', LinkedHashSet_init_$Create$, HashSet, [HashSet, KtSet, MutableIterable, Collection]);
+initMetadataForClass(LinkedHashSet, 'LinkedHashSet', LinkedHashSet_init_$Create$, HashSet, [HashSet, MutableIterable, Collection, KtSet]);
 initMetadataForClass(Exception, 'Exception', Exception_init_$Create$, Error);
 initMetadataForClass(RuntimeException, 'RuntimeException', RuntimeException_init_$Create$, Exception);
 initMetadataForClass(IllegalArgumentException, 'IllegalArgumentException', IllegalArgumentException_init_$Create$, RuntimeException);
@@ -158,8 +158,8 @@ initMetadataForClass(IndexOutOfBoundsException, 'IndexOutOfBoundsException', Ind
 initMetadataForClass(IllegalStateException, 'IllegalStateException', IllegalStateException_init_$Create$, RuntimeException);
 initMetadataForClass(UnsupportedOperationException, 'UnsupportedOperationException', UnsupportedOperationException_init_$Create$, RuntimeException);
 initMetadataForClass(NoSuchElementException, 'NoSuchElementException', NoSuchElementException_init_$Create$, RuntimeException);
-initMetadataForClass(ArithmeticException, 'ArithmeticException', ArithmeticException_init_$Create$, RuntimeException);
 initMetadataForClass(ConcurrentModificationException, 'ConcurrentModificationException', ConcurrentModificationException_init_$Create$, RuntimeException);
+initMetadataForClass(ArithmeticException, 'ArithmeticException', ArithmeticException_init_$Create$, RuntimeException);
 initMetadataForClass(NumberFormatException, 'NumberFormatException', NumberFormatException_init_$Create$, IllegalArgumentException);
 initMetadataForClass(NullPointerException, 'NullPointerException', NullPointerException_init_$Create$, RuntimeException);
 initMetadataForClass(NoWhenBranchMatchedException, 'NoWhenBranchMatchedException', NoWhenBranchMatchedException_init_$Create$, RuntimeException);
@@ -188,8 +188,8 @@ initMetadataForClass(AbstractSet, 'AbstractSet', VOID, AbstractCollection, [Abst
 initMetadataForClass(AbstractMap$keys$1, VOID, VOID, AbstractSet);
 initMetadataForClass(AbstractMap$values$1, VOID, VOID, AbstractCollection);
 initMetadataForCompanion(Companion_7);
-initMetadataForObject(EmptyList, 'EmptyList', VOID, VOID, [KtList]);
 initMetadataForObject(EmptyIterator, 'EmptyIterator');
+initMetadataForObject(EmptyList, 'EmptyList', VOID, VOID, [KtList]);
 initMetadataForClass(ArrayAsCollection, 'ArrayAsCollection', VOID, VOID, [Collection]);
 initMetadataForInterface(MapWithDefault, 'MapWithDefault', VOID, VOID, [KtMap]);
 initMetadataForObject(EmptyMap, 'EmptyMap', VOID, VOID, [KtMap]);
@@ -2231,6 +2231,9 @@ function listOf(element) {
 function setOf(element) {
   return hashSetOf([element]);
 }
+function mapCapacity(expectedSize) {
+  return expectedSize;
+}
 function checkCountOverflow(count) {
   if (count < 0) {
     throwCountOverflow();
@@ -2239,9 +2242,6 @@ function checkCountOverflow(count) {
 }
 function sort_0(_this__u8e3s4) {
   collectionsSort(_this__u8e3s4, naturalOrder());
-}
-function mapCapacity(expectedSize) {
-  return expectedSize;
 }
 function sortWith_0(_this__u8e3s4, comparator) {
   collectionsSort(_this__u8e3s4, comparator);
@@ -3971,6 +3971,19 @@ function NoSuchElementException_init_$Create$_0(message) {
 function NoSuchElementException() {
   captureStack(this, NoSuchElementException);
 }
+function ConcurrentModificationException_init_$Init$($this) {
+  RuntimeException_init_$Init$($this);
+  ConcurrentModificationException.call($this);
+  return $this;
+}
+function ConcurrentModificationException_init_$Create$() {
+  var tmp = ConcurrentModificationException_init_$Init$(objectCreate(protoOf(ConcurrentModificationException)));
+  captureStack(tmp, ConcurrentModificationException_init_$Create$);
+  return tmp;
+}
+function ConcurrentModificationException() {
+  captureStack(this, ConcurrentModificationException);
+}
 function ArithmeticException_init_$Init$($this) {
   RuntimeException_init_$Init$($this);
   ArithmeticException.call($this);
@@ -3993,19 +4006,6 @@ function ArithmeticException_init_$Create$_0(message) {
 }
 function ArithmeticException() {
   captureStack(this, ArithmeticException);
-}
-function ConcurrentModificationException_init_$Init$($this) {
-  RuntimeException_init_$Init$($this);
-  ConcurrentModificationException.call($this);
-  return $this;
-}
-function ConcurrentModificationException_init_$Create$() {
-  var tmp = ConcurrentModificationException_init_$Init$(objectCreate(protoOf(ConcurrentModificationException)));
-  captureStack(tmp, ConcurrentModificationException_init_$Create$);
-  return tmp;
-}
-function ConcurrentModificationException() {
-  captureStack(this, ConcurrentModificationException);
 }
 function NumberFormatException_init_$Init$($this) {
   IllegalArgumentException_init_$Init$($this);
@@ -5462,6 +5462,18 @@ function listOf_0(elements) {
 function emptyList() {
   return EmptyList_getInstance();
 }
+function EmptyIterator() {
+}
+protoOf(EmptyIterator).h = function () {
+  return false;
+};
+protoOf(EmptyIterator).i = function () {
+  throw NoSuchElementException_init_$Create$();
+};
+var EmptyIterator_instance;
+function EmptyIterator_getInstance() {
+  return EmptyIterator_instance;
+}
 function optimizeReadOnlyList(_this__u8e3s4) {
   switch (_this__u8e3s4.j()) {
     case 0:
@@ -5550,18 +5562,6 @@ function EmptyList_getInstance() {
   if (EmptyList_instance == null)
     new EmptyList();
   return EmptyList_instance;
-}
-function EmptyIterator() {
-}
-protoOf(EmptyIterator).h = function () {
-  return false;
-};
-protoOf(EmptyIterator).i = function () {
-  throw NoSuchElementException_init_$Create$();
-};
-var EmptyIterator_instance;
-function EmptyIterator_getInstance() {
-  return EmptyIterator_instance;
 }
 function arrayListOf(elements) {
   return elements.length === 0 ? ArrayList_init_$Create$() : ArrayList_init_$Create$_1(new ArrayAsCollection(elements, true));
@@ -5862,24 +5862,11 @@ protoOf(IntIterator).i = function () {
 function linkedSetOf(elements) {
   return toCollection(elements, LinkedHashSet_init_$Create$_1(mapCapacity(elements.length)));
 }
-function setOf_0(elements) {
-  return toSet(elements);
-}
 function emptySet() {
   return EmptySet_getInstance();
 }
-function optimizeReadOnlySet(_this__u8e3s4) {
-  switch (_this__u8e3s4.j()) {
-    case 0:
-      return emptySet();
-    case 1:
-      return setOf(_this__u8e3s4.g().i());
-    default:
-      return _this__u8e3s4;
-  }
-}
-function hashSetOf(elements) {
-  return toCollection(elements, HashSet_init_$Create$_0(mapCapacity(elements.length)));
+function setOf_0(elements) {
+  return toSet(elements);
 }
 function EmptySet() {
   EmptySet_instance = this;
@@ -5934,6 +5921,19 @@ function EmptySet_getInstance() {
   if (EmptySet_instance == null)
     new EmptySet();
   return EmptySet_instance;
+}
+function optimizeReadOnlySet(_this__u8e3s4) {
+  switch (_this__u8e3s4.j()) {
+    case 0:
+      return emptySet();
+    case 1:
+      return setOf(_this__u8e3s4.g().i());
+    default:
+      return _this__u8e3s4;
+  }
+}
+function hashSetOf(elements) {
+  return toCollection(elements, HashSet_init_$Create$_0(mapCapacity(elements.length)));
 }
 function naturalOrder() {
   var tmp = NaturalOrderComparator_instance;

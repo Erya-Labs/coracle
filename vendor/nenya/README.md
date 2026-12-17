@@ -2,7 +2,7 @@
 
 Prebuilt JavaScript distribution of [nenya-core](https://github.com/Erya-Labs/nenya), the
 reference implementation of the NENYA-1 marketplace spec. Built from commit
-`82d775c04ef3a5e927166bde9cbc33e3f276ca52` (branch `attack-fixes`, NENYA-1 revision 1.18) with:
+`78c2443083ca22a07dcd249b3ec7bc1a92271120` (branch `attack-fixes`, NENYA-1 revision 1.18) with:
 
     ./gradlew :nenya-core:jsNodeProductionLibraryDistribution
 
