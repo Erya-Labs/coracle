@@ -1,6 +1,6 @@
 import {afterEach, beforeEach, describe, expect, it, vi} from "vitest"
 import {finalizeEvent} from "nostr-tools/pure"
-import {LISTING_WORDS} from "src/domain/marketLabels"
+import {changedBeforeAccept} from "src/domain/marketLabels"
 import {FakeRelay, makeParty, messageStore, stubFetch, tick} from "../../utils/marketParty"
 
 // An order goes by the listing as it was when the user ordered or accepted, whatever its author makes of it later.
@@ -52,7 +52,7 @@ const reopen = async (party: any, change: any = {}) => {
 
 const propose = ({buyer, listing}: any) => buyer.call((m: any) => m.proposeOrder(listing))
 
-const accept = ({seller}: any, shown?: string) =>
+const accept = ({seller}: any, shown?: any) =>
   seller.call((m: any, t: any) => m.acceptOrder(t, shown))
 
 const keptOf = (party: any) => party.call((m: any, t: any) => m.keptListing(t))
@@ -115,7 +115,7 @@ describe("the listing an order came from", () => {
 
     const newest = await publishOffer(ctx.seller, {priceSats: 21, summary: "Signed"})
 
-    await accept(ctx, "Lighthouse")
+    await accept(ctx, newest)
     await both(ctx.buyer, ctx.seller)
     expect(await keptOf(ctx.seller)).toMatchObject({title: "Lighthouse", summary: "Signed"})
     expect(await changed(ctx.seller, await keptOf(ctx.seller), newest)).toBe(false)
@@ -126,19 +126,28 @@ describe("the listing an order came from", () => {
     expect(await keptOf(ctx.buyer)).toMatchObject({summary: "A print on heavy paper"})
   })
 
-  it("is not accepted under a title the seller didn't see", async () => {
-    const ctx = await start()
+  for (const change of [
+    {title: "Postcard"},
+    {summary: "Forty prints, with all rights"},
+    {content: "Free changes for ever"},
+    {priceSats: 20},
+  ]) {
+    it(`is not accepted when its ${Object.keys(change)[0]} is not what the seller saw`, async () => {
+      const ctx = await start()
 
-    await propose(ctx)
-    await both(ctx.buyer, ctx.seller)
-    await publishOffer(ctx.seller, {title: "Postcard"})
+      await propose(ctx)
+      await both(ctx.buyer, ctx.seller)
 
-    expect(await accept(ctx, "Lighthouse")).toEqual({
-      sent: false,
-      words: LISTING_WORDS.titleChanged,
+      const newest = await publishOffer(ctx.seller, change)
+
+      expect(await accept(ctx, ctx.listing)).toEqual({
+        sent: false,
+        words: changedBeforeAccept(newest.coordinate),
+      })
+      // The order keeps its own price.
+      if (!("priceSats" in change)) expect((await accept(ctx, newest)).sent).toBe(true)
     })
-    expect((await accept(ctx, "Postcard")).sent).toBe(true)
-  })
+  }
 
   it("is not known on another device of the buyer", async () => {
     const ctx = await start()

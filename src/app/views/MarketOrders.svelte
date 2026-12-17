@@ -234,8 +234,8 @@
 
   const again = async (orderId, step) => report(await sendWaiting(orderId, step), "Sent.")
 
-  const accept = async (thread, shownTitle) => {
-    const result = await acceptOrder(thread, shownTitle)
+  const accept = async (thread, shownListing) => {
+    const result = await acceptOrder(thread, shownListing)
 
     report(result, result.reviewsOff && $canSign ? ACCEPTED_WITHOUT_REVIEWS : "Acceptance sent.")
   }
@@ -778,7 +778,7 @@
         {:else if fee && cancellableStates.includes(thread.order?.state)}
           <p class="mt-2 text-sm text-neutral-400">{FEE_WORDS.order}</p>
         {:else if thread.order?.state === "PROPOSED" && !deadlines.over}
-          <Button class="btn btn-accent mt-2" on:click={() => accept(thread, newTitle)}>
+          <Button class="btn btn-accent mt-2" on:click={() => accept(thread, newest[thread.item])}>
             Accept the order
           </Button>
         {:else if thread.order?.state === "ACCEPTED"}

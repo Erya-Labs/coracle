@@ -106,8 +106,9 @@ as its seller. Before the seller accepts, and on a device that did not take that
 newest title. The listing's title, text and price at that moment are kept on the device with the order. When
 the newest version of the listing has another title, text or price, the card says that the offer or the
 request was changed, and **Show it as it was** shows the earlier version. Of an order made with an older
-version of the app only the title is known. When the title changes while the seller looks at an order, the
-app does not send the acceptance at the first press and asks the seller to look again.
+version of the app only the title is known. When the title, the text or the price changes while the seller
+looks at an order, the app does not send the acceptance at the first press and asks the seller to read the
+offer or the request again.
 
 **The other person.** The card names the seller or the buyer, with a short form of the public key next to the
 name. The same line stands above the code to pay. Anyone can use any name, so the key tells two people with

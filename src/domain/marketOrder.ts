@@ -32,13 +32,13 @@ import {
   FEE_WORDS,
   FILE_WORDS,
   KEY_WORDS,
-  LISTING_WORDS,
   LOCKED_FOR_OTHER,
   LOGOUT_WORDS,
   NOT_TAKEN,
   PAY_WORDS,
   TOO_LATE,
   UNSENT_WORDS,
+  changedBeforeAccept,
   fileTypeWord,
   lockedFileWords,
   otherFileLocked,
@@ -567,15 +567,18 @@ const readListings = async (current: any) => {
   if (state === current) redraw()
 }
 
+const listingParts = ({title, summary, content, priceMsat}: any): KeptListing => ({
+  title,
+  summary: summary ?? "",
+  content,
+  priceMsat,
+})
+
 // Kept when the user's own step was saved to be sent. The first one of an order stays.
-const keepListing = (
-  {listings, listingStore}: any,
-  id: string,
-  {title, summary, content, priceMsat}: any,
-) => {
+const keepListing = ({listings, listingStore}: any, id: string, newest: any) => {
   if (listings.has(id)) return
 
-  const listing = {title, summary: summary ?? "", content, priceMsat}
+  const listing = listingParts(newest)
 
   listings.set(id, listing)
   listingStore?.append([{id, ...listing}]).catch(() => null)
@@ -2313,10 +2316,10 @@ export const proposeOrderForBid = async (listing: any, bid: any) => {
 
 // A deleted or closed listing takes no more orders, so an order not yet accepted stays so. The
 // library checks the listing's deadlines but not its status, which is the app's to judge.
-// `shownTitle` is the title the seller sees: the card can be older than the newest version of the listing.
+// `shown` is the listing as the seller's screen has it, which can be older than the newest version.
 export const acceptOrder = async (
   thread: any,
-  shownTitle: string | null = null,
+  shown: any = null,
 ): Promise<Sent & {reviewsOff?: boolean}> => {
   if (orderHasFee(thread)) return {sent: false, words: FEE_WORDS.order}
   if (waitingOf(thread.orderId).accept) return sendWaiting(thread.orderId, "accept")
@@ -2344,8 +2347,8 @@ export const acceptOrder = async (
     return {sent: false, words: "this listing was deleted or closed, so it takes no more orders"}
   }
 
-  if (shownTitle !== null && shownTitle !== read.listing.title) {
-    return {sent: false, words: LISTING_WORDS.titleChanged}
+  if (shown && listingChanged(listingParts(shown), read.listing)) {
+    return {sent: false, words: changedBeforeAccept(thread.item)}
   }
 
   // The title the order was accepted under, which a review's text must not contain.

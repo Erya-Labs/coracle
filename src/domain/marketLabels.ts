@@ -219,6 +219,7 @@ export const REFUSAL_WORDS = new Map<string, string>([
   ["PROPOSAL_CANNOT_SAY", "The app could not tell whether the order is still open."],
   // Who ordered, and who sent the bill
   ["NOT_FROM_REQUEST_AUTHOR", "This order is not from the person who posted the request."],
+  ["NOT_BY_OFFER_AUTHOR", "This offer is not yours, so you can't accept orders for it."],
   ["RELEASE_REQUEST_NOT_OWN", "The payment was for a bill that you didn't send."],
   // Private order messages
   ["ENCRYPTION_UNAVAILABLE", `Your login could not send a private message. ${APPROVE}`],
@@ -442,14 +443,18 @@ export const otherFileLocked = (file: string) =>
 export const LISTING_WORDS = {
   show: "Show it as it was",
   hide: "Hide it",
-  // The seller accepts the order under the title the card shows.
-  titleChanged: "The title was changed just now. Look at the order again before you accept it.",
 }
 
+const listingWord = (coordinate: string) => (coordinate.startsWith("30404:") ? "request" : "offer")
+
 export const listingChangedWords = (coordinate: string, role: unknown) =>
-  `This ${coordinate.startsWith("30404:") ? "request" : "offer"} was changed after you ${
+  `This ${listingWord(coordinate)} was changed after you ${
     role === "maker" ? "accepted the order" : "ordered"
   }.`
+
+// The seller accepts what the screen showed, not what it was changed to a moment ago.
+export const changedBeforeAccept = (coordinate: string) =>
+  `This ${listingWord(coordinate)} was changed just now. Read it again in the market before you accept the order.`
 
 // --- fees ------------------------------------------------------------------------------------
 
