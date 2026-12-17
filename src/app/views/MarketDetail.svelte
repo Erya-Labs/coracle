@@ -67,7 +67,11 @@
       return app.get().repository.query(filters, options)
     },
     $signer,
-    {reviews: $canSign, messages: storage.get()?.orderMessages},
+    {
+      reviews: $canSign,
+      messages: storage.get()?.orderMessages,
+      listings: storage.get()?.orderListings,
+    },
   ).then(pk => {
     orderReady = Boolean(pk)
   })

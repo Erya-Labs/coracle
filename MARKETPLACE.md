@@ -89,7 +89,7 @@ each problem code.
 - **Market** shows open listings only. Search matches every word typed against a listing's
   title, summary, description and topics. **Sort by date** shows the newest first, **Sort by
   price** the cheapest first, and **Reverse order** flips either.
-- **My Orders** has a search box (listing title, order number, state, role or amount) and
+- **My Orders** has a search box (the title on the card, order number, state, role or amount) and
   filters: **All**, **Open**, **Closed**, **Updates**, and one filter for each order state that
   has orders. **Closed** covers settled, cancelled, expired and disputed orders, and a seller's
   orders once the key is released.
@@ -98,6 +98,14 @@ each problem code.
   app looks for messages only while **My Orders** is open; it sends no phone notifications.
 
 ## What an order card shows
+
+**Title.** An order goes by the title its listing had when the user ordered from it, or accepted the order
+as its seller. Before the seller accepts, and on a device that did not take that step, the card shows the
+newest title. The listing's title, text and price at that moment are kept on the device with the order. When
+the newest version of the listing has another title, text or price, the card says that the offer or the
+request was changed, and **Show it as it was** shows the earlier version. Of an order made with an older
+version of the app only the title is known. When the title changes while the seller looks at an order, the
+app does not send the acceptance at the first press and asks the seller to look again.
 
 **The locked file, before paying.** From **Delivery locked** on, the buyer's card shows the type and the size
 of the file as the seller states them. Nobody can check them before the file is unlocked.
@@ -254,7 +262,8 @@ changed an order is therefore also kept in this browser, in a database of its ow
 requires, whatever the relays or the event store do with it. The messages are kept sealed, as they
 arrived, each with the time this device first saw it and a running number, and nothing removes a single
 one. A finished order takes about 20 kilobytes. A message that changed nothing, such as a refused bill,
-is not kept.
+is not kept. The table `orderListings` of the same database holds the title, the text and the price of the
+listing of each order, as they were when the user ordered or accepted it on this device.
 
 A relay cannot tell the messages of an order from other private messages, and it gives only its newest few
 hundred at once. When **My Orders** opens, the app therefore asks each relay for them page by page until no

@@ -348,6 +348,21 @@ export const FILE_WORDS = {
 export const otherFileLocked = (file: string) =>
   `Another file is already locked for this order: ${file}. If it is the wrong one, ask the buyer to cancel and order again.`
 
+// --- the listing of an order -------------------------------------------------------------------
+
+// Said when the newest version of the listing is not what the user ordered or accepted.
+export const LISTING_WORDS = {
+  show: "Show it as it was",
+  hide: "Hide it",
+  // The seller accepts the order under the title the card shows.
+  titleChanged: "The title was changed just now. Look at the order again before you accept it.",
+}
+
+export const listingChangedWords = (coordinate: string, role: unknown) =>
+  `This ${coordinate.startsWith("30404:") ? "request" : "offer"} was changed after you ${
+    role === "maker" ? "accepted the order" : "ordered"
+  }.`
+
 // --- fees ------------------------------------------------------------------------------------
 
 // Why an order with a fee goes no further here. `paid` is for a buyer whose order is from before

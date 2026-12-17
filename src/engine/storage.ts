@@ -271,6 +271,15 @@ export const getOrderDatabaseName = (pubkey?: string) => `coracle-orders-${pubke
 
 type OrderMessage = {id: string; wrap: TrustedEvent; seen: number; n?: number}
 
+// What the listing of an order said when the user ordered or accepted, by order number.
+type OrderListing = {
+  id: string
+  title: string
+  summary?: string
+  content?: string
+  priceMsat?: string
+}
+
 const onWriteError = (e: unknown) => console.error("Failed to write to storage", e)
 
 export class Storage {
@@ -279,6 +288,7 @@ export class Storage {
   // The market order messages that counted on this device. The events table loses a message that
   // expired or that its sender deleted; nothing is ever removed from this one.
   orderMessages: IDBTable<OrderMessage>
+  orderListings: IDBTable<OrderListing>
 
   private db: IDB
   private orderDb: IDB
@@ -299,10 +309,14 @@ export class Storage {
     this.db = new IDB({name: getDatabaseName(app.user?.pubkey), stores: TABLES})
     this.orderDb = new IDB({
       name: getOrderDatabaseName(app.user?.pubkey),
-      stores: [{name: "orderMessages", keyPath: "id"}],
+      stores: [
+        {name: "orderMessages", keyPath: "id"},
+        {name: "orderListings", keyPath: "id"},
+      ],
       required: true,
     })
     this.orderMessages = this.orderDb.table("orderMessages")
+    this.orderListings = this.orderDb.table("orderListings")
     this.ready = this.start().catch(e => console.error("Failed to initialize storage", e))
   }
 

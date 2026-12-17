@@ -1,6 +1,7 @@
 <script lang="ts">
   import {onDestroy, onMount} from "svelte"
   import {noop} from "@welshman/lib"
+  import {getAddress} from "@welshman/util"
   import {Capacitor} from "@capacitor/core"
   import {Filesystem, Directory} from "@capacitor/filesystem"
   import FlexColumn from "src/partials/FlexColumn.svelte"
@@ -9,6 +10,7 @@
   import QRCode from "src/partials/QRCode.svelte"
   import Input from "src/partials/Input.svelte"
   import FilterChip from "src/app/shared/FilterChip.svelte"
+  import OrderListingNote from "src/app/shared/OrderListingNote.svelte"
   import OrderReview from "src/app/shared/OrderReview.svelte"
   import ReviewScoreChip from "src/app/shared/ReviewScoreChip.svelte"
   import UnsentStep from "src/app/shared/UnsentStep.svelte"
@@ -54,9 +56,11 @@
     goOnWithoutKept,
     isClosedOrder,
     keepFailed,
+    keptListing,
     keptOrders,
     keyDue,
     lateProofWanted,
+    listingChanged,
     lockedFile,
     lockedForOther,
     markSeen,
@@ -184,7 +188,11 @@
         },
         $signer,
         // Reviews are set up only by a login that can sign.
-        {reviews: $canSign, messages: storage.get()?.orderMessages},
+        {
+          reviews: $canSign,
+          messages: storage.get()?.orderMessages,
+          listings: storage.get()?.orderListings,
+        },
       )) ?? ""
 
     if (!myPubkey) return
@@ -215,8 +223,8 @@
 
   const again = async (orderId, step) => report(await sendWaiting(orderId, step), "Sent.")
 
-  const accept = async thread => {
-    const result = await acceptOrder(thread)
+  const accept = async (thread, shownTitle) => {
+    const result = await acceptOrder(thread, shownTitle)
 
     report(result, result.reviewsOff && $canSign ? ACCEPTED_WITHOUT_REVIEWS : "Acceptance sent.")
   }
@@ -249,58 +257,46 @@
   // "all", "open", "closed", "news", or one order state.
   let filter = "all"
 
-  // Each order's listing title, read once the listing has loaded. A deleted listing still names
-  // its orders.
-  let titles: Record<string, string> = {}
-  const askedTitles = new Set<string>()
+  // The newest version of each order's listing. A deleted listing still names its orders.
+  const newest: Record<string, any> = {}
+  const asked = new Set<string>()
 
-  const listingTitle = (coordinate: string) => {
-    const events = app.get().repository.query([listingFilter(coordinate)], {includeDeleted: true})
-    const read = events.length > 0 ? readListing(events[0]) : null
+  const readNewest = (coordinates: Iterable<string>) => {
+    for (const c of coordinates) {
+      const events = app.get().repository.query([listingFilter(c)], {includeDeleted: true})
+      const read = events.length > 0 ? readListing(events[0]) : null
 
-    return read?.ok ? read.listing.title : null
-  }
-
-  // Fills in every title still missing; runs again whenever the event store changes, since a
-  // listing can arrive after its load has answered.
-  const fillTitles = () => {
-    let found = false
-
-    for (const c of askedTitles) {
-      if (titles[c]) continue
-
-      const title = listingTitle(c)
-
-      if (title) {
-        titles[c] = title
-        found = true
-      }
+      if (read?.ok) newest[c] = read.listing
     }
-
-    if (found) titles = titles
   }
+
+  // A listing can arrive after its load has answered, and be changed while this screen is open.
+  const onUpdate = ({added}) => readNewest(added.map(getAddress).filter(c => asked.has(c)))
 
   onMount(() => {
     const repository = app.get().repository
 
-    repository.on("update", fillTitles)
+    repository.on("update", onUpdate)
 
-    return () => repository.off("update", fillTitles)
+    return () => repository.off("update", onUpdate)
   })
 
   $: {
-    const fresh = [...$orderThreads.values()].map(t => t.item).filter(c => c && !askedTitles.has(c))
+    const fresh = [...$orderThreads.values()].map(t => t.item).filter(c => c && !asked.has(c))
 
     if (fresh.length > 0) {
-      fresh.forEach(c => askedTitles.add(c))
-      fillTitles()
+      fresh.forEach(c => asked.add(c))
+      readNewest(fresh)
       myLoad({relays: env.DEFAULT_RELAYS, filters: fresh.map(listingFilter)}).catch(noop)
     }
   }
 
-  const toEntries = (threads: Map<string, any>, me: string, named: Record<string, string>) =>
+  // An order goes by the title its listing had when the user ordered or accepted.
+  const toEntries = (threads: Map<string, any>, me: string, listings: Record<string, any>) =>
     [...threads.values()].map(thread => {
-      const role =
+      const kept = keptListing(thread)
+      const listing = listings[thread.item]
+      const role: "maker" | "buyer" | "watcher" =
         me === thread.providerKey ? "maker" : me === thread.buyerKey ? "buyer" : "watcher"
 
       return {
@@ -308,7 +304,9 @@
         role,
         news: newsCount(thread),
         closed: isClosedOrder(thread, role),
-        title: named[thread.item] ?? null,
+        title: kept?.title ?? listing?.title ?? null,
+        newTitle: listing?.title ?? null,
+        changed: kept && listing && listingChanged(kept, listing) ? kept : null,
       }
     })
 
@@ -343,7 +341,7 @@
             : entry.thread.order?.state === f
 
   $: unsentNew = $orderThreads && ready ? unsentOrders() : []
-  $: entries = toEntries($orderThreads, myPubkey, titles)
+  $: entries = toEntries($orderThreads, myPubkey, newest)
   $: words = query.toLowerCase().split(/\s+/).filter(Boolean)
   $: searched = entries.filter(e => matches(e, words))
   // An order opened from Updates stays listed there until the filter changes, though its news
@@ -640,7 +638,7 @@
       <UnsentStep step="order" {sending} on:click={() => again(orderId, "order")} />
     </Card>
   {/each}
-  {#each shown as { thread, news, title } (thread.orderId)}
+  {#each shown as { thread, role, news, title, newTitle, changed } (thread.orderId)}
     {@const open = Boolean(showDetails[thread.orderId])}
     {@const last = thread.log[thread.log.length - 1]}
     {@const lines = open ? thread.log : last && (!last.ok || news > 0) ? [last] : []}
@@ -663,7 +661,7 @@
           </span>
           <span class="text-sm text-neutral-400">
             {#if title}Order {thread.orderId.slice(0, 8)}… ·{/if}
-            {roleWords(roleIn(thread))} · {thread.order
+            {roleWords(role)} · {thread.order
               ? `${msatToSats(thread.order.totalMsat).toLocaleString()} sats`
               : ""}
           </span>
@@ -677,6 +675,9 @@
           {thread.order ? orderStateLabel(thread.order.state) : "…"}
         </span>
       </div>
+      {#if changed}
+        <OrderListingNote listing={changed} coordinate={thread.item} {role} />
+      {/if}
       {#if thread.log.length > 0}
         <div class="mt-2 flex gap-4 text-sm">
           <button
@@ -721,10 +722,10 @@
       {#if unsent}
         <UnsentStep {...unsent} on:click={() => again(thread.orderId, unsent.step)} />
       {/if}
-      {#if roleIn(thread) === "maker" && lockedFile(thread)}
+      {#if role === "maker" && lockedFile(thread)}
         <p class="mt-2 break-words text-sm text-neutral-400">Locked file: {lockedFile(thread)}</p>
       {/if}
-      {#if roleIn(thread) === "maker" && !unsent}
+      {#if role === "maker" && !unsent}
         {#if lockedForOther(thread) && !isClosedOrder(thread, "maker")}
           <p class="mt-2 text-sm text-neutral-400">{LOCKED_FOR_OTHER}</p>
         {:else if keyDue(thread) && noKeyReason(thread)}
@@ -743,7 +744,7 @@
         {:else if fee && cancellableStates.includes(thread.order?.state)}
           <p class="mt-2 text-sm text-neutral-400">{FEE_WORDS.order}</p>
         {:else if thread.order?.state === "PROPOSED"}
-          <Button class="btn btn-accent mt-2" on:click={() => accept(thread)}>
+          <Button class="btn btn-accent mt-2" on:click={() => accept(thread, newTitle)}>
             Accept the order
           </Button>
         {:else if thread.order?.state === "ACCEPTED"}
@@ -812,7 +813,7 @@
           </div>
         {/if}
       {/if}
-      {#if roleIn(thread) === "buyer"}
+      {#if role === "buyer"}
         {@const file = fileForBuyer(thread)}
         {#if file}
           <p class="mt-2 text-sm text-neutral-400">{FILE_WORDS.stated} {file.stated}</p>
@@ -968,8 +969,8 @@
           </div>
         {/if}
       {/if}
-      {#if roleIn(thread) !== "watcher"}
-        <OrderReview {thread} me={myPubkey} {title} />
+      {#if role !== "watcher"}
+        <OrderReview {thread} me={myPubkey} title={newTitle} />
       {/if}
     </Card>
   {/each}

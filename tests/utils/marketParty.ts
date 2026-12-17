@@ -121,7 +121,7 @@ export const messageStore = (messages: Map<string, any>) => ({
 })
 
 // Pass an earlier party to reopen the app as that person: the same key and the same device, which
-// is its localStorage and the place its counted order messages are kept. Pass only a key and an
+// is its localStorage and the places its counted order messages and its listings are kept. Pass only a key and an
 // empty storage for a new device. With reviews off, the seller's acceptance offers no review values
 // and the buyer sends no confirmation, so the order channel carries only the trade's own messages.
 // Pass `events` for an app with an event store: like the real one, it holds every message the app
@@ -132,6 +132,7 @@ export const makeParty = async (
     sk: Uint8Array
     storage: Map<string, string>
     messages?: Map<string, any>
+    listings?: Map<string, any>
     events?: Map<string, any>
   },
   {reviews = true}: {reviews?: boolean} = {},
@@ -140,6 +141,7 @@ export const makeParty = async (
   const pk = getPublicKey(sk)
   const storage = keep?.storage ?? new Map<string, string>()
   const messages = keep?.messages ?? new Map<string, any>()
+  const listings = keep?.listings ?? new Map<string, any>()
   const events = keep?.events
   const publish = (e: any) => {
     events?.set(e.id, e)
@@ -161,6 +163,7 @@ export const makeParty = async (
   await mod.connectOrderChannel(publish, async (f: any[]) => relay.query(f), signer, {
     reviews,
     messages: messageStore(messages),
+    listings: messageStore(listings),
   })
 
   const thread = () => [...get(mod.orderThreads as any).values()][0] as any
@@ -170,6 +173,7 @@ export const makeParty = async (
     pk,
     storage,
     messages,
+    listings,
     events,
     relay,
     signer,

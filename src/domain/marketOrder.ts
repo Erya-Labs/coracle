@@ -31,6 +31,7 @@ import {
   FEE_WORDS,
   FILE_WORDS,
   KEY_WORDS,
+  LISTING_WORDS,
   LOCKED_FOR_OTHER,
   LOGOUT_WORDS,
   NOT_TAKEN,
@@ -249,6 +250,15 @@ type MessageStore = {
   append: (messages: KeptMessage[]) => Promise<void>
 }
 
+// A listing as it stood when the user ordered from it, or accepted an order on it. Its author can publish it
+// again with any other title, text or price, so it is kept in the same place. An order from an older version of
+// the app has only the title.
+export type KeptListing = {title: string; summary?: string; content?: string; priceMsat?: string}
+type ListingStore = {
+  getAll: () => Promise<(KeptListing & {id: string})[]>
+  append: (listings: (KeptListing & {id: string})[]) => Promise<void>
+}
+
 // How far reading those messages has come. With "unreadable" (the device's storage failed) or
 // "unopened" (the login didn't open them all) no order is shown until the user reloads or goes on
 // without them.
@@ -307,6 +317,8 @@ const initState = async (signer: ISigner | undefined) => {
     // The bill the user's own payment proof paid, by order, when this device has no note of it.
     proven: new Map<string, string>(),
     messages: {getAll: async () => [], append: async () => {}} as MessageStore,
+    listings: new Map<string, KeptListing>(),
+    listingStore: null as ListingStore | null,
     // The messages that counted before: the read of them from `messages` and whether it took too
     // long, those still to be opened, how many loads tried to, and those opened.
     read: null as Promise<KeptMessage[] | null> | null,
@@ -509,7 +521,7 @@ export const connectOrderChannel = async (
   p: Publish,
   l: LoadByFilter,
   signer: ISigner | undefined,
-  options: {reviews?: boolean; messages?: MessageStore} = {},
+  options: {reviews?: boolean; messages?: MessageStore; listings?: ListingStore} = {},
 ) => {
   publish = p
   loadByFilter = l
@@ -520,8 +532,51 @@ export const connectOrderChannel = async (
 
   if (current && options.messages) current.messages = options.messages
 
+  if (current && options.listings && !current.listingStore) {
+    current.listingStore = options.listings
+    void readListings(current)
+  }
+
   return current?.pk ?? null
 }
+
+// No order waits for these: until they are read, the title saved with the order shows.
+const readListings = async (current: any) => {
+  const kept = await current.listingStore.getAll().catch(() => [])
+
+  for (const {id, ...listing} of kept) current.listings.set(id, listing)
+
+  if (state === current) redraw()
+}
+
+// Kept when the user's own step was saved to be sent. The first one of an order stays.
+const keepListing = (
+  {listings, listingStore}: any,
+  id: string,
+  {title, summary, content, priceMsat}: any,
+) => {
+  if (listings.has(id)) return
+
+  const listing = {title, summary: summary ?? "", content, priceMsat}
+
+  listings.set(id, listing)
+  listingStore?.append([{id, ...listing}]).catch(() => null)
+}
+
+// What the user ordered, or accepted as the seller. Null before that step, and on a device that didn't make
+// it.
+export const keptListing = (thread: any): KeptListing | null => {
+  const title = secrets()[thread.orderId]?.titles?.[0]
+  const stepMade = state!.pk === thread.buyerKey || thread.acceptance
+
+  return state!.listings.get(thread.orderId) ?? (title && stepMade ? {title} : null)
+}
+
+// The newest version of the listing has another title, text or price.
+export const listingChanged = (kept: KeptListing, newest: any) =>
+  (["title", "summary", "content", "priceMsat"] as const).some(
+    part => kept[part] !== undefined && kept[part] !== (newest[part] ?? ""),
+  )
 
 const sealOne = (event: any, to: string) =>
   new Promise<any>(resolve => nenya.sealAsync(event, to, state!.signer, resolve, state!.env))
@@ -623,9 +678,10 @@ const sendStep = async (
   step: OwnStep,
   built: any,
   to: string,
-  {patch, ...about}: {patch?: any; what?: string; until?: number} = {},
+  {patch, listing, ...about}: {patch?: any; listing?: any; what?: string; until?: number} = {},
 ): Promise<Sent> => {
-  const me = state!.pk
+  const current = state!
+  const me = current.pk
   const {waiting, words} = await sealStep(built, to, about)
 
   if (!waiting) return {sent: false, words}
@@ -633,6 +689,8 @@ const sendStep = async (
   // When another tab sealed this step while the login was busy, that one goes out.
   if (!isUnsent(waitingOf(orderId, me)[step])) {
     saveWaiting(orderId, me, {[step]: waiting}, patch)
+
+    if (listing) keepListing(current, orderId, listing)
   }
 
   return sendWaiting(orderId, step, me)
@@ -2134,11 +2192,11 @@ export const proposeOrder = async (listing: any) => {
 
   if (built.ok && hasFee(built.event)) return {sent: false, words: FEE_WORDS.offer}
 
-  return sendOrder(orderId, built, listing.authorPubkey, listing.title)
+  return sendOrder(orderId, built, listing.authorPubkey, listing)
 }
 
 // An order pressed again while the same one has not gone out is still one order.
-const sendOrder = async (orderId: string, built: any, to: string, title: string) => {
+const sendOrder = async (orderId: string, built: any, to: string, listing: any) => {
   if (!built.ok) return {sent: false, words: buildWords(built)}
 
   const tags: string[][] = built.event.tags.map((t: string[]) => [...t])
@@ -2154,7 +2212,8 @@ const sendOrder = async (orderId: string, built: any, to: string, title: string)
     until: Number(tagOf(tags, "expiration")![1]),
     // The listing's title as the buyer saw it, which a review's text must not contain. It also
     // records that this device proposed the order.
-    patch: {titles: [title].filter(Boolean)},
+    patch: {titles: [listing.title].filter(Boolean)},
+    listing,
   })
 }
 
@@ -2181,12 +2240,16 @@ export const proposeOrderForBid = async (listing: any, bid: any) => {
 
   if (built.ok && hasFee(built.event)) return {sent: false, words: FEE_WORDS.bid}
 
-  return sendOrder(orderId, built, provider, listing.title)
+  return sendOrder(orderId, built, provider, listing)
 }
 
 // A deleted or closed listing takes no more orders, so an order not yet accepted stays so. The
 // library checks the listing's deadlines but not its status, which is the app's to judge.
-export const acceptOrder = async (thread: any): Promise<Sent & {reviewsOff?: boolean}> => {
+// `shownTitle` is the title the seller sees: the card can be older than the newest version of the listing.
+export const acceptOrder = async (
+  thread: any,
+  shownTitle: string | null = null,
+): Promise<Sent & {reviewsOff?: boolean}> => {
   if (orderHasFee(thread)) return {sent: false, words: FEE_WORDS.order}
   if (waitingOf(thread.orderId).accept) return sendWaiting(thread.orderId, "accept")
 
@@ -2213,6 +2276,10 @@ export const acceptOrder = async (thread: any): Promise<Sent & {reviewsOff?: boo
     return {sent: false, words: "this listing was deleted or closed, so it takes no more orders"}
   }
 
+  if (shownTitle !== null && shownTitle !== read.listing.title) {
+    return {sent: false, words: LISTING_WORDS.titleChanged}
+  }
+
   // The title the order was accepted under, which a review's text must not contain.
   noteTitles(thread.orderId, [read.listing.title])
 
@@ -2227,6 +2294,7 @@ export const acceptOrder = async (thread: any): Promise<Sent & {reviewsOff?: boo
   )
   const sent = await sendStep(thread.orderId, "accept", built, thread.buyerKey, {
     until: Number(thread.order.expirationSeconds ?? Infinity),
+    listing: read.listing,
   })
 
   return {...sent, reviewsOff: sent.sent && setup.rows.length === 0}

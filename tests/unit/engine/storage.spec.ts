@@ -176,6 +176,28 @@ describe("the place order messages are kept in", () => {
     expect(Object.fromEntries(places)).toEqual({a: undefined, f: 1, d: 2, b: 3, c: 4})
   })
 
+  it("gets a place for the listings next to the messages an older version kept", async () => {
+    const {IDB} = await import("src/engine/storage")
+    const pubkey = "1".repeat(64)
+    const name = `coracle-orders-${pubkey}`
+    const older = new IDB({name, stores: [{name: "orderMessages", keyPath: "id"}], required: true})
+
+    await older.append("orderMessages", [kept("d")])
+
+    const {orderMessages, orderListings} = await open(pubkey)
+    const listing = {id: "ab", title: "Lighthouse", content: "A print", priceMsat: "21000"}
+
+    expect((await orderMessages.getAll()).map(m => m.id)).toEqual([kept("d").id])
+
+    await orderListings.append([listing])
+    await orderListings.append([{...listing, title: "Postcard"}])
+    expect(await orderListings.getAll()).toEqual([{...listing, n: 1}])
+
+    // An older version, still open in another tab, loses none of the messages.
+    expect(await older.getAll("orderMessages")).toHaveLength(1)
+    expect(await orderMessages.getAll()).toHaveLength(1)
+  })
+
   it("is an error, and not an empty list, in a browser that can't open it", async () => {
     const logged = vi.spyOn(console, "error").mockImplementation(() => {})
 
