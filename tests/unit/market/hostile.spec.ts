@@ -1,7 +1,6 @@
 import {afterEach, beforeEach, describe, expect, it, vi} from "vitest"
 import * as nenya from "nenya"
-import {Nip01Signer} from "@welshman/signer"
-import {FakeRelay, makeListing, makeParty, stubFetch, tick} from "../../utils/marketParty"
+import {FakeRelay, makeListing, makeParty, sealAs, stubFetch, tick} from "../../utils/marketParty"
 
 const PNG = new Uint8Array(2048).map((_, i) => i % 251)
 
@@ -43,26 +42,6 @@ const toPaid = async (ctx: any) => {
   expect(seller.state()).toBe("PAID")
 }
 
-// Seals a rumor the order module would never send, as the given party.
-const sealAs = (party: any, event: any, to: string) =>
-  new Promise<void>((resolve, reject) => {
-    party.enter()
-
-    const signer = party.mod.makeAsyncSigner(new Nip01Signer(Buffer.from(party.sk).toString("hex")))
-
-    nenya.sealAsync(
-      event,
-      to,
-      signer,
-      (r: any) => {
-        if (!r.ok) return reject(new Error(`seal refused: ${r.reason}`))
-
-        party.relay.publish(JSON.parse(r.toRecipient.json)).then(() => resolve())
-      },
-      party.mod.makeEnvironment(),
-    )
-  })
-
 describe("an order under attack", () => {
   beforeEach(() => {
     vi.useFakeTimers({toFake: ["Date"], now: Date.UTC(2026, 10, 5, 12)})
@@ -95,7 +74,7 @@ describe("an order under attack", () => {
     expect(built.ok).toBe(true)
     expect(price).not.toBe("1000")
 
-    await sealAs(buyer, built.event, seller.pk)
+    await sealAs(buyer, built, seller.pk)
     tick()
     await seller.sync()
 
@@ -124,7 +103,7 @@ describe("an order under attack", () => {
 
     expect(built.ok).toBe(true)
 
-    await sealAs(buyer, built.event, seller.pk)
+    await sealAs(buyer, built, seller.pk)
     tick()
     await seller.sync()
 
@@ -153,7 +132,7 @@ describe("an order under attack", () => {
 
     expect(built.ok).toBe(true)
 
-    await sealAs(stranger, built.event, seller.pk)
+    await sealAs(stranger, built, seller.pk)
     tick()
     await seller.sync()
 
@@ -206,6 +185,47 @@ describe("an order under attack", () => {
     expect(result.words).not.toBe("no verified payment yet")
     expect(other.relay.events.length).toBe(count)
     expect(other.seller.state()).toBe("COMMITTED")
+  })
+
+  it("does not take a payment proof from anyone but the buyer", async () => {
+    const ctx = await start()
+    const {relay, seller, buyer} = ctx
+    const stranger = await makeParty(relay)
+
+    await toCommitted(ctx)
+    await seller.call((m: any, t: any) => m.sendBill(t))
+    await both(buyer, seller)
+
+    const {orderId, vouchers} = seller.thread()
+    const {invoice, preimageHex} = vouchers.provider
+    const proofFrom = (party: any, to: any) =>
+      nenya.buildReceipt(
+        new nenya.JsRumorEnvelope(party.pk, String(Math.floor(Date.now() / 1000)), [[to.pk]], ""),
+        orderId,
+        "provider",
+        invoice,
+        preimageHex,
+      )
+
+    // Both know the proof: the stranger read it somewhere, and the seller made it.
+    await sealAs(stranger, proofFrom(stranger, seller), seller.pk)
+    await sealAs(stranger, proofFrom(stranger, buyer), buyer.pk)
+    await sealAs(seller, proofFrom(seller, buyer), buyer.pk, {own: true})
+    await both(buyer, seller)
+
+    for (const party of [seller, buyer]) {
+      expect(party.state()).toBe("AWAITING_PAYMENT")
+      expect(party.thread().settlements).toEqual({})
+      expect(party.thread().log.at(-1)).toMatchObject({code: 401, reason: "RECEIPT_NOT_FROM_BUYER"})
+    }
+
+    expect((await seller.call((m: any, t: any) => m.releaseKey(t))).sent).toBe(false)
+
+    await buyer.call((m: any, t: any) => m.payAndProve(t))
+    await both(buyer, seller)
+
+    expect(seller.state()).toBe("PAID")
+    expect(buyer.state()).toBe("PAID")
   })
 
   it("does not let a stranger who knows the order id cancel it", async () => {

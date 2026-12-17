@@ -66,7 +66,8 @@ window refreshes itself every few seconds.
 4. **Buyer — pay and prove.** Pay the invoice in your wallet, copy the **payment preimage**
    (wallets show it on the payment detail screen, sometimes as "secret" or "proof of payment"),
    paste it, and send. The seller's app checks it against the bill's payment hash — a wrong
-   secret is refused.
+   secret is refused. Both apps count only a proof that the buyer sent: the seller's wallet made
+   the bill, so the seller knows the secret too.
 5. **Seller — Release the key.** Enabled once the payment proof verified.
 6. **Buyer — nothing.** Your app downloads the ciphertext, checks its fingerprint against the
    commitment **before decrypting**, decrypts, checks the content fingerprint too, and only
@@ -403,7 +404,7 @@ over a line in a desktop browser shows its full account.
 | `BILLS`    | Nenya | Every bill the order needs has arrived. The order now waits for payment.                                                                                   |
 | `VOUCHER`  | App   | A practice payment arrived. No money moved.                                                                                                                |
 | `PROOF`    | Nenya | The buyer's payment secret (the preimage) matches the bill. This proves the bill was paid.                                                                 |
-| `PAID`     | Nenya | Every needed payment is proven. The order is paid.                                                                                                         |
+| `PAID`     | Nenya | The payment to the seller is proven. The order is paid.                                                                                                    |
 | `KEY`      | Nenya | The seller released the key that unlocks the file, and it matches the commitment.                                                                          |
 | `HOST`     | App   | The file is on a file host this app does not use by default. Downloading it shows that host your internet address, so the app asks first.                  |
 | `DOWNLOAD` | App   | The locked file was downloaded.                                                                                                                            |
@@ -449,18 +450,19 @@ Codes are grouped like HTTP status codes: the first digit names the stage.
 A code in capitals after a problem code is the Nenya library's own reason. The most common ones are
 below; the full set is defined in the [Nenya library](https://github.com/Erya-Labs/Nenya).
 
-| Reason                              | Meaning                                                                        |
-| ----------------------------------- | ------------------------------------------------------------------------------ |
-| `INVOICE_AMOUNT_MISMATCH`           | The bill is not for exactly the agreed price.                                  |
-| `INVOICE_AMOUNT_MISSING`            | The bill has no amount. Make one with the amount filled in.                    |
-| `INVOICE_EXPIRED`                   | The bill had expired when it was checked.                                      |
-| `INVOICE_STATIC_ADDRESS`            | A Lightning address was sent instead of a one-time invoice.                    |
-| `REQUEST_ALREADY_STORED`            | This order already has a bill. The first bill still stands; pay that one.      |
-| `PREIMAGE_MISMATCH`                 | The secret does not match the bill. Often the payment hash was pasted instead. |
-| `PREIMAGE_MALFORMED`                | The secret is not 64 lowercase hexadecimal characters.                         |
-| `ACCEPTANCE_DEADLINE_PASSED`        | The seller accepted after the order's deadline.                                |
-| `RELEASE_DOES_NOT_MATCH_COMMITMENT` | The key message does not match the file the seller committed to.               |
-| `WRONG_STATE_FOR_EVENT`             | The message came before the order was ready for it.                            |
+| Reason                              | Meaning                                                                                                  |
+| ----------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| `INVOICE_AMOUNT_MISMATCH`           | The bill is not for exactly the agreed price.                                                            |
+| `INVOICE_AMOUNT_MISSING`            | The bill has no amount. Make one with the amount filled in.                                              |
+| `INVOICE_EXPIRED`                   | The bill had expired when it was checked.                                                                |
+| `INVOICE_STATIC_ADDRESS`            | A Lightning address was sent instead of a one-time invoice.                                              |
+| `REQUEST_ALREADY_STORED`            | This order already has a bill. The first bill still stands; pay that one.                                |
+| `PREIMAGE_MISMATCH`                 | The secret does not match the bill. Often the payment hash was pasted instead.                           |
+| `PREIMAGE_MALFORMED`                | The secret is not 64 lowercase hexadecimal characters.                                                   |
+| `RECEIPT_NOT_FROM_BUYER`            | Someone other than the buyer sent the payment proof, so it does not count. The buyer can still send one. |
+| `ACCEPTANCE_DEADLINE_PASSED`        | The seller accepted after the order's deadline.                                                          |
+| `RELEASE_DOES_NOT_MATCH_COMMITMENT` | The key message does not match the file the seller committed to.                                         |
+| `WRONG_STATE_FOR_EVENT`             | The message came before the order was ready for it.                                                      |
 
 ## If something goes wrong
 

@@ -2361,6 +2361,51 @@ describe("found in the fourth review", () => {
   })
 })
 
+describe("a payment proof the seller sent itself", () => {
+  it("leaves the buyer free to prove the payment and review the seller", async () => {
+    const ctx = await start()
+    const {seller, buyer, relay} = ctx
+    const {invoice, preimage} = await realBill()
+    const status = (party: any) => party.call((m: any, t: any) => m.reviewStatus(t))
+
+    await toCommitted(ctx)
+    await seller.call((m: any, t: any) => m.sendBill(t, invoice))
+    await both(buyer, seller)
+
+    // The buyer pays in their wallet. Before they paste the proof, the seller sends the same one.
+    await sendAsSeller(ctx, (envelope, orderId) =>
+      nenya.buildReceipt(envelope, orderId, "provider", invoice, preimage),
+    )
+    await both(buyer, seller)
+
+    expect(buyer.state()).toBe("AWAITING_PAYMENT")
+    expect(buyer.thread().settlements.provider).toBeUndefined()
+    expect(buyer.thread().review.ownPreimage).toBe(null)
+
+    await buyer.call((m: any, t: any) => m.payAndProve(t, preimage))
+    await both(buyer, seller)
+
+    expect(buyer.state()).toBe("PAID")
+    expect(seller.state()).toBe("PAID")
+    expect(await status(buyer)).toMatchObject({show: "review", role: "buyer"})
+
+    // A new device, which reads the seller's proof and the buyer's together, agrees.
+    const fresh = await makeReviewer(relay, {sk: buyer.sk, storage: new Map()})
+
+    await fresh.sync()
+
+    expect(fresh.state()).toBe("PAID")
+    expect(await status(fresh)).toMatchObject({show: "review", role: "buyer"})
+
+    const sent = await buyer.call((m: any, t: any) =>
+      m.postReview(t, {stars: 1, content: "Kept the key.", named: true, title: "Lighthouse"}),
+    )
+
+    expect(sent.sent).toBe(true)
+    expect(summaryOf(buyer, seller.pk).reviews.length).toBe(1)
+  })
+})
+
 describe("decided by the user", () => {
   // A seller who cancels after the buyer paid, before the proof reached it, can still be reviewed
   // by that buyer: the review carries the proof of payment (NENYA-1 §19.8).

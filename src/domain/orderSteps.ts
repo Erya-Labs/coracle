@@ -83,7 +83,7 @@ export const STEPS: Step[] = [
   {
     name: "PAID",
     by: "Nenya",
-    about: "Every needed payment is proven. The order is paid.",
+    about: "The payment to the seller is proven. The order is paid.",
   },
   {
     name: "KEY",
@@ -282,6 +282,11 @@ export const REASONS: Reason[] = [
   {
     reason: "PREIMAGE_MALFORMED",
     about: "The secret is not 64 lowercase hexadecimal characters.",
+  },
+  {
+    reason: "RECEIPT_NOT_FROM_BUYER",
+    about:
+      "Someone other than the buyer sent the payment proof, so it does not count. The buyer can still send one.",
   },
   {
     reason: "ACCEPTANCE_DEADLINE_PASSED",

@@ -743,13 +743,10 @@ const agreedTerms = (thread: any) => {
   )
 }
 
-const neededPayees = (thread: any) =>
-  thread.order?.feePayeeRequired ? ["provider", "fee"] : ["provider"]
-
 // The library keeps a bill or a proof whatever the order's state, so a bill that came before
 // the commitment, or a proof before the seller's own copy of it, moves the order on later.
 const stepPayments = (thread: any) => {
-  const needed = neededPayees(thread)
+  const needed = thread.order?.feePayeeRequired ? ["provider", "fee"] : ["provider"]
 
   if (thread.order?.state === "COMMITTED" && needed.every(p => thread.requests[p])) {
     const step = nenya.stepOrder(
@@ -770,11 +767,13 @@ const stepPayments = (thread: any) => {
     )
   }
 
-  if (thread.order?.state === "AWAITING_PAYMENT" && needed.every(p => thread.settlements[p])) {
+  // The payment to the seller makes the order paid. A fee's is recorded next to it, before or
+  // after, and never holds the order back (NENYA-1 §9.2).
+  if (thread.order?.state === "AWAITING_PAYMENT" && thread.settlements.provider) {
     const step = nenya.stepOrder(
       state!.machine,
       thread.order,
-      orderEvent("receipts_verified", {settlements: needed.map(p => thread.settlements[p])}),
+      orderEvent("receipts_verified", {settlements: [thread.settlements.provider]}),
     )
 
     if (step.ok) thread.order = step.order
@@ -785,15 +784,26 @@ const stepPayments = (thread: any) => {
       "stepOrder(receipts_verified)",
       step.ok,
       step.ok
-        ? `Every needed payment is evidenced. Order: ${thread.order.state}.`
+        ? `The payment to the seller is evidenced. Order: ${thread.order.state}.`
         : buildWords(step),
       step.ok ? done("PAID", "Order paid") : failed(403, step.reason),
     )
   }
+
+  if (thread.order?.feeOpen && thread.settlements.fee) {
+    const step = nenya.recordFeeReceipt(thread.order, thread.settlements.fee)
+
+    if (step.ok) thread.order = step.order
+  }
 }
 
 // Refusals that only mean the order is not there yet: the message waits for the order to move.
-const WAITS = ["WRONG_STATE_FOR_EVENT", "RELEASE_ORDER_NOT_PAID", "NO_STORED_REQUEST"]
+const WAITS = [
+  "WRONG_STATE_FOR_EVENT",
+  "RELEASE_ORDER_NOT_PAID",
+  "NO_STORED_REQUEST",
+  "FEE_RECEIPT_STATE_NOT_AWAITING_PAYMENT",
+]
 
 const waits = (result: any) => !result.ok && WAITS.includes(result.reason)
 
@@ -1064,7 +1074,7 @@ const handle = (rumor: any): string | void => {
     const result =
       payee === "fee"
         ? nenya.verifyFeeReceipt(rumor, state!.store, thread.order, thread.sightings.slice())
-        : nenya.verifySettlement(rumor, state!.store, agreedTerms(thread))
+        : nenya.verifySettlement(rumor, state!.store, agreedTerms(thread), thread.buyerKey)
     const good = result.ok && result.settlement?.evidenced
 
     if (waits(result)) return buildWords(result)

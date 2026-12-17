@@ -1,9 +1,11 @@
 import {vi} from "vitest"
+import * as nenya from "nenya"
 import {get} from "svelte/store"
 import {readFileSync} from "node:fs"
 import {createHash} from "node:crypto"
 import {join} from "node:path"
 import {finalizeEvent, generateSecretKey, getPublicKey, verifyEvent} from "nostr-tools/pure"
+import {decrypt, encrypt, getConversationKey} from "nostr-tools/nip44"
 import {Nip01Signer} from "@welshman/signer"
 
 // Two people trading in one test: a relay in memory, and each party with its own copy
@@ -102,17 +104,26 @@ export const stubFetchWithFileHost = () => {
 
 export const tick = (seconds = 60) => vi.setSystemTime(Date.now() + seconds * 1000)
 
-// Pass an earlier party's key and storage to reopen the app as that person. With reviews off, the
-// seller's acceptance offers no review values and the buyer sends no confirmation, so the order
-// channel carries only the trade's own messages.
+// Where an account's counted order messages are kept. Like the browser's database, it answers in the
+// order of the ids, not in the order the messages came.
+export const messageStore = (messages: Map<string, any>) => ({
+  getAll: async () => [...messages.values()].sort((a, b) => (a.id < b.id ? -1 : 1)),
+  bulkPut: async (wraps: any[]) => wraps.forEach(w => messages.set(w.id, w)),
+})
+
+// Pass an earlier party to reopen the app as that person: the same key and the same device, which
+// is its localStorage and the place its counted order messages are kept. Pass only a key and an
+// empty storage for a new device. With reviews off, the seller's acceptance offers no review values
+// and the buyer sends no confirmation, so the order channel carries only the trade's own messages.
 export const makeParty = async (
   relay: FakeRelay,
-  keep?: {sk: Uint8Array; storage: Map<string, string>},
+  keep?: {sk: Uint8Array; storage: Map<string, string>; messages?: Map<string, any>},
   {reviews = true}: {reviews?: boolean} = {},
 ) => {
   const sk = keep?.sk ?? generateSecretKey()
   const pk = getPublicKey(sk)
   const storage = keep?.storage ?? new Map<string, string>()
+  const messages = keep?.messages ?? new Map<string, any>()
   const enter = () =>
     vi.stubGlobal("localStorage", {
       getItem: (k: string) => storage.get(k) ?? null,
@@ -127,6 +138,7 @@ export const makeParty = async (
 
   await mod.connectOrderChannel(relay.publish, async (f: any[]) => relay.query(f), signer, {
     reviews,
+    messages: messageStore(messages),
   })
 
   const thread = () => [...get(mod.orderThreads as any).values()][0] as any
@@ -135,6 +147,7 @@ export const makeParty = async (
     sk,
     pk,
     storage,
+    messages,
     relay,
     signer,
     mod,
@@ -171,4 +184,46 @@ export const makeListing = async (seller: any) => {
   await seller.relay.publish(signed)
 
   return read.listing
+}
+
+// A message the app would never send, sealed by this party as any other client could: to the other
+// person, and to the party itself when it keeps its own copy.
+export const sealAs = async (party: any, built: any, to: string, {own = false} = {}) => {
+  if (!built.ok) throw new Error(`${built.reason} ${built.detail}`)
+
+  party.enter()
+
+  const sealed = await new Promise<any>(resolve =>
+    nenya.sealAsync(
+      built.event,
+      to,
+      party.mod.makeAsyncSigner(party.signer),
+      resolve,
+      party.mod.makeEnvironment(),
+    ),
+  )
+
+  if (!sealed.ok) throw new Error(`seal refused: ${sealed.reason}`)
+
+  await party.relay.publish(JSON.parse(sealed.toRecipient.json))
+
+  if (own) await party.relay.publish(JSON.parse(sealed.toSelf.json))
+}
+
+// The same message in a gift wrap made by hand: its sender keeps the throwaway key, and can add
+// tags to it. Opened here with the key of the person it is for.
+export const rewrap = (wrap: any, to: {sk: Uint8Array; pk: string}, tags: string[][] = []) => {
+  const seal = decrypt(wrap.content, getConversationKey(to.sk, wrap.pubkey))
+  const sk = generateSecretKey()
+  const event = finalizeEvent(
+    {
+      kind: 1059,
+      created_at: wrap.created_at,
+      tags: [["p", to.pk], ...tags],
+      content: encrypt(seal, getConversationKey(sk, to.pk)),
+    },
+    sk,
+  )
+
+  return {event: JSON.parse(JSON.stringify(event)), sk}
 }
