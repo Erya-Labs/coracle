@@ -102,38 +102,53 @@ let judgedAt: number | null = null
 
 const FIRST_SEEN_KEY = "nenya-first-seen"
 
-// The list as it was last read or written here. With thousands of messages it is long, so it is parsed
-// again only when another window changed it.
-let seenText: string | null = null
-let seenTimes: Record<string, number> = {}
+// The list as it was last read or written here. It can be long, so it is parsed again only when another
+// window changed it.
+let savedText: string | null = null
+let savedTimes: Record<string, number> = {}
+
+// Every message this window saw. Anyone can send thousands that name orders nobody knows, so only those of
+// the user's own orders are saved (keepSeen).
+const seenTimes: Record<string, number> = {}
 
 // When this device first saw these messages, which are noted as seen now when it didn't.
 const firstSeenAll = (ids: string[], now = clock()) => {
   const text = localStorage.getItem(FIRST_SEEN_KEY)
 
-  if (text !== seenText) {
+  if (text !== savedText) {
     try {
-      seenTimes = JSON.parse(text || "{}")
+      savedTimes = JSON.parse(text || "{}")
     } catch {
-      seenTimes = {}
+      savedTimes = {}
     }
 
-    seenText = text
+    savedText = text
   }
 
-  const added = ids.filter(id => !seenTimes[id])
-
-  if (added.length > 0) {
-    for (const id of added) seenTimes[id] = now
-
-    seenText = JSON.stringify(seenTimes)
-    localStorage.setItem(FIRST_SEEN_KEY, seenText)
-  }
+  for (const id of ids) seenTimes[id] = savedTimes[id] ?? seenTimes[id] ?? now
 
   return seenTimes
 }
 
 const firstSeen = (id: string, now = clock()) => firstSeenAll([id], now)[id]
+
+const saveSeen = (ids: string[], now = clock()) => {
+  const seen = firstSeenAll(ids, now)
+  const added = ids.filter(id => !savedTimes[id])
+
+  if (added.length === 0) return
+
+  for (const id of added) savedTimes[id] = seen[id]
+
+  try {
+    const text = JSON.stringify(savedTimes)
+
+    localStorage.setItem(FIRST_SEEN_KEY, text)
+    savedText = text
+  } catch {
+    // The browser's storage is full. The messages count all the same, and the next save tries again.
+  }
+}
 
 // --- keys, signer, environment -------------------------------------------------
 
@@ -312,6 +327,8 @@ const initState = async (signer: ISigner | undefined) => {
     // The messages of the first full load.
     firstLoad: null as Set<string> | null,
     seenRumors: new Set<string>(),
+    // The ids of the messages whose first-seen times are not saved, by order.
+    unsavedSeen: new Map<string, string[]>(),
     // The practice payments whose secret fits the bill they name, by message id.
     fitting: new Set<string>(),
     // The bill the user's own payment proof paid, by order, when this device has no note of it.
@@ -651,7 +668,7 @@ export const sendWaiting = async (
       // This app judges the message at the time it went out, as the other person's does, however late it
       // reads its own copy. A cancellation has no deadline, and gives way to a payment proof seen with
       // it (tradeStep).
-      if (step !== "cancel") firstSeen(waiting.id, started)
+      if (step !== "cancel") saveSeen([waiting.id], started)
 
       if (!update({taken: true})) return {sent: true, words: ""}
     }
@@ -773,7 +790,7 @@ const noteAnswered = (rumors: any[]) => {
 
     if (!answered) continue
 
-    firstSeen(waiting.id, waiting.at)
+    saveSeen([waiting.id], waiting.at)
     saveWaiting(orderId, state!.pk, {[step]: {...waiting, answered: true}})
   }
 }
@@ -1873,7 +1890,7 @@ const processLoad = async (events: any[]) => {
   let unnoted: any[] = []
   let notedAt = now
 
-  // The first-seen times of a long load are written once a second, not for each message.
+  // The first-seen times of a long load are noted once a second, not for each message.
   const noteSeen = () => {
     const seen = firstSeenAll(
       unnoted.map(m => m.rumor.idHex),
@@ -1881,9 +1898,15 @@ const processLoad = async (events: any[]) => {
     )
 
     for (const {rumor, wrap} of unnoted) {
+      const orderId = orderOf(rumor)
+
       state.fresh.set(rumor.idHex, {id: wrap.id, wrap, seen: seen[rumor.idHex]})
+
+      if (!state.unsavedSeen.has(orderId)) state.unsavedSeen.set(orderId, [])
+      state.unsavedSeen.get(orderId).push(rumor.idHex)
     }
 
+    keepSeen()
     unnoted = []
     notedAt = clock()
   }
@@ -1959,8 +1982,25 @@ const processLoad = async (events: any[]) => {
   waiting.sort(seenOrder(waiting))
   state.waiting = []
   runAll(waiting)
+  keepSeen()
   noteOtherBillPaid()
   void keepCounted(current)
+}
+
+// The times of an order's messages are saved once the user takes part in it, as the messages are (count).
+const keepSeen = () => {
+  const saved = secrets()
+  const threads = getThreads()
+  const ids: string[] = []
+
+  for (const [orderId, unsaved] of state.unsavedSeen) {
+    if (!saved[orderId] && !threads.get(orderId)?.joined) continue
+
+    ids.push(...unsaved)
+    state.unsavedSeen.delete(orderId)
+  }
+
+  saveSeen(ids)
 }
 
 // In the order this device first saw them, then by trade step; never by the sender's clock.

@@ -99,7 +99,8 @@ describe("many private messages", () => {
     const first = await countUses(seller, seller.sync)
 
     expect(seller.state()).toBe("PROPOSED")
-    expect(first.set).toBeLessThan(10)
+    // Nor do they fill the device: the times are saved only for orders the user takes part in.
+    expect(first.set).toBe(0)
 
     tick(3)
 
@@ -113,8 +114,12 @@ describe("many private messages", () => {
     const {relay, seller} = await start()
 
     await seller.sync()
+    await seller.call((m: any, t: any) => m.acceptOrder(t))
+    await seller.sync()
 
     const before = seller.storage.get(FIRST_SEEN)
+
+    expect(before).toContain(seller.thread().proposal.idHex)
 
     for (let i = 0; i < 20; i++) relay.events.push(privateMessage(seller.pk))
 
@@ -129,15 +134,18 @@ describe("many private messages", () => {
     const second = await makeParty(relay, seller, {reviews: false})
 
     await seller.sync()
+    await seller.call((m: any, t: any) => m.acceptOrder(t))
+    await seller.sync()
 
     const noted = JSON.parse(seller.storage.get(FIRST_SEEN)!)
 
+    expect(Object.keys(noted)).toContain(seller.thread().proposal.idHex)
     tick(3600)
     await second.sync()
     expect(JSON.parse(seller.storage.get(FIRST_SEEN)!)).toEqual(noted)
 
     // Each window notes what the other one wrote meanwhile, and keeps it.
-    await second.call((m: any, t: any) => m.acceptOrder(t))
+    await second.call((m: any, t: any) => m.commitFile(t, new Uint8Array(64), "image/gif"))
     await second.sync()
     tick(3600)
 
@@ -146,5 +154,34 @@ describe("many private messages", () => {
     await seller.sync()
     expect(Object.keys(all).length).toBeGreaterThan(Object.keys(noted).length)
     expect(JSON.parse(seller.storage.get(FIRST_SEEN)!)).toEqual(all)
+  })
+
+  it("count all the same when the browser's storage is full", async () => {
+    const {seller} = await start()
+    const {storage} = seller
+    const {set} = storage
+
+    storage.set = (k: string, v: string) => {
+      if (k === FIRST_SEEN) throw new Error("QuotaExceededError")
+
+      return set.call(storage, k, v)
+    }
+
+    await seller.sync()
+    expect((await seller.call((m: any, t: any) => m.acceptOrder(t))).sent).toBe(true)
+    tick()
+    await seller.sync()
+    expect(seller.state()).toBe("ACCEPTED")
+    expect(storage.has(FIRST_SEEN)).toBe(false)
+
+    // With room again, the next save has them too.
+    storage.set = set
+    await seller.call((m: any, t: any) => m.commitFile(t, new Uint8Array(64), "image/gif"))
+
+    const {proposal, acceptance} = seller.thread()
+
+    expect(Object.keys(JSON.parse(storage.get(FIRST_SEEN)!))).toEqual(
+      expect.arrayContaining([proposal.idHex, acceptance.idHex]),
+    )
   })
 })
