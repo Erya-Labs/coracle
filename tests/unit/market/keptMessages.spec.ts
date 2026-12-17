@@ -631,6 +631,51 @@ describe("while the kept messages can't be read or opened", () => {
     expect(billOf(reopened)).toBe(invoice)
   })
 
+  it("a read that never ends counts as failed after 10 seconds, until it answers", async () => {
+    const {buyer, invoice} = await secondBill()
+    const fake = (...toFake: any[]) => {
+      const now = Date.now()
+
+      vi.useRealTimers()
+      vi.useFakeTimers({toFake, now})
+    }
+
+    for (const answers of [true, false]) {
+      let answer = () => {}
+      const reopened = await openWith(buyer, {
+        getAll: (read: any) => () => new Promise(resolve => (answer = () => resolve(read()))),
+      })
+
+      fake("Date", "setTimeout")
+
+      const load = reopened.sync()
+
+      await vi.advanceTimersByTimeAsync(9_000)
+
+      expect(keptStatus(reopened)).toBe("reading")
+
+      await vi.advanceTimersByTimeAsync(1_000)
+      await load
+
+      expect(keptStatus(reopened)).toBe("unreadable")
+      expect(reopened.thread()).toBeUndefined()
+
+      if (answers) answer()
+      else reopened.mod.goOnWithoutKept()
+
+      // Not waited for a second time.
+      const next = reopened.sync()
+
+      await vi.advanceTimersByTimeAsync(0)
+      await next
+
+      expect(keptStatus(reopened)).toBe(answers ? "read" : "without")
+      expect(billOf(reopened) === invoice).toBe(answers)
+
+      fake("Date")
+    }
+  })
+
   it("the user can go on without them, in a browser that never saves anything", async () => {
     const {relay, seller, buyer, listing} = await start({reviews: false})
     const never = async () => {

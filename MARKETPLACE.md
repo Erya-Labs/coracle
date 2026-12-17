@@ -164,9 +164,9 @@ arrives late, therefore does not change what an order has already reached.
   acceptance or a cancellation. An order from someone else that the user has not answered is not kept,
   so nobody can fill the device with orders. If its sender has it deleted, it leaves the list.
 - No order is shown until all kept messages were read and opened. When the browser's database cannot
-  be read, or the login does not open every kept message in three attempts, **My Orders** shows no
-  orders and says why. An order worked out from the relays alone could ask for a payment that was
-  already made. Reloading the page tries again.
+  be read or does not answer within 10 seconds, or the login does not open every kept message in three
+  attempts, **My Orders** shows no orders and says why. An order worked out from the relays alone could
+  ask for a payment that was already made. Reloading the page tries again.
 - In some private windows the database never works. **Go on without them** continues with what the
   relays still hold, until the page is reloaded. An order can then be missing, and one that was already
   paid can ask for money again. A warning stays on the screen.

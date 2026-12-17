@@ -1,4 +1,5 @@
 import * as nenya from "nenya"
+import {sleep} from "@welshman/lib"
 import type {ISigner} from "@welshman/signer"
 import {schnorr} from "@noble/curves/secp256k1"
 import {finalizeEvent, generateSecretKey, getPublicKey} from "nostr-tools/pure"
@@ -223,6 +224,9 @@ export const keptOrders = writable<"reading" | "read" | "unreadable" | "unopened
   "reading",
 )
 
+// A read that takes longer than this counts as failed until it answers.
+const READ_LIMIT = 10_000
+
 let state: any = null
 let pending: ISigner | undefined
 
@@ -261,8 +265,10 @@ const initState = async (signer: ISigner | undefined) => {
     tries: new Map<string, number>(),
     seenRumors: new Set<string>(),
     messages: {getAll: async () => [], append: async () => {}} as MessageStore,
-    // The messages that counted before: those still to be opened, once they were read from
-    // `messages`, how many loads tried to, and those opened.
+    // The messages that counted before: the read of them from `messages` and whether it took too
+    // long, those still to be opened, how many loads tried to, and those opened.
+    read: null as Promise<KeptMessage[] | null> | null,
+    readLate: false,
     unopened: null as KeptMessage[] | null,
     openTries: 0,
     reopened: [] as any[],
@@ -1302,8 +1308,17 @@ export const processWraps = async (events: any[]) => {
 const runKept = async (current: any): Promise<boolean> => {
   if (current.keptRan) return true
 
-  // A read that failed is tried again with the next load.
-  current.unopened ??= await current.messages.getAll().catch(() => null)
+  // A read that failed is tried again with the next load. One that takes too long goes on, and the
+  // next loads only look whether it has answered.
+  current.read ??= current.messages.getAll().catch(() => (current.read = null))
+  current.unopened ??= await Promise.race([
+    current.read,
+    sleep(current.readLate ? 0 : READ_LIMIT).then(() => {
+      current.readLate = true
+
+      return null
+    }),
+  ])
 
   // A login that declined or didn't answer is asked again on the next loads, 3 times in all.
   if (state === current && current.unopened && current.openTries < 3) {
