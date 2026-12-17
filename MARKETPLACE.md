@@ -111,6 +111,20 @@ such a limit). It reads the fee from the order itself, not only from the listing
 A proven payment to the seller makes an order paid, also when a fee is still open (NENYA-1 §9.2), so
 a fee never holds back the file or the review.
 
+## An order that was already paid
+
+When a payment proof fits the bill it was sent for, this browser remembers which bill the buyer paid.
+From then on **My Orders** never shows a code to pay for that order again:
+
+- If the order later has another bill, its card says that the order was already paid and that this is a
+  different bill. It offers no code, no proof box and no cancellation. This can happen to an order begun
+  in an older version of the app, whose first bill was lost.
+- If the order has the same bill but the proof was lost, the card offers only the box for the proof, so
+  that the buyer can send it again.
+
+A proof that does not fit the bill, such as a mistyped one, is not remembered, and the buyer can still
+pay. A practice payment is not a payment and is not remembered either.
+
 ## Where orders are kept
 
 The messages of an order are private messages on the relays. The app reads them again each time it

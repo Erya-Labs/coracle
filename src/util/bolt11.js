@@ -173,6 +173,12 @@ function fieldsOf(parts, type) {
   return parts.fields.filter(f => f.type === type)
 }
 
+/** The 32-byte payment hash a bill carries, or null. */
+export function paymentHashOf(invoice) {
+  const p = fieldsOf(decompose(invoice), "p").find(f => f.groups.length === HASH_GROUPS)
+  return p ? bytesOf(p.groups).slice(0, 32) : null
+}
+
 /** The bill rules nenya's own reader applies: mainnet, one payment hash, a secret, one description. */
 function usable(parts) {
   if (networkPrefix(parts.hrp) !== "lnbc") return false
@@ -288,11 +294,6 @@ export function billWriter(documentText, expirySeconds = 86_400) {
       parts = withPaymentHash(parts, paymentHash)
       parts = withExpiry(parts, expirySeconds)
       return compose(parts)
-    },
-    /** The payment hash a bill carries, read back by this port (for display; Nenya reads its own). */
-    paymentHashOf(invoice) {
-      const p = fieldsOf(decompose(invoice), "p").find(f => f.groups.length === HASH_GROUPS)
-      return p ? bytesOf(p.groups).slice(0, 32) : null
     },
   }
 }

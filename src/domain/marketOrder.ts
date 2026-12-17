@@ -1325,6 +1325,7 @@ const runKept = async (current: any): Promise<boolean> => {
 
     current.unopened = declined
     current.openTries++
+    await notePaidBills(current.reopened.map((m: any) => m.rumor))
   }
 
   // Another account took over while this load waited: its messages are not this load's to handle.
@@ -1397,6 +1398,10 @@ const processLoad = async (events: any[]) => {
     state.fresh.set(rumor.idHex, {id: wrap.id, wrap, seen: firstSeen(rumor.idHex, now)})
     opened.push(rumor)
   }
+
+  await notePaidBills(opened)
+
+  if (state !== current) return
 
   const waiting = [...state.waiting, ...opened].sort(bySeen)
 
@@ -1900,6 +1905,8 @@ export const payAndProve = async (thread: any, realPreimageHex = "") => {
   // both at once ends it paid. The same way, cancelOrder refuses once a proof went out.
   if (secrets()[thread.orderId]?.cancelled) return {sent: false, words: PAY_WORDS.cancelled}
 
+  if (paidOtherBill(thread)) return {sent: false, words: PAY_WORDS.paidOther}
+
   let preimageHex = realPreimageHex.trim().toLowerCase()
   const pretend = pretendVouchers(thread)
 
@@ -2277,6 +2284,41 @@ export const billChecked = (thread: any) =>
   !confirmationSent(thread) ||
   !thread.review.billRumor ||
   thread.review.billCheckFor === billAsked(thread)
+
+// --- the bill this device paid ---------------------------------------------------------------------
+
+const proofFits = async (bill: string, proof: string) => {
+  const {paymentHashOf} = await import("src/util/bolt11.js")
+
+  return HEX64.test(proof) && hex(await sha256(unhex(proof))) === hex(paymentHashOf(bill)!)
+}
+
+// The bill this device paid is noted once the proof in the user's own payment message fits the bill
+// that message names. The proof alone is saved before anything checks it, so it may be mistyped, and
+// a practice payment is no payment. Noted before the messages run, so no other bill shows its code.
+const notePaidBills = async (rumors: any[]) => {
+  const own = state!.pk
+
+  for (const rumor of rumors.filter(r => r.kindNumber === 17 && r.author === own)) {
+    const {paidBill, paidVia, paidPreimageHex} = secrets()[rumor.orderIdHex] ?? {}
+    const [, , bill, proof] = tagOf(rumor.event.tags, "payment") ?? []
+
+    if (paidBill || paidVia !== "real" || proof !== paidPreimageHex) continue
+
+    if (await proofFits(bill, proof).catch(() => false)) {
+      saveSecret(rumor.orderIdHex, {paidBill: bill})
+    }
+  }
+}
+
+// This device paid the order: it never shows a code to pay again, whatever bill the order has now.
+export const paidHere = (thread: any) => Boolean(secrets()[thread.orderId]?.paidBill)
+
+// The order has another bill than the paid one, whose message was lost. Its proof fits no other bill.
+export const paidOtherBill = (thread: any) =>
+  paidHere(thread) &&
+  Boolean(thread.requests.provider) &&
+  thread.requests.provider.invoice !== secrets()[thread.orderId].paidBill
 
 // --- the buyer's confirmation ---------------------------------------------------------------------
 
@@ -2753,6 +2795,7 @@ export const lateProofWanted = (thread: any) =>
   Boolean(thread.review.billCheck?.valid) &&
   !thread.settlements.provider &&
   !secrets()[thread.orderId]?.cancelled &&
+  !paidOtherBill(thread) &&
   !pretendTrade(thread)
 
 // The user's review key for this order and the other person's: a review of the other person

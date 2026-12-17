@@ -19,6 +19,7 @@
     KEPT_WORDS,
     NO_REVIEW_OF_BUYER,
     ORDER_STATE_LABELS,
+    PAY_WORDS,
     PRETEND_BILL_WARNING,
     REVIEW_REASONS,
     REVIEW_WORDS,
@@ -50,6 +51,8 @@
     orderChannelCapable,
     orderHasFee,
     orderThreads,
+    paidHere,
+    paidOtherBill,
     payAndProve,
     processWraps,
     releaseKey,
@@ -614,6 +617,7 @@
     {@const last = thread.log[thread.log.length - 1]}
     {@const lines = open ? thread.log : last && (!last.ok || news > 0) ? [last] : []}
     {@const fee = orderHasFee(thread)}
+    {@const paid = paidHere(thread)}
     <Card>
       <div class="flex items-center justify-between gap-4">
         <div class="flex min-w-0 flex-col">
@@ -758,16 +762,20 @@
           <p class="mt-2 text-sm text-neutral-400">{FEE_WORDS.order}</p>
         {/if}
         <!-- Hidden once a cancellation went out: a proof sent after it would race it. -->
-        {#if thread.order?.state === "AWAITING_PAYMENT" && !thread.settlements.provider && thread.requests.provider && !cancelSent[thread.orderId]}
+        {#if thread.order?.state === "AWAITING_PAYMENT" && paidOtherBill(thread)}
+          <p class="mt-2 text-sm">{PAY_WORDS.paidOther}</p>
+        {:else if thread.order?.state === "AWAITING_PAYMENT" && !thread.settlements.provider && thread.requests.provider && !cancelSent[thread.orderId]}
           <div class="mt-2 flex flex-col gap-2">
             <!-- A bill with the seller's review permission keeps its code and proof box even when a
                  pretend payment came for it, so the buyer can still pay it for real. -->
-            {#if fee || !thread.vouchers.provider || thread.review.billCheck?.valid}
+            {#if fee || paid || !thread.vouchers.provider || thread.review.billCheck?.valid}
               {@const why = reviewStatus(thread)}
               {#if fee}
                 <!-- An order from before this app refused fees: no code to pay, only the box for the
                      proof of a bill already paid. -->
                 <p class="text-sm text-neutral-400">{FEE_WORDS.paid}</p>
+              {:else if paid}
+                <p class="text-sm text-neutral-400">{PAY_WORDS.paid}</p>
               {:else}
                 <p class="text-sm text-neutral-400">
                   Paying is final. Nothing makes the seller send the key after you pay. This test
@@ -785,7 +793,7 @@
               <input
                 class="rounded border border-solid border-neutral-600 bg-transparent px-3 py-2 text-sm"
                 bind:value={preimages[thread.orderId]}
-                placeholder={fee
+                placeholder={fee || paid
                   ? "The payment proof, called the preimage (64 letters and digits)"
                   : "Real trade: pay the bill in your wallet, then paste the payment proof your wallet shows after paying, called the preimage (64 letters and digits)"} />
             {/if}
@@ -793,9 +801,10 @@
                  payment, which would block the buyer's review. -->
             <Button
               class="btn btn-accent self-start"
-              disabled={fee && !preimages[thread.orderId]?.trim()}
+              disabled={(fee || paid) && !preimages[thread.orderId]?.trim()}
               on:click={() => pay(thread)}>
               {!fee &&
+              !paid &&
               thread.vouchers.provider &&
               !thread.review.billCheck?.valid &&
               !preimages[thread.orderId]?.trim()
@@ -821,7 +830,7 @@
             </Button>
           </div>
         {/if}
-        {#if cancellableStates.includes(thread.order?.state) && !thread.settlements.provider && !cancelSent[thread.orderId]}
+        {#if cancellableStates.includes(thread.order?.state) && !thread.settlements.provider && !paid && !cancelSent[thread.orderId]}
           <div class="mt-2 flex flex-col gap-2">
             {#if thread.order.state === "AWAITING_PAYMENT"}
               <p class="text-sm text-neutral-400">

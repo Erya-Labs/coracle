@@ -211,6 +211,9 @@ export const PAY_WORDS = {
   cancelled: "You cancelled this order, so it can't be paid.",
   realBill:
     "This is a real bill. Pay it in your wallet, then paste the payment proof your wallet shows.",
+  paidOther:
+    "You already paid this order. This is a different bill for it, so don't pay again. If you didn't get your file, contact the seller.",
+  paid: "You already paid this bill. Send the payment proof again if the order doesn't move on.",
 }
 
 // --- orders saved in this browser --------------------------------------------------------------

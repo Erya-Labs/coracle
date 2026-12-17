@@ -14,6 +14,7 @@ import {
   stubFetch,
   tick,
 } from "../../utils/marketParty"
+import {PAY_WORDS} from "src/domain/marketLabels"
 
 // A message that once counted for an order goes on counting, whatever its sender, the event store
 // or the relays do with it later (NENYA-1 §7.1).
@@ -715,6 +716,132 @@ describe("while the kept messages can't be read or opened", () => {
 
     expect(reopened.state()).toBe("PAID")
     expect(billOf(reopened)).toBe(invoice)
+  })
+})
+
+describe("an order this device paid", () => {
+  const secretsOf = (party: any) =>
+    JSON.parse(party.storage.get("nenya-order-secrets"))[party.thread().orderId]
+
+  const forgetSecret = (party: any, ...names: string[]) => {
+    const all = JSON.parse(party.storage.get("nenya-order-secrets"))
+
+    for (const name of names) delete all[party.thread().orderId][name]
+
+    party.storage.set("nenya-order-secrets", JSON.stringify(all))
+  }
+
+  const paidFlags = (party: any) =>
+    party.call((m: any, t: any) => ({here: m.paidHere(t), other: m.paidOtherBill(t)}))
+
+  // The messages a device without a place for them has lost: those of a kind this person was sent.
+  const lose = (party: any, gone: (rumor: any) => boolean) => {
+    const ids = [...party.messages.values()].filter(gone).map((m: any) => m.id)
+
+    party.relay.events = party.relay.events.filter((e: any) => !ids.includes(e.id))
+    party.messages.clear()
+  }
+
+  it("shows no code for another bill, and takes no second payment", async () => {
+    // With the paid bill noted, and as an older version left the order: without the note.
+    for (const noted of [true, false]) {
+      const ctx = await start()
+      const {seller, buyer} = ctx
+      const {invoice, preimage} = await toPaid(ctx)
+
+      expect(secretsOf(buyer).paidBill).toBe(invoice)
+      expect(await paidFlags(buyer)).toEqual({here: true, other: false})
+
+      if (!noted) forgetSecret(buyer, "paidBill")
+
+      const second = await realBill()
+
+      lose(buyer, (m: any) => m.n === 5)
+      await billFrom(seller, buyer, buyer.thread().orderId, second.invoice)
+
+      const reopened = await reopen(buyer)
+
+      expect(reopened.state()).toBe("AWAITING_PAYMENT")
+      expect(billOf(reopened)).toBe(second.invoice)
+      expect(await paidFlags(reopened)).toEqual({here: true, other: true})
+
+      const count = ctx.relay.events.length
+
+      for (const proof of ["", second.preimage]) {
+        expect(await reopened.call((m: any, t: any) => m.payAndProve(t, proof))).toEqual({
+          sent: false,
+          words: PAY_WORDS.paidOther,
+        })
+      }
+
+      expect(ctx.relay.events.length).toBe(count)
+      expect(secretsOf(reopened).paidPreimageHex).toBe(preimage)
+    }
+  })
+
+  it("takes the proof again when only the proof was lost", async () => {
+    const ctx = await start()
+    const {seller, buyer} = ctx
+    const {preimage} = await toPaid(ctx)
+
+    lose(buyer, (m: any) => m.n === 6)
+
+    const reopened = await reopen(buyer)
+
+    expect(reopened.state()).toBe("AWAITING_PAYMENT")
+    expect(await paidFlags(reopened)).toEqual({here: true, other: false})
+
+    await reopened.call((m: any, t: any) => m.payAndProve(t, preimage))
+    await both(reopened, seller)
+
+    expect(reopened.state()).toBe("PAID")
+  })
+
+  it("is not one whose proof was mistyped", async () => {
+    const ctx = await start()
+    const {seller, buyer, listing} = ctx
+    const {invoice, preimage} = await realBill()
+
+    await buyer.call((m: any) => m.proposeOrder(listing))
+    await both(buyer, seller)
+    await seller.call((m: any, t: any) => m.acceptOrder(t))
+    await both(buyer, seller)
+    await seller.call((m: any, t: any) => m.commitFile(t, PNG, "image/png"))
+    await both(buyer, seller)
+    await seller.call((m: any, t: any) => m.sendBill(t, invoice))
+    await both(buyer, seller)
+    await buyer.call((m: any, t: any) => m.payAndProve(t, "ab".repeat(32)))
+    await both(buyer, seller)
+
+    expect(buyer.state()).toBe("AWAITING_PAYMENT")
+    expect(await paidFlags(buyer)).toEqual({here: false, other: false})
+    expect(await paidFlags(await reopen(buyer))).toEqual({here: false, other: false})
+
+    await buyer.call((m: any, t: any) => m.payAndProve(t, preimage))
+    await both(buyer, seller)
+
+    expect(buyer.state()).toBe("PAID")
+    expect(await paidFlags(buyer)).toEqual({here: true, other: false})
+  })
+
+  it("is not one with a practice payment", async () => {
+    const ctx = await start()
+    const {seller, buyer, listing} = ctx
+
+    await buyer.call((m: any) => m.proposeOrder(listing))
+    await both(buyer, seller)
+    await seller.call((m: any, t: any) => m.acceptOrder(t))
+    await both(buyer, seller)
+    await seller.call((m: any, t: any) => m.commitFile(t, PNG, "image/png"))
+    await both(buyer, seller)
+    await seller.call((m: any, t: any) => m.sendBill(t))
+    await both(buyer, seller)
+    await buyer.call((m: any, t: any) => m.payAndProve(t))
+    await both(buyer, seller)
+
+    expect(buyer.state()).toBe("PAID")
+    expect(await paidFlags(buyer)).toEqual({here: false, other: false})
+    expect(await paidFlags(await reopen(buyer))).toEqual({here: false, other: false})
   })
 })
 
