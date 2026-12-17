@@ -139,6 +139,9 @@ export const REFUSAL_WORDS = new Map<string, string>([
   ["LISTING_CANNOT_SAY", "The app could not tell whether the listing is still open."],
   ["BID_CANNOT_SAY", "The app could not tell whether the bid is still open."],
   ["PROPOSAL_CANNOT_SAY", "The app could not tell whether the order is still open."],
+  // Who ordered, and who sent the bill
+  ["NOT_FROM_REQUEST_AUTHOR", "This order is not from the person who posted the request."],
+  ["RELEASE_REQUEST_NOT_OWN", "The payment was for a bill that you didn't send."],
   // Private order messages
   ["ENCRYPTION_UNAVAILABLE", `Your login could not send a private message. ${APPROVE}`],
   ["SIGNATURE_UNAVAILABLE", `Your login did not sign the message. ${APPROVE}`],

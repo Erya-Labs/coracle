@@ -382,6 +382,15 @@ describe("refusals from the real library", () => {
     )
   })
 
+  it("says who didn't order, and whose bill was paid", () => {
+    expect(plainWords("NOT_FROM_REQUEST_AUTHOR")).toBe(
+      "This order is not from the person who posted the request.",
+    )
+    expect(plainWords("RELEASE_REQUEST_NOT_OWN")).toBe(
+      "The payment was for a bill that you didn't send.",
+    )
+  })
+
   it("turns a refused bid build into a plain toast", () => {
     const {error} = makeMarketBid({pubkey, coordinate: "nonsense", priceSats: 21})
 
