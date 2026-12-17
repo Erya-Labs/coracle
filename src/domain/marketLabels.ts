@@ -243,7 +243,8 @@ export const PAY_WORDS = {
   paid: "You already paid this bill. Send the payment proof again if the order doesn't move on.",
   paidFirst:
     "Did you pay before you cancelled? Paste the payment proof. If the seller already got the cancellation, the order stays cancelled there. Then contact the seller.",
-  notThisBill: "This payment proof doesn't fit the bill. Check that you copied all of it.",
+  notThisBill:
+    "This payment proof doesn't fit the bill. Check that you copied all of it, and that it isn't the payment hash. The payment hash looks the same but is only the number of the bill. Your wallet shows the proof, often called the preimage, in the details of the payment.",
   paidLost:
     "You already paid this order, but some of its messages can't be found any more, so it can't go on here. Don't pay again. If you didn't get your file, contact the seller.",
 }

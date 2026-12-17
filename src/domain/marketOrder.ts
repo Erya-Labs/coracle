@@ -276,6 +276,8 @@ const initState = async (signer: ISigner | undefined) => {
     opening: new Set<string>(),
     tries: new Map<string, number>(),
     seenRumors: new Set<string>(),
+    // The practice payments whose secret fits the bill they name, by message id.
+    fitting: new Set<string>(),
     messages: {getAll: async () => [], append: async () => {}} as MessageStore,
     // The messages that counted before: the read of them from `messages` and whether it took too
     // long, those still to be opened, how many loads tried to, and those opened.
@@ -1187,8 +1189,11 @@ const handle = (rumor: any): string | void => {
         const bill = thread.requests[voucher.payee]
 
         // Every voucher is kept for the pretend rule, so a later one can't hide an earlier one.
-        // The one the pay form uses is the first for the stored bill.
-        thread.allVouchers = [...thread.allVouchers, voucher]
+        // Only one that fits its bill pays it (pretendVouchers).
+        thread.allVouchers = [
+          ...thread.allVouchers,
+          {...voucher, fits: state!.fitting.has(rumor.idHex)},
+        ]
 
         if (!(kept && bill && kept.invoice === bill.invoice)) {
           thread.vouchers[voucher.payee] = voucher
@@ -1648,6 +1653,7 @@ const runKept = async (current: any): Promise<boolean> => {
     current.unopened = declined
     current.openTries++
     await notePaidBills(current.reopened.map((m: any) => m.rumor))
+    await noteFitting(current.reopened.map((m: any) => m.rumor))
   }
 
   // Another account took over while this load waited: its messages are not this load's to handle.
@@ -1739,6 +1745,7 @@ const processLoad = async (events: any[]) => {
   if (state !== current) return
 
   await notePaidBills(opened)
+  await noteFitting(opened)
 
   if (state !== current) return
 
@@ -2042,9 +2049,21 @@ export const acceptOrder = async (thread: any): Promise<Sent & {reviewsOff?: boo
   return {...sent, reviewsOff: sent.sent && setup.rows.length === 0}
 }
 
+// This device paid the order's bill. An older version also saved a proof that doesn't fit the bill, which
+// pays nothing.
+const provedHere = async (thread: any) => {
+  const {paidPreimageHex} = secrets()[thread.orderId] ?? {}
+
+  if (!paidPreimageHex) return false
+
+  const bill = thread.requests.provider?.invoice
+
+  return !bill || paidHere(thread) || proofFits(bill, paidPreimageHex).catch(() => true)
+}
+
 export const cancelOrder = async (thread: any) => {
   // A cancellation recovers no payment, so a buyer who sent a proof can no longer cancel.
-  if (secrets()[thread.orderId]?.paidPreimageHex) {
+  if (await provedHere(thread)) {
     return {sent: false, words: "a payment proof was already sent for this order"}
   }
 
@@ -2321,6 +2340,9 @@ export const payAndProve = async (thread: any, realPreimageHex = "") => {
 
   if (paidOtherBill(thread)) return {sent: false, words: PAY_WORDS.paidOther}
 
+  // Neither saved nor sent: the seller's device would refuse it without a word to the buyer.
+  if (typed && !fits) return {sent: false, words: PAY_WORDS.notThisBill}
+
   const pretend = pretendVouchers(thread)
 
   // A proof the buyer typed in is for a bill already paid in their wallet, in an order from before
@@ -2335,7 +2357,7 @@ export const payAndProve = async (thread: any, realPreimageHex = "") => {
     if (!thread.vouchers.provider)
       return {sent: false, words: "no pretend payment yet — for a real bill, paste the preimage"}
     if (pretend.length === 0) {
-      return {sent: false, words: "the pretend payment is for another bill, not the accepted one"}
+      return {sent: false, words: "the pretend payment does not fit the accepted bill"}
     }
 
     preimageHex = pretend[0].preimageHex
@@ -2755,6 +2777,37 @@ const notePaidBills = async (rumors: any[]) => {
   }
 }
 
+// A practice payment is one only when its secret fits the bill it names, as any payment proof must.
+const noteFitting = async (rumors: any[]) => {
+  const {fitting} = state!
+
+  for (const rumor of rumors.filter(r => r.kindNumber === 14)) {
+    try {
+      const {lnsim, invoice, preimageHex} = JSON.parse(rumor.event.content)
+
+      if (lnsim && (await proofFits(invoice, preimageHex))) fitting.add(rumor.idHex)
+    } catch {
+      continue
+    }
+  }
+}
+
+// An older version saved a payment proof before anything checked it. One that doesn't fit the bill and
+// is still waiting never goes out.
+const dropWrongProofs = async () => {
+  const me = state!.pk
+
+  for (const {orderId, step, waiting} of allWaiting()) {
+    const thread = getThreads().get(orderId)
+    const bill = thread?.requests.provider?.invoice
+
+    if (step !== "proof" || !isUnsent(waiting) || !bill || paidHere(thread)) continue
+    if (await proofFits(bill, waiting.what ?? "").catch(() => true)) continue
+
+    saveWaiting(orderId, me, {proof: undefined})
+  }
+}
+
 // This device paid the order: it never shows a code to pay again, whatever bill the order has now.
 export const paidHere = (thread: any) => Boolean(secrets()[thread.orderId]?.paidBill)
 
@@ -2824,6 +2877,10 @@ const afterLoad = async () => {
   }
 
   const current = state!
+
+  await dropWrongProofs()
+
+  if (state !== current) return
 
   await resendWaiting()
 
@@ -3063,15 +3120,22 @@ export const sellerBillReview = (thread: any) => {
 
 // --- pretend trades ------------------------------------------------------------------------------
 
-// The pretend payments for the seller's bill: every one that names the stored bill, or every one
-// while no bill is stored. All are kept, so a later one naming another bill hides none.
+// The pretend payments for the seller's bill: every one that names the stored bill and fits it, or
+// every fitting one while no bill is stored. All are kept, so a later one naming another bill hides none.
 const pretendVouchers = (thread: any): any[] => {
   const bill = thread.requests.provider
 
   return thread.allVouchers.filter(
-    (v: any) => v.payee === "provider" && (!bill || v.invoice === bill.invoice),
+    (v: any) => v.payee === "provider" && v.fits && (!bill || v.invoice === bill.invoice),
   )
 }
+
+// The bill of the order can be paid with a practice payment. One with the seller's review permission is a
+// real one, so it offers none, which would block the buyer's review.
+export const practiceOffered = (thread: any) =>
+  Boolean(thread.requests.provider) &&
+  !thread.review.billCheck?.valid &&
+  pretendVouchers(thread).length > 0
 
 const paidPreimage = (thread: any): string | null =>
   secrets()[thread.orderId]?.paidPreimageHex ?? thread.review.ownPreimage ?? null

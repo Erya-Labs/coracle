@@ -63,6 +63,7 @@
     paidHere,
     paidOtherBill,
     payAndProve,
+    practiceOffered,
     processWraps,
     releaseKey,
     reviewPeopleOf,
@@ -415,13 +416,16 @@
     )
   }
 
+  // The payment proof that didn't fit, for each order, so its card says so until another one is typed.
+  const wrongProofs = {}
+
   const pay = async thread => {
     const real = preimages[thread.orderId]?.trim()
+    const result = await payAndProve(thread, real || "")
 
-    report(
-      await payAndProve(thread, real || ""),
-      real ? "Payment proof sent." : "Paid (pretend) and payment proof sent.",
-    )
+    if (result.words === PAY_WORDS.notThisBill) wrongProofs[thread.orderId] = real
+
+    report(result, real ? "Payment proof sent." : "Paid (pretend) and payment proof sent.")
   }
 
   const release = async thread => report(await releaseKey(thread), "Key sent to the buyer.")
@@ -812,10 +816,10 @@
         {:else if thread.order?.state === "AWAITING_PAYMENT" && paidOtherBill(thread)}
           <p class="mt-2 text-sm">{PAY_WORDS.paidOther}</p>
         {:else if thread.order?.state === "AWAITING_PAYMENT" && !thread.settlements.provider && thread.requests.provider && unsent?.step !== "proof" && !cancelSent[thread.orderId] && (!stopped || unsent?.step === "cancel")}
+          {@const typed = preimages[thread.orderId]?.trim()}
+          {@const practice = !fee && !paid && !stopped && practiceOffered(thread)}
           <div class="mt-2 flex flex-col gap-2">
-            <!-- A bill with the seller's review permission keeps its code and proof box even when a
-                 pretend payment came for it, so the buyer can still pay it for real. -->
-            {#if fee || paid || stopped || !thread.vouchers.provider || thread.review.billCheck?.valid}
+            {#if !practice}
               {@const why = reviewStatus(thread)}
               {#if fee}
                 <!-- An order from before this app refused fees: no code to pay, only the box for the
@@ -839,25 +843,24 @@
                   <QRCode code={thread.requests.provider.invoice} />
                 {/if}
               {/if}
-              <input
-                class="rounded border border-solid border-neutral-600 bg-transparent px-3 py-2 text-sm"
-                bind:value={preimages[thread.orderId]}
-                placeholder={fee || paid || stopped
-                  ? "The payment proof, called the preimage (64 letters and digits)"
-                  : "Real trade: pay the bill in your wallet, then paste the payment proof your wallet shows after paying, called the preimage (64 letters and digits)"} />
             {/if}
-            <!-- A bill with the seller's review permission is a real one, so it offers no pretend
-                 payment, which would block the buyer's review. -->
+            <!-- The box stays whatever practice payments came: the buyer may have paid for real. -->
+            <input
+              class="rounded border border-solid border-neutral-600 bg-transparent px-3 py-2 text-sm"
+              bind:value={preimages[thread.orderId]}
+              placeholder={fee || paid || stopped
+                ? "The payment proof, called the preimage (64 letters and digits)"
+                : practice
+                  ? "Only if you paid this bill in your wallet: the payment proof, called the preimage (64 letters and digits)"
+                  : "Real trade: pay the bill in your wallet, then paste the payment proof your wallet shows after paying, called the preimage (64 letters and digits)"} />
+            {#if typed && typed === wrongProofs[thread.orderId]}
+              <p class="text-sm text-danger">{PAY_WORDS.notThisBill}</p>
+            {/if}
             <Button
               class="btn btn-accent self-start"
-              disabled={(fee || paid || stopped) && !preimages[thread.orderId]?.trim()}
+              disabled={(fee || paid || stopped) && !typed}
               on:click={() => pay(thread)}>
-              {!fee &&
-              !paid &&
-              !stopped &&
-              thread.vouchers.provider &&
-              !thread.review.billCheck?.valid &&
-              !preimages[thread.orderId]?.trim()
+              {practice && !typed
                 ? `Pay ${msatToSats(thread.order.totalMsat).toLocaleString()} sats (pretend) and send proof`
                 : "Send the payment proof"}
             </Button>
@@ -872,6 +875,9 @@
               class="rounded border border-solid border-neutral-600 bg-transparent px-3 py-2 text-sm"
               bind:value={preimages[thread.orderId]}
               placeholder="The payment proof, called the preimage (64 letters and digits)" />
+            {#if preimages[thread.orderId]?.trim() && preimages[thread.orderId].trim() === wrongProofs[thread.orderId]}
+              <p class="text-sm text-danger">{PAY_WORDS.notThisBill}</p>
+            {/if}
             <Button
               class="btn btn-low self-start"
               disabled={!preimages[thread.orderId]?.trim()}

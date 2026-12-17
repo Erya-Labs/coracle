@@ -67,9 +67,10 @@ window refreshes itself every few seconds.
    send. Leave the field empty only if you want a pretend run.
 4. **Buyer — pay and prove.** Pay the invoice in your wallet, copy the **payment preimage**
    (wallets show it on the payment detail screen, sometimes as "secret" or "proof of payment"),
-   paste it, and send. The seller's app checks it against the bill's payment hash — a wrong
-   secret is refused. Both apps count only a proof that the buyer sent: the seller's wallet made
-   the bill, so the seller knows the secret too.
+   paste it, and send. Your app first checks it against the bill's payment hash. A secret that does
+   not fit is neither saved nor sent, and the card says so. The usual mistake is to paste the payment
+   hash, which looks the same. The seller's app checks the proof again. Both apps count only a proof
+   that the buyer sent: the seller's wallet made the bill, so the seller knows the secret too.
 5. **Seller — Release the key.** Enabled once the payment proof verified. If the buyer says that the key
    did not arrive, use **Send the key again** (see [A step that was not sent
    yet](#a-step-that-was-not-sent-yet)).
@@ -174,10 +175,11 @@ From then on **My Orders** never shows a code to pay for that order again:
 - If the order has the same bill but the proof was lost, the card offers only the box for the proof, so
   that the buyer can send it again.
 
-A proof that does not fit the bill, such as a mistyped one, is not remembered, and the buyer can still
-pay. A practice payment, which the app makes itself, is not a payment and is not remembered either. A
-proof that the buyer typed in is remembered, also when the seller sent the same proof as a practice
-payment.
+A proof that does not fit the bill, such as a mistyped one, is neither sent nor remembered, and the buyer
+can still pay. An older version of the app sent such a proof. It pays nothing, so the buyer can cancel
+the order after it too. A practice payment, which the app makes itself, is not a payment and is not
+remembered either. A proof that the buyer typed in is remembered, also when the seller sent the same proof
+as a practice payment.
 
 ## The key of a locked file
 
@@ -365,10 +367,12 @@ user or that order's review key wrote it. Each signature is checked once and its
   payment stays real whatever pretend payment arrives later (the seller knows the real proof too,
   so a late pretend payment carrying it must not block the review). Before paying, a pretend
   payment for the bill already rules the review out, except for a bill that carries the seller's
-  permission: its QR code and proof box stay, and a proof the buyer types in counts as a real
-  payment even when a pretend payment carried the same proof first. Such a bill is a real one, so
-  it offers no pretend payment: the button reads **Send the payment proof**, and an empty proof box
-  sends nothing. On another device, where that record is missing, the trade counts as pretend when
+  permission: its QR code stays, and a proof the buyer types in counts as a real payment even when a
+  pretend payment carried the same proof first. Such a bill is a real one, so it offers no pretend
+  payment: the button reads **Send the payment proof**, and an empty proof box sends nothing. A pretend
+  payment counts only when it fits the bill. One for another bill, or with a secret that does not fit,
+  changes nothing: the bill keeps its QR code. The proof box is there for every bill that waits for
+  payment. On another device, where that record is missing, the trade counts as pretend when
   any pretend payment for the bill carries the proof the buyer's own receipt holds. Every pretend
   payment is kept, so a later one naming another bill hides none. A pretend bill never carries the
   seller's permission. Before the seller sends one after the buyer confirmed, the bill form warns
@@ -609,8 +613,10 @@ below; the full set is defined in the [Nenya library](https://github.com/Erya-La
 - A refused bill, proof, or delivery is not a bug — it is the library catching a mismatch.
   Look up its code and reason in [Order steps and codes](#order-steps-and-codes).
 - A buyer can end an order with **Cancel the order**
-  until they press **Send the payment proof**, even if that proof is then refused. A
-  cancellation does not get back a payment already made.
+  until a payment proof that fits the bill is sent. A cancellation does not get back a payment already
+  made.
+- The card says that the payment proof does not fit the bill → copy the **preimage** from the payment's
+  details in your wallet, not the payment hash. Nothing was sent, so you can try again.
 - A card says that a step was not sent yet → check the connection and keep **My Orders** open. The app
   sends it again by itself. See [A step that was not sent yet](#a-step-that-was-not-sent-yet).
 - **My Orders** says that the saved orders could not be read or opened → approve the request in the

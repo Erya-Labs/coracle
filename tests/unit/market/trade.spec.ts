@@ -1,5 +1,6 @@
 import {afterEach, beforeEach, describe, expect, it, vi} from "vitest"
-import {FakeRelay, makeListing, makeParty, stubFetch, tick} from "../../utils/marketParty"
+import * as nenya from "nenya"
+import {FakeRelay, makeListing, makeParty, sealAs, stubFetch, tick} from "../../utils/marketParty"
 
 const PNG = new Uint8Array(2048).map((_, i) => i % 251)
 
@@ -130,7 +131,23 @@ describe("a trade between two parties", () => {
     expect(buyer.state()).toBe("AWAITING_PAYMENT")
     expect(buyer.thread().requests.provider.invoice).toBe(right)
 
-    await buyer.call((m: any, t: any) => m.payAndProve(t, "00".repeat(32)))
+    // This app sends no proof that doesn't fit; another one may.
+    await sealAs(
+      buyer,
+      nenya.buildReceipt(
+        new nenya.JsRumorEnvelope(
+          buyer.pk,
+          String(Math.floor(Date.now() / 1000)),
+          [[seller.pk]],
+          "",
+        ),
+        buyer.thread().orderId,
+        "provider",
+        right,
+        "00".repeat(32),
+      ),
+      seller.pk,
+    )
     await both(buyer, seller)
 
     expect(seller.state()).toBe("AWAITING_PAYMENT")
