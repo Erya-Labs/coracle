@@ -22,6 +22,7 @@ import {
   ownReview,
   queueAnonymous,
   queuedFor,
+  reviewQueue,
   reviewSummary,
   reviewTransport,
   saveMyReview,
@@ -669,6 +670,9 @@ export const sendWaiting = async (
       // reads its own copy. A cancellation has no deadline, and gives way to a payment proof seen with
       // it (tradeStep).
       if (step !== "cancel") saveSeen([waiting.id], started)
+
+      // The buyer has the key now.
+      if (step === "key") saveEnded(orderId, "maker")
 
       if (!update({taken: true})) return {sent: true, words: ""}
     }
@@ -2163,36 +2167,57 @@ export const isClosedOrder = (thread: any, role: string) =>
   (role === "maker" && thread.order?.state === "RELEASED")
 
 // Saved with the order, apart for each side, because logging out asks about it without the messages.
+const saveEnded = (orderId: string, role: "maker" | "buyer") => {
+  const {ended} = secrets()[orderId]
+
+  if (!ended?.[role]) saveSecret(orderId, {ended: {...ended, [role]: true}})
+}
+
+// A dispute is not the end for whoever paid, nor for a seller who still has the key. The key of a seller's
+// order counts only for the account that locked its file: two accounts on one device can each have an order
+// under the same number.
 const noteEnded = () => {
   const saved = secrets()
+  const me = state!.pk
 
   for (const thread of getThreads().values()) {
-    const role = state!.pk === thread.providerKey ? "maker" : "buyer"
-    const {ended} = saved[thread.orderId] ?? {}
+    const role = me === thread.providerKey ? "maker" : "buyer"
+    const {ended, keyHex, lockedBy = me} = saved[thread.orderId] ?? {}
 
-    if (saved[thread.orderId] && !ended?.[role] && isClosedOrder(thread, role)) {
-      saveSecret(thread.orderId, {ended: {...ended, [role]: true}})
-    }
+    if (!saved[thread.orderId] || ended?.[role] || !isClosedOrder(thread, role)) continue
+    if (thread.order.state === "DISPUTED" && !(role === "maker" && thread.release)) continue
+    if (role === "maker" && (!keyHex || lockedBy !== me || lockedForOther(thread))) continue
+
+    saveEnded(thread.orderId, role)
   }
 }
 
 // What logging out would remove for good, of every account on this device: for each order that is not
 // known to be finished, its saved title and why. Read without the messages, since My Orders may never
 // have been opened.
-export const lostOnLogout = (): {orderId: string; title: string; reasons: string[]}[] =>
-  Object.entries(secrets()).flatMap(([orderId, saved]: any) => {
-    const {ended = {}, titles = [], unsent = {}, keyHex, paidBill, paidPreimageHex, paidVia} = saved
-    const paid = paidBill || (paidPreimageHex && paidVia !== "pretend")
+export const lostOnLogout = (): {orderId: string; title: string; reasons: string[]}[] => {
+  const all = secrets()
+  const queue = reviewQueue()
+
+  return [...new Set([...Object.keys(all), ...queue.map(q => q.orderId)])].flatMap(orderId => {
+    const {ended = {}, titles = [], unsent = {}, keyHex, paidBill, ...saved} = all[orderId] ?? {}
+    const {paidPreimageHex, paidVia, wrongProof} = saved
+    const paid =
+      paidBill || (paidPreimageHex && paidVia !== "pretend" && paidPreimageHex !== wrongProof)
     const steps = Object.values(unsent).flatMap((waiting: any) => stepsToSend(waiting))
+    const reviews = queue.filter(q => q.orderId === orderId).map(q => q.action)
     const reasons = [
       ...(keyHex && !ended.maker ? [LOGOUT_WORDS.key] : []),
       ...(paid && !ended.buyer ? [LOGOUT_WORDS.paid] : []),
       // The key has a reason of its own.
       ...steps.filter(step => step !== "key").map(step => UNSENT_WORDS[step]),
+      ...(reviews.includes("post") ? [LOGOUT_WORDS.review] : []),
+      ...(reviews.includes("withdraw") ? [LOGOUT_WORDS.reviewRemoval] : []),
     ]
 
     return reasons.length > 0 ? [{orderId, title: titles[0] ?? "", reasons}] : []
   })
+}
 
 // The people whose reviews My Orders shows: the user first, then everyone in the user's orders.
 // With openOnly, only the people in orders still open, for the refresh while the screen stays
@@ -2546,6 +2571,7 @@ const lockAndSendFile = async (
         url,
         at: String(clock()),
         lockedFor: {item: thread.item, priceMsat: thread.order.priceMsat},
+        lockedBy: me,
         unsealed: true,
       }
       saveSecret(orderId, saved)
@@ -3209,6 +3235,18 @@ const dropWrongProofs = async () => {
     if (await proofFits(bill, waiting.what ?? "").catch(() => true)) continue
 
     saveWaiting(orderId, me, {proof: undefined})
+  }
+
+  // Logging out asks about such a proof without the messages, so it is noted that it paid nothing. Only the
+  // buyer's own account can tell: another account can have an order under the same number.
+  for (const thread of getThreads().values()) {
+    const {paidPreimageHex, paidVia, wrongProof} = secrets()[thread.orderId] ?? {}
+
+    if (thread.buyerKey !== me || !paidPreimageHex || paidVia === "pretend") continue
+    if (wrongProof === paidPreimageHex) continue
+    if (await provedHere(thread)) continue
+
+    saveSecret(thread.orderId, {wrongProof: paidPreimageHex})
   }
 }
 

@@ -335,13 +335,18 @@ export const PAY_WORDS = {
 
 // --- logging out -------------------------------------------------------------------------------
 
-// What logging out removes for good, said before the button. `key` and `paid` are about one order.
+// What logging out removes for good, said before the button. `key`, `paid` and the two about a review are
+// each about one order.
 export const LOGOUT_WORDS = {
   ask: "Do you want to log out?",
   clears: "This removes everything the app saved on this device, for every account you used here.",
   lost: "These orders need something that is saved only on this device. After you log out, it is gone for good.",
-  key: "The key of your locked file. The buyer doesn't have it yet, and nobody can open the file without it.",
+  finished: "Open My Orders first, and this list leaves out the orders that are finished.",
+  key: "The key of your locked file. If the buyer doesn't have it yet, nobody can open the file without it.",
   paid: "The note that you paid this order. Without it, the app may ask you for the money again.",
+  review: "Your review was not posted yet. If you log out now, it is never posted.",
+  reviewRemoval:
+    "The message that removes your review was not sent yet. If you log out now, the review stays.",
   logOut: "Log out",
   stay: "Stay logged in",
   clearing: "Clearing your local database...",

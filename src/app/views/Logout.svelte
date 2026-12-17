@@ -9,6 +9,11 @@
 
   const lost = lostOnLogout()
 
+  // My Orders can tell only of a key and a payment that they are no longer needed.
+  const canShorten = lost
+    .flatMap(({reasons}) => reasons)
+    .some(reason => [LOGOUT_WORDS.key, LOGOUT_WORDS.paid].includes(reason))
+
   let leaving = false
 
   // Only the button does this: anyone can send the user a link to this page.
@@ -37,6 +42,9 @@
     <p>{LOGOUT_WORDS.clears}</p>
     {#if lost.length > 0}
       <p>{LOGOUT_WORDS.lost}</p>
+      {#if canShorten}
+        <p class="text-sm text-neutral-400">{LOGOUT_WORDS.finished}</p>
+      {/if}
       <ul class="flex flex-col gap-4">
         {#each lost as { orderId, title, reasons } (orderId)}
           <li>

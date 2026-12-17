@@ -1,5 +1,6 @@
 import {afterEach, beforeEach, describe, expect, it, vi} from "vitest"
 import * as nenya from "nenya"
+import {generateSecretKey} from "nostr-tools/pure"
 import {LOGOUT_WORDS, PAY_WORDS, UNSENT_WORDS} from "src/domain/marketLabels"
 import {FakeRelay, makeListing, makeParty, sealAs, stubFetch, tick} from "../../utils/marketParty"
 
@@ -53,6 +54,16 @@ const tradeTo = async (last: (typeof STEPS)[number]) => {
   return {relay, seller, buyer, bill, orderId: seller.thread().orderId}
 }
 
+const envelope = (from: any, to: any) =>
+  new nenya.JsRumorEnvelope(from.pk, String(now()), [[to.pk]], "")
+
+const editSecret = (party: any, orderId: string, change: (secret: any) => void) => {
+  const all = JSON.parse(party.storage.get("nenya-order-secrets"))
+
+  change(all[orderId])
+  party.storage.set("nenya-order-secrets", JSON.stringify(all))
+}
+
 // What the page asks about when My Orders was never opened since the app started.
 const askedAbout = async (storage: Map<string, string>) => {
   vi.resetModules()
@@ -79,10 +90,135 @@ describe("logging out", () => {
       {orderId: locked.orderId, title: "Lighthouse", reasons: [LOGOUT_WORDS.key]},
     ])
 
-    const {seller} = await tradeTo("key")
+    const {seller} = await tradeTo("proof")
 
-    expect(seller.state()).toBe("RELEASED")
+    // The seller goes to the page at once, before My Orders read the key message again.
+    expect((await seller.call((m: any, t: any) => m.releaseKey(t))).sent).toBe(true)
+    expect(seller.state()).toBe("PAID")
     expect(await askedAbout(seller.storage)).toEqual([])
+  })
+
+  it("says nothing about the buyer that the device can't know", () => {
+    expect(LOGOUT_WORDS.key).toContain("If the buyer doesn't have it yet")
+  })
+
+  it("names the paid order still when another account of the seller has a cancelled one under its number", async () => {
+    const {relay, seller, buyer, orderId} = await tradeTo("proof")
+    const key = [{orderId, title: "Lighthouse", reasons: [LOGOUT_WORDS.key]}]
+    const other = await makeParty(relay, {sk: generateSecretKey(), storage: seller.storage}, quiet)
+    const terms = new nenya.JsOrderTerms("21000", null, String(now() + 86_400), null)
+
+    const {coordinate} = await makeListing(other)
+
+    await sealAs(
+      buyer,
+      nenya.buildProposal(envelope(buyer, other), orderId, coordinate, terms, null),
+      other.pk,
+    )
+    await other.sync()
+    expect(other.state()).toBe("PROPOSED")
+
+    await sealAs(
+      buyer,
+      nenya.buildStatusUpdate(envelope(buyer, other), orderId, "cancelled"),
+      other.pk,
+    )
+    tick()
+    await other.sync()
+    expect(other.state()).toBe("CANCELLED")
+    expect(await askedAbout(seller.storage)).toEqual(key)
+  })
+
+  it("names the paid order still after the seller sent a wrong key", async () => {
+    const {seller, buyer, orderId} = await tradeTo("proof")
+    const {xHex, mimeType, sizeBytes} = buyer.thread().commitment
+    const release = new nenya.JsRelease(xHex, "ab".repeat(32), mimeType, sizeBytes)
+
+    await sealAs(
+      seller,
+      nenya.buildRelease(
+        envelope(seller, buyer),
+        orderId,
+        release,
+        "11".repeat(32),
+        "22".repeat(12),
+      ),
+      buyer.pk,
+    )
+    tick()
+    await buyer.sync()
+
+    expect(buyer.state()).toBe("DISPUTED")
+    expect(await askedAbout(buyer.storage)).toEqual([
+      {orderId, title: "Lighthouse", reasons: [LOGOUT_WORDS.paid]},
+    ])
+  })
+
+  it("doesn't call an order paid for a proof that doesn't fit its bill", async () => {
+    const {buyer, bill, orderId} = await tradeTo("bill")
+
+    // What an older version saved.
+    editSecret(buyer, orderId, secret =>
+      Object.assign(secret, {paidPreimageHex: "00".repeat(32), paidVia: "real"}),
+    )
+    expect(await askedAbout(buyer.storage)).toHaveLength(1)
+
+    tick()
+    await buyer.sync()
+    expect(await askedAbout(buyer.storage)).toEqual([])
+
+    expect((await buyer.call((m: any, t: any) => m.payAndProve(t, bill.proof))).sent).toBe(true)
+    expect(await askedAbout(buyer.storage)).toEqual([
+      {orderId, title: "Lighthouse", reasons: [LOGOUT_WORDS.paid]},
+    ])
+  })
+
+  it("names the paid order still when another account of the buyer is billed under its number", async () => {
+    const {relay, seller, buyer, bill, orderId} = await tradeTo("bill")
+    const other = await makeParty(relay, {sk: generateSecretKey(), storage: buyer.storage}, quiet)
+    const {coordinate} = await makeListing(other)
+    const terms = new nenya.JsOrderTerms("21000", null, String(now() + 86_400), null)
+    const second = await makeBill()
+
+    // What an older version saved.
+    editSecret(buyer, orderId, secret =>
+      Object.assign(secret, {paidPreimageHex: bill.proof, paidVia: "real"}),
+    )
+
+    await sealAs(
+      seller,
+      nenya.buildProposal(envelope(seller, other), orderId, coordinate, terms, null),
+      other.pk,
+    )
+    await other.sync()
+    expect((await other.call((m: any, t: any) => m.acceptOrder(t))).sent).toBe(true)
+    await other.sync()
+    expect(
+      (await other.call((m: any, t: any) => m.commitFile(t, new Uint8Array(64), "image/gif"))).sent,
+    ).toBe(true)
+    await other.sync()
+    expect((await other.call((m: any, t: any) => m.sendBill(t, second.invoice))).sent).toBe(true)
+    tick()
+    await other.sync()
+
+    expect(other.state()).toBe("AWAITING_PAYMENT")
+    expect(await askedAbout(buyer.storage)).toEqual([
+      {orderId, title: "Lighthouse", reasons: [LOGOUT_WORDS.key, LOGOUT_WORDS.paid]},
+    ])
+  })
+
+  it("names a review that still waits to go out, of every account on the device", async () => {
+    const queued = (owner: string, orderId: string, action: string) => ({owner, orderId, action})
+    const queue = [
+      queued("aa", "01", "post"),
+      queued("bb", "01", "post"),
+      queued("aa", "02", "withdraw"),
+    ]
+
+    expect(await askedAbout(new Map([["nenya-review-queue", JSON.stringify(queue)]]))).toEqual([
+      {orderId: "01", title: "", reasons: [LOGOUT_WORDS.review]},
+      {orderId: "02", title: "", reasons: [LOGOUT_WORDS.reviewRemoval]},
+    ])
   })
 
   it("names the paid order until it is finished", async () => {

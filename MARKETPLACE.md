@@ -325,10 +325,11 @@ arrives late, therefore does not change what an order has already reached.
 - Each account on a device has its own such database.
 - Opening the logout page deletes nothing. The page asks first, and only its button **Log out** clears the
   device. Before the button it names each order that would lose something for good: a locked file whose key
-  the buyer does not have yet, an order the user paid, and a step that was not sent yet. It reads this from
-  what is saved on the device for all accounts, so **My Orders** does not have to be open. It leaves out the
-  orders that **My Orders** showed as finished. An order from an older version of the app is named until
-  **My Orders** was opened once after the update.
+  the buyer may not have yet, an order the user paid, a step that was not sent yet, and a review that still
+  waits to go out. It reads this from what is saved on the device for all accounts, so **My Orders** does not
+  have to be open. It leaves out the orders that **My Orders** showed as finished and, for the seller, those
+  whose key a relay took. A paid order in dispute stays in the list. An order from an older version of the app
+  is named until **My Orders** was opened once after the update.
 - Logging out deletes the databases of all accounts on the device, together with the order secrets,
   the first-seen times and the review records. After that, and on a new device, an order comes back
   only as far as the relays still hold its messages. An order whose bill has expired since then comes
