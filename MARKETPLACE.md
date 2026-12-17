@@ -384,7 +384,7 @@ user or that order's review key wrote it. Each signature is checked once and its
 When an order cannot be reviewed, its card says why in one line: for example, that the seller's
 app did not set up reviews for the trade, that the bill came without review permission, or that
 the buyer's app has not confirmed the order yet. A reason that applies before payment shows right
-above the bill's QR code.
+above the bill's QR code, also while the buyer's own confirmation is not sent yet.
 
 ### How a trade is set up for reviews
 
@@ -400,7 +400,9 @@ Each party makes, for each order, a review key (a fresh secp256k1 key pair) and 
    It sends at most one per order (it records the send, and skips the order when it finds its own
    copy), and never sends one for a cancelled order, including one the buyer cancelled while the
    login app was asking, or one whose sealed copies were still waiting for a relay. A cancellation
-   that still waits for a relay counts here too. A device with no record of the order waits one
+   that still waits for a relay counts here too. A message of the first full load that the login did not
+   open is tried again before the app decides. One that came later holds nothing back, since anyone can
+   send messages that never open. A device with no record of the order waits one
    more full load after it first sees the acceptance, since its own copy of a confirmation sent
    from another device may come only then; this narrows that gap but can't close it. The order
    card first says **Confirming this order so the seller can review you. Your login app may ask you

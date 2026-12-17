@@ -275,6 +275,8 @@ const initState = async (signer: ISigner | undefined) => {
     seenWraps: new Set<string>(),
     opening: new Set<string>(),
     tries: new Map<string, number>(),
+    // The messages of the first full load.
+    firstLoad: null as Set<string> | null,
     seenRumors: new Set<string>(),
     // The practice payments whose secret fits the bill they name, by message id.
     fitting: new Set<string>(),
@@ -1694,6 +1696,8 @@ const processLoad = async (events: any[]) => {
   // The same messages are passed in again with the next load.
   if (!(await current.reading) || state !== current) return
 
+  current.firstLoad ??= new Set(events.map(e => e.id))
+
   const open = async (wraps: any[]) => {
     for (const wrap of wraps) {
       if (state.seenWraps.has(wrap.id) || state.opening.has(wrap.id)) continue
@@ -2866,9 +2870,10 @@ const dropPretendReview = (thread: any) => {
 
 // Decided only after a whole load was handled, never inside the handling of one message, so a
 // replayed acceptance does not send a second confirmation: one already sent shows up as the
-// buyer's own copy or as this device's record. While a message waits to be opened again, is still
-// being opened, or sits opened in another load not yet handled, the decision waits too, since that
-// message may be the buyer's own copy.
+// buyer's own copy or as this device's record. While a message of the first full load waits to be
+// opened again or is still being opened, or any sits opened in another load not yet handled, the
+// decision waits too, since that message may be the buyer's own copy. One that came later doesn't hold
+// it back: anyone can send the user messages that never open.
 const afterLoad = async () => {
   for (const thread of getThreads().values()) {
     checkBill(thread)
@@ -2884,8 +2889,8 @@ const afterLoad = async () => {
 
   await resendWaiting()
 
-  if (state !== current) return
-  if (state!.tries.size > 0 || state!.opening.size > 0 || state!.loading > 0) return
+  if (state !== current || current.loading > 0) return
+  if ([...current.tries.keys(), ...current.opening].some(id => current.firstLoad?.has(id))) return
 
   for (const thread of [...getThreads().values()]) {
     if (shouldConfirm(thread)) {
@@ -3249,11 +3254,17 @@ export const reviewStatus = (thread: any): ReviewStatus => {
   // seller cancelled after the payment, before the proof reached it (NENYA-1 §19.8).
   const paidThenCancelled = orderState === "CANCELLED" && Boolean(thread.settlements.provider)
 
+  const bill = thread.review.billRumor
+
   if (orderState === "CANCELLED" && !paidThenCancelled) return status(thread, "hidden")
   if (!reviewSetup) return status(thread, "reason", "noSigner")
-  if (thread.review.confirming) return status(thread, "confirming", "confirming")
   if (pretendTrade(thread)) return status(thread, "reason", "pretend")
   if (thread.review.acceptance?.kind !== "carried") return status(thread, "reason", "sellerNoSetup")
+  // The seller's app set up reviews, but this bill came without its permission: sent before the
+  // confirmation arrived, or sent anyway when the seller's login declined. Said first, whatever the
+  // confirmation still waits for: the buyer has to know it before paying.
+  if (bill && !thread.review.billCheck?.valid) return status(thread, "reason", "billNoPermission")
+  if (thread.review.confirming) return status(thread, "confirming", "confirming")
 
   if (!confirmationSent(thread)) {
     return confirmFailed(thread)
@@ -3261,11 +3272,6 @@ export const reviewStatus = (thread: any): ReviewStatus => {
       : status(thread, "hidden")
   }
 
-  const bill = thread.review.billRumor
-
-  // The seller's app set up reviews, but this bill came without its permission: sent before the
-  // confirmation arrived, or sent anyway when the seller's login declined.
-  if (bill && !thread.review.billCheck?.valid) return status(thread, "reason", "billNoPermission")
   // A valid permission shows the seller got the confirmation, so it no longer holds the review up.
   if (isUnsent(waitingOf(thread.orderId).confirm) && !thread.review.billCheck?.valid) {
     return status(thread, "reason", "confirmUnsent", {retry: true})
