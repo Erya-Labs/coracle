@@ -92,6 +92,8 @@ import {
   objectCreate1ve4bgxiu4x98 as objectCreate,
   minus165a8u1e0x1lu as minus_0,
   plus1ogy4liedzq5j as plus_0,
+  HashSet_init_$Create$2bsk5herqkxxm as HashSet_init_$Create$,
+  minus27abgkurcn6u0 as minus_1,
   toString30pk9tzaqopn as toString_0,
   LinkedHashSet_init_$Create$2nglk8dpcela6 as LinkedHashSet_init_$Create$_0,
   primitiveArrayConcatwxgknw08pmlb as primitiveArrayConcat,
@@ -116,7 +118,6 @@ import {
   first58ocm7j58k3q as first,
   plus20p0vtfmu0596 as plus_1,
   IllegalArgumentException_init_$Create$sfel9vrfa7w2 as IllegalArgumentException_init_$Create$,
-  HashSet_init_$Create$2bsk5herqkxxm as HashSet_init_$Create$,
   split2bvyvnrlcifjv as split,
   isWhitespace25occ8z1ed1s9 as isWhitespace,
   IllegalStateException_init_$Create$1nm9y6jd3c9iy as IllegalStateException_init_$Create$,
@@ -202,8 +203,8 @@ initMetadataForClass(Built_1, 'Built');
 initMetadataForClass(Refused_2, 'Refused');
 initMetadataForClass(Message, 'Message');
 initMetadataForObject(RumorWriter, 'RumorWriter');
-initMetadataForClass(ReadOnlyList, 'ReadOnlyList', VOID, VOID, [KtList, Collection, MutableIterable]);
-initMetadataForClass(ReadOnlySet, 'ReadOnlySet', VOID, VOID, [KtSet, Collection, MutableIterable]);
+initMetadataForClass(ReadOnlyList, 'ReadOnlyList', VOID, VOID, [KtList, MutableIterable, Collection]);
+initMetadataForClass(ReadOnlySet, 'ReadOnlySet', VOID, VOID, [MutableIterable, Collection, KtSet]);
 initMetadataForClass(ReadOnlyIterator, 'ReadOnlyIterator');
 initMetadataForClass(ReadOnlyListIterator, 'ReadOnlyListIterator');
 initMetadataForClass(ConformanceStatus, 'ConformanceStatus', VOID, Enum);
@@ -318,7 +319,10 @@ initMetadataForClass(JsAcceptedRequestResult, 'JsAcceptedRequestResult');
 initMetadataForClass(JsPaymentRequestStore, 'JsPaymentRequestStore', JsPaymentRequestStore);
 initMetadataForClass(JsFeeTermSighting, 'JsFeeTermSighting');
 initMetadataForClass(JsFeeTermSightingResult, 'JsFeeTermSightingResult');
-initMetadataForClass(CrossedPaymentRequestStore, 'CrossedPaymentRequestStore');
+function remove(order, payee) {
+}
+initMetadataForInterface(PaymentRequestStore, 'PaymentRequestStore');
+initMetadataForClass(CrossedPaymentRequestStore, 'CrossedPaymentRequestStore', VOID, VOID, [PaymentRequestStore]);
 initMetadataForClass(BoardQuery, 'BoardQuery');
 initMetadataForClass(ListingActivity, 'ListingActivity', VOID, Enum);
 initMetadataForCompanion(Companion_16);
@@ -338,12 +342,12 @@ initMetadataForObject(ListingWriter, 'ListingWriter');
 initMetadataForClass(Found, 'Found');
 initMetadataForObject(PublicEventInvoiceScan, 'PublicEventInvoiceScan');
 function get_confirmationRequired() {
-  return this.c1l() > 500;
+  return this.e1l() > 500;
 }
 function feeOn(price) {
   Msat__requireWithinSupply_impl_sk6ubr(price);
   var priceMsat = _Msat___get_millisatoshis__impl__rjbnyg(price);
-  var bps = toLong(this.c1l());
+  var bps = toLong(this.e1l());
   var whole = priceMsat.j2(new Long(10000, 0)).i2(bps);
   var remainder = priceMsat.k2(new Long(10000, 0)).i2(bps).j2(new Long(10000, 0));
   return Companion_getInstance_19().sq(whole.g2(remainder));
@@ -409,7 +413,7 @@ function get_feeRecipientIsProvider() {
   return tmp_1 === accepted.toLowerCase();
 }
 function get_feeReceiptVerified() {
-  return !(this.o1m() == null) && !equals(this.o1m(), this.n1m());
+  return !(this.q1m() == null) && !equals(this.q1m(), this.p1m());
 }
 function get_feeOpen() {
   return get_FEE_RECEIPT_STATES().w(this.pn()) && this.go().do_1.co_1 && !this.q19();
@@ -5247,7 +5251,7 @@ function Capabilities() {
   tmp_0.gv_1 = unmodifiable(this, destination_0);
   this.hv_1 = unmodifiable(this, toList(get_entries_11()));
   this.iv_1 = unmodifiable(this, plus(plus(toList(this.fv_1), toList(this.gv_1)), toList(this.hv_1)));
-  this.jv_1 = readOnlyListOf(listOf([new ConformanceItem(1, ConformanceStatus_PERFORMED_HERE_getInstance(), setOf_0(['4.1', '4.3']), setOf_0(['dev.eryalabs.nenya.wire.WireEvent', 'dev.eryalabs.nenya.wire.EventId', 'dev.eryalabs.nenya.wire.CheckedEvent', 'dev.eryalabs.nenya.wire.WireLimits', 'dev.eryalabs.nenya.wire.EventJson', 'dev.eryalabs.nenya.tag.TagLimits']), emptySet(), "\xA74.1's canonical serialisation is emitted byte for byte and the id is recomputed with this library's own FIPS 180-4 SHA-256; nothing downstream reads an event that did not pass that check, because every decoder takes a CheckedEvent. \xA74.3's hex, timestamp, tag-shape, duplicate, unknown-tag and resource rules are all enforced, the fifth bound in the tag layer where the `image` vocabulary lives. Both halves of this item are closed: EventJson.read turns a relay's bytes into a WireEvent under \xA77.1's object rules \u2014 strictly, bounded before it scans, with no JSON library, which STOP RULE 11's budget does not hold \u2014 and it hands back the claimed id as a claim, so CheckedEvent remains the only thing that has checked one. The earlier narrowing, that reading was the embedding client's step, no longer applies; the behaviour it was visible in does, and is stated rather than implied. The 64 KiB bound WireEvent enforces is measured over the canonical serialisation, which omits `id`, `sig` and the JSON object's field names, so it is a lower bound on the true serialised size and under-rejects by of the order of two hundred bytes; EventJson.read measures the same bound over the object form, which is the exact bytes, so the reading path does not under-reject at all. \xA74.3 requires a bound and requires reject-never-truncate; both hold on both paths. A client that needs WireEvent's own bound measured over the exact bytes a relay sent it should inject a correspondingly smaller WireLimits."), new ConformanceItem(2, ConformanceStatus_PERFORMED_HERE_getInstance(), setOf_0(['5.3', '4.4']), setOf_0(['dev.eryalabs.nenya.tag.TagSet', 'dev.eryalabs.nenya.tag.NenyaTags', 'dev.eryalabs.nenya.tag.TagWriter', 'dev.eryalabs.nenya.tag.TagSpec', 'dev.eryalabs.nenya.money.Msat']), emptySet(), "\xA75.3's table is not transcribed: NenyaTags is held equal to the table parsed out of the document at test time. Both `fee` arities are read and written. The Card. and Requirement columns are applied to listings only and the kind is taken as an input everywhere else, which is the half \xA75.3 says rejects this document's own bid example when it is got wrong. Money is strict on write and permissive on read across \xA74.4's eight unit tokens, and there is no floating-point amount anywhere: Msat is a value class over a Long. One judgement call, recorded here rather than left to be discovered: \xA75.3's Encoding cell for `image` prints three elements while \xA75.1 calls a Nenya offer an unmodified NIP-99 listing, where the dimensions element is optional. This library reads and writes both arities, because refusing the two-element form would refuse a conformant NIP-99 offer. That is a disagreement inside the document and a human has been asked to settle it."), new ConformanceItem(3, ConformanceStatus_PERFORMED_HERE_getInstance(), setOf_0(['6', '6.1']), setOf_0(['dev.eryalabs.nenya.bid.Bid', 'dev.eryalabs.nenya.channel.PrivateBid']), emptySet(), "Public bidding is implemented and is the default, which is what \xA717 asks for: `A`/`a`, `K`/`k` and `P`/`p` all REQUIRED, all cross-checked against the coordinate they scope to, and `E`/`e` scoping refused by name. \xA76.1's OPTIONAL private bid is written by RumorWriter.privateBid and read by PrivateBid: a `type=6` carrying an `order` tag or no `price` is refused by name, and its terms are read under \xA76's rules unchanged. Choosing public or private per bid is the client's: this library never turns one into the other."), new ConformanceItem(4, ConformanceStatus_PARTIAL_getInstance(), setOf_0(['7.1', '7.2', '7.3']), setOf_0(['dev.eryalabs.nenya.channel.AttributedRumor', 'dev.eryalabs.nenya.channel.Attribution', 'dev.eryalabs.nenya.channel.RumorKind', 'dev.eryalabs.nenya.channel.OrderMessageKind', 'dev.eryalabs.nenya.envelope.GiftWrap', 'dev.eryalabs.nenya.envelope.SealedMessage', 'dev.eryalabs.nenya.envelope.OpenedMessage', 'dev.eryalabs.nenya.envelope.OutgoingWrap', 'dev.eryalabs.nenya.envelope.SignatureCheck', 'dev.eryalabs.nenya.envelope.EnvelopeLimits']), setOf_0([SeamCapability_NIP44_ENCRYPTION_getInstance(), SeamCapability_NIP44_DECRYPTION_getInstance(), SeamCapability_RELAY_PUBLISH_getInstance()]), "Done: \xA77.2's pubkey-equality check, which \xA77.2 requires even of an implementation that cannot verify the seal's signature \u2014 a rumor whose claimed `pubkey` is not the seal's is discarded, no value is produced for it, and a message that survives without a verdict on the seal is reported as authenticated-by-decryption only. Attribution carries a second constant, SIGNATURE_VERIFIED, and the door to it is narrow rather than wide: the channel codec cannot return it at all \u2014 it is handed two keys and a rumor, never a seal or a verifier \u2014 and it is reachable only from GiftWrap.open, after the injected Secp256k1Ops answered VALID for the kind:13 seal's signature over the id that package recomputed. Never on the strength of the gift wrap's signature, whatever its verdict (\xA77.2). \xA77.4's envelope with it: the four rumor kinds and the six `type` values are held equal to \xA77.4's own tables parsed at test time, an unimplemented `type` lands in a sink rather than on the nearest known value, `type=4` is readable and unemittable, and the required-tag rule and its one `type=6` exception are both enforced. The gift wrap's throwaway pubkey stays unrepresentable across both packages, and what holds it there is pinned rather than argued: the channel codec's entry point has no parameter one could arrive in, and in the envelope package no published member is named after one and the members of the three \xA77.1 result types that hand back text are exactly two, both listed by name. ChannelStructureTest and EnvelopeStructureTest assert that by reflection rather than by review. The one honest edge: a wrap's own `pubkey` field is inside the bytes OutgoingWrap.json publishes, because \xA77.1 step 3 signs the wrap with that key and a relay has to receive it \u2014 reading it back out is a JSON parse a client writes on purpose, not a value the API hands over. And \xA77.1's two procedures are now here, which is what changed: GiftWrap.seal orchestrates rumor \u2192 seal \u2192 wrap twice, once to the recipient and once to the sender's own key, all or nothing; GiftWrap.open orchestrates wrap \u2192 seal \u2192 rumor in the step order \xA77.1 fixes, refusing with a named reason and reporting nothing below a failed step. A wrap carrying an `expiration` tag is refused there before any decryption, and GiftWrap.seal writes none. Keeping an accepted message after its wrap is deleted or missing is the client's: this library stores no message and takes none back. Not done, and all three constants stay: sealing, wrapping and opening are *orchestrated* here and none of their cryptography is performed here \u2014 every encryption and decryption is the injected signer's and every signature verdict the injected Secp256k1Ops', so NIP44_ENCRYPTION and NIP44_DECRYPTION are still not performed by this library; and \xA77.3's `kind:10050` publication needs a relay, which nothing here opens a socket to."), new ConformanceItem(5, ConformanceStatus_PARTIAL_getInstance(), setOf_0(['8.1', '8.3', '8.4', '8.5', '8.6']), setOf_0(['dev.eryalabs.nenya.money.FeeSplit', 'dev.eryalabs.nenya.money.FeeTerm', 'dev.eryalabs.nenya.order.OrderMachine', 'dev.eryalabs.nenya.settlement.FeeTermAgreement', 'dev.eryalabs.nenya.settlement.FeeTermPoint']), setOf_0([SeamCapability_BIP340_VERIFICATION_getInstance(), SeamCapability_RELAY_REQUEST_getInstance()]), "Done: the fee is computed by \xA78.3's published 64-bit decomposition and checked against BigInteger over a sampled corpus, so it does not overflow; a fee payment is refused before `awaiting_payment` while the fee payment *request* is accepted as part of `committed \u2192 awaiting_payment` and never earlier (\xA78.5). The fee is not enforced against the buyer; the refusal of a fee payment before `awaiting_payment` reads the buyer's own order. A payee whose computed amount is 0 requires no invoice (\xA78.3), which is the clause that deadlocks an order when it is missed; \xA78.6's two invoices are two payees and there is no combined-invoice shape to refuse because there is none to build, and an invoice with the payment hash of the one already accepted for the other payee is refused when it arrives. \xA78.4 is done too, and that is what changed here: the `(bps, recipient)` pair is compared over the **raw tag elements**, which is what byte-identical means, across all four points \xA78.4 marks REQUIRED and the three it marks OPTIONAL \u2014 with the MUST NOT on those three honoured, so a `payee=provider` message carrying no `fee` tag is accepted and one carrying a disagreeing tag is not. The answer names which point diverged and which half of the pair, because \xA78.4 requires a divergence be surfaced as a terms mismatch, and the point set is held equal to \xA78.4 parsed out of the document at test time. \xA78.7's sealing key is compared too, against the seal the `type=2` arrived under. Not done, and both constants stay: `requires a signed fee term` needs BIP-340 verification, which this library does not have \u2014 so the \xA78.7 binding is only as strong as the decryption the caller performed, and no signature behind any of these terms is verified by anybody here; and \xA78.1's reachability check on a named fee recipient needs a relay query, which nothing here opens a socket for."), new ConformanceItem(6, ConformanceStatus_PERFORMED_HERE_getInstance(), setOf('9.2'), setOf_0(['dev.eryalabs.nenya.payment.VerifiedPayment', 'dev.eryalabs.nenya.payment.Payee', 'dev.eryalabs.nenya.order.OrderMachine', 'dev.eryalabs.nenya.settlement.PaymentRequestStore', 'dev.eryalabs.nenya.settlement.Settlement', 'dev.eryalabs.nenya.settlement.Bolt11Invoice']), emptySet(), "All six of \xA79.2's checks are now performed on the path OrderMachine consumes, which is why this item moved off PARTIAL. This is the buyer's `paid`. A provider's release rests on the evidence `PaymentWriter.release` takes, and an `Order` a provider opens on a fee-bearing order does not pass `committed` without the fee request. `awaiting_payment \u2192 paid` takes the provider's Settlement.Evidenced \u2014 a bare VerifiedPayment is not expressible there \u2014 and does not wait for the fee recipient's, which OrderMachine.recordFeeReceipt records before or after it and `Order.feeOpen` reports as outstanding. \xA79.2's rule that a receipt counts only from the order's buyer is applied wherever that key is known: OrderMachine compares the receipt's seal with the buyer of the decoded proposal, PaymentWriter.release with the party the release is addressed to, and Settlement.verify with the buyer its caller names. An order opened from typed values records no buyer, so there the caller MUST name it. Further, Settlement.verify performs check 1 (the receipt's BOLT-11 string compared byte-identically against the stored one, with a receipt nothing was stored for rejected outright), check 2 (lowercase hex decoding to exactly 32 bytes), check 3 in full, check 4 (the amount against `price_msat` for a provider receipt and \xA78.3's `fee_msat` for a fee one, in either direction, with an any-amount invoice rejected) and check 5 (`timestamp + expiry` against the clock reading persisted at acceptance, never against the clock at verification, because \xA79.2 says an invoice that was live when the buyer paid it does not become unpaid because it has since expired). Settlement.verifyFeeReceipt performs check 6's three besides: \xA78.4's byte-identical fee term across every point it marks REQUIRED, \xA78.7's sealing key against the seal the stored `type=2` arrived under, and \xA78.5's state precondition read off this implementation's own order rather than off a status token a counterparty sent. What closed last was check 3's PROVENANCE, and it closed by SUBTRACTION of a parameter: neither entry point takes a payment hash any more, so check 3's operand is the 256-bit `p` field of the stored invoice, read off the same parse checks 4 and 5 are made against. There is no argument left through which a caller could hand in the SHA-256 of a preimage it chose and get a true comparison about an invoice nobody issued. Parsing the invoice for its AMOUNT never established that and was never claimed to. Two narrowings, stated plainly rather than implied, because this item is the one that governs reaching `paid`. FIRST, DURABLE PERSISTENCE IS THE EMBEDDING CLIENT'S: \xA717 item 6 is about what an implementation has KEPT, and PaymentRequestStore is an injected interface \u2014 keyed by (order, payee), holding the BOLT-11 string verbatim alongside the value the injected clock held when the request was accepted, and refusing to accept at all rather than storing against a fabricated time when the clock is fail-closed \u2014 whose one shipped implementation, PaymentRequestStore.inMemory, survives no restart. A client that needs an order to be checkable after a process dies MUST implement that interface over something durable; nothing here will tell it that it has not, because a store is the client's own persistence and \xA713 says this library does not defend its user against the client embedding it. There is no enum constant for that gap, which is why this item is PERFORMED_HERE with the narrowing written out rather than PARTIAL with nothing to point at \u2014 the structural limit ConformanceStatus.PARTIAL records, and the same shape items 1 and 9 take. SECOND, NO SIGNATURE IS VERIFIED ANYWHERE: SeamCapability.BIP340_VERIFICATION stays in the union, so check 6's sealing-key equality and \xA77.2's attribution are only as strong as the decryption the caller performed. PaymentCheck.INVOICE_IDENTITY, PAYMENT_HASH_PROVENANCE, INVOICE_AMOUNT and INVOICE_EXPIRY all remain in Capabilities.NOT_PERFORMED_HERE, and that is deliberate and is not a contradiction of this item's status: that union is derived from VerifiedPayment.CHECKS_PERFORMED_HERE and is a claim about a BARE VerifiedPayment.verify, which holds no store, parses no invoice and takes its payment hash as a parameter. The machine-readable record of what the store path did is each result's own Settlement.checksPerformed, which composes checks 1, 3, 4 and 5 with T3's two rather than widening VerifiedPayment's global claim. Decision B's gate is unchanged and still bites: `awaiting_payment \u2192 paid` REFUSES with TransitionRejection.PAYMENT_CHECKS_NOT_PERFORMED while any check that applies to the receipts offered was performed by nobody, computed from what applies to each payee minus what that receipt recorded as PERFORMED and never from its checksNotPerformedHere, so a record that wrongly subtracted a check cannot hide its own omission from it. What changed is that a priced order can now pass that gate rather than only a free one: a fee receipt put through plain Settlement.verify is still refused, missing exactly check 6's three. Every order in `paid`, `released` or `settled` carries an empty paymentChecksNotPerformedHere, and that emptiness is an invariant of the gate \u2014 now one that six performed checks satisfy rather than one only an order owing no receipt could reach. It is still not a warrant: \xA79.1 stands one layer above this surface, and the thing that establishes a particular payment is VerifiedPayment over a preimage this library hashed itself, not a status read off this item."), new ConformanceItem(7, ConformanceStatus_PARTIAL_getInstance(), setOf_0(['10', '10.2']), setOf_0(['dev.eryalabs.nenya.delivery.DeliverableCommitment', 'dev.eryalabs.nenya.delivery.ServedBytesVerified', 'dev.eryalabs.nenya.delivery.DeliveryEvidence', 'dev.eryalabs.nenya.channel.DeliveryCommitmentMessage', 'dev.eryalabs.nenya.channel.DeliverableReleaseMessage', 'dev.eryalabs.nenya.channel.DeliveryTags']), setOf_0([DeliveryCheck_GCM_AUTHENTICATION_getInstance(), DeliveryCheck_ENCRYPTION_PARAMETERS_getInstance(), DeliveryCheck_COMMITMENT_CARRIES_NO_KEY_getInstance(), DeliveryCheck_SERVED_BYTES_PROVENANCE_getInstance()]), '`x` and `ox` are both computed here with this library\'s own FIPS 180-4 SHA-256, in \xA710.4\'s order, enforced by the type system rather than by a comment \u2014 there is no way to reach the `ox` check without having passed the `x` check. \xA710.3\'s four-operand identity check is implemented as its own call, now in both of the shapes \xA710.3 and \xA710.4 need: over parsed values, which is what the state machine runs, and over the raw tag value elements, which is what \xA710.3 actually says \u2014 `["size", "018342912"]` against `["size", "18342912"]` is a divergence there and cannot be one in a numeric comparison. What changed here is that the two delivery messages are now decoded rather than assembled from typed parameters: a `kind:16` `type=5` is refused by name if it carries `decryption-key` or `decryption-nonce` (\xA710.1), a `kind:15` has both values held to \xA710.2\'s encodings \u2014 lowercase hex of 64 and 24 characters, or standard base64 decoding to 32 and 12 bytes, refused when it is the wrong length under both \u2014 and both messages are refused for an `encryption-algorithm` other than `aes-gcm`. \xA710.3\'s binding is enforced where \xA710.3 puts it, on the `order` tag and not on hash equality: building the `paid \u2192 released` event takes the open `Order`, refuses a release naming another order, and refuses one naming an order this implementation\'s own view does not hold in `paid`. Neither key nor nonce is published by any member or any `toString`: they are checked and dropped, because this library does not decrypt and the caller already holds the rumor it decrypted (\xA712 item 11). THE FOUR CONSTANTS BELOW ALL STAY, AND THE TWO THAT LOOK LIKE CONTRADICTIONS ARE NOT ONE. `Capabilities.NOT_PERFORMED_HERE` is derived from `DeliveryEvidence.CHECKS_PERFORMED_HERE`, so it is a claim about the VERIFICATION CHAIN \u2014 a commitment and two byte arrays \u2014 which holds no tags and no order and genuinely performs neither COMMITMENT_CARRIES_NO_KEY nor RELEASE_ORDER_BINDING. The machine-readable record of what the DECODED path did is the order\'s own `deliveryChecksPerformed`, which the two message types fill through `asOrderEvent` and which an order built from a bare `DeliverableCommitment` or `DeliverableRelease` leaves empty, because nobody checked. The same shape \xA717 item 6 takes for the payment store, and for the same reason: widening the global claim on the strength of a path a caller may not have taken is the over-claim this surface exists to prevent. ENCRYPTION_PARAMETERS stays for a second reason too \u2014 the algorithm token matches and the key and nonce are the right lengths, but \xA710.2 is AES-256-GCM whole, including a nonce never reused with the same key, a 128-bit tag appended to the ciphertext and no AAD, and this library performs no encryption at all. GCM_AUTHENTICATION and SERVED_BYTES_PROVENANCE are unchanged and unreachable from here: \xA710.4 step 2 is the caller\'s decryption, and nothing in this library opens a socket.'), new ConformanceItem(8, ConformanceStatus_PERFORMED_HERE_getInstance(), setOf('11'), setOf_0(['dev.eryalabs.nenya.order.OrderMachine', 'dev.eryalabs.nenya.order.OrderState', 'dev.eryalabs.nenya.order.OrderEvent']), emptySet(), "The transition function is total over the whole state-by-event cross-product and every unlisted pair is a named rejection rather than a fall-through. The legal set is held **equal** to \xA711.2's table, transcribed line by line with spec line numbers and itself parsed back out of the document at test time, so neither a truncated transcription nor an invented edge passes. \xA711.1's eleventh case \u2014 an unrecognised status reads as `unknown` and transitions nowhere \u2014 is implemented as \xA711.1 requires. \xA78.8's surfacing of a buyer's wait for the fee request, and its offer of a cancellation while the wait lasts, are the client's: this library has no screen. It answers the wait without a clock, through the order's state `committed`, the terms' `feePayeeRequired` and the store's `find` for the fee payee, and it accepts the buyer's `cancelled` there; that cancel does not recover a payment (\xA78.8)."), new ConformanceItem(9, ConformanceStatus_PERFORMED_HERE_getInstance(), setOf('12'), setOf_0(['dev.eryalabs.nenya.seam.OrderId', 'dev.eryalabs.nenya.payment.VerifiedPayment', 'dev.eryalabs.nenya.tag.TagSet', 'dev.eryalabs.nenya.review.ReviewWriter']), emptySet(), "The clause is read as being about order-scoped identifiers, and that reading is stated rather than assumed, because the literal one is unsatisfiable: \xA712 item 2 names the listing coordinate, the `d` value, the title and the counterparty pubkey, and \xA75.3 REQUIRES `d` and `title` on a public listing while \xA76 REQUIRES `a` and `p` on a public bid. A specification cannot forbid in one section what it mandates in another, so the values the clause closes a channel for are the ones a *public* event has no reason to carry. On that reading: this library writes nothing into a payment layer \u2014 it builds no BOLT-11 description and no wallet memo \u2014 logs nothing at all, and emits only listings, public bids and \xA719's reviews. All three carry free text \u2014 `content`, `summary`, extension tags \u2014 that an author could paste a value into, so `ListingWriter`, `BidWriter` and `ReviewWriter` refuse an event carrying a BOLT-11 invoice in `content` or in any element of any tag, by \xA712 item 2's automatic check: a maximal ASCII letter-and-digit run, lowercased when it carries no lowercase letter, that `Bolt11Invoice.parse` accepts. An invoice split across runs or otherwise encoded is not found, and that check looks for no order id and no preimage. `ReviewWriter` also refuses a review whose `content` contains, in any letter case, a value the caller names \u2014 \xA719.4's order id, listing coordinate and listing title \u2014 and a caller that names none has none looked for. A review carries only what \xA712 item 12 permits: the subject's key, the author's key when named, and in a review of a provider the payment hash and preimage of its invoice. \xA719's statements are not public events: they travel inside a sealed rumor or a review. \xA712 item 5's `g` and `location` are refused on read and unemittable on write. Every type holding one of \xA712 item 11's values redacts it from its string representation, with a control per type asserting the full hex is absent. The negative obligation is what is claimed here; the positive one \u2014 that no future caller writes one somewhere \u2014 is not something a library can assert about its embedder."), new ConformanceItem(10, ConformanceStatus_PERFORMED_HERE_getInstance(), setOf('14'), setOf_0(['dev.eryalabs.nenya.money.Msat', 'dev.eryalabs.nenya.order.OrderState', 'dev.eryalabs.nenya.seam.Wallet']), emptySet(), "\xA714 is a list of things not to do, and this library does none of them: no custody, because it never holds a balance and the wallet is the client's; no escrow, because \xA711.4's seam is reserved and OrderState declares no `held`; no arbitration role; no index server, no relay, no blob server and no mint, because nothing here opens a socket; no hardcoded fee recipient, because the recipient is a field of the signed term and nothing here supplies a default for it; no identity field to write a real name into; no NIP-04, no NIP-90 and no NIP-15 anywhere on the dependency budget; no zap receipt read as evidence, because the only evidence is a hashed preimage; and no floating-point money \u2014 Msat is a Long and no published signature in this library mentions a Double or a Float."), new ConformanceItem(11, ConformanceStatus_PARTIAL_getInstance(), setOf('19'), setOf_0(['dev.eryalabs.nenya.review.ReviewStatements', 'dev.eryalabs.nenya.review.ReviewChecks', 'dev.eryalabs.nenya.review.ReviewWriter', 'dev.eryalabs.nenya.review.ReviewScore', 'dev.eryalabs.nenya.review.ReviewRows', 'dev.eryalabs.nenya.channel.ReviewStatementMessage', 'dev.eryalabs.nenya.wire.SignedEvent']), setOf(SeamCapability_BIP340_VERIFICATION_getInstance()), "Done: \xA719's statement templates and their strict reader, the type=7 writer and decoder, the rows the provider adds to its acceptance and its bill, the provider's check of a type=7 and the buyer's check of a bill, the review writer, the eight verification steps, the score, and created_at. Every signature is checked against the id this library recomputes, and a review or statement with no verdict is answered NOT_CHECKED and never counted. Not done here: the BIP-340 verdict itself, which is the injected Secp256k1Ops'. With the fail-closed default every review is NOT_CHECKED and the score counts none. Key generation, signing, publishing, keeping orders paid by a simulated payment out of reviews, and the user's warnings are the client's.")]));
+  this.jv_1 = readOnlyListOf(listOf([new ConformanceItem(1, ConformanceStatus_PERFORMED_HERE_getInstance(), setOf_0(['4.1', '4.3']), setOf_0(['dev.eryalabs.nenya.wire.WireEvent', 'dev.eryalabs.nenya.wire.EventId', 'dev.eryalabs.nenya.wire.CheckedEvent', 'dev.eryalabs.nenya.wire.WireLimits', 'dev.eryalabs.nenya.wire.EventJson', 'dev.eryalabs.nenya.tag.TagLimits']), emptySet(), "\xA74.1's canonical serialisation is emitted byte for byte and the id is recomputed with this library's own FIPS 180-4 SHA-256; nothing downstream reads an event that did not pass that check, because every decoder takes a CheckedEvent. \xA74.3's hex, timestamp, tag-shape, duplicate, unknown-tag and resource rules are all enforced, the fifth bound in the tag layer where the `image` vocabulary lives. Both halves of this item are closed: EventJson.read turns a relay's bytes into a WireEvent under \xA77.1's object rules \u2014 strictly, bounded before it scans, with no JSON library, which STOP RULE 11's budget does not hold \u2014 and it hands back the claimed id as a claim, so CheckedEvent remains the only thing that has checked one. The earlier narrowing, that reading was the embedding client's step, no longer applies; the behaviour it was visible in does, and is stated rather than implied. The 64 KiB bound WireEvent enforces is measured over the canonical serialisation, which omits `id`, `sig` and the JSON object's field names, so it is a lower bound on the true serialised size and under-rejects by of the order of two hundred bytes; EventJson.read measures the same bound over the object form, which is the exact bytes, so the reading path does not under-reject at all. \xA74.3 requires a bound and requires reject-never-truncate; both hold on both paths. A client that needs WireEvent's own bound measured over the exact bytes a relay sent it should inject a correspondingly smaller WireLimits."), new ConformanceItem(2, ConformanceStatus_PERFORMED_HERE_getInstance(), setOf_0(['5.3', '4.4']), setOf_0(['dev.eryalabs.nenya.tag.TagSet', 'dev.eryalabs.nenya.tag.NenyaTags', 'dev.eryalabs.nenya.tag.TagWriter', 'dev.eryalabs.nenya.tag.TagSpec', 'dev.eryalabs.nenya.money.Msat']), emptySet(), "\xA75.3's table is not transcribed: NenyaTags is held equal to the table parsed out of the document at test time. Both `fee` arities are read and written. The Card. and Requirement columns are applied to listings only and the kind is taken as an input everywhere else, which is the half \xA75.3 says rejects this document's own bid example when it is got wrong. Money is strict on write and permissive on read across \xA74.4's eight unit tokens, and there is no floating-point amount anywhere: Msat is a value class over a Long. One judgement call, recorded here rather than left to be discovered: \xA75.3's Encoding cell for `image` prints three elements while \xA75.1 calls a Nenya offer an unmodified NIP-99 listing, where the dimensions element is optional. This library reads and writes both arities, because refusing the two-element form would refuse a conformant NIP-99 offer. That is a disagreement inside the document and a human has been asked to settle it."), new ConformanceItem(3, ConformanceStatus_PERFORMED_HERE_getInstance(), setOf_0(['6', '6.1']), setOf_0(['dev.eryalabs.nenya.bid.Bid', 'dev.eryalabs.nenya.channel.PrivateBid']), emptySet(), "Public bidding is implemented and is the default, which is what \xA717 asks for: `A`/`a`, `K`/`k` and `P`/`p` all REQUIRED, all cross-checked against the coordinate they scope to, and `E`/`e` scoping refused by name. \xA76.1's OPTIONAL private bid is written by RumorWriter.privateBid and read by PrivateBid: a `type=6` carrying an `order` tag or no `price` is refused by name, and its terms are read under \xA76's rules unchanged. Choosing public or private per bid is the client's: this library never turns one into the other."), new ConformanceItem(4, ConformanceStatus_PARTIAL_getInstance(), setOf_0(['7.1', '7.2', '7.3']), setOf_0(['dev.eryalabs.nenya.channel.AttributedRumor', 'dev.eryalabs.nenya.channel.Attribution', 'dev.eryalabs.nenya.channel.RumorKind', 'dev.eryalabs.nenya.channel.OrderMessageKind', 'dev.eryalabs.nenya.envelope.GiftWrap', 'dev.eryalabs.nenya.envelope.SealedMessage', 'dev.eryalabs.nenya.envelope.OpenedMessage', 'dev.eryalabs.nenya.envelope.OutgoingWrap', 'dev.eryalabs.nenya.envelope.SignatureCheck', 'dev.eryalabs.nenya.envelope.EnvelopeLimits']), setOf_0([SeamCapability_NIP44_ENCRYPTION_getInstance(), SeamCapability_NIP44_DECRYPTION_getInstance(), SeamCapability_RELAY_PUBLISH_getInstance()]), "Done: \xA77.2's pubkey-equality check, which \xA77.2 requires even of an implementation that cannot verify the seal's signature \u2014 a rumor whose claimed `pubkey` is not the seal's is discarded, no value is produced for it, and a message that survives without a verdict on the seal is reported as authenticated-by-decryption only. Attribution carries a second constant, SIGNATURE_VERIFIED, and the door to it is narrow rather than wide: the channel codec cannot return it at all \u2014 it is handed two keys and a rumor, never a seal or a verifier \u2014 and it is reachable only from GiftWrap.open, after the injected Secp256k1Ops answered VALID for the kind:13 seal's signature over the id that package recomputed. Never on the strength of the gift wrap's signature, whatever its verdict (\xA77.2). \xA77.4's envelope with it: the four rumor kinds and the six `type` values are held equal to \xA77.4's own tables parsed at test time, an unimplemented `type` lands in a sink rather than on the nearest known value, `type=4` is readable and unemittable, and the required-tag rule and its one `type=6` exception are both enforced. The gift wrap's throwaway pubkey stays unrepresentable across both packages, and what holds it there is pinned rather than argued: the channel codec's entry point has no parameter one could arrive in, and in the envelope package no published member is named after one and the members of the three \xA77.1 result types that hand back text are exactly two, both listed by name. ChannelStructureTest and EnvelopeStructureTest assert that by reflection rather than by review. The one honest edge: a wrap's own `pubkey` field is inside the bytes OutgoingWrap.json publishes, because \xA77.1 step 3 signs the wrap with that key and a relay has to receive it \u2014 reading it back out is a JSON parse a client writes on purpose, not a value the API hands over. And \xA77.1's two procedures are now here, which is what changed: GiftWrap.seal orchestrates rumor \u2192 seal \u2192 wrap twice, once to the recipient and once to the sender's own key, all or nothing; GiftWrap.open orchestrates wrap \u2192 seal \u2192 rumor in the step order \xA77.1 fixes, refusing with a named reason and reporting nothing below a failed step. A wrap carrying an `expiration` tag is refused there before any decryption, and GiftWrap.seal writes none. Keeping an accepted message after its wrap is deleted or missing is the client's: this library stores no message and takes none back. Not done, and all three constants stay: sealing, wrapping and opening are *orchestrated* here and none of their cryptography is performed here \u2014 every encryption and decryption is the injected signer's and every signature verdict the injected Secp256k1Ops', so NIP44_ENCRYPTION and NIP44_DECRYPTION are still not performed by this library; and \xA77.3's `kind:10050` publication needs a relay, which nothing here opens a socket to."), new ConformanceItem(5, ConformanceStatus_PARTIAL_getInstance(), setOf_0(['8.1', '8.3', '8.4', '8.5', '8.6']), setOf_0(['dev.eryalabs.nenya.money.FeeSplit', 'dev.eryalabs.nenya.money.FeeTerm', 'dev.eryalabs.nenya.order.OrderMachine', 'dev.eryalabs.nenya.settlement.FeeTermAgreement', 'dev.eryalabs.nenya.settlement.FeeTermPoint']), setOf_0([SeamCapability_BIP340_VERIFICATION_getInstance(), SeamCapability_RELAY_REQUEST_getInstance()]), "Done: the fee is computed by \xA78.3's published 64-bit decomposition and checked against BigInteger over a sampled corpus, so it does not overflow; a fee payment is refused before `awaiting_payment` while the fee payment *request* is accepted as part of `committed \u2192 awaiting_payment` and never earlier (\xA78.5); one that comes after the order became `paid` without it is accepted too and moves no state. The fee is not enforced against the buyer; the refusal of a fee payment before `awaiting_payment` reads the buyer's own order. A payee whose computed amount is 0 requires no invoice (\xA78.3), which is the clause that deadlocks an order when it is missed; \xA78.6's two invoices are two payees and there is no combined-invoice shape to refuse because there is none to build, and of two invoices with one payment hash the fee's is refused, whichever arrived first, through PaymentRequestStore.remove where it was stored already. \xA78.4 is done too, and that is what changed here: the `(bps, recipient)` pair is compared over the **raw tag elements**, which is what byte-identical means, across all four points \xA78.4 marks REQUIRED and the three it marks OPTIONAL \u2014 with the MUST NOT on those three honoured, so a `payee=provider` message carrying no `fee` tag is accepted and one carrying a disagreeing tag is not. The answer names which point diverged and which half of the pair, because \xA78.4 requires a divergence be surfaced as a terms mismatch, and the point set is held equal to \xA78.4 parsed out of the document at test time. \xA78.7's sealing key is compared too, against the seal the `type=2` arrived under. Not done, and both constants stay: `requires a signed fee term` needs BIP-340 verification, which this library does not have \u2014 so the \xA78.7 binding is only as strong as the decryption the caller performed, and no signature behind any of these terms is verified by anybody here; and \xA78.1's reachability check on a named fee recipient needs a relay query, which nothing here opens a socket for."), new ConformanceItem(6, ConformanceStatus_PERFORMED_HERE_getInstance(), setOf('9.2'), setOf_0(['dev.eryalabs.nenya.payment.VerifiedPayment', 'dev.eryalabs.nenya.payment.Payee', 'dev.eryalabs.nenya.order.OrderMachine', 'dev.eryalabs.nenya.settlement.PaymentRequestStore', 'dev.eryalabs.nenya.settlement.Settlement', 'dev.eryalabs.nenya.settlement.Bolt11Invoice']), emptySet(), "All six of \xA79.2's checks are now performed on the path OrderMachine consumes, which is why this item moved off PARTIAL. This is the buyer's `paid`. A provider's release rests on the evidence `PaymentWriter.release` takes, not on an `Order` the provider keeps. `awaiting_payment \u2192 paid` and `committed \u2192 paid` take the provider's Settlement.Evidenced \u2014 a bare VerifiedPayment is not expressible there \u2014 and do not wait for the fee recipient's, which OrderMachine.recordFeeReceipt records before or after it; `Order.feeOpen` reports that none was recorded. \xA79.2's rule that a receipt counts only from the order's buyer is applied wherever that key is known: OrderMachine compares the receipt's seal with the buyer of the decoded proposal, PaymentWriter.release with the party the release is addressed to, and Settlement.verify with the buyer its caller names. An order opened from typed values records no buyer, and OrderMachine refuses a receipt on it whose sender was compared with nobody (TransitionRejection.RECEIPT_SENDER_NOT_CHECKED). Further, Settlement.verify performs check 1 (the receipt's BOLT-11 string compared byte-identically against the stored one, with a receipt nothing was stored for rejected outright), check 2 (lowercase hex decoding to exactly 32 bytes), check 3 in full, check 4 (the amount against `price_msat` for a provider receipt and \xA78.3's `fee_msat` for a fee one, in either direction, with an any-amount invoice rejected) and check 5 (`timestamp + expiry` against the clock reading persisted at acceptance, never against the clock at verification, because \xA79.2 says an invoice that was live when the buyer paid it does not become unpaid because it has since expired). Settlement.verifyFeeReceipt performs check 6's three besides: \xA78.4's byte-identical fee term across every point it marks REQUIRED, \xA78.7's sealing key against the seal the stored `type=2` arrived under, and \xA78.5's state precondition read off this implementation's own order rather than off a status token a counterparty sent. What closed last was check 3's PROVENANCE, and it closed by SUBTRACTION of a parameter: neither entry point takes a payment hash any more, so check 3's operand is the 256-bit `p` field of the stored invoice, read off the same parse checks 4 and 5 are made against. There is no argument left through which a caller could hand in the SHA-256 of a preimage it chose and get a true comparison about an invoice nobody issued. Parsing the invoice for its AMOUNT never established that and was never claimed to. Two narrowings, stated plainly rather than implied, because this item is the one that governs reaching `paid`. FIRST, DURABLE PERSISTENCE IS THE EMBEDDING CLIENT'S: \xA717 item 6 is about what an implementation has KEPT, and PaymentRequestStore is an injected interface \u2014 keyed by (order, payee), holding the BOLT-11 string verbatim alongside the value the injected clock held when the request was accepted, and refusing to accept at all rather than storing against a fabricated time when the clock is fail-closed \u2014 whose one shipped implementation, PaymentRequestStore.inMemory, survives no restart. A client that needs an order to be checkable after a process dies MUST implement that interface over something durable; nothing here will tell it that it has not, because a store is the client's own persistence and \xA713 says this library does not defend its user against the client embedding it. There is no enum constant for that gap, which is why this item is PERFORMED_HERE with the narrowing written out rather than PARTIAL with nothing to point at \u2014 the structural limit ConformanceStatus.PARTIAL records, and the same shape items 1 and 9 take. SECOND, NO SIGNATURE IS VERIFIED ANYWHERE: SeamCapability.BIP340_VERIFICATION stays in the union, so check 6's sealing-key equality and \xA77.2's attribution are only as strong as the decryption the caller performed. PaymentCheck.INVOICE_IDENTITY, PAYMENT_HASH_PROVENANCE, INVOICE_AMOUNT and INVOICE_EXPIRY all remain in Capabilities.NOT_PERFORMED_HERE, and that is deliberate and is not a contradiction of this item's status: that union is derived from VerifiedPayment.CHECKS_PERFORMED_HERE and is a claim about a BARE VerifiedPayment.verify, which holds no store, parses no invoice and takes its payment hash as a parameter. The machine-readable record of what the store path did is each result's own Settlement.checksPerformed, which composes checks 1, 3, 4 and 5 with T3's two rather than widening VerifiedPayment's global claim. Decision B's gate is unchanged and still bites: each way into `paid` REFUSES with TransitionRejection.PAYMENT_CHECKS_NOT_PERFORMED while any check that applies to the receipts offered was performed by nobody, computed from what applies to each payee minus what that receipt recorded as PERFORMED and never from its checksNotPerformedHere, so a record that wrongly subtracted a check cannot hide its own omission from it. What changed is that a priced order can now pass that gate rather than only a free one: a fee receipt put through plain Settlement.verify is still refused, missing exactly check 6's three. Every order in `paid`, `released` or `settled` carries an empty paymentChecksNotPerformedHere, and that emptiness is an invariant of the gate \u2014 now one that six performed checks satisfy rather than one only an order owing no receipt could reach. It is still not a warrant: \xA79.1 stands one layer above this surface, and the thing that establishes a particular payment is VerifiedPayment over a preimage this library hashed itself, not a status read off this item."), new ConformanceItem(7, ConformanceStatus_PARTIAL_getInstance(), setOf_0(['10', '10.2']), setOf_0(['dev.eryalabs.nenya.delivery.DeliverableCommitment', 'dev.eryalabs.nenya.delivery.ServedBytesVerified', 'dev.eryalabs.nenya.delivery.DeliveryEvidence', 'dev.eryalabs.nenya.channel.DeliveryCommitmentMessage', 'dev.eryalabs.nenya.channel.DeliverableReleaseMessage', 'dev.eryalabs.nenya.channel.DeliveryTags']), setOf_0([DeliveryCheck_GCM_AUTHENTICATION_getInstance(), DeliveryCheck_ENCRYPTION_PARAMETERS_getInstance(), DeliveryCheck_COMMITMENT_CARRIES_NO_KEY_getInstance(), DeliveryCheck_SERVED_BYTES_PROVENANCE_getInstance()]), '`x` and `ox` are both computed here with this library\'s own FIPS 180-4 SHA-256, in \xA710.4\'s order, enforced by the type system rather than by a comment \u2014 there is no way to reach the `ox` check without having passed the `x` check. \xA710.3\'s four-operand identity check is implemented as its own call, now in both of the shapes \xA710.3 and \xA710.4 need: over parsed values, which is what the state machine runs, and over the raw tag value elements, which is what \xA710.3 actually says \u2014 `["size", "018342912"]` against `["size", "18342912"]` is a divergence there and cannot be one in a numeric comparison. What changed here is that the two delivery messages are now decoded rather than assembled from typed parameters: a `kind:16` `type=5` is refused by name if it carries `decryption-key` or `decryption-nonce` (\xA710.1), a `kind:15` has both values held to \xA710.2\'s encodings \u2014 lowercase hex of 64 and 24 characters, or standard base64 decoding to 32 and 12 bytes, refused when it is the wrong length under both \u2014 and both messages are refused for an `encryption-algorithm` other than `aes-gcm`. \xA710.3\'s binding is enforced where \xA710.3 puts it, on the `order` tag and not on hash equality: building the `paid \u2192 released` event takes the open `Order`, refuses a release naming another order, and refuses one naming an order this implementation\'s own view does not hold in `paid`. Neither key nor nonce is published by any member or any `toString`: they are checked and dropped, because this library does not decrypt and the caller already holds the rumor it decrypted (\xA712 item 11). THE FOUR CONSTANTS BELOW ALL STAY, AND THE TWO THAT LOOK LIKE CONTRADICTIONS ARE NOT ONE. `Capabilities.NOT_PERFORMED_HERE` is derived from `DeliveryEvidence.CHECKS_PERFORMED_HERE`, so it is a claim about the VERIFICATION CHAIN \u2014 a commitment and two byte arrays \u2014 which holds no tags and no order and genuinely performs neither COMMITMENT_CARRIES_NO_KEY nor RELEASE_ORDER_BINDING. The machine-readable record of what the DECODED path did is the order\'s own `deliveryChecksPerformed`, which the two message types fill through `asOrderEvent` and which an order built from a bare `DeliverableCommitment` or `DeliverableRelease` leaves empty, because nobody checked. The same shape \xA717 item 6 takes for the payment store, and for the same reason: widening the global claim on the strength of a path a caller may not have taken is the over-claim this surface exists to prevent. ENCRYPTION_PARAMETERS stays for a second reason too \u2014 the algorithm token matches and the key and nonce are the right lengths, but \xA710.2 is AES-256-GCM whole, including a nonce never reused with the same key, a 128-bit tag appended to the ciphertext and no AAD, and this library performs no encryption at all. GCM_AUTHENTICATION and SERVED_BYTES_PROVENANCE are unchanged and unreachable from here: \xA710.4 step 2 is the caller\'s decryption, and nothing in this library opens a socket.'), new ConformanceItem(8, ConformanceStatus_PERFORMED_HERE_getInstance(), setOf('11'), setOf_0(['dev.eryalabs.nenya.order.OrderMachine', 'dev.eryalabs.nenya.order.OrderState', 'dev.eryalabs.nenya.order.OrderEvent']), emptySet(), "The transition function is total over the whole state-by-event cross-product and every unlisted pair is a named rejection rather than a fall-through. The legal set is held **equal** to \xA711.2's table, transcribed line by line with spec line numbers and itself parsed back out of the document at test time, so neither a truncated transcription nor an invented edge passes. \xA711.1's eleventh case \u2014 an unrecognised status reads as `unknown` and transitions nowhere \u2014 is implemented as \xA711.1 requires. \xA78.8's surfacing of a buyer's wait for the fee request, and its offer of a cancellation while the wait lasts, are the client's: this library has no screen. It answers the wait without a clock, through the order's state `committed`, the terms' `feePayeeRequired` and the store's `find` for the fee payee, and it accepts the buyer's `cancelled` there; that cancel does not recover a payment (\xA78.8). The provider's verified receipt ends the wait: the order becomes `paid` from `committed`."), new ConformanceItem(9, ConformanceStatus_PERFORMED_HERE_getInstance(), setOf('12'), setOf_0(['dev.eryalabs.nenya.seam.OrderId', 'dev.eryalabs.nenya.payment.VerifiedPayment', 'dev.eryalabs.nenya.tag.TagSet', 'dev.eryalabs.nenya.review.ReviewWriter']), emptySet(), "The clause is read as being about order-scoped identifiers, and that reading is stated rather than assumed, because the literal one is unsatisfiable: \xA712 item 2 names the listing coordinate, the `d` value, the title and the counterparty pubkey, and \xA75.3 REQUIRES `d` and `title` on a public listing while \xA76 REQUIRES `a` and `p` on a public bid. A specification cannot forbid in one section what it mandates in another, so the values the clause closes a channel for are the ones a *public* event has no reason to carry. On that reading: this library writes nothing into a payment layer \u2014 it builds no BOLT-11 description and no wallet memo \u2014 logs nothing at all, and emits only listings, public bids and \xA719's reviews. All three carry free text \u2014 `content`, `summary`, extension tags \u2014 that an author could paste a value into, so `ListingWriter`, `BidWriter` and `ReviewWriter` refuse an event carrying a BOLT-11 invoice in `content` or in any element of any tag, by \xA712 item 2's automatic check: a maximal ASCII letter-and-digit run, lowercased when it carries no lowercase letter, that `Bolt11Invoice.parse` accepts. An invoice split across runs or otherwise encoded is not found, and that check looks for no order id and no preimage. `ReviewWriter` also refuses a review whose `content` contains, in any letter case, a value the caller names \u2014 \xA719.4's order id, listing coordinate and listing title \u2014 and a caller that names none has none looked for. A review carries only what \xA712 item 12 permits: the subject's key, the author's key when named, and in a review of a provider the payment hash and preimage of its invoice. \xA719's statements are not public events: they travel inside a sealed rumor or a review. \xA712 item 5's `g` and `location` are refused on read and unemittable on write. Every type holding one of \xA712 item 11's values redacts it from its string representation, with a control per type asserting the full hex is absent. The negative obligation is what is claimed here; the positive one \u2014 that no future caller writes one somewhere \u2014 is not something a library can assert about its embedder."), new ConformanceItem(10, ConformanceStatus_PERFORMED_HERE_getInstance(), setOf('14'), setOf_0(['dev.eryalabs.nenya.money.Msat', 'dev.eryalabs.nenya.order.OrderState', 'dev.eryalabs.nenya.seam.Wallet']), emptySet(), "\xA714 is a list of things not to do, and this library does none of them: no custody, because it never holds a balance and the wallet is the client's; no escrow, because \xA711.4's seam is reserved and OrderState declares no `held`; no arbitration role; no index server, no relay, no blob server and no mint, because nothing here opens a socket; no hardcoded fee recipient, because the recipient is a field of the signed term and nothing here supplies a default for it; no identity field to write a real name into; no NIP-04, no NIP-90 and no NIP-15 anywhere on the dependency budget; no zap receipt read as evidence, because the only evidence is a hashed preimage; and no floating-point money \u2014 Msat is a Long and no published signature in this library mentions a Double or a Float."), new ConformanceItem(11, ConformanceStatus_PARTIAL_getInstance(), setOf('19'), setOf_0(['dev.eryalabs.nenya.review.ReviewStatements', 'dev.eryalabs.nenya.review.ReviewChecks', 'dev.eryalabs.nenya.review.ReviewWriter', 'dev.eryalabs.nenya.review.ReviewScore', 'dev.eryalabs.nenya.review.ReviewRows', 'dev.eryalabs.nenya.channel.ReviewStatementMessage', 'dev.eryalabs.nenya.wire.SignedEvent']), setOf(SeamCapability_BIP340_VERIFICATION_getInstance()), "Done: \xA719's statement templates and their strict reader, the type=7 writer and decoder, the rows the provider adds to its acceptance and its bill, the provider's check of a type=7 and the buyer's check of a bill, the review writer, the eight verification steps, the score, and created_at. Every signature is checked against the id this library recomputes, and a review or statement with no verdict is answered NOT_CHECKED and never counted. Not done here: the BIP-340 verdict itself, which is the injected Secp256k1Ops'. With the fail-closed default every review is NOT_CHECKED and the score counts none. Key generation, signing, publishing, keeping orders paid by a simulated payment out of reviews, and the user's warnings are the client's.")]));
   this.kv_1 = readOnlyListOf(listOf([new OpenItem('OPEN-4', OpenItemStatus_UNSUPPORTED_getInstance(), setOf('9.4'), 'Ecash settlement evidence is not verified. A `payment` tag naming `ecash` (or `bitcoin`) is parsed, and Settlement.verify answers Settlement.Unverified with no check performed, so it never advances an order. \xA79.4 requires exactly that.'), new OpenItem('OPEN-5', OpenItemStatus_UNSUPPORTED_getInstance(), setOf('5.3'), 'No `license` vocabulary. The token is carried as free text, read and written as the event has it, and nothing here acts on its value.'), new OpenItem('OPEN-7', OpenItemStatus_UNSUPPORTED_getInstance(), setOf('8.7'), "Only \xA78.7's transport binding: the key that sealed the stored fee `type=2` is compared with the fee recipient the signed fee term names, and a fee receipt is refused when they differ. Neither stronger binding is performed: no fee-recipient signature over the invoice's `payment_hash` is checked and no BOLT-11 node key is recovered. The seal binding is only as strong as the decryption the caller performed, because no signature is verified here.")]));
 }
 protoOf(Capabilities).qv = function () {
@@ -17864,7 +17868,7 @@ function verifyFeeReceipt(receipt, store, order, earlierPoints, buyerPubkey) {
   }
   return tmp_0;
 }
-function acceptPaymentRequest(request, proposalRumor, acceptanceRumor, providerPubkey, store, environment, earlierPoints) {
+function acceptPaymentRequest(request, proposalRumor, acceptanceRumor, providerPubkey, store, environment, earlierPoints, order) {
   environment = environment === VOID ? new JsEnvironment() : environment;
   var tmp;
   if (earlierPoints === VOID) {
@@ -17874,6 +17878,7 @@ function acceptPaymentRequest(request, proposalRumor, acceptanceRumor, providerP
     tmp = earlierPoints;
   }
   earlierPoints = tmp;
+  order = order === VOID ? null : order;
   // Inline function 'dev.eryalabs.nenya.js.jsGuarded' call
   var tmp_0;
   try {
@@ -17895,95 +17900,96 @@ function acceptPaymentRequest(request, proposalRumor, acceptanceRumor, providerP
       var tmp$ret$1 = asFeeTermSighting(item);
       destination.e(tmp$ret$1);
     }
-    tmp_0 = new JsAcceptedRequestResult(tmp_1.w1h(tmp_2, acceptance, tmp_3, tmp_4, destination), null);
+    var tmp_5 = destination;
+    tmp_0 = new JsAcceptedRequestResult(tmp_1.w1h(tmp_2, acceptance, tmp_3, tmp_4, tmp_5, order == null ? null : order.q18_1), null);
   } catch ($p) {
-    var tmp_5;
+    var tmp_6;
     if ($p instanceof JsCrossing) {
       var refused = $p;
       // Inline function 'dev.eryalabs.nenya.js.acceptPaymentRequest.<anonymous>' call
       var it = new JsRefusal(refused.a12_1, 'JsCrossing', refused.b12_1, null, refused.c12_1);
-      tmp_5 = new JsAcceptedRequestResult(null, it);
+      tmp_6 = new JsAcceptedRequestResult(null, it);
     } else {
       if ($p instanceof ListingException) {
         var refused_0 = $p;
         // Inline function 'dev.eryalabs.nenya.js.acceptPaymentRequest.<anonymous>' call
-        var tmp_6 = refused_0.cause;
-        var tmp0_safe_receiver = tmp_6 instanceof TagException ? tmp_6 : null;
+        var tmp_7 = refused_0.cause;
+        var tmp0_safe_receiver = tmp_7 instanceof TagException ? tmp_7 : null;
         var tmp1_safe_receiver = tmp0_safe_receiver == null ? null : tmp0_safe_receiver.yf_1;
         var it_0 = new JsRefusal(refused_0.k13_1.w1_1, 'ListingRejection', refused_0.l13_1, tmp1_safe_receiver == null ? null : tmp1_safe_receiver.w1_1, refused_0.message);
-        tmp_5 = new JsAcceptedRequestResult(null, it_0);
+        tmp_6 = new JsAcceptedRequestResult(null, it_0);
       } else {
         if ($p instanceof BidException) {
           var refused_1 = $p;
           // Inline function 'dev.eryalabs.nenya.js.acceptPaymentRequest.<anonymous>' call
           var it_1 = new JsRefusal(refused_1.wf_1.w1_1, 'BidRejection', refused_1.xf_1, null, refused_1.message);
-          tmp_5 = new JsAcceptedRequestResult(null, it_1);
+          tmp_6 = new JsAcceptedRequestResult(null, it_1);
         } else {
           if ($p instanceof OrderStateException) {
             var refused_2 = $p;
             // Inline function 'dev.eryalabs.nenya.js.acceptPaymentRequest.<anonymous>' call
             var it_2 = new JsRefusal(refused_2.j13_1.w1_1, 'OrderStateRejection', null, null, refused_2.message);
-            tmp_5 = new JsAcceptedRequestResult(null, it_2);
+            tmp_6 = new JsAcceptedRequestResult(null, it_2);
           } else {
             if ($p instanceof EnvelopeException) {
               var refused_3 = $p;
               // Inline function 'dev.eryalabs.nenya.js.acceptPaymentRequest.<anonymous>' call
               var it_3 = new JsRefusal(refused_3.mw_1.w1_1, 'EnvelopeRejection', null, null, refused_3.message);
-              tmp_5 = new JsAcceptedRequestResult(null, it_3);
+              tmp_6 = new JsAcceptedRequestResult(null, it_3);
             } else {
               if ($p instanceof TagException) {
                 var refused_4 = $p;
                 // Inline function 'dev.eryalabs.nenya.js.acceptPaymentRequest.<anonymous>' call
                 var it_4 = new JsRefusal(refused_4.yf_1.w1_1, 'TagRejection', null, refused_4.yf_1.w1_1, refused_4.message);
-                tmp_5 = new JsAcceptedRequestResult(null, it_4);
+                tmp_6 = new JsAcceptedRequestResult(null, it_4);
               } else {
                 if ($p instanceof MoneyException) {
                   var refused_5 = $p;
                   // Inline function 'dev.eryalabs.nenya.js.acceptPaymentRequest.<anonymous>' call
                   var it_5 = new JsRefusal(refused_5.eq_1.w1_1, 'MoneyRejection', null, null, refused_5.message);
-                  tmp_5 = new JsAcceptedRequestResult(null, it_5);
+                  tmp_6 = new JsAcceptedRequestResult(null, it_5);
                 } else {
                   if ($p instanceof SeamException) {
                     var refused_6 = $p;
                     // Inline function 'dev.eryalabs.nenya.js.acceptPaymentRequest.<anonymous>' call
                     var it_6 = new JsRefusal(refused_6.hk_1.w1_1, 'SeamRejection', null, null, refused_6.message);
-                    tmp_5 = new JsAcceptedRequestResult(null, it_6);
+                    tmp_6 = new JsAcceptedRequestResult(null, it_6);
                   } else {
                     if ($p instanceof DeliveryException) {
                       var refused_7 = $p;
                       // Inline function 'dev.eryalabs.nenya.js.acceptPaymentRequest.<anonymous>' call
                       var it_7 = new JsRefusal(refused_7.gm_1.w1_1, 'DeliveryRejection', null, null, refused_7.message);
-                      tmp_5 = new JsAcceptedRequestResult(null, it_7);
+                      tmp_6 = new JsAcceptedRequestResult(null, it_7);
                     } else {
                       if ($p instanceof PaymentException) {
                         var refused_8 = $p;
                         // Inline function 'dev.eryalabs.nenya.js.acceptPaymentRequest.<anonymous>' call
                         var it_8 = new JsRefusal(refused_8.i13_1.w1_1, 'PaymentRejection', null, null, refused_8.message);
-                        tmp_5 = new JsAcceptedRequestResult(null, it_8);
+                        tmp_6 = new JsAcceptedRequestResult(null, it_8);
                       } else {
                         if ($p instanceof ChannelException) {
                           var refused_9 = $p;
                           // Inline function 'dev.eryalabs.nenya.js.acceptPaymentRequest.<anonymous>' call
                           var it_9 = new JsRefusal(refused_9.ll_1.w1_1, 'ChannelRejection', refused_9.ml_1, null, refused_9.message);
-                          tmp_5 = new JsAcceptedRequestResult(null, it_9);
+                          tmp_6 = new JsAcceptedRequestResult(null, it_9);
                         } else {
                           if ($p instanceof SettlementException) {
                             var refused_10 = $p;
                             // Inline function 'dev.eryalabs.nenya.js.acceptPaymentRequest.<anonymous>' call
                             var it_10 = new JsRefusal(refused_10.f13_1.w1_1, 'SettlementRejection', refused_10.g13_1, null, refused_10.message);
-                            tmp_5 = new JsAcceptedRequestResult(null, it_10);
+                            tmp_6 = new JsAcceptedRequestResult(null, it_10);
                           } else {
                             if ($p instanceof WireException) {
                               var refused_11 = $p;
                               // Inline function 'dev.eryalabs.nenya.js.acceptPaymentRequest.<anonymous>' call
                               var it_11 = new JsRefusal(refused_11.ji_1.w1_1, 'WireRejection', null, null, refused_11.message);
-                              tmp_5 = new JsAcceptedRequestResult(null, it_11);
+                              tmp_6 = new JsAcceptedRequestResult(null, it_11);
                             } else {
                               if ($p instanceof JsonException) {
                                 var refused_12 = $p;
                                 // Inline function 'dev.eryalabs.nenya.js.acceptPaymentRequest.<anonymous>' call
                                 var it_12 = new JsRefusal(refused_12.mx_1.w1_1, 'JsonRejection', null, null, refused_12.message);
-                                tmp_5 = new JsAcceptedRequestResult(null, it_12);
+                                tmp_6 = new JsAcceptedRequestResult(null, it_12);
                               } else {
                                 throw $p;
                               }
@@ -18000,7 +18006,7 @@ function acceptPaymentRequest(request, proposalRumor, acceptanceRumor, providerP
         }
       }
     }
-    tmp_0 = tmp_5;
+    tmp_0 = tmp_6;
   }
   return tmp_0;
 }
@@ -18634,17 +18640,22 @@ protoOf(JsAcceptedRequestResult).e11 = function () {
 protoOf(JsAcceptedRequestResult).toString = function () {
   return this.ok ? 'JsAcceptedRequestResult(accepted)' : 'JsAcceptedRequestResult(refused: ' + this.reason + ')';
 };
-function JsPaymentRequestStore(find, store) {
+function JsPaymentRequestStore(find, store, remove) {
   find = find === VOID ? null : find;
   store = store === VOID ? null : store;
+  remove = remove === VOID ? null : remove;
   this.find = find;
   this.store = store;
+  this.remove = remove;
 }
 protoOf(JsPaymentRequestStore).z1i = function () {
   return this.find;
 };
 protoOf(JsPaymentRequestStore).a1j = function () {
   return this.store;
+};
+protoOf(JsPaymentRequestStore).b1j = function () {
+  return this.remove;
 };
 protoOf(JsPaymentRequestStore).toString = function () {
   return 'JsPaymentRequestStore(redacted)';
@@ -18654,27 +18665,27 @@ function JsFeeTermSighting(point, feeTag) {
   this.point = point;
   this.feeTag = feeTag;
 }
-protoOf(JsFeeTermSighting).b1j = function () {
+protoOf(JsFeeTermSighting).c1j = function () {
   return this.point;
 };
-protoOf(JsFeeTermSighting).c1j = function () {
+protoOf(JsFeeTermSighting).d1j = function () {
   return this.feeTag;
 };
 protoOf(JsFeeTermSighting).toString = function () {
   return 'JsFeeTermSighting(point=' + this.point + ')';
 };
 function JsFeeTermSightingResult(read, refusal) {
-  this.d1j_1 = read;
-  this.e1j_1 = refusal;
+  this.e1j_1 = read;
+  this.f1j_1 = refusal;
 }
 protoOf(JsFeeTermSightingResult).ff = function () {
-  return !(this.d1j_1 == null) ? 'fee_term_sighting' : 'refused';
+  return !(this.e1j_1 == null) ? 'fee_term_sighting' : 'refused';
 };
 protoOf(JsFeeTermSightingResult).c11 = function () {
-  return !(this.d1j_1 == null);
+  return !(this.e1j_1 == null);
 };
-protoOf(JsFeeTermSightingResult).f1j = function () {
-  var tmp0_safe_receiver = this.d1j_1;
+protoOf(JsFeeTermSightingResult).g1j = function () {
+  var tmp0_safe_receiver = this.e1j_1;
   var tmp;
   if (tmp0_safe_receiver == null) {
     tmp = null;
@@ -18687,19 +18698,19 @@ protoOf(JsFeeTermSightingResult).f1j = function () {
   return tmp;
 };
 protoOf(JsFeeTermSightingResult).m11 = function () {
-  var tmp0_safe_receiver = this.e1j_1;
+  var tmp0_safe_receiver = this.f1j_1;
   return tmp0_safe_receiver == null ? null : tmp0_safe_receiver.d12_1;
 };
 protoOf(JsFeeTermSightingResult).n11 = function () {
-  var tmp0_safe_receiver = this.e1j_1;
+  var tmp0_safe_receiver = this.f1j_1;
   return tmp0_safe_receiver == null ? null : tmp0_safe_receiver.e12_1;
 };
 protoOf(JsFeeTermSightingResult).o11 = function () {
-  var tmp0_safe_receiver = this.e1j_1;
+  var tmp0_safe_receiver = this.f1j_1;
   return tmp0_safe_receiver == null ? null : tmp0_safe_receiver.f12_1;
 };
 protoOf(JsFeeTermSightingResult).e11 = function () {
-  var tmp0_safe_receiver = this.e1j_1;
+  var tmp0_safe_receiver = this.f1j_1;
   return tmp0_safe_receiver == null ? null : tmp0_safe_receiver.h12_1;
 };
 protoOf(JsFeeTermSightingResult).toString = function () {
@@ -18709,18 +18720,18 @@ function asPaymentRequestStore(_this__u8e3s4) {
   return new CrossedPaymentRequestStore(_this__u8e3s4);
 }
 function CrossedPaymentRequestStore(js) {
-  this.g1j_1 = js;
+  this.h1j_1 = js;
 }
-protoOf(CrossedPaymentRequestStore).h1j = function (accepted) {
-  var tmp0_safe_receiver = this.g1j_1.store;
+protoOf(CrossedPaymentRequestStore).i1j = function (accepted) {
+  var tmp0_safe_receiver = this.h1j_1.store;
   if (tmp0_safe_receiver == null)
     null;
   else
     tmp0_safe_receiver(new JsAcceptedRequest(accepted));
   return accepted;
 };
-protoOf(CrossedPaymentRequestStore).i1j = function (order, payee) {
-  var tmp0_elvis_lhs = this.g1j_1.find;
+protoOf(CrossedPaymentRequestStore).j1j = function (order, payee) {
+  var tmp0_elvis_lhs = this.h1j_1.find;
   var tmp;
   if (tmp0_elvis_lhs == null) {
     return null;
@@ -18731,11 +18742,18 @@ protoOf(CrossedPaymentRequestStore).i1j = function (order, payee) {
   var tmp1_safe_receiver = find(order.dt(), payee.e15_1);
   return tmp1_safe_receiver == null ? null : tmp1_safe_receiver.r1a_1;
 };
+protoOf(CrossedPaymentRequestStore).k1j = function (order, payee) {
+  var tmp0_safe_receiver = this.h1j_1.remove;
+  if (tmp0_safe_receiver == null)
+    null;
+  else
+    tmp0_safe_receiver(order.dt(), payee.e15_1);
+};
 protoOf(CrossedPaymentRequestStore).toString = function () {
   return 'CrossedPaymentRequestStore(redacted)';
 };
 function crossedSighting(sighting) {
-  var tmp0_safe_receiver = sighting.k1j_1;
+  var tmp0_safe_receiver = sighting.m1j_1;
   var tmp;
   if (tmp0_safe_receiver == null) {
     tmp = null;
@@ -18743,14 +18761,14 @@ function crossedSighting(sighting) {
     // Inline function 'kotlin.collections.toTypedArray' call
     tmp = copyToArray(tmp0_safe_receiver);
   }
-  return new JsFeeTermSighting(sighting.j1j_1.w1_1, tmp);
+  return new JsFeeTermSighting(sighting.l1j_1.w1_1, tmp);
 }
 function asFeeTermSighting(_this__u8e3s4) {
   var tmp = Companion_instance_40;
   var tmp_0 = get_entries_15();
   var tmp_1 = crossedConstant('fee term point', _this__u8e3s4.point, tmp_0, asFeeTermSighting$lambda);
   var tmp0_safe_receiver = _this__u8e3s4.feeTag;
-  return tmp.l1j(tmp_1, tmp0_safe_receiver == null ? null : toList_0(tmp0_safe_receiver));
+  return tmp.n1j(tmp_1, tmp0_safe_receiver == null ? null : toList_0(tmp0_safe_receiver));
 }
 function crossedConstant(what, crossed, candidates, nameOf) {
   var tmp$ret$1;
@@ -18910,7 +18928,7 @@ function side($this, tags, kind) {
     var element = tmp0_iterator.i();
     // Inline function 'kotlin.collections.mapNotNullTo.<anonymous>' call
     // Inline function 'dev.eryalabs.nenya.listing.Companion.side.<anonymous>' call
-    var tmp0_safe_receiver = Companion_instance_17.m1j(element);
+    var tmp0_safe_receiver = Companion_instance_17.o1j(element);
     if (tmp0_safe_receiver == null)
       null;
     else {
@@ -18923,12 +18941,12 @@ function side($this, tags, kind) {
   var tmp0_elvis_lhs = singleOrNull(sides);
   var tmp;
   if (tmp0_elvis_lhs == null) {
-    throw new ListingException(ListingRejection_MISSING_TOPIC_getInstance(), 't', '\xA75.3 requires exactly one of `' + ListingSide_WANT_TO_BUY_getInstance().p1j_1 + '` / ' + ('`' + ListingSide_WANT_TO_SELL_getInstance().p1j_1 + '` on a listing; this one names ' + sides.j()));
+    throw new ListingException(ListingRejection_MISSING_TOPIC_getInstance(), 't', '\xA75.3 requires exactly one of `' + ListingSide_WANT_TO_BUY_getInstance().r1j_1 + '` / ' + ('`' + ListingSide_WANT_TO_SELL_getInstance().r1j_1 + '` on a listing; this one names ' + sides.j()));
   } else {
     tmp = tmp0_elvis_lhs;
   }
   var side = tmp;
-  var tmp1_elvis_lhs = Companion_instance_17.q1j(kind);
+  var tmp1_elvis_lhs = Companion_instance_17.s1j(kind);
   var tmp_0;
   if (tmp1_elvis_lhs == null) {
     throw new ListingException(ListingRejection_NOT_A_LISTING_KIND_getInstance(), 't', '\xA75.1 and \xA75.2 fix a side token per listing kind; kind:' + kind + ' is not one of ' + toString(sorted(NenyaKind_getInstance().vc_1)));
@@ -18937,7 +18955,7 @@ function side($this, tags, kind) {
   }
   var required = tmp_0;
   if (!side.equals(required)) {
-    throw new ListingException(ListingRejection_SIDE_MISMATCH_getInstance(), 't', '\xA75.1 and \xA75.2 make `' + required.p1j_1 + '` REQUIRED on a kind:' + kind + ' listing and ' + ('this one carries `' + side.p1j_1 + '`'));
+    throw new ListingException(ListingRejection_SIDE_MISMATCH_getInstance(), 't', '\xA75.1 and \xA75.2 make `' + required.r1j_1 + '` REQUIRED on a kind:' + kind + ' listing and ' + ('this one carries `' + side.r1j_1 + '`'));
   }
   return side;
 }
@@ -18953,7 +18971,7 @@ protoOf(Companion_16).wd = function (event, limits) {
   }
   var tmp;
   try {
-    tmp = Companion_instance_49.qe(event, Companion_instance_47.r1j(kind), limits);
+    tmp = Companion_instance_49.qe(event, Companion_instance_47.t1j(kind), limits);
   } catch ($p) {
     var tmp_0;
     if ($p instanceof TagException) {
@@ -19163,7 +19181,7 @@ function ListingException(reason, tag, message, cause) {
   this.l13_1 = tag;
 }
 function named($this, kind, requirement) {
-  var context = Companion_instance_47.r1j(kind);
+  var context = Companion_instance_47.t1j(kind);
   // Inline function 'kotlin.collections.map' call
   // Inline function 'kotlin.collections.filter' call
   // Inline function 'kotlin.collections.filterTo' call
@@ -19173,7 +19191,7 @@ function named($this, kind, requirement) {
   while (tmp0_iterator.h()) {
     var element = tmp0_iterator.i();
     // Inline function 'dev.eryalabs.nenya.listing.ListingVocabulary.named.<anonymous>' call
-    if (element.fg_1.u1j(context).equals(requirement)) {
+    if (element.fg_1.w1j(context).equals(requirement)) {
       destination.e(element);
     }
   }
@@ -19190,10 +19208,10 @@ function named($this, kind, requirement) {
 }
 function ListingVocabulary() {
 }
-protoOf(ListingVocabulary).v1j = function (kind) {
+protoOf(ListingVocabulary).x1j = function (kind) {
   return named(this, kind, TagRequirement_MUST_getInstance());
 };
-protoOf(ListingVocabulary).w1j = function (kind) {
+protoOf(ListingVocabulary).y1j = function (kind) {
   return named(this, kind, TagRequirement_MUST_NOT_getInstance());
 };
 var ListingVocabulary_instance;
@@ -19221,7 +19239,7 @@ function asListingRejection(_this__u8e3s4, tags, kind) {
       var tmp$ret$5;
       $l$block: {
         // Inline function 'kotlin.collections.firstOrNull' call
-        var tmp0_iterator_0 = ListingVocabulary_instance.v1j(kind).g();
+        var tmp0_iterator_0 = ListingVocabulary_instance.x1j(kind).g();
         while (tmp0_iterator_0.h()) {
           var element = tmp0_iterator_0.i();
           // Inline function 'dev.eryalabs.nenya.listing.asListingRejection.<anonymous>' call
@@ -19275,7 +19293,7 @@ function asListingRejection(_this__u8e3s4, tags, kind) {
       var tmp$ret$10;
       $l$block_1: {
         // Inline function 'kotlin.collections.firstOrNull' call
-        var tmp0_iterator_2 = ListingVocabulary_instance.w1j(kind).g();
+        var tmp0_iterator_2 = ListingVocabulary_instance.y1j(kind).g();
         while (tmp0_iterator_2.h()) {
           var element_1 = tmp0_iterator_2.i();
           // Inline function 'dev.eryalabs.nenya.listing.asListingRejection.<anonymous>' call
@@ -19395,10 +19413,10 @@ function describe_1(name) {
   return name == null ? 'a tag \xA75.3 names' : '`' + name + '`';
 }
 function _no_name_provided__qut3iv_0($this) {
-  this.x1j_1 = $this;
+  this.z1j_1 = $this;
 }
 protoOf(_no_name_provided__qut3iv_0).w2 = function () {
-  return this.x1j_1.g();
+  return this.z1j_1.g();
 };
 protoOf(_no_name_provided__qut3iv_0).mg = function (element) {
   // Inline function 'dev.eryalabs.nenya.listing.asListingRejection.<anonymous>' call
@@ -19500,13 +19518,13 @@ function ListingStatus_initEntries() {
 var $ENTRIES_3;
 function ListingStatus(name, ordinal, token) {
   Enum.call(this, name, ordinal);
-  this.a1k_1 = token;
+  this.c1k_1 = token;
 }
 var ListingSide_WANT_TO_BUY_instance;
 var ListingSide_WANT_TO_SELL_instance;
 function Companion_17() {
 }
-protoOf(Companion_17).q1j = function (kind) {
+protoOf(Companion_17).s1j = function (kind) {
   switch (kind) {
     case 30404:
       return ListingSide_WANT_TO_BUY_getInstance();
@@ -19517,7 +19535,7 @@ protoOf(Companion_17).q1j = function (kind) {
       return null;
   }
 };
-protoOf(Companion_17).m1j = function (token) {
+protoOf(Companion_17).o1j = function (token) {
   // Inline function 'kotlin.text.lowercase' call
   // Inline function 'kotlin.js.asDynamic' call
   var normalised = token.toLowerCase();
@@ -19528,7 +19546,7 @@ protoOf(Companion_17).m1j = function (token) {
     while (tmp0_iterator.h()) {
       var element = tmp0_iterator.i();
       // Inline function 'dev.eryalabs.nenya.listing.Companion.byToken.<anonymous>' call
-      if (element.p1j_1 === normalised) {
+      if (element.r1j_1 === normalised) {
         tmp$ret$3 = element;
         break $l$block;
       }
@@ -19560,7 +19578,7 @@ function ListingSide_initEntries() {
 var $ENTRIES_4;
 function ListingSide(name, ordinal, token) {
   Enum.call(this, name, ordinal);
-  this.p1j_1 = token;
+  this.r1j_1 = token;
 }
 function ListingStatusCodec() {
   ListingStatusCodec_instance = this;
@@ -19577,7 +19595,7 @@ function ListingStatusCodec() {
     var element = tmp0_iterator.i();
     // Inline function 'kotlin.collections.mapNotNullTo.<anonymous>' call
     // Inline function 'dev.eryalabs.nenya.listing.ListingStatusCodec.BY_TOKEN.<anonymous>' call
-    var tmp0_safe_receiver = element.a1k_1;
+    var tmp0_safe_receiver = element.c1k_1;
     var tmp_0;
     if (tmp0_safe_receiver == null) {
       tmp_0 = null;
@@ -19598,7 +19616,7 @@ function ListingStatusCodec() {
   }
   tmp.m16_1 = toMap(destination);
 }
-protoOf(ListingStatusCodec).b1k = function (kind) {
+protoOf(ListingStatusCodec).d1k = function (kind) {
   var tmp;
   switch (kind) {
     case 30404:
@@ -19614,7 +19632,7 @@ protoOf(ListingStatusCodec).b1k = function (kind) {
   return tmp;
 };
 protoOf(ListingStatusCodec).n16 = function (statusToken, kind) {
-  var vocabulary = this.b1k(kind);
+  var vocabulary = this.d1k(kind);
   if (statusToken == null)
     return ListingStatus_ACTIVE_getInstance();
   var tmp0_elvis_lhs = this.m16_1.s1(statusToken);
@@ -19639,7 +19657,7 @@ protoOf(ListingStatusCodec).n16 = function (statusToken, kind) {
     var element = tmp0_iterator.i();
     // Inline function 'kotlin.collections.mapNotNullTo.<anonymous>' call
     // Inline function 'dev.eryalabs.nenya.listing.ListingStatusCodec.read.<anonymous>' call
-    var tmp0_safe_receiver = element.a1k_1;
+    var tmp0_safe_receiver = element.c1k_1;
     if (tmp0_safe_receiver == null)
       null;
     else {
@@ -19650,9 +19668,9 @@ protoOf(ListingStatusCodec).n16 = function (statusToken, kind) {
   }
   throw new ListingException(tmp_0, 'status', "\xA75.1 says an offer's `status` MUST be one of " + (toString(sorted(destination)) + ' and nothing else; this one names a ') + 'value \xA75.2 defines for a request, which is non-conformant in every existing ' + 'NIP-99 client');
 };
-protoOf(ListingStatusCodec).c1k = function (status, kind) {
-  var vocabulary = this.b1k(kind);
-  var tmp0_elvis_lhs = status.a1k_1;
+protoOf(ListingStatusCodec).e1k = function (status, kind) {
+  var vocabulary = this.d1k(kind);
+  var tmp0_elvis_lhs = status.c1k_1;
   var tmp;
   if (tmp0_elvis_lhs == null) {
     throw new ListingException(ListingRejection_UNKNOWN_IS_NOT_EMITTABLE_getInstance(), 'status', "\xA75.2's `unknown` is the required treatment of an unrecognised value, not a token: there is nothing to emit for it");
@@ -19672,7 +19690,7 @@ protoOf(ListingStatusCodec).c1k = function (status, kind) {
       var element = tmp0_iterator.i();
       // Inline function 'kotlin.collections.mapNotNullTo.<anonymous>' call
       // Inline function 'dev.eryalabs.nenya.listing.ListingStatusCodec.write.<anonymous>' call
-      var tmp0_safe_receiver = element.a1k_1;
+      var tmp0_safe_receiver = element.c1k_1;
       if (tmp0_safe_receiver == null)
         null;
       else {
@@ -19740,30 +19758,30 @@ function AuthoredListing(authorPubkey, createdAt, dValue, title, price, content,
   license = license === VOID ? null : license;
   deliverBy = deliverBy === VOID ? null : deliverBy;
   extraTags = extraTags === VOID ? emptyList() : extraTags;
-  this.d1k_1 = authorPubkey;
-  this.e1k_1 = createdAt;
-  this.f1k_1 = dValue;
-  this.g1k_1 = title;
-  this.h1k_1 = price;
-  this.i1k_1 = content;
-  this.j1k_1 = summary;
-  this.k1k_1 = publishedAt;
-  this.l1k_1 = status;
-  this.m1k_1 = mimeType;
-  this.n1k_1 = topics;
-  this.o1k_1 = images;
-  this.p1k_1 = expiration;
-  this.q1k_1 = alt;
-  this.r1k_1 = nenyaVersion;
-  this.s1k_1 = pubkeyRefs;
-  this.t1k_1 = fee;
-  this.u1k_1 = feeRecipient;
-  this.v1k_1 = license;
-  this.w1k_1 = deliverBy;
-  this.x1k_1 = extraTags;
+  this.f1k_1 = authorPubkey;
+  this.g1k_1 = createdAt;
+  this.h1k_1 = dValue;
+  this.i1k_1 = title;
+  this.j1k_1 = price;
+  this.k1k_1 = content;
+  this.l1k_1 = summary;
+  this.m1k_1 = publishedAt;
+  this.n1k_1 = status;
+  this.o1k_1 = mimeType;
+  this.p1k_1 = topics;
+  this.q1k_1 = images;
+  this.r1k_1 = expiration;
+  this.s1k_1 = alt;
+  this.t1k_1 = nenyaVersion;
+  this.u1k_1 = pubkeyRefs;
+  this.v1k_1 = fee;
+  this.w1k_1 = feeRecipient;
+  this.x1k_1 = license;
+  this.y1k_1 = deliverBy;
+  this.z1k_1 = extraTags;
 }
 protoOf(AuthoredListing).toString = function () {
-  return 'AuthoredListing(topics=' + this.n1k_1.j() + ', images=' + this.o1k_1.j() + ', extraTags=' + this.x1k_1.j() + ')';
+  return 'AuthoredListing(topics=' + this.p1k_1.j() + ', images=' + this.q1k_1.j() + ', extraTags=' + this.z1k_1.j() + ')';
 };
 function Built_2(event) {
   this.j16_1 = event;
@@ -19781,7 +19799,7 @@ protoOf(Refused_3).toString = function () {
   return 'ListingBuild.Refused(reason=' + this.f16_1.toString() + ', tag=' + this.g16_1 + ')';
 };
 function build($this, kind, listing, limits) {
-  var tmp0_elvis_lhs = Companion_instance_17.q1j(kind);
+  var tmp0_elvis_lhs = Companion_instance_17.s1j(kind);
   var tmp;
   if (tmp0_elvis_lhs == null) {
     return refusal$default_0($this, ListingRejection_NOT_A_LISTING_KIND_getInstance(), null, '\xA75.1 and \xA75.2 fix a side token per listing kind; kind:' + kind + ' is not one of ' + toString(sorted(NenyaKind_getInstance().vc_1)));
@@ -19791,7 +19809,7 @@ function build($this, kind, listing, limits) {
   var side = tmp;
   var tmp_0;
   try {
-    tmp_0 = (new PubkeyRef(listing.d1k_1)).ei_1;
+    tmp_0 = (new PubkeyRef(listing.f1k_1)).ei_1;
   } catch ($p) {
     var tmp_1;
     if ($p instanceof TagException) {
@@ -19802,19 +19820,19 @@ function build($this, kind, listing, limits) {
     }
   }
   var author = tmp_0;
-  if (listing.e1k_1.f2(new Long(0, 0)) < 0) {
+  if (listing.g1k_1.f2(new Long(0, 0)) < 0) {
     return refusal$default_0($this, ListingRejection_MALFORMED_EVENT_FIELD_getInstance(), null, '\xA74.3 fixes a timestamp as a non-negative integer and `created_at` is one');
   }
-  if (listing.o1k_1.j() > limits.gi_1) {
-    return refusal$default_0($this, ListingRejection_LIMIT_EXCEEDED_getInstance(), 'image', 'this listing names ' + listing.o1k_1.j() + ' `image` tags and the injected bound ' + ('is ' + limits.gi_1 + '; \xA74.3 requires rejecting rather than truncating'));
+  if (listing.q1k_1.j() > limits.gi_1) {
+    return refusal$default_0($this, ListingRejection_LIMIT_EXCEEDED_getInstance(), 'image', 'this listing names ' + listing.q1k_1.j() + ' `image` tags and the injected bound ' + ('is ' + limits.gi_1 + '; \xA74.3 requires rejecting rather than truncating'));
   }
   var tmp_2;
-  if (listing.l1k_1 == null) {
+  if (listing.n1k_1 == null) {
     tmp_2 = null;
   } else {
     var tmp_3;
     try {
-      tmp_3 = ListingStatusCodec_getInstance().c1k(listing.l1k_1, kind);
+      tmp_3 = ListingStatusCodec_getInstance().e1k(listing.n1k_1, kind);
     } catch ($p) {
       var tmp_4;
       if ($p instanceof ListingException) {
@@ -19828,7 +19846,7 @@ function build($this, kind, listing, limits) {
     tmp_2 = tmp_3;
   }
   var statusTag = tmp_2;
-  var tmp2_safe_receiver = topicProblem($this, kind, listing.n1k_1);
+  var tmp2_safe_receiver = topicProblem($this, kind, listing.p1k_1);
   if (tmp2_safe_receiver == null)
     null;
   else {
@@ -19864,7 +19882,7 @@ function build($this, kind, listing, limits) {
     var tmp$ret$2 = item.k(0);
     destination.e(tmp$ret$2);
   }
-  var tmp3_safe_receiver = extraTagProblem_1($this, kind, listing.x1k_1, toSet(destination));
+  var tmp3_safe_receiver = extraTagProblem_1($this, kind, listing.z1k_1, toSet(destination));
   if (tmp3_safe_receiver == null)
     null;
   else {
@@ -19872,7 +19890,7 @@ function build($this, kind, listing, limits) {
     // Inline function 'kotlin.contracts.contract' call
     return tmp3_safe_receiver;
   }
-  var _iterator__ex2g4s_0 = listing.x1k_1.g();
+  var _iterator__ex2g4s_0 = listing.z1k_1.g();
   while (_iterator__ex2g4s_0.h()) {
     var tag = _iterator__ex2g4s_0.i();
     // Inline function 'kotlin.collections.plusAssign' call
@@ -19887,7 +19905,7 @@ function build($this, kind, listing, limits) {
     // Inline function 'kotlin.contracts.contract' call
     return tmp4_safe_receiver;
   }
-  var tmp5_safe_receiver = PublicEventInvoiceScan_instance.hi(listing.i1k_1, tags);
+  var tmp5_safe_receiver = PublicEventInvoiceScan_instance.hi(listing.k1k_1, tags);
   if (tmp5_safe_receiver == null)
     null;
   else {
@@ -19897,7 +19915,7 @@ function build($this, kind, listing, limits) {
   }
   var tmp_5;
   try {
-    tmp_5 = new WireEvent(author, listing.e1k_1, kind, tags, listing.i1k_1);
+    tmp_5 = new WireEvent(author, listing.g1k_1, kind, tags, listing.k1k_1);
   } catch ($p) {
     var tmp_6;
     if ($p instanceof WireException) {
@@ -19914,25 +19932,25 @@ function row_1($this, name, side, listing, statusTag) {
   var tmp;
   switch (name) {
     case 'd':
-      tmp = listOf_0(TagWriter_instance.ci(listing.f1k_1));
+      tmp = listOf_0(TagWriter_instance.ci(listing.h1k_1));
       break;
     case 'title':
-      tmp = listOf_0(text_0($this, name, listing.g1k_1));
+      tmp = listOf_0(text_0($this, name, listing.i1k_1));
       break;
     case 'summary':
-      tmp = optional_1($this, listing.j1k_1, ListingWriter$row$lambda(name));
+      tmp = optional_1($this, listing.l1k_1, ListingWriter$row$lambda(name));
       break;
     case 'published_at':
-      tmp = optional_1($this, listing.k1k_1, ListingWriter$row$lambda_0(name));
+      tmp = optional_1($this, listing.m1k_1, ListingWriter$row$lambda_0(name));
       break;
     case 'price':
-      tmp = listOf_0(TagWriter_instance.rh(listing.h1k_1));
+      tmp = listOf_0(TagWriter_instance.rh(listing.j1k_1));
       break;
     case 'status':
       tmp = optional_1($this, statusTag, ListingWriter$row$lambda_1);
       break;
     case 'm':
-      tmp = optional_1($this, listing.m1k_1, ListingWriter$row$lambda_2(name));
+      tmp = optional_1($this, listing.o1k_1, ListingWriter$row$lambda_2(name));
       break;
     case 't':
       // Inline function 'kotlin.collections.buildList' call
@@ -19949,8 +19967,8 @@ function row_1($this, name, side, listing, statusTag) {
       // Inline function 'dev.eryalabs.nenya.listing.ListingWriter.row.<anonymous>' call
 
       this_0.e(TagWriter_instance.sh('nenya'));
-      this_0.e(TagWriter_instance.sh(side.p1j_1));
-      var _iterator__ex2g4s = listing.n1k_1.g();
+      this_0.e(TagWriter_instance.sh(side.r1j_1));
+      var _iterator__ex2g4s = listing.p1k_1.g();
       while (_iterator__ex2g4s.h()) {
         var token = _iterator__ex2g4s.i();
         this_0.e(TagWriter_instance.sh(token));
@@ -19961,7 +19979,7 @@ function row_1($this, name, side, listing, statusTag) {
     case 'image':
       // Inline function 'kotlin.collections.map' call
 
-      var this_1 = listing.o1k_1;
+      var this_1 = listing.q1k_1;
       // Inline function 'kotlin.collections.mapTo' call
 
       var destination = ArrayList_init_$Create$(collectionSizeOrDefault(this_1, 10));
@@ -19976,18 +19994,18 @@ function row_1($this, name, side, listing, statusTag) {
       tmp = destination;
       break;
     case 'expiration':
-      tmp = optional_1($this, listing.p1k_1, ListingWriter$row$lambda_3(name));
+      tmp = optional_1($this, listing.r1k_1, ListingWriter$row$lambda_3(name));
       break;
     case 'nenya':
-      tmp = listOf_0(TagWriter_instance.th(listing.r1k_1));
+      tmp = listOf_0(TagWriter_instance.th(listing.t1k_1));
       break;
     case 'alt':
-      tmp = optional_1($this, listing.q1k_1, ListingWriter$row$lambda_4(name));
+      tmp = optional_1($this, listing.s1k_1, ListingWriter$row$lambda_4(name));
       break;
     case 'p':
       // Inline function 'kotlin.collections.map' call
 
-      var this_2 = listing.s1k_1;
+      var this_2 = listing.u1k_1;
       // Inline function 'kotlin.collections.mapTo' call
 
       var destination_0 = ArrayList_init_$Create$(collectionSizeOrDefault(this_2, 10));
@@ -20006,10 +20024,10 @@ function row_1($this, name, side, listing, statusTag) {
       tmp = optional_1($this, tmp_0, ListingWriter$row$lambda_5);
       break;
     case 'license':
-      tmp = optional_1($this, listing.v1k_1, ListingWriter$row$lambda_6(name));
+      tmp = optional_1($this, listing.x1k_1, ListingWriter$row$lambda_6(name));
       break;
     case 'deliver_by':
-      tmp = optional_1($this, listing.w1k_1, ListingWriter$row$lambda_7(name));
+      tmp = optional_1($this, listing.y1k_1, ListingWriter$row$lambda_7(name));
       break;
     default:
       throw new TagException(TagRejection_MALFORMED_CONTEXT_getInstance(), '`' + name + "` is in this writer's emission order and it has no row here; a \xA75.3 row this " + 'writer cannot spell is a listing it must not emit');
@@ -20023,13 +20041,13 @@ function text_0($this, name, value) {
   return listOf([name, value]);
 }
 function feeTag_0($this, listing) {
-  if (equals(listing.t1k_1, Absent_instance)) {
-    if (!(listing.u1k_1 == null)) {
+  if (equals(listing.v1k_1, Absent_instance)) {
+    if (!(listing.w1k_1 == null)) {
       throw new TagException(TagRejection_WRONG_ARITY_getInstance(), '\xA78.1 makes the `fee` recipient a part of the term; an absent term has no wire form at all, so there is nothing for a recipient to belong to');
     }
     return null;
   }
-  return TagWriter_instance.xh(listing.t1k_1, listing.u1k_1);
+  return TagWriter_instance.xh(listing.v1k_1, listing.w1k_1);
 }
 function extraTagProblem_1($this, kind, extraTags, emitted) {
   var _iterator__ex2g4s = extraTags.g();
@@ -20047,13 +20065,13 @@ function extraTagProblem_1($this, kind, extraTags, emitted) {
       tmp = tmp0_elvis_lhs;
     }
     var spec = tmp;
-    if (name === 't' && tag.j() > 1 && !(Companion_instance_17.m1j(tag.k(1)) == null)) {
+    if (name === 't' && tag.j() > 1 && !(Companion_instance_17.o1j(tag.k(1)) == null)) {
       return sideTokenRefusal($this, kind);
     }
     if (name === 'item') {
       return refusal$default_0($this, ListingRejection_SELF_REFERENCE_getInstance(), 'item', '\xA75.3: `item` is not a listing tag, because a listing cannot reference ' + ('itself, and an implementation MUST reject one on a kind:' + kind + ' event'));
     }
-    if (ListingVocabulary_instance.w1j(kind).w(name)) {
+    if (ListingVocabulary_instance.y1j(kind).w(name)) {
       return refusal$default_0($this, ListingRejection_FORBIDDEN_TAG_getInstance(), name, '\xA75.3 marks `' + name + '` MUST NOT on a listing: a geohash on a Nenya listing is a ' + 'location leak with no compensating function');
     }
     var tmp_0;
@@ -20070,13 +20088,13 @@ function topicProblem($this, kind, topics) {
   var _iterator__ex2g4s = topics.g();
   while (_iterator__ex2g4s.h()) {
     var token = _iterator__ex2g4s.i();
-    if (!(Companion_instance_17.m1j(token) == null))
+    if (!(Companion_instance_17.o1j(token) == null))
       return sideTokenRefusal($this, kind);
   }
   return null;
 }
 function sideTokenRefusal($this, kind) {
-  return refusal$default_0($this, ListingRejection_MISSING_TOPIC_getInstance(), 't', '\xA75.3 requires exactly one of `' + ListingSide_WANT_TO_BUY_getInstance().p1j_1 + '` / ' + ('`' + ListingSide_WANT_TO_SELL_getInstance().p1j_1 + '` on a listing, and this writer already emits the one ') + ('\xA75.1 or \xA75.2 requires on a kind:' + kind + '; a second one would put the listing on both ') + "halves of \xA75.5's board");
+  return refusal$default_0($this, ListingRejection_MISSING_TOPIC_getInstance(), 't', '\xA75.3 requires exactly one of `' + ListingSide_WANT_TO_BUY_getInstance().r1j_1 + '` / ' + ('`' + ListingSide_WANT_TO_SELL_getInstance().r1j_1 + '` on a listing, and this writer already emits the one ') + ('\xA75.1 or \xA75.2 requires on a kind:' + kind + '; a second one would put the listing on both ') + "halves of \xA75.5's board");
 }
 function vocabularyProblem_0($this, kind, tags) {
   // Inline function 'kotlin.collections.mutableMapOf' call
@@ -20090,15 +20108,15 @@ function vocabularyProblem_0($this, kind, tags) {
     var value = (tmp0_elvis_lhs == null ? 0 : tmp0_elvis_lhs) + 1 | 0;
     counts.y2(key, value);
   }
-  var context = Companion_instance_47.r1j(kind);
+  var context = Companion_instance_47.t1j(kind);
   var _iterator__ex2g4s_0 = NenyaTags_getInstance().zf_1.g();
   while (_iterator__ex2g4s_0.h()) {
     var spec = _iterator__ex2g4s_0.i();
     var tmp1_elvis_lhs = counts.s1(spec.cg_1);
     var count = tmp1_elvis_lhs == null ? 0 : tmp1_elvis_lhs;
-    var requirement = spec.fg_1.u1j(context);
+    var requirement = spec.fg_1.w1j(context);
     if (requirement.equals(TagRequirement_MUST_getInstance()) && count === 0) {
-      return refusal$default_0($this, ListingRejection_MISSING_REQUIRED_TAG_getInstance(), spec.cg_1, '\xA75.3 marks `' + spec.cg_1 + '` ' + spec.fg_1.y1k() + ' and this kind:' + kind + ' ' + 'listing would carry none');
+      return refusal$default_0($this, ListingRejection_MISSING_REQUIRED_TAG_getInstance(), spec.cg_1, '\xA75.3 marks `' + spec.cg_1 + '` ' + spec.fg_1.a1l() + ' and this kind:' + kind + ' ' + 'listing would carry none');
     }
     if (requirement.equals(TagRequirement_MUST_NOT_getInstance()) && count > 0) {
       return refusal$default_0($this, spec.cg_1 === 'item' ? ListingRejection_SELF_REFERENCE_getInstance() : ListingRejection_FORBIDDEN_TAG_getInstance(), spec.cg_1, '\xA75.3 marks `' + spec.cg_1 + '` MUST NOT on a listing and this one would carry ' + count);
@@ -20168,26 +20186,26 @@ function ListingWriter() {
   this.a16_1 = 1;
   this.b16_1 = listOf(['d', 'title', 'summary', 'published_at', 'price', 'status', 'm', 't', 'image', 'expiration', 'nenya', 'alt', 'p', 'fee', 'license', 'deliver_by']);
 }
-protoOf(ListingWriter).z1k = function (listing, limits) {
+protoOf(ListingWriter).b1l = function (listing, limits) {
   return build(this, 30404, listing, limits);
 };
 protoOf(ListingWriter).e16 = function (listing, limits, $super) {
   limits = limits === VOID ? Companion_getInstance_48().ue_1 : limits;
-  return $super === VOID ? this.z1k(listing, limits) : $super.z1k.call(this, listing, limits);
+  return $super === VOID ? this.b1l(listing, limits) : $super.b1l.call(this, listing, limits);
 };
-protoOf(ListingWriter).a1l = function (listing, limits) {
+protoOf(ListingWriter).c1l = function (listing, limits) {
   return build(this, 30402, listing, limits);
 };
 protoOf(ListingWriter).d16 = function (listing, limits, $super) {
   limits = limits === VOID ? Companion_getInstance_48().ue_1 : limits;
-  return $super === VOID ? this.a1l(listing, limits) : $super.a1l.call(this, listing, limits);
+  return $super === VOID ? this.c1l(listing, limits) : $super.c1l.call(this, listing, limits);
 };
-protoOf(ListingWriter).b1l = function (listing, limits) {
+protoOf(ListingWriter).d1l = function (listing, limits) {
   return build(this, 30403, listing, limits);
 };
 protoOf(ListingWriter).c16 = function (listing, limits, $super) {
   limits = limits === VOID ? Companion_getInstance_48().ue_1 : limits;
-  return $super === VOID ? this.b1l(listing, limits) : $super.b1l.call(this, listing, limits);
+  return $super === VOID ? this.d1l(listing, limits) : $super.d1l.call(this, listing, limits);
 };
 var ListingWriter_instance;
 function ListingWriter_getInstance() {
@@ -20311,10 +20329,10 @@ function PublicEventInvoiceScan_getInstance() {
 }
 function Absent() {
 }
-protoOf(Absent).c1l = function () {
+protoOf(Absent).e1l = function () {
   return 0;
 };
-protoOf(Absent).d1l = function () {
+protoOf(Absent).f1l = function () {
   return false;
 };
 protoOf(Absent).toString = function () {
@@ -20344,10 +20362,10 @@ function Stated(basisPoints) {
     throw new MoneyException(MoneyRejection_BPS_ABOVE_MAXIMUM_getInstance(), 'a fee term is at most 10000 basis points, which is 100%; \xA78.1 rejects more');
   }
 }
-protoOf(Stated).c1l = function () {
+protoOf(Stated).e1l = function () {
   return this.y16_1;
 };
-protoOf(Stated).d1l = function () {
+protoOf(Stated).f1l = function () {
   return this.y16_1 > 0;
 };
 protoOf(Stated).equals = function (other) {
@@ -20385,9 +20403,9 @@ function FeeTerm() {
 function FeeSplit(price, term) {
   this.yn_1 = price;
   this.zn_1 = term;
-  this.ao_1 = this.zn_1.e1l(this.yn_1);
+  this.ao_1 = this.zn_1.g1l(this.yn_1);
   this.bo_1 = Msat__plus_impl_6y4ebq(this.yn_1, this.ao_1);
-  this.co_1 = (this.zn_1.d1l() && Msat__compareTo_impl_alo86(this.ao_1, Companion_getInstance_19().qq_1) > 0);
+  this.co_1 = (this.zn_1.f1l() && Msat__compareTo_impl_alo86(this.ao_1, Companion_getInstance_19().qq_1) > 0);
 }
 protoOf(FeeSplit).equals = function (other) {
   var tmp;
@@ -20514,7 +20532,7 @@ function Msat__compareTo_impl_alo86($this, other) {
   return _Msat___get_millisatoshis__impl__rjbnyg($this).f2(_Msat___get_millisatoshis__impl__rjbnyg(other));
 }
 function Msat__compareTo_impl_alo86_0($this, other) {
-  return Msat__compareTo_impl_alo86($this.f1l_1, other instanceof Msat ? other.f1l_1 : THROW_CCE());
+  return Msat__compareTo_impl_alo86($this.h1l_1, other instanceof Msat ? other.h1l_1 : THROW_CCE());
 }
 function Msat__toString_impl_wqu3rs($this) {
   return _Msat___get_millisatoshis__impl__rjbnyg($this).toString() + ' msat';
@@ -20546,7 +20564,7 @@ protoOf(Companion_19).uq = function (satoshis) {
     throw aboveSupply(this);
   return _Msat___init__impl__4m6iw8(satoshis.i2(new Long(1000, 0)));
 };
-protoOf(Companion_19).g1l = function (decimal) {
+protoOf(Companion_19).i1l = function (decimal) {
   // Inline function 'kotlin.text.isEmpty' call
   if (charSequenceLength(decimal) === 0)
     throw malformed_1(this, 'an empty string is not a BTC amount');
@@ -20625,29 +20643,29 @@ function Msat__hashCode_impl_gj41eh($this) {
 function Msat__equals_impl_a0eoj9($this, other) {
   if (!(other instanceof Msat))
     return false;
-  var tmp0_other_with_cast = other instanceof Msat ? other.f1l_1 : THROW_CCE();
+  var tmp0_other_with_cast = other instanceof Msat ? other.h1l_1 : THROW_CCE();
   if (!$this.equals(tmp0_other_with_cast))
     return false;
   return true;
 }
 function Msat(millisatoshis) {
   Companion_getInstance_19();
-  this.f1l_1 = millisatoshis;
+  this.h1l_1 = millisatoshis;
 }
-protoOf(Msat).h1l = function (other) {
-  return Msat__compareTo_impl_alo86(this.f1l_1, other);
+protoOf(Msat).j1l = function (other) {
+  return Msat__compareTo_impl_alo86(this.h1l_1, other);
 };
 protoOf(Msat).d = function (other) {
   return Msat__compareTo_impl_alo86_0(this, other);
 };
 protoOf(Msat).toString = function () {
-  return Msat__toString_impl_wqu3rs(this.f1l_1);
+  return Msat__toString_impl_wqu3rs(this.h1l_1);
 };
 protoOf(Msat).hashCode = function () {
-  return Msat__hashCode_impl_gj41eh(this.f1l_1);
+  return Msat__hashCode_impl_gj41eh(this.h1l_1);
 };
 protoOf(Msat).equals = function (other) {
-  return Msat__equals_impl_a0eoj9(this.f1l_1, other);
+  return Msat__equals_impl_a0eoj9(this.h1l_1, other);
 };
 function MoneyRejection_NEGATIVE_getInstance() {
   MoneyRejection_initEntries();
@@ -20772,56 +20790,56 @@ function Companion_getInstance_22() {
   return Companion_instance_22;
 }
 function Proposal(order, terms, createdAt, buyer, feeRecipient) {
-  this.i1l_1 = order;
-  this.j1l_1 = terms;
-  this.k1l_1 = createdAt;
-  this.l1l_1 = buyer;
-  this.m1l_1 = feeRecipient;
-  requireNonNegativeCreatedAt(this.k1l_1);
+  this.k1l_1 = order;
+  this.l1l_1 = terms;
+  this.m1l_1 = createdAt;
+  this.n1l_1 = buyer;
+  this.o1l_1 = feeRecipient;
+  requireNonNegativeCreatedAt(this.m1l_1);
 }
 function StatusUpdate(status, from, assertedTerms, createdAt) {
   assertedTerms = assertedTerms === VOID ? null : assertedTerms;
   createdAt = createdAt === VOID ? null : createdAt;
-  this.n1l_1 = status;
-  this.o1l_1 = from;
-  this.p1l_1 = assertedTerms;
-  this.q1l_1 = createdAt;
-  requireNonNegativeCreatedAt(this.q1l_1);
-}
-function AcceptanceReceived(acceptance, createdAt) {
-  createdAt = createdAt === VOID ? null : createdAt;
-  this.r1l_1 = acceptance;
+  this.p1l_1 = status;
+  this.q1l_1 = from;
+  this.r1l_1 = assertedTerms;
   this.s1l_1 = createdAt;
   requireNonNegativeCreatedAt(this.s1l_1);
 }
+function AcceptanceReceived(acceptance, createdAt) {
+  createdAt = createdAt === VOID ? null : createdAt;
+  this.t1l_1 = acceptance;
+  this.u1l_1 = createdAt;
+  requireNonNegativeCreatedAt(this.u1l_1);
+}
 function DeliveryCommitted(commitment, from, createdAt, checksPerformed) {
   Companion_getInstance_21();
-  this.t1l_1 = commitment;
-  this.u1l_1 = from;
-  this.v1l_1 = createdAt;
-  this.w1l_1 = checksPerformed;
-  requireNonNegativeCreatedAt(this.v1l_1);
-  requireDeclarable(this.w1l_1, Companion_getInstance_21().bn_1, 'a kind:16 type=5 commitment');
+  this.v1l_1 = commitment;
+  this.w1l_1 = from;
+  this.x1l_1 = createdAt;
+  this.y1l_1 = checksPerformed;
+  requireNonNegativeCreatedAt(this.x1l_1);
+  requireDeclarable(this.y1l_1, Companion_getInstance_21().bn_1, 'a kind:16 type=5 commitment');
 }
 function PaymentRequestsReceived(requests, createdAt) {
   createdAt = createdAt === VOID ? null : createdAt;
-  this.x1l_1 = requests;
-  this.y1l_1 = createdAt;
-  requireNonNegativeCreatedAt(this.y1l_1);
+  this.z1l_1 = requests;
+  this.a1m_1 = createdAt;
+  requireNonNegativeCreatedAt(this.a1m_1);
 }
 function DeliverableReleased(release, from, createdAt, order, checksPerformed) {
   Companion_getInstance_22();
-  this.z1l_1 = release;
-  this.a1m_1 = from;
-  this.b1m_1 = createdAt;
-  this.c1m_1 = order;
-  this.d1m_1 = checksPerformed;
-  requireNonNegativeCreatedAt(this.b1m_1);
-  requireDeclarable(this.d1m_1, Companion_getInstance_22().qn_1, 'a kind:15 release');
+  this.b1m_1 = release;
+  this.c1m_1 = from;
+  this.d1m_1 = createdAt;
+  this.e1m_1 = order;
+  this.f1m_1 = checksPerformed;
+  requireNonNegativeCreatedAt(this.d1m_1);
+  requireDeclarable(this.f1m_1, Companion_getInstance_22().qn_1, 'a kind:15 release');
   var tmp;
-  if (this.c1m_1 == null) {
+  if (this.e1m_1 == null) {
     // Inline function 'kotlin.collections.isNotEmpty' call
-    tmp = !this.d1m_1.p();
+    tmp = !this.f1m_1.p();
   } else {
     tmp = false;
   }
@@ -20831,32 +20849,32 @@ function DeliverableReleased(release, from, createdAt, order, checksPerformed) {
 }
 function PrivateBid_0(from, createdAt) {
   createdAt = createdAt === VOID ? null : createdAt;
-  this.e1m_1 = from;
-  this.f1m_1 = createdAt;
-  requireNonNegativeCreatedAt(this.f1m_1);
-}
-function ChatMessage(from, createdAt) {
-  createdAt = createdAt === VOID ? null : createdAt;
   this.g1m_1 = from;
   this.h1m_1 = createdAt;
   requireNonNegativeCreatedAt(this.h1m_1);
 }
-function ShippingUpdate(from, createdAt) {
+function ChatMessage(from, createdAt) {
   createdAt = createdAt === VOID ? null : createdAt;
   this.i1m_1 = from;
   this.j1m_1 = createdAt;
   requireNonNegativeCreatedAt(this.j1m_1);
 }
+function ShippingUpdate(from, createdAt) {
+  createdAt = createdAt === VOID ? null : createdAt;
+  this.k1m_1 = from;
+  this.l1m_1 = createdAt;
+  requireNonNegativeCreatedAt(this.l1m_1);
+}
 function ReviewStatement() {
 }
 function ReceiptsVerified(receipts) {
-  this.k1m_1 = receipts;
+  this.m1m_1 = receipts;
 }
 function DeliveryVerified(evidence) {
-  this.l1m_1 = evidence;
+  this.n1m_1 = evidence;
 }
 function DeliveryRefused(failure) {
-  this.m1m_1 = failure;
+  this.o1m_1 = failure;
 }
 function ClockChecked() {
 }
@@ -20946,6 +20964,7 @@ var TransitionRejection_RECEIPTS_INCOMPLETE_instance;
 var TransitionRejection_RECEIPT_NOT_REQUIRED_instance;
 var TransitionRejection_RECEIPT_FOR_ANOTHER_ORDER_instance;
 var TransitionRejection_RECEIPT_NOT_FROM_BUYER_instance;
+var TransitionRejection_RECEIPT_SENDER_NOT_CHECKED_instance;
 var TransitionRejection_RELEASE_FOR_ANOTHER_ORDER_instance;
 var TransitionRejection_RECEIPT_PAYEE_DUPLICATED_instance;
 var TransitionRejection_RECEIPT_PAYMENT_DUPLICATED_instance;
@@ -20981,17 +21000,18 @@ function TransitionRejection_initEntries() {
   TransitionRejection_RECEIPT_NOT_REQUIRED_instance = new TransitionRejection('RECEIPT_NOT_REQUIRED', 16);
   TransitionRejection_RECEIPT_FOR_ANOTHER_ORDER_instance = new TransitionRejection('RECEIPT_FOR_ANOTHER_ORDER', 17);
   TransitionRejection_RECEIPT_NOT_FROM_BUYER_instance = new TransitionRejection('RECEIPT_NOT_FROM_BUYER', 18);
-  TransitionRejection_RELEASE_FOR_ANOTHER_ORDER_instance = new TransitionRejection('RELEASE_FOR_ANOTHER_ORDER', 19);
-  TransitionRejection_RECEIPT_PAYEE_DUPLICATED_instance = new TransitionRejection('RECEIPT_PAYEE_DUPLICATED', 20);
-  TransitionRejection_RECEIPT_PAYMENT_DUPLICATED_instance = new TransitionRejection('RECEIPT_PAYMENT_DUPLICATED', 21);
-  TransitionRejection_PAYMENT_CHECKS_NOT_PERFORMED_instance = new TransitionRejection('PAYMENT_CHECKS_NOT_PERFORMED', 22);
-  TransitionRejection_NO_COMMITMENT_TO_CHECK_AGAINST_instance = new TransitionRejection('NO_COMMITMENT_TO_CHECK_AGAINST', 23);
-  TransitionRejection_EVIDENCE_IS_FOR_ANOTHER_COMMITMENT_instance = new TransitionRejection('EVIDENCE_IS_FOR_ANOTHER_COMMITMENT', 24);
-  TransitionRejection_DEADLINE_NOT_PASSED_instance = new TransitionRejection('DEADLINE_NOT_PASSED', 25);
-  TransitionRejection_NO_DEADLINE_TO_CHECK_instance = new TransitionRejection('NO_DEADLINE_TO_CHECK', 26);
-  TransitionRejection_CLOCK_UNAVAILABLE_instance = new TransitionRejection('CLOCK_UNAVAILABLE', 27);
-  TransitionRejection_CLOCK_READING_BEFORE_EPOCH_instance = new TransitionRejection('CLOCK_READING_BEFORE_EPOCH', 28);
-  TransitionRejection_ORDER_ALREADY_OPEN_instance = new TransitionRejection('ORDER_ALREADY_OPEN', 29);
+  TransitionRejection_RECEIPT_SENDER_NOT_CHECKED_instance = new TransitionRejection('RECEIPT_SENDER_NOT_CHECKED', 19);
+  TransitionRejection_RELEASE_FOR_ANOTHER_ORDER_instance = new TransitionRejection('RELEASE_FOR_ANOTHER_ORDER', 20);
+  TransitionRejection_RECEIPT_PAYEE_DUPLICATED_instance = new TransitionRejection('RECEIPT_PAYEE_DUPLICATED', 21);
+  TransitionRejection_RECEIPT_PAYMENT_DUPLICATED_instance = new TransitionRejection('RECEIPT_PAYMENT_DUPLICATED', 22);
+  TransitionRejection_PAYMENT_CHECKS_NOT_PERFORMED_instance = new TransitionRejection('PAYMENT_CHECKS_NOT_PERFORMED', 23);
+  TransitionRejection_NO_COMMITMENT_TO_CHECK_AGAINST_instance = new TransitionRejection('NO_COMMITMENT_TO_CHECK_AGAINST', 24);
+  TransitionRejection_EVIDENCE_IS_FOR_ANOTHER_COMMITMENT_instance = new TransitionRejection('EVIDENCE_IS_FOR_ANOTHER_COMMITMENT', 25);
+  TransitionRejection_DEADLINE_NOT_PASSED_instance = new TransitionRejection('DEADLINE_NOT_PASSED', 26);
+  TransitionRejection_NO_DEADLINE_TO_CHECK_instance = new TransitionRejection('NO_DEADLINE_TO_CHECK', 27);
+  TransitionRejection_CLOCK_UNAVAILABLE_instance = new TransitionRejection('CLOCK_UNAVAILABLE', 28);
+  TransitionRejection_CLOCK_READING_BEFORE_EPOCH_instance = new TransitionRejection('CLOCK_READING_BEFORE_EPOCH', 29);
+  TransitionRejection_ORDER_ALREADY_OPEN_instance = new TransitionRejection('ORDER_ALREADY_OPEN', 30);
 }
 function TransitionRejection(name, ordinal) {
   Enum.call(this, name, ordinal);
@@ -21028,7 +21048,7 @@ function Refused_4() {
 function Order() {
 }
 function At(unixSeconds) {
-  this.p1m_1 = unixSeconds;
+  this.r1m_1 = unixSeconds;
 }
 function Refused_5() {
 }
@@ -21064,12 +21084,12 @@ function advancesNothingEver($this, event) {
         var tmp_1;
         var tmp_2;
         if (event instanceof StatusUpdate) {
-          tmp_2 = !event.n1l_1.equals(OrderState_ACCEPTED_getInstance());
+          tmp_2 = !event.p1l_1.equals(OrderState_ACCEPTED_getInstance());
         } else {
           tmp_2 = false;
         }
         if (tmp_2) {
-          tmp_1 = !event.n1l_1.equals(OrderState_CANCELLED_getInstance());
+          tmp_1 = !event.p1l_1.equals(OrderState_CANCELLED_getInstance());
         } else {
           tmp_1 = false;
         }
@@ -21108,10 +21128,10 @@ function fromAccepted($this, order, event) {
   var tmp;
   if (event instanceof DeliveryCommitted) {
     var tmp_0;
-    if (!event.u1l_1.equals(Party_PROVIDER_getInstance())) {
+    if (!event.w1l_1.equals(Party_PROVIDER_getInstance())) {
       tmp_0 = wrongSender($this, order, "a type=5 delivery commitment is the provider's (\xA77.4, \xA710.1)");
     } else {
-      tmp_0 = advance(with_0(order, OrderState_COMMITTED_getInstance(), VOID, event.t1l_1, VOID, VOID, VOID, VOID, VOID, VOID, VOID, plus_0(order.a1a(), event.w1l_1)));
+      tmp_0 = advance(with_0(order, OrderState_COMMITTED_getInstance(), VOID, event.v1l_1, VOID, VOID, VOID, VOID, VOID, VOID, VOID, plus_0(order.a1a(), event.y1l_1)));
     }
     tmp = tmp_0;
   } else {
@@ -21132,16 +21152,20 @@ function fromCommitted($this, order, event) {
   if (event instanceof PaymentRequestsReceived) {
     tmp = paymentRequests($this, order, event);
   } else {
-    if (event instanceof StatusUpdate) {
-      tmp = statusUpdate($this, order, event);
+    if (event instanceof ReceiptsVerified) {
+      tmp = receipts($this, order, event);
     } else {
-      if (event instanceof ClockChecked) {
-        tmp = acceptanceDeadline($this, order);
+      if (event instanceof StatusUpdate) {
+        tmp = statusUpdate($this, order, event);
       } else {
-        if (event instanceof LocallyDisputed) {
-          tmp = advance(with_0(order, OrderState_DISPUTED_getInstance(), VOID, VOID, VOID, VOID, DisputeGround_RAISED_LOCALLY_getInstance()));
+        if (event instanceof ClockChecked) {
+          tmp = acceptanceDeadline($this, order);
         } else {
-          tmp = wrongState($this, order, 'committed', 'one valid type=2 per required payee, a cancellation, the clock passing `expiration`, or a locally raised dispute');
+          if (event instanceof LocallyDisputed) {
+            tmp = advance(with_0(order, OrderState_DISPUTED_getInstance(), VOID, VOID, VOID, VOID, DisputeGround_RAISED_LOCALLY_getInstance()));
+          } else {
+            tmp = wrongState($this, order, 'committed', "one valid type=2 per required payee, the provider's receipt verified per \xA79.2, a cancellation, the clock passing `expiration`, or a locally raised dispute");
+          }
         }
       }
     }
@@ -21192,7 +21216,7 @@ function fromReleased($this, order, event) {
     tmp = settle($this, order, event);
   } else {
     if (event instanceof DeliveryRefused) {
-      tmp = advance(with_0(order, OrderState_DISPUTED_getInstance(), VOID, VOID, VOID, VOID, ground($this, event.m1m_1)));
+      tmp = advance(with_0(order, OrderState_DISPUTED_getInstance(), VOID, VOID, VOID, VOID, ground($this, event.o1m_1)));
     } else {
       if (event instanceof ClockChecked) {
         tmp = verificationDeadline($this, order);
@@ -21208,17 +21232,17 @@ function fromReleased($this, order, event) {
   return tmp;
 }
 function statusUpdate($this, order, event) {
-  switch (event.n1l_1.x1_1) {
+  switch (event.p1l_1.x1_1) {
     case 1:
       return refuse_0(order, TransitionRejection_ACCEPTANCE_NOT_DECIDED_BY_STATUS_UPDATE_getInstance(), "\xA77.6 decides acceptance by comparing the seal's pubkey against the provider key the caller resolved, and then the four terms **byte-identically** against the proposal's raw tags \u2014 the `fee` pair, its recipient included. Neither operand is on a type=3 assembled by a caller: the sender here is a label and the terms are parsed values. That comparison is `OrderProposal.accepts`', and its checked answer is the only thing that reaches `accepted`");
     case 7:
-      return order.pn().equals(OrderState_PAID_getInstance()) || order.pn().equals(OrderState_RELEASED_getInstance()) ? refuse_0(order, TransitionRejection_CANCELLATION_TOO_LATE_getInstance(), "\xA711.3 invariant 5: only `cancelled` is accepted from a counterparty's assertion alone, and only before `paid`") : event.o1l_1.equals(Party_FEE_RECIPIENT_getInstance()) ? wrongSender($this, order, '\xA711.2 accepts a cancellation from either **party**; \xA72 says the fee recipient is not a delivery party') : advance(with_0(order, OrderState_CANCELLED_getInstance()));
+      return order.pn().equals(OrderState_PAID_getInstance()) || order.pn().equals(OrderState_RELEASED_getInstance()) ? refuse_0(order, TransitionRejection_CANCELLATION_TOO_LATE_getInstance(), "\xA711.3 invariant 5: only `cancelled` is accepted from a counterparty's assertion alone, and only before `paid`") : event.q1l_1.equals(Party_FEE_RECIPIENT_getInstance()) ? wrongSender($this, order, '\xA711.2 accepts a cancellation from either **party**; \xA72 says the fee recipient is not a delivery party') : advance(with_0(order, OrderState_CANCELLED_getInstance()));
     default:
       return refuse_0(order, TransitionRejection_STATUS_UPDATE_DECIDES_NOTHING_getInstance(), '\xA711.3 invariant 5: a status update announces; it does not decide');
   }
 }
 function acceptance($this, order, event) {
-  if (!event.r1l_1.ir_1.equals(order.re())) {
+  if (!event.t1l_1.ir_1.equals(order.re())) {
     return refuse_0(order, TransitionRejection_ACCEPTANCE_FOR_ANOTHER_ORDER_getInstance(), "\xA77.6 compares an acceptance against the proposal it answers, and this one was checked against another order's. \xA77.4 makes the order id the handle every message in a thread carries: the acceptance may well be genuine, and it is not this order's");
   }
   var deadline = order.go().eo_1;
@@ -21226,7 +21250,7 @@ function acceptance($this, order, event) {
     var clockNow = reading($this);
     var tmp;
     if (clockNow instanceof At) {
-      tmp = clockNow.p1m_1;
+      tmp = clockNow.r1m_1;
     } else {
       if (isInterface(clockNow, Refused_5)) {
         return clockRefusal($this, order, clockNow);
@@ -21239,7 +21263,7 @@ function acceptance($this, order, event) {
       return refuse_0(order, TransitionRejection_ACCEPTANCE_DEADLINE_PASSED_getInstance(), "\xA77.5 makes the proposal's `expiration` the deadline for acceptance, and the injected clock has reached it (\xA74.6): \xA711.2's `proposed \u2192 expired` row fires here, so `accepted` is no longer reachable");
     }
   }
-  return advance(with_0(order, OrderState_ACCEPTED_getInstance(), event.r1l_1.kr_1));
+  return advance(with_0(order, OrderState_ACCEPTED_getInstance(), event.t1l_1.kr_1));
 }
 function acceptanceDeadline($this, order) {
   var tmp0_elvis_lhs = order.go().eo_1;
@@ -21253,7 +21277,7 @@ function acceptanceDeadline($this, order) {
   var clockNow = reading($this);
   var tmp_0;
   if (clockNow instanceof At) {
-    tmp_0 = clockNow.p1m_1;
+    tmp_0 = clockNow.r1m_1;
   } else {
     if (isInterface(clockNow, Refused_5)) {
       return clockRefusal($this, order, clockNow);
@@ -21274,7 +21298,7 @@ function releaseDeadline($this, order) {
   var clockNow = reading($this);
   var tmp;
   if (clockNow instanceof At) {
-    tmp = clockNow.p1m_1;
+    tmp = clockNow.r1m_1;
   } else {
     if (isInterface(clockNow, Refused_5)) {
       return clockRefusal($this, order, clockNow);
@@ -21327,7 +21351,7 @@ function verificationDeadline($this, order) {
   var clockNow = reading($this);
   var tmp;
   if (clockNow instanceof At) {
-    tmp = clockNow.p1m_1;
+    tmp = clockNow.r1m_1;
   } else {
     if (isInterface(clockNow, Refused_5)) {
       return clockRefusal($this, order, clockNow);
@@ -21366,7 +21390,7 @@ function paymentRequests($this, order, event) {
   var tmp$ret$0;
   $l$block_0: {
     // Inline function 'kotlin.collections.any' call
-    var this_0 = event.x1l_1;
+    var this_0 = event.z1l_1;
     var tmp;
     if (isInterface(this_0, Collection)) {
       tmp = this_0.p();
@@ -21394,7 +21418,7 @@ function paymentRequests($this, order, event) {
   var tmp$ret$2;
   $l$block_2: {
     // Inline function 'kotlin.collections.any' call
-    var this_1 = event.x1l_1;
+    var this_1 = event.z1l_1;
     var tmp_0;
     if (isInterface(this_1, Collection)) {
       tmp_0 = this_1.p();
@@ -21419,9 +21443,9 @@ function paymentRequests($this, order, event) {
   if (tmp$ret$2) {
     return refuse_0(order, TransitionRejection_PROVIDER_REQUEST_NOT_FROM_PROVIDER_getInstance(), '\xA78.6: a `type=2` with `["payee", "provider"]` MUST arrive in a gift wrap whose seal is the provider\'s key \u2014 the same key the acceptance for **this** order was checked against (\xA77.6, \xA711.2) \u2014 and any other MUST be rejected. A provider invoice from another key is somebody else\'s bill under the provider\'s name, and \xA79.2 check 1 would anchor this order\'s whole payment evidence to it');
   }
-  var required = Companion_instance_27.q1m(order.go().do_1);
+  var required = Companion_instance_27.s1m(order.go().do_1);
   // Inline function 'kotlin.collections.mapTo' call
-  var this_2 = event.x1l_1;
+  var this_2 = event.z1l_1;
   var destination = LinkedHashSet_init_$Create$();
   var tmp0_iterator_1 = this_2.g();
   while (tmp0_iterator_1.h()) {
@@ -21431,7 +21455,7 @@ function paymentRequests($this, order, event) {
     destination.e(tmp$ret$4);
   }
   var offered = destination;
-  if (!(offered.j() === event.x1l_1.j())) {
+  if (!(offered.j() === event.z1l_1.j())) {
     return refuse_0(order, TransitionRejection_PAYMENT_REQUEST_PAYEE_DUPLICATED_getInstance(), '\xA78.6 is one invoice per payee, so two accepted `type=2`s for one role are not a duplicate to be collapsed: one of them bills for something else, and \xA79.2 check 1 compares a receipt against *the* stored request for that payee');
   }
   var surplus = minus_0(offered, required);
@@ -21439,10 +21463,21 @@ function paymentRequests($this, order, event) {
   if (!surplus.p()) {
     return refuse_0(order, TransitionRejection_PAYMENT_REQUEST_NOT_REQUIRED_getInstance(), 'a type=2 arrived from a payee no payment is owed to. \xA78.6: when the expected amount is 0 no payment request exists at all and any that arrives MUST be rejected; \xA78.1 says the same of every fee invoice for an order proposed with no `fee` tag');
   }
-  var missing = minus_0(required, offered);
+  // Inline function 'kotlin.collections.mapTo' call
+  var this_3 = event.z1l_1;
+  var destination_0 = HashSet_init_$Create$();
+  var tmp0_iterator_2 = this_3.g();
+  while (tmp0_iterator_2.h()) {
+    var item_0 = tmp0_iterator_2.i();
+    // Inline function 'dev.eryalabs.nenya.order.OrderMachine.paymentRequests.<anonymous>' call
+    var tmp$ret$7 = Companion_getInstance_36().y1a(item_0.r1i()).z1a();
+    destination_0.e(tmp$ret$7);
+  }
+  var hashes = destination_0;
+  var missing = hashes.j() < offered.j() ? minus_1(required, Payee_PROVIDER_getInstance()) : minus_0(required, offered);
   // Inline function 'kotlin.collections.isNotEmpty' call
   if (!missing.p()) {
-    return refuse_0(order, TransitionRejection_PAYMENT_REQUESTS_INCOMPLETE_getInstance(), '\xA711.2 enters `awaiting_payment` on one valid type=2 per required payee (\xA79.2); at least one is still outstanding');
+    return refuse_0(order, TransitionRejection_PAYMENT_REQUESTS_INCOMPLETE_getInstance(), "\xA711.2 enters `awaiting_payment` on one valid type=2 per required payee (\xA79.2); at least one is still outstanding. A fee invoice with the payment hash of the provider's counts as none (\xA78.6)");
   }
   return advance(with_0(order, OrderState_AWAITING_PAYMENT_getInstance()));
 }
@@ -21508,15 +21543,49 @@ function notThisBuyersReceipt($this, order, receipts) {
     if (tmp_1) {
       tmp = refuse_0(order, TransitionRejection_RECEIPT_NOT_FROM_BUYER_getInstance(), "\xA79.2: a receipt counts only when its seal is the order's buyer's, and this one was sealed by another key. A payee can write a receipt for its own invoice without being paid");
     } else {
-      tmp = null;
+      var tmp_3;
+      if (order.up() == null) {
+        var tmp$ret$4;
+        $l$block_4: {
+          // Inline function 'kotlin.collections.any' call
+          var tmp_4;
+          if (isInterface(receipts, Collection)) {
+            tmp_4 = receipts.p();
+          } else {
+            tmp_4 = false;
+          }
+          if (tmp_4) {
+            tmp$ret$4 = false;
+            break $l$block_4;
+          }
+          var tmp0_iterator_1 = receipts.g();
+          while (tmp0_iterator_1.h()) {
+            var element_1 = tmp0_iterator_1.i();
+            // Inline function 'dev.eryalabs.nenya.order.OrderMachine.notThisBuyersReceipt.<anonymous>' call
+            if (!element_1.l1i()) {
+              tmp$ret$4 = true;
+              break $l$block_4;
+            }
+          }
+          tmp$ret$4 = false;
+        }
+        tmp_3 = tmp$ret$4;
+      } else {
+        tmp_3 = false;
+      }
+      if (tmp_3) {
+        tmp = refuse_0(order, TransitionRejection_RECEIPT_SENDER_NOT_CHECKED_getInstance(), "\xA79.2: a receipt counts only when its seal is the order's buyer's, and nobody has compared this one's. The order was opened from typed values and records no buyer, so the buyer has to be named when the receipt is verified. A payee can write a receipt for its own invoice without being paid");
+      } else {
+        tmp = null;
+      }
     }
   }
   return tmp;
 }
 function receipts($this, order, event) {
-  var required = Companion_instance_27.q1m(order.go().do_1).w(Payee_PROVIDER_getInstance());
+  var required = Companion_instance_27.s1m(order.go().do_1).w(Payee_PROVIDER_getInstance());
   // Inline function 'kotlin.collections.filterTo' call
-  var this_0 = event.k1m_1;
+  var this_0 = event.m1m_1;
   var destination = LinkedHashSet_init_$Create$();
   var tmp0_iterator = this_0.g();
   while (tmp0_iterator.h()) {
@@ -21535,17 +21604,47 @@ function receipts($this, order, event) {
     // Inline function 'kotlin.contracts.contract' call
     return tmp0_safe_receiver;
   }
+  if (!required && order.pn().equals(OrderState_COMMITTED_getInstance()) && provider.p()) {
+    return wrongState($this, order, 'committed', 'nothing this event carries: a free order shows no payment, and becomes `paid` from `awaiting_payment`');
+  }
+  var tmp$ret$3;
+  $l$block_0: {
+    // Inline function 'kotlin.collections.any' call
+    var tmp;
+    if (isInterface(provider, Collection)) {
+      tmp = provider.p();
+    } else {
+      tmp = false;
+    }
+    if (tmp) {
+      tmp$ret$3 = false;
+      break $l$block_0;
+    }
+    var tmp0_iterator_0 = provider.g();
+    while (tmp0_iterator_0.h()) {
+      var element_0 = tmp0_iterator_0.i();
+      // Inline function 'dev.eryalabs.nenya.order.OrderMachine.receipts.<anonymous>' call
+      if (!(element_0.t1m() === order.vp())) {
+        tmp$ret$3 = true;
+        break $l$block_0;
+      }
+    }
+    tmp$ret$3 = false;
+  }
+  if (tmp$ret$3) {
+    return refuse_0(order, TransitionRejection_PROVIDER_REQUEST_NOT_FROM_PROVIDER_getInstance(), "\xA78.6: the `type=2` this receipt settles was not sealed by the key this order's acceptance was checked against (\xA77.6, \xA711.2). It is somebody else's bill under the provider's name, and paying it did not pay the provider");
+  }
   if (provider.j() > 1) {
     return refuse_0(order, TransitionRejection_RECEIPT_PAYEE_DUPLICATED_getInstance(), '\xA78.6 is one invoice per payee, so two receipts for one role are not a duplicate to be collapsed: one of them is evidence of something else');
   }
-  var tmp;
+  var tmp_0;
   // Inline function 'kotlin.collections.isNotEmpty' call
   if (!provider.p()) {
-    tmp = !required;
+    tmp_0 = !required;
   } else {
-    tmp = false;
+    tmp_0 = false;
   }
-  if (tmp) {
+  if (tmp_0) {
     return refuse_0(order, TransitionRejection_RECEIPT_NOT_REQUIRED_getInstance(), "a verified receipt arrived for a payee no payment is owed to (\xA78.1, \xA78.3, \xA78.6, \xA79.2). The payment may well have happened; it is not this order's");
   }
   if (provider.p() && required) {
@@ -21553,11 +21652,11 @@ function receipts($this, order, event) {
   }
   // Inline function 'kotlin.collections.flatMapTo' call
   var destination_0 = LinkedHashSet_init_$Create$();
-  var tmp0_iterator_0 = provider.g();
-  while (tmp0_iterator_0.h()) {
-    var element_0 = tmp0_iterator_0.i();
+  var tmp0_iterator_1 = provider.g();
+  while (tmp0_iterator_1.h()) {
+    var element_1 = tmp0_iterator_1.i();
     // Inline function 'dev.eryalabs.nenya.order.OrderMachine.receipts.<anonymous>' call
-    var list = minus_0(applicableChecks(element_0.i1i()), element_0.gw());
+    var list = minus_0(applicableChecks(element_1.i1i()), element_1.gw());
     addAll(destination_0, list);
   }
   var unperformed = destination_0;
@@ -21565,58 +21664,58 @@ function receipts($this, order, event) {
   if (!unperformed.p()) {
     return refuseChecks(order, unperformed);
   }
-  var tmp_0 = OrderState_PAID_getInstance();
-  var tmp_1 = reading($this);
-  var tmp1_safe_receiver = tmp_1 instanceof At ? tmp_1 : null;
-  var paid = with_0(order, tmp_0, VOID, VOID, tmp1_safe_receiver == null ? null : tmp1_safe_receiver.p1m_1, VOID, VOID, paymentHashOf(provider, Payee_PROVIDER_getInstance()));
+  var tmp_1 = OrderState_PAID_getInstance();
+  var tmp_2 = reading($this);
+  var tmp1_safe_receiver = tmp_2 instanceof At ? tmp_2 : null;
+  var paid = with_0(order, tmp_1, VOID, VOID, tmp1_safe_receiver == null ? null : tmp1_safe_receiver.r1m_1, VOID, VOID, paymentHashOf(provider, Payee_PROVIDER_getInstance()));
   // Inline function 'kotlin.collections.filter' call
   // Inline function 'kotlin.collections.filterTo' call
-  var this_1 = event.k1m_1;
+  var this_1 = event.m1m_1;
   var destination_1 = ArrayList_init_$Create$_0();
-  var tmp0_iterator_1 = this_1.g();
-  while (tmp0_iterator_1.h()) {
-    var element_1 = tmp0_iterator_1.i();
+  var tmp0_iterator_2 = this_1.g();
+  while (tmp0_iterator_2.h()) {
+    var element_2 = tmp0_iterator_2.i();
     // Inline function 'dev.eryalabs.nenya.order.OrderMachine.receipts.<anonymous>' call
-    var tmp_2;
-    if (element_1.i1i().equals(Payee_FEE_getInstance())) {
-      var tmp_3 = $this.s18(paid, element_1);
-      tmp_2 = isInterface(tmp_3, Advanced);
+    var tmp_3;
+    if (element_2.i1i().equals(Payee_FEE_getInstance())) {
+      var tmp_4 = $this.s18(paid, element_2);
+      tmp_3 = isInterface(tmp_4, Advanced);
     } else {
-      tmp_2 = false;
+      tmp_3 = false;
     }
-    if (tmp_2) {
-      destination_1.e(element_1);
+    if (tmp_3) {
+      destination_1.e(element_2);
     }
   }
   var counted = plus_0(provider, destination_1);
   var tmp2_elvis_lhs = paymentHashOf(counted, Payee_FEE_getInstance());
-  var tmp_4 = tmp2_elvis_lhs == null ? order.o1m() : tmp2_elvis_lhs;
+  var tmp_5 = tmp2_elvis_lhs == null ? order.q1m() : tmp2_elvis_lhs;
   // Inline function 'kotlin.collections.flatMapTo' call
   var destination_2 = LinkedHashSet_init_$Create$();
-  var tmp0_iterator_2 = counted.g();
-  while (tmp0_iterator_2.h()) {
-    var element_2 = tmp0_iterator_2.i();
-    // Inline function 'dev.eryalabs.nenya.order.OrderMachine.receipts.<anonymous>' call
-    var list_0 = element_2.gw();
-    addAll(destination_2, list_0);
-  }
-  var tmp_5 = destination_2;
-  // Inline function 'kotlin.collections.flatMapTo' call
-  var destination_3 = LinkedHashSet_init_$Create$();
   var tmp0_iterator_3 = counted.g();
   while (tmp0_iterator_3.h()) {
     var element_3 = tmp0_iterator_3.i();
     // Inline function 'dev.eryalabs.nenya.order.OrderMachine.receipts.<anonymous>' call
-    var list_1 = element_3.hw();
+    var list_0 = element_3.gw();
+    addAll(destination_2, list_0);
+  }
+  var tmp_6 = destination_2;
+  // Inline function 'kotlin.collections.flatMapTo' call
+  var destination_3 = LinkedHashSet_init_$Create$();
+  var tmp0_iterator_4 = counted.g();
+  while (tmp0_iterator_4.h()) {
+    var element_4 = tmp0_iterator_4.i();
+    // Inline function 'dev.eryalabs.nenya.order.OrderMachine.receipts.<anonymous>' call
+    var list_1 = element_4.hw();
     addAll(destination_3, list_1);
   }
-  return advance(with_0(paid, VOID, VOID, VOID, VOID, VOID, VOID, VOID, tmp_4, tmp_5, destination_3));
+  return advance(with_0(paid, VOID, VOID, VOID, VOID, VOID, VOID, VOID, tmp_5, tmp_6, destination_3));
 }
 function release($this, order, event) {
-  if (!event.a1m_1.equals(Party_PROVIDER_getInstance())) {
+  if (!event.c1m_1.equals(Party_PROVIDER_getInstance())) {
     return wrongSender($this, order, "\xA711.2: the kind:15 release is the provider's (\xA77.4, \xA710.3)");
   }
-  if (!(event.c1m_1 == null) && !equals(event.c1m_1, order.re())) {
+  if (!(event.e1m_1 == null) && !equals(event.e1m_1, order.re())) {
     return refuse_0(order, TransitionRejection_RELEASE_FOR_ANOTHER_ORDER_getInstance(), '\xA710.3: a release whose `order` tag names another order MUST NOT advance this one. Two orders with the same provider can carry the same commitment, so every hash on this row would match a misrouted release');
   }
   var tmp0_elvis_lhs = order.xv();
@@ -21628,7 +21727,7 @@ function release($this, order, event) {
   }
   var commitment = tmp;
   try {
-    commitment.tv(event.z1l_1);
+    commitment.tv(event.b1m_1);
   } catch ($p) {
     if ($p instanceof DeliveryException) {
       var diverged = $p;
@@ -21640,7 +21739,7 @@ function release($this, order, event) {
   var tmp_0 = OrderState_RELEASED_getInstance();
   var tmp_1 = reading($this);
   var tmp1_safe_receiver = tmp_1 instanceof At ? tmp_1 : null;
-  return advance(with_0(order, tmp_0, VOID, VOID, VOID, tmp1_safe_receiver == null ? null : tmp1_safe_receiver.p1m_1, VOID, VOID, VOID, VOID, VOID, plus_0(order.a1a(), event.d1m_1)));
+  return advance(with_0(order, tmp_0, VOID, VOID, VOID, tmp1_safe_receiver == null ? null : tmp1_safe_receiver.r1m_1, VOID, VOID, VOID, VOID, VOID, plus_0(order.a1a(), event.f1m_1)));
 }
 function settle($this, order, event) {
   var tmp0_elvis_lhs = order.xv();
@@ -21651,11 +21750,11 @@ function settle($this, order, event) {
     tmp = tmp0_elvis_lhs;
   }
   var commitment = tmp;
-  if (!sameCommitment(commitment, event.l1m_1.xv())) {
+  if (!sameCommitment(commitment, event.n1m_1.xv())) {
     return refuse_0(order, TransitionRejection_EVIDENCE_IS_FOR_ANOTHER_COMMITMENT_getInstance(), '\xA710.3: hash equality is a check and not the binding. Evidence produced against another commitment belongs to another order thread and settles nothing here');
   }
-  var performed = plus_0(order.a1a(), event.l1m_1.gw());
-  return advance(with_0(order, OrderState_SETTLED_getInstance(), VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, performed, minus_0(event.l1m_1.hw(), performed)));
+  var performed = plus_0(order.a1a(), event.n1m_1.gw());
+  return advance(with_0(order, OrderState_SETTLED_getInstance(), VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, performed, minus_0(event.n1m_1.hw(), performed)));
 }
 function reading($this) {
   var answer = $this.m18_1.sf();
@@ -21711,8 +21810,8 @@ function ground($this, failure) {
 }
 function Companion_23() {
   Companion_instance_23 = this;
-  this.r1m_1 = new Long(604800, 0);
-  this.s1m_1 = new Long(604800, 0);
+  this.u1m_1 = new Long(604800, 0);
+  this.v1m_1 = new Long(604800, 0);
 }
 var Companion_instance_23;
 function Companion_getInstance_23() {
@@ -21736,7 +21835,7 @@ function OrderMachine(clock, releaseTimeoutSeconds, verificationTimeoutSeconds) 
   }
 }
 protoOf(OrderMachine).p18 = function (proposal) {
-  return new OpenOrder(proposal.i1l_1, OrderState_PROPOSED_getInstance(), proposal.j1l_1, null, proposal.l1l_1, proposal.m1l_1, null, null, null, null, null, null, emptySet(), emptySet(), emptySet(), emptySet());
+  return new OpenOrder(proposal.k1l_1, OrderState_PROPOSED_getInstance(), proposal.l1l_1, null, proposal.n1l_1, proposal.o1l_1, null, null, null, null, null, null, emptySet(), emptySet(), emptySet(), emptySet());
 };
 protoOf(OrderMachine).r18 = function (order, event) {
   var tmp0_safe_receiver = advancesNothingEver(this, event);
@@ -21795,10 +21894,10 @@ protoOf(OrderMachine).s18 = function (order, receipt) {
     // Inline function 'kotlin.contracts.contract' call
     return tmp1_safe_receiver;
   }
-  if (!receipt.i1i().equals(Payee_FEE_getInstance()) || !Companion_instance_27.q1m(order.go().do_1).w(Payee_FEE_getInstance())) {
+  if (!receipt.i1i().equals(Payee_FEE_getInstance()) || !Companion_instance_27.s1m(order.go().do_1).w(Payee_FEE_getInstance())) {
     return refuse_0(order, TransitionRejection_RECEIPT_NOT_REQUIRED_getInstance(), "a fee receipt is recorded here, on an order that owes a fee (\xA78.1, \xA78.3); this one is the provider's, or this order owes none");
   }
-  if (receipt.m1i().z1a().equals(order.n1m())) {
+  if (receipt.m1i().z1a().equals(order.p1m())) {
     return refuse_0(order, TransitionRejection_RECEIPT_PAYMENT_DUPLICATED_getInstance(), '\xA78.6: the buyer pays the provider and the fee recipient with two **separate** payments to two separate invoices, and two invoices cannot share a payment hash. One payment is being offered as evidence of two');
   }
   var unperformed = minus_0(applicableChecks(receipt.i1i()), receipt.gw());
@@ -21822,8 +21921,8 @@ function with_0(_this__u8e3s4, state, provider, commitment, paidAt, releasedAt, 
   paidAt = paidAt === VOID ? _this__u8e3s4.u19() : paidAt;
   releasedAt = releasedAt === VOID ? _this__u8e3s4.w19() : releasedAt;
   disputeGround = disputeGround === VOID ? _this__u8e3s4.x19() : disputeGround;
-  providerPaymentHash = providerPaymentHash === VOID ? _this__u8e3s4.n1m() : providerPaymentHash;
-  feePaymentHash = feePaymentHash === VOID ? _this__u8e3s4.o1m() : feePaymentHash;
+  providerPaymentHash = providerPaymentHash === VOID ? _this__u8e3s4.p1m() : providerPaymentHash;
+  feePaymentHash = feePaymentHash === VOID ? _this__u8e3s4.q1m() : feePaymentHash;
   paymentChecksPerformed = paymentChecksPerformed === VOID ? _this__u8e3s4.y19() : paymentChecksPerformed;
   paymentChecksNotPerformedHere = paymentChecksNotPerformedHere === VOID ? _this__u8e3s4.z19() : paymentChecksNotPerformedHere;
   deliveryChecksPerformed = deliveryChecksPerformed === VOID ? _this__u8e3s4.a1a() : deliveryChecksPerformed;
@@ -21832,120 +21931,120 @@ function with_0(_this__u8e3s4, state, provider, commitment, paidAt, releasedAt, 
   return new OpenOrder(_this__u8e3s4.re(), state, _this__u8e3s4.go(), provider, _this__u8e3s4.up(), _this__u8e3s4.mf(), commitment, paidAt, releasedAt, disputeGround, providerPaymentHash, feePaymentHash, paymentChecksPerformed, paymentChecksNotPerformedHere, deliveryChecksPerformed, deliveryChecksNotPerformedHere);
 }
 function OpenOrder(id, state, terms, provider, buyer, feeRecipient, commitment, paidAt, releasedAt, disputeGround, providerPaymentHash, feePaymentHash, paymentChecksPerformed, paymentChecksNotPerformedHere, deliveryChecksPerformed, deliveryChecksNotPerformedHere) {
-  this.t1m_1 = id;
-  this.u1m_1 = state;
-  this.v1m_1 = terms;
-  this.w1m_1 = provider;
-  this.x1m_1 = buyer;
-  this.y1m_1 = feeRecipient;
-  this.z1m_1 = commitment;
-  this.a1n_1 = paidAt;
-  this.b1n_1 = releasedAt;
-  this.c1n_1 = disputeGround;
-  this.d1n_1 = providerPaymentHash;
-  this.e1n_1 = feePaymentHash;
-  this.f1n_1 = paymentChecksPerformed;
-  this.g1n_1 = paymentChecksNotPerformedHere;
-  this.h1n_1 = deliveryChecksPerformed;
-  this.i1n_1 = deliveryChecksNotPerformedHere;
+  this.w1m_1 = id;
+  this.x1m_1 = state;
+  this.y1m_1 = terms;
+  this.z1m_1 = provider;
+  this.a1n_1 = buyer;
+  this.b1n_1 = feeRecipient;
+  this.c1n_1 = commitment;
+  this.d1n_1 = paidAt;
+  this.e1n_1 = releasedAt;
+  this.f1n_1 = disputeGround;
+  this.g1n_1 = providerPaymentHash;
+  this.h1n_1 = feePaymentHash;
+  this.i1n_1 = paymentChecksPerformed;
+  this.j1n_1 = paymentChecksNotPerformedHere;
+  this.k1n_1 = deliveryChecksPerformed;
+  this.l1n_1 = deliveryChecksNotPerformedHere;
 }
 protoOf(OpenOrder).re = function () {
-  return this.t1m_1;
-};
-protoOf(OpenOrder).pn = function () {
-  return this.u1m_1;
-};
-protoOf(OpenOrder).go = function () {
-  return this.v1m_1;
-};
-protoOf(OpenOrder).vp = function () {
   return this.w1m_1;
 };
-protoOf(OpenOrder).up = function () {
+protoOf(OpenOrder).pn = function () {
   return this.x1m_1;
 };
-protoOf(OpenOrder).mf = function () {
+protoOf(OpenOrder).go = function () {
   return this.y1m_1;
 };
-protoOf(OpenOrder).xv = function () {
+protoOf(OpenOrder).vp = function () {
   return this.z1m_1;
 };
-protoOf(OpenOrder).u19 = function () {
+protoOf(OpenOrder).up = function () {
   return this.a1n_1;
 };
-protoOf(OpenOrder).w19 = function () {
+protoOf(OpenOrder).mf = function () {
   return this.b1n_1;
 };
-protoOf(OpenOrder).x19 = function () {
+protoOf(OpenOrder).xv = function () {
   return this.c1n_1;
 };
-protoOf(OpenOrder).n1m = function () {
+protoOf(OpenOrder).u19 = function () {
   return this.d1n_1;
 };
-protoOf(OpenOrder).o1m = function () {
+protoOf(OpenOrder).w19 = function () {
   return this.e1n_1;
 };
-protoOf(OpenOrder).y19 = function () {
+protoOf(OpenOrder).x19 = function () {
   return this.f1n_1;
 };
-protoOf(OpenOrder).z19 = function () {
+protoOf(OpenOrder).p1m = function () {
   return this.g1n_1;
 };
-protoOf(OpenOrder).a1a = function () {
+protoOf(OpenOrder).q1m = function () {
   return this.h1n_1;
 };
-protoOf(OpenOrder).b1a = function () {
+protoOf(OpenOrder).y19 = function () {
   return this.i1n_1;
 };
-protoOf(OpenOrder).toString = function () {
-  var tmp0_elvis_lhs = this.u1m_1.nn_1;
-  return 'Order(state=' + (tmp0_elvis_lhs == null ? 'unknown' : tmp0_elvis_lhs) + ', disputeGround=' + toString_0(this.c1n_1) + ', ' + ('paymentChecksNotPerformedHere=' + toString(this.g1n_1) + ', ') + ('deliveryChecksNotPerformedHere=' + toString(this.i1n_1) + ')');
-};
-function Moved(order) {
-  this.j1n_1 = order;
-}
-protoOf(Moved).il = function () {
+protoOf(OpenOrder).z19 = function () {
   return this.j1n_1;
 };
-protoOf(Moved).toString = function () {
-  return 'Advanced(' + toString(this.j1n_1) + ')';
-};
-function NotMoved(order, reason, detail) {
-  this.k1n_1 = order;
-  this.l1n_1 = reason;
-  this.m1n_1 = detail;
-}
-protoOf(NotMoved).il = function () {
+protoOf(OpenOrder).a1a = function () {
   return this.k1n_1;
 };
-protoOf(NotMoved).m11 = function () {
+protoOf(OpenOrder).b1a = function () {
   return this.l1n_1;
 };
-protoOf(NotMoved).e11 = function () {
+protoOf(OpenOrder).toString = function () {
+  var tmp0_elvis_lhs = this.x1m_1.nn_1;
+  return 'Order(state=' + (tmp0_elvis_lhs == null ? 'unknown' : tmp0_elvis_lhs) + ', disputeGround=' + toString_0(this.f1n_1) + ', ' + ('paymentChecksNotPerformedHere=' + toString(this.j1n_1) + ', ') + ('deliveryChecksNotPerformedHere=' + toString(this.l1n_1) + ')');
+};
+function Moved(order) {
+  this.m1n_1 = order;
+}
+protoOf(Moved).il = function () {
   return this.m1n_1;
 };
-protoOf(NotMoved).toString = function () {
-  return 'Refused(' + this.l1n_1.toString() + ': ' + this.m1n_1 + ')';
+protoOf(Moved).toString = function () {
+  return 'Advanced(' + toString(this.m1n_1) + ')';
 };
-function ChecksMissing(order, missing, detail) {
+function NotMoved(order, reason, detail) {
   this.n1n_1 = order;
-  this.o1n_1 = missing;
+  this.o1n_1 = reason;
   this.p1n_1 = detail;
 }
-protoOf(ChecksMissing).il = function () {
+protoOf(NotMoved).il = function () {
   return this.n1n_1;
 };
-protoOf(ChecksMissing).i1a = function () {
+protoOf(NotMoved).m11 = function () {
   return this.o1n_1;
 };
-protoOf(ChecksMissing).e11 = function () {
+protoOf(NotMoved).e11 = function () {
   return this.p1n_1;
+};
+protoOf(NotMoved).toString = function () {
+  return 'Refused(' + this.o1n_1.toString() + ': ' + this.p1n_1 + ')';
+};
+function ChecksMissing(order, missing, detail) {
+  this.q1n_1 = order;
+  this.r1n_1 = missing;
+  this.s1n_1 = detail;
+}
+protoOf(ChecksMissing).il = function () {
+  return this.q1n_1;
+};
+protoOf(ChecksMissing).i1a = function () {
+  return this.r1n_1;
+};
+protoOf(ChecksMissing).e11 = function () {
+  return this.s1n_1;
 };
 protoOf(ChecksMissing).m11 = function () {
   return TransitionRejection_PAYMENT_CHECKS_NOT_PERFORMED_getInstance();
 };
 protoOf(ChecksMissing).toString = function () {
-  return 'Refused(' + this.m11().toString() + ': missing=' + toString(this.o1n_1) + ': ' + this.p1n_1 + ')';
+  return 'Refused(' + this.m11().toString() + ': missing=' + toString(this.r1n_1) + ': ' + this.s1n_1 + ')';
 };
 function paymentHashOf(_this__u8e3s4, payee) {
   _init_properties_OrderMachine_kt__2ou1bt();
@@ -22054,6 +22153,10 @@ function TransitionRejection_RECEIPT_FOR_ANOTHER_ORDER_getInstance() {
 function TransitionRejection_RECEIPT_NOT_FROM_BUYER_getInstance() {
   TransitionRejection_initEntries();
   return TransitionRejection_RECEIPT_NOT_FROM_BUYER_instance;
+}
+function TransitionRejection_RECEIPT_SENDER_NOT_CHECKED_getInstance() {
+  TransitionRejection_initEntries();
+  return TransitionRejection_RECEIPT_SENDER_NOT_CHECKED_instance;
 }
 function TransitionRejection_RELEASE_FOR_ANOTHER_ORDER_getInstance() {
   TransitionRejection_initEntries();
@@ -22450,8 +22553,8 @@ function PaymentException(reason, message) {
   this.i13_1 = reason;
 }
 function Companion_25() {
-  this.q1n_1 = 32;
-  this.r1n_1 = 64;
+  this.t1n_1 = 32;
+  this.u1n_1 = 64;
 }
 protoOf(Companion_25).gk = function (hex) {
   return new PaymentHash(decodeThirtyTwoBytes_0(hex, HexCase_NORMALISE_UPPERCASE_getInstance(), 'payment hash'));
@@ -22506,24 +22609,24 @@ function Preimage(value) {
   var tmp = this;
   // Inline function 'kotlin.collections.copyOf' call
   // Inline function 'kotlin.js.asDynamic' call
-  tmp.s1n_1 = value.slice();
+  tmp.v1n_1 = value.slice();
 }
 protoOf(Preimage).sv = function () {
   // Inline function 'kotlin.collections.copyOf' call
   // Inline function 'kotlin.js.asDynamic' call
-  return this.s1n_1.slice();
+  return this.v1n_1.slice();
 };
 protoOf(Preimage).equals = function (other) {
   var tmp;
   if (other instanceof Preimage) {
-    tmp = constantTimeEquals(this.s1n_1, other.s1n_1);
+    tmp = constantTimeEquals(this.v1n_1, other.v1n_1);
   } else {
     tmp = false;
   }
   return tmp;
 };
 protoOf(Preimage).hashCode = function () {
-  return contentHashCode(this.s1n_1);
+  return contentHashCode(this.v1n_1);
 };
 protoOf(Preimage).toString = function () {
   return 'Preimage(redacted)';
@@ -22626,7 +22729,7 @@ var Payee_PROVIDER_instance;
 var Payee_FEE_instance;
 function Companion_27() {
 }
-protoOf(Companion_27).q1m = function (split) {
+protoOf(Companion_27).s1m = function (split) {
   var required = LinkedHashSet_init_$Create$_0(2);
   if (Msat__compareTo_impl_alo86(split.yn_1, Companion_getInstance_19().qq_1) > 0) {
     required.e(Payee_PROVIDER_getInstance());
@@ -22698,22 +22801,22 @@ function PaymentCheck(name, ordinal) {
   Enum.call(this, name, ordinal);
 }
 function PreimageEvidence(payee, paymentHash, preimage, checksNotPerformedHere) {
-  this.t1n_1 = payee;
-  this.u1n_1 = paymentHash;
-  this.v1n_1 = preimage;
-  this.w1n_1 = checksNotPerformedHere;
+  this.w1n_1 = payee;
+  this.x1n_1 = paymentHash;
+  this.y1n_1 = preimage;
+  this.z1n_1 = checksNotPerformedHere;
 }
 protoOf(PreimageEvidence).z1a = function () {
-  return this.u1n_1;
+  return this.x1n_1;
 };
 protoOf(PreimageEvidence).hw = function () {
-  return this.w1n_1;
+  return this.z1n_1;
 };
 protoOf(PreimageEvidence).gw = function () {
   return Companion_getInstance_28().lv_1;
 };
 protoOf(PreimageEvidence).toString = function () {
-  return 'VerifiedPayment(payee=' + this.t1n_1.e15_1 + ', performed=' + toString(this.gw()) + ', ' + ('notPerformedHere=' + toString(this.w1n_1) + ')');
+  return 'VerifiedPayment(payee=' + this.w1n_1.e15_1 + ', performed=' + toString(this.gw()) + ', ' + ('notPerformedHere=' + toString(this.z1n_1) + ')');
 };
 function Companion_28() {
   Companion_instance_28 = this;
@@ -22721,7 +22824,7 @@ function Companion_28() {
   this.mv_1 = readOnlySetOf(linkedSetOf([PaymentCheck_INVOICE_IDENTITY_getInstance(), PaymentCheck_PAYMENT_HASH_PROVENANCE_getInstance(), PaymentCheck_INVOICE_AMOUNT_getInstance(), PaymentCheck_INVOICE_EXPIRY_getInstance()]));
   this.nv_1 = readOnlySetOf(linkedSetOf([PaymentCheck_INVOICE_IDENTITY_getInstance(), PaymentCheck_PAYMENT_HASH_PROVENANCE_getInstance(), PaymentCheck_INVOICE_AMOUNT_getInstance(), PaymentCheck_INVOICE_EXPIRY_getInstance(), PaymentCheck_FEE_TERM_MATCH_getInstance(), PaymentCheck_FEE_SEALING_KEY_getInstance(), PaymentCheck_FEE_STATE_PRECONDITION_getInstance()]));
 }
-protoOf(Companion_28).x1n = function (payee, paymentHash, preimage) {
+protoOf(Companion_28).a1o = function (payee, paymentHash, preimage) {
   var computed = sha256(preimage.sv());
   if (!constantTimeEquals(computed, paymentHash.sv())) {
     throw new PaymentException(PaymentRejection_PREIMAGE_MISMATCH_getInstance(), 'the SHA-256 of this preimage is not the payment hash it was checked against (\xA79.2 check 3); the payment is not evidenced');
@@ -22886,7 +22989,7 @@ function ReviewChecks() {
   this.i1b_1 = 2;
 }
 protoOf(ReviewChecks).j1b = function (message, proposal, ownPubkey, ownReviewKey, ownSalt, secp) {
-  if (!ReviewHex_instance.a1o(ownPubkey) || !ReviewHex_instance.a1o(ownReviewKey) || !ReviewHex_instance.a1o(ownSalt)) {
+  if (!ReviewHex_instance.d1o(ownPubkey) || !ReviewHex_instance.d1o(ownReviewKey) || !ReviewHex_instance.d1o(ownSalt)) {
     return checkReviewStatement$refuse(ReviewRejection_MALFORMED_INPUT_getInstance(), "the provider's own key, review key and salt must be 64 lowercase hex");
   }
   if (!message.ms_1.equals(proposal.un_1)) {
@@ -22900,10 +23003,10 @@ protoOf(ReviewChecks).j1b = function (message, proposal, ownPubkey, ownReviewKey
   if (buyerKey === buyer || buyerKey === ownPubkey || buyerKey === ownReviewKey) {
     return checkReviewStatement$refuse(ReviewRejection_REVIEW_KEY_COLLIDES_getInstance(), "\xA719: the buyer's review key must differ from both parties' main keys and from the provider's own");
   }
-  var read = ReviewStatements_getInstance().b1o(message.qs_1, secp);
+  var read = ReviewStatements_getInstance().e1o(message.qs_1, secp);
   var tmp;
   if (read instanceof Refused_12) {
-    return checkReviewStatement$refuse(read.c1o_1, read.d1o_1);
+    return checkReviewStatement$refuse(read.f1o_1, read.g1o_1);
   } else {
     if (read instanceof Shaped) {
       tmp = read;
@@ -22912,7 +23015,7 @@ protoOf(ReviewChecks).j1b = function (message, proposal, ownPubkey, ownReviewKey
     }
   }
   var read_0 = tmp;
-  var statement = read_0.e1o_1;
+  var statement = read_0.h1o_1;
   if (!statement.p1c_1.equals(StatementType_ORDER_getInstance())) {
     return checkReviewStatement$refuse(ReviewRejection_STATEMENT_WRONG_TYPE_getInstance(), 'a type=7 carries an order statement');
   }
@@ -22922,18 +23025,18 @@ protoOf(ReviewChecks).j1b = function (message, proposal, ownPubkey, ownReviewKey
   if (!(statement.r1c_1 === ownReviewKey)) {
     return checkReviewStatement$refuse(ReviewRejection_STATEMENT_WRONG_REVIEW_KEY_getInstance(), "the order statement must name the provider's own review key");
   }
-  if (!(statement.s1c_1 === ReviewHex_instance.g1o(ownSalt, ownPubkey))) {
+  if (!(statement.s1c_1 === ReviewHex_instance.j1o(ownSalt, ownPubkey))) {
     return checkReviewStatement$refuse(ReviewRejection_STATEMENT_WRONG_COUNTERPARTY_getInstance(), "the order statement must commit to the provider's own salt and pubkey");
   }
-  if (!read_0.f1o_1)
+  if (!read_0.i1o_1)
     return new NotChecked('the injected BIP-340 verifier gave no verdict for the statement, so nothing may be built on it');
   return new Valid(buyerKey, message.ps_1, statement);
 };
 protoOf(ReviewChecks).l1b = function (request, provider, ownPubkey, ownReviewKey, ownSalt, secp) {
-  if (!ReviewHex_instance.a1o(provider) || !ReviewHex_instance.a1o(ownPubkey) || !ReviewHex_instance.a1o(ownReviewKey) || !ReviewHex_instance.a1o(ownSalt)) {
+  if (!ReviewHex_instance.d1o(provider) || !ReviewHex_instance.d1o(ownPubkey) || !ReviewHex_instance.d1o(ownReviewKey) || !ReviewHex_instance.d1o(ownSalt)) {
     return checkBillStatement$refuse(ReviewRejection_MALFORMED_INPUT_getInstance(), "the provider key and the buyer's own values must be 64 lowercase hex");
   }
-  if (!request.j1o_1.equals(Payee_PROVIDER_getInstance()) || !(request.zm() === provider)) {
+  if (!request.m1o_1.equals(Payee_PROVIDER_getInstance()) || !(request.zm() === provider)) {
     return checkBillStatement$refuse(ReviewRejection_REQUEST_NOT_FROM_PROVIDER_getInstance(), "only the provider's own payee=provider bill, sealed by the provider, carries a bill statement");
   }
   // Inline function 'kotlin.collections.filter' call
@@ -22954,10 +23057,10 @@ protoOf(ReviewChecks).l1b = function (request, provider, ownPubkey, ownReviewKey
   if (tags.j() > 1 || tags.k(0).j() < 2) {
     return checkBillStatement$refuse(ReviewRejection_STATEMENT_TAG_MALFORMED_getInstance(), 'a bill carries at most one review_statement, with a value');
   }
-  var read = ReviewStatements_getInstance().b1o(tags.k(0).k(1), secp);
+  var read = ReviewStatements_getInstance().e1o(tags.k(0).k(1), secp);
   var tmp;
   if (read instanceof Refused_12) {
-    return checkBillStatement$refuse(read.c1o_1, read.d1o_1);
+    return checkBillStatement$refuse(read.f1o_1, read.g1o_1);
   } else {
     if (read instanceof Shaped) {
       tmp = read;
@@ -22966,7 +23069,7 @@ protoOf(ReviewChecks).l1b = function (request, provider, ownPubkey, ownReviewKey
     }
   }
   var read_0 = tmp;
-  var statement = read_0.e1o_1;
+  var statement = read_0.h1o_1;
   if (!statement.p1c_1.equals(StatementType_BILL_getInstance())) {
     return checkBillStatement$refuse(ReviewRejection_STATEMENT_WRONG_TYPE_getInstance(), 'a bill carries a bill statement');
   }
@@ -22975,7 +23078,7 @@ protoOf(ReviewChecks).l1b = function (request, provider, ownPubkey, ownReviewKey
   }
   var tmp_0;
   try {
-    tmp_0 = Companion_getInstance_36().y1a(request.l1o_1).z1a();
+    tmp_0 = Companion_getInstance_36().y1a(request.o1o_1).z1a();
   } catch ($p) {
     var tmp_1;
     if ($p instanceof SettlementException) {
@@ -22992,10 +23095,10 @@ protoOf(ReviewChecks).l1b = function (request, provider, ownPubkey, ownReviewKey
   if (!(statement.r1c_1 === ownReviewKey)) {
     return checkBillStatement$refuse(ReviewRejection_STATEMENT_WRONG_REVIEW_KEY_getInstance(), "the bill statement must name the buyer's own review key");
   }
-  if (!(statement.s1c_1 === ReviewHex_instance.g1o(ownSalt, ownPubkey))) {
+  if (!(statement.s1c_1 === ReviewHex_instance.j1o(ownSalt, ownPubkey))) {
     return checkBillStatement$refuse(ReviewRejection_STATEMENT_WRONG_COUNTERPARTY_getInstance(), "the bill statement must commit to the buyer's own salt and pubkey");
   }
-  if (!read_0.f1o_1)
+  if (!read_0.i1o_1)
     return new NotChecked_0('the injected BIP-340 verifier gave no verdict for the statement, so nothing may be built on it');
   return new Valid_0(statement);
 };
@@ -23040,10 +23143,10 @@ protoOf(ReviewChecks).m1b = function (update, provider, buyer) {
   }
   var key = keys.k(0);
   var salt = salts.k(0);
-  if (key.j() < 2 || !ReviewHex_instance.a1o(key.k(1))) {
+  if (key.j() < 2 || !ReviewHex_instance.d1o(key.k(1))) {
     return acceptanceKeys$refuse("\xA719 fixes review_key's second element as 64 lowercase hex");
   }
-  if (salt.j() < 2 || !ReviewHex_instance.a1o(salt.k(1))) {
+  if (salt.j() < 2 || !ReviewHex_instance.d1o(salt.k(1))) {
     return acceptanceKeys$refuse('\xA719 fixes review_salt as 64 lowercase hex');
   }
   var tmp_0;
@@ -23114,10 +23217,10 @@ function nibble_2($this, character) {
   return (_Char___init__impl__6a9atx(48) <= character ? character <= _Char___init__impl__6a9atx(57) : false) ? Char__minus_impl_a2frrh(character, _Char___init__impl__6a9atx(48)) : Char__minus_impl_a2frrh(character, _Char___init__impl__6a9atx(97)) + 10 | 0;
 }
 function ReviewHex() {
-  this.y1n_1 = 64;
-  this.z1n_1 = '0123456789abcdef';
+  this.b1o_1 = 64;
+  this.c1o_1 = '0123456789abcdef';
 }
-protoOf(ReviewHex).m1o = function (text, length) {
+protoOf(ReviewHex).p1o = function (text, length) {
   var tmp;
   if (text.length === length) {
     var tmp$ret$1;
@@ -23141,11 +23244,11 @@ protoOf(ReviewHex).m1o = function (text, length) {
   }
   return tmp;
 };
-protoOf(ReviewHex).a1o = function (text, length, $super) {
+protoOf(ReviewHex).d1o = function (text, length, $super) {
   length = length === VOID ? 64 : length;
-  return $super === VOID ? this.m1o(text, length) : $super.m1o.call(this, text, length);
+  return $super === VOID ? this.p1o(text, length) : $super.p1o.call(this, text, length);
 };
-protoOf(ReviewHex).n1o = function (text, length) {
+protoOf(ReviewHex).q1o = function (text, length) {
   var tmp;
   var tmp_0;
   if (text.length === length) {
@@ -23190,11 +23293,11 @@ protoOf(ReviewHex).n1o = function (text, length) {
   }
   return tmp;
 };
-protoOf(ReviewHex).o1o = function (text, length, $super) {
+protoOf(ReviewHex).r1o = function (text, length, $super) {
   length = length === VOID ? 64 : length;
-  return $super === VOID ? this.n1o(text, length) : $super.n1o.call(this, text, length);
+  return $super === VOID ? this.q1o(text, length) : $super.q1o.call(this, text, length);
 };
-protoOf(ReviewHex).p1o = function (text) {
+protoOf(ReviewHex).s1o = function (text) {
   var out = new Int8Array(text.length / 2 | 0);
   var inductionVariable = 0;
   var last = out.length - 1 | 0;
@@ -23207,7 +23310,7 @@ protoOf(ReviewHex).p1o = function (text) {
      while (inductionVariable <= last);
   return out;
 };
-protoOf(ReviewHex).q1o = function (bytes) {
+protoOf(ReviewHex).t1o = function (bytes) {
   var out = StringBuilder_init_$Create$_0(imul(bytes.length, 2));
   var inductionVariable = 0;
   var last = bytes.length;
@@ -23219,12 +23322,12 @@ protoOf(ReviewHex).q1o = function (bytes) {
   }
   return out.toString();
 };
-protoOf(ReviewHex).g1o = function (salt, pubkey) {
+protoOf(ReviewHex).j1o = function (salt, pubkey) {
   // Inline function 'kotlin.collections.plus' call
-  var this_0 = this.p1o(salt);
-  var elements = this.p1o(pubkey);
+  var this_0 = this.s1o(salt);
+  var elements = this.s1o(pubkey);
   var tmp$ret$0 = primitiveArrayConcat([this_0, elements]);
-  return this.q1o(sha256(tmp$ret$0));
+  return this.t1o(sha256(tmp$ret$0));
 };
 var ReviewHex_instance;
 function ReviewHex_getInstance() {
@@ -23258,7 +23361,7 @@ function ReviewRows() {
 }
 protoOf(ReviewRows).t1b = function (reviewKey, backup, salt, provider, buyer) {
   var tmp;
-  if (!ReviewHex_instance.a1o(reviewKey) || !ReviewHex_instance.a1o(salt) || !ReviewHex_instance.a1o(provider) || !ReviewHex_instance.a1o(buyer)) {
+  if (!ReviewHex_instance.d1o(reviewKey) || !ReviewHex_instance.d1o(salt) || !ReviewHex_instance.d1o(provider) || !ReviewHex_instance.d1o(buyer)) {
     tmp = true;
   } else {
     // Inline function 'kotlin.text.isEmpty' call
@@ -23329,14 +23432,14 @@ function scoreReviews_0(subject, events, muted, secp, limits) {
     destination.e(tmp$ret$4);
   }
   var silenced = toSet(destination);
-  if (!ReviewHex_instance.a1o(target))
-    return ReviewScoring_instance.t1o(emptyList(), 0);
+  if (!ReviewHex_instance.d1o(target))
+    return ReviewScoring_instance.w1o(emptyList(), 0);
   // Inline function 'kotlin.collections.mutableMapOf' call
   var newest = LinkedHashMap_init_$Create$();
   var _iterator__ex2g4s = events.g();
   $l$loop: while (_iterator__ex2g4s.h()) {
     var text = _iterator__ex2g4s.i();
-    var tmp0_elvis_lhs = ReviewScoring_instance.u1o(text, target, secp, limits);
+    var tmp0_elvis_lhs = ReviewScoring_instance.x1o(text, target, secp, limits);
     var tmp;
     if (tmp0_elvis_lhs == null) {
       continue $l$loop;
@@ -23344,10 +23447,10 @@ function scoreReviews_0(subject, events, muted, secp, limits) {
       tmp = tmp0_elvis_lhs;
     }
     var candidate = tmp;
-    var current = newest.s1(candidate.x1o_1);
-    if (current == null || ReviewScoring_instance.a1p(candidate.y1o_1, candidate.z1o_1, current.y1o_1, current.z1o_1)) {
+    var current = newest.s1(candidate.a1p_1);
+    if (current == null || ReviewScoring_instance.d1p(candidate.b1p_1, candidate.c1p_1, current.b1p_1, current.c1p_1)) {
       // Inline function 'kotlin.collections.set' call
-      var key = candidate.x1o_1;
+      var key = candidate.a1p_1;
       newest.y2(key, candidate);
     }
   }
@@ -23357,7 +23460,7 @@ function scoreReviews_0(subject, events, muted, secp, limits) {
   var _iterator__ex2g4s_0 = newest.u1().g();
   while (_iterator__ex2g4s_0.h()) {
     var candidate_0 = _iterator__ex2g4s_0.i();
-    var decoded = ReviewVerification_getInstance().g1p(candidate_0.v1o_1, candidate_0.w1o_1, secp, limits);
+    var decoded = ReviewVerification_getInstance().j1p(candidate_0.y1o_1, candidate_0.z1o_1, secp, limits);
     if (decoded instanceof Valid_1) {
       // Inline function 'kotlin.collections.plusAssign' call
       var element = decoded.p1f_1;
@@ -23440,7 +23543,7 @@ function scoreReviews_0(subject, events, muted, secp, limits) {
       // Inline function 'dev.eryalabs.nenya.review.scoreReviews.<anonymous>.<anonymous>' call
       var best = accumulator;
       var next = iterator.i();
-      accumulator = ReviewScoring_instance.a1p(next.b1f_1, next.u1e_1.dt(), best.b1f_1, best.u1e_1.dt()) ? next : best;
+      accumulator = ReviewScoring_instance.d1p(next.b1f_1, next.u1e_1.dt(), best.b1f_1, best.u1e_1.dt()) ? next : best;
     }
     var pick = accumulator;
     var tmp0_safe_receiver = pick.x1e_1.equals(ReviewMode_NAMED_getInstance()) && silenced.w(pick.w1e_1) ? null : pick;
@@ -23453,14 +23556,14 @@ function scoreReviews_0(subject, events, muted, secp, limits) {
     }
   }
   var kept = destination_1;
-  return ReviewScoring_instance.t1o(kept, notChecked);
+  return ReviewScoring_instance.w1o(kept, notChecked);
 }
 function Candidate(read, signed, author, createdAt, idHex) {
-  this.v1o_1 = read;
-  this.w1o_1 = signed;
-  this.x1o_1 = author;
-  this.y1o_1 = createdAt;
-  this.z1o_1 = idHex;
+  this.y1o_1 = read;
+  this.z1o_1 = signed;
+  this.a1p_1 = author;
+  this.b1p_1 = createdAt;
+  this.c1p_1 = idHex;
 }
 function summary($this, reviews) {
   var tmp = count($this, reviews);
@@ -23546,16 +23649,16 @@ function count($this, reviews) {
   return new ScoreTally(reviews.j(), good - bad | 0, good, okay, bad);
 }
 function sam$kotlin_Comparator$0(function_0) {
-  this.h1p_1 = function_0;
+  this.k1p_1 = function_0;
 }
 protoOf(sam$kotlin_Comparator$0).j9 = function (a, b) {
-  return this.h1p_1(a, b);
+  return this.k1p_1(a, b);
 };
 protoOf(sam$kotlin_Comparator$0).compare = function (a, b) {
   return this.j9(a, b);
 };
 protoOf(sam$kotlin_Comparator$0).s2 = function () {
-  return this.h1p_1;
+  return this.k1p_1;
 };
 protoOf(sam$kotlin_Comparator$0).equals = function (other) {
   var tmp;
@@ -23601,10 +23704,10 @@ function ReviewScoring$tally$lambda_0($this) {
   };
 }
 function ReviewScoring() {
-  this.r1o_1 = 4;
-  this.s1o_1 = 2;
+  this.u1o_1 = 4;
+  this.v1o_1 = 2;
 }
-protoOf(ReviewScoring).u1o = function (text, subject, secp, limits) {
+protoOf(ReviewScoring).x1o = function (text, subject, secp, limits) {
   var tmp;
   try {
     tmp = EventJson_instance.lx(text, limits);
@@ -23681,7 +23784,7 @@ protoOf(ReviewScoring).u1o = function (text, subject, secp, limits) {
   }
   if (tmp$ret$2)
     return null;
-  var signed = SignedEvent_instance.i1p(read, secp, limits);
+  var signed = SignedEvent_instance.l1p(read, secp, limits);
   var tmp_3;
   if (signed instanceof Verified_0) {
     tmp_3 = signed.k1c_1;
@@ -23702,10 +23805,10 @@ protoOf(ReviewScoring).u1o = function (text, subject, secp, limits) {
   var tmp$ret$5 = event.ae_1.toLowerCase();
   return new Candidate(read, signed, tmp$ret$5, event.xd_1, id.dt());
 };
-protoOf(ReviewScoring).a1p = function (createdAt, idHex, otherCreatedAt, otherIdHex) {
+protoOf(ReviewScoring).d1p = function (createdAt, idHex, otherCreatedAt, otherIdHex) {
   return createdAt.f2(otherCreatedAt) > 0 || (createdAt.equals(otherCreatedAt) && compareTo(idHex, otherIdHex) < 0);
 };
-protoOf(ReviewScoring).t1o = function (kept, notChecked) {
+protoOf(ReviewScoring).w1o = function (kept, notChecked) {
   // Inline function 'kotlin.comparisons.thenBy' call
   // Inline function 'kotlin.comparisons.compareByDescending' call
   var tmp = ReviewScoring$tally$lambda;
@@ -23756,7 +23859,7 @@ protoOf(ReviewStatement_0).x1c = function () {
   return this.p1c_1.x1c();
 };
 protoOf(ReviewStatement_0).d1d = function () {
-  return EventJson_instance.m1p(this.v1c_1, this.u1c_1, this.w1c_1);
+  return EventJson_instance.p1p(this.v1c_1, this.u1c_1, this.w1c_1);
 };
 protoOf(ReviewStatement_0).toString = function () {
   return 'ReviewStatement(type=' + this.p1c_1.w1_1 + ')';
@@ -23794,12 +23897,12 @@ protoOf(Refused_11).toString = function () {
   return 'StatementCheck.Refused(reason=' + this.i1d_1.toString() + ')';
 };
 function Shaped(statement, verified) {
-  this.e1o_1 = statement;
-  this.f1o_1 = verified;
+  this.h1o_1 = statement;
+  this.i1o_1 = verified;
 }
 function Refused_12(reason, detail) {
-  this.c1o_1 = reason;
-  this.d1o_1 = detail;
+  this.f1o_1 = reason;
+  this.g1o_1 = detail;
 }
 function shape($this, event, id, signature, verified) {
   var tmp;
@@ -23816,9 +23919,9 @@ function shape($this, event, id, signature, verified) {
   var tags = event.be_1;
   var tmp0_subject = getOrNull(tags, 1);
   var tmp_0;
-  if (equals(tmp0_subject, listOf(['statement', StatementType_BILL_getInstance().l1p_1]))) {
+  if (equals(tmp0_subject, listOf(['statement', StatementType_BILL_getInstance().o1p_1]))) {
     tmp_0 = StatementType_BILL_getInstance();
-  } else if (equals(tmp0_subject, listOf(['statement', StatementType_ORDER_getInstance().l1p_1]))) {
+  } else if (equals(tmp0_subject, listOf(['statement', StatementType_ORDER_getInstance().o1p_1]))) {
     tmp_0 = StatementType_ORDER_getInstance();
   } else {
     return wrongShape($this, 'the second tag must be `statement` naming `bill` or `order`');
@@ -23918,10 +24021,10 @@ function shape($this, event, id, signature, verified) {
   while (_iterator__ex2g4s.h()) {
     var name = _iterator__ex2g4s.i();
     var value = getValue(values, name);
-    if (ReviewHex_instance.o1o(value)) {
+    if (ReviewHex_instance.r1o(value)) {
       return refuse_1($this, ReviewRejection_STATEMENT_NOT_LOWERCASE_HEX_getInstance(), '\xA719 fixes `' + name + '` as lowercase hex and compares it exactly');
     }
-    if (!ReviewHex_instance.a1o(value))
+    if (!ReviewHex_instance.d1o(value))
       return wrongShape($this, '`' + name + '` must be 64 lowercase hex characters');
   }
   var reviewKey = getValue(values, 'review_key');
@@ -23953,7 +24056,7 @@ function inputProblem($this, values) {
       var element = values[inductionVariable];
       inductionVariable = inductionVariable + 1 | 0;
       // Inline function 'dev.eryalabs.nenya.review.ReviewStatements.inputProblem.<anonymous>' call
-      if (!ReviewHex_instance.a1o(element)) {
+      if (!ReviewHex_instance.d1o(element)) {
         tmp$ret$1 = false;
         break $l$block;
       }
@@ -23994,7 +24097,7 @@ protoOf(ReviewStatements).e1b = function (providerPubkey, paymentHash, buyerRevi
   }
   if (buyerReviewKey === providerPubkey || buyerReviewKey === buyerPubkey)
     return collides(this);
-  return new Built_4(new WireEvent(providerPubkey, new Long(0, 0), 20404, listOf([listOf(['nenya', '1']), listOf(['statement', StatementType_BILL_getInstance().l1p_1]), listOf(['payment_hash', paymentHash.dt()]), listOf(['review_key', buyerReviewKey]), listOf(['counterparty', ReviewHex_instance.g1o(buyerSalt, buyerPubkey)]), listOf(['alt', 'Nenya review permission: lets your buyer in one trade review you as a seller'])]), ''));
+  return new Built_4(new WireEvent(providerPubkey, new Long(0, 0), 20404, listOf([listOf(['nenya', '1']), listOf(['statement', StatementType_BILL_getInstance().o1p_1]), listOf(['payment_hash', paymentHash.dt()]), listOf(['review_key', buyerReviewKey]), listOf(['counterparty', ReviewHex_instance.j1o(buyerSalt, buyerPubkey)]), listOf(['alt', 'Nenya review permission: lets your buyer in one trade review you as a seller'])]), ''));
 };
 protoOf(ReviewStatements).f1b = function (buyerPubkey, providerReviewKey, providerSalt, providerPubkey) {
   var tmp0_safe_receiver = inputProblem(this, [buyerPubkey, providerReviewKey, providerSalt, providerPubkey]);
@@ -24007,23 +24110,23 @@ protoOf(ReviewStatements).f1b = function (buyerPubkey, providerReviewKey, provid
   }
   if (providerReviewKey === providerPubkey || providerReviewKey === buyerPubkey)
     return collides(this);
-  return new Built_4(new WireEvent(buyerPubkey, new Long(0, 0), 20404, listOf([listOf(['nenya', '1']), listOf(['statement', StatementType_ORDER_getInstance().l1p_1]), listOf(['review_key', providerReviewKey]), listOf(['counterparty', ReviewHex_instance.g1o(providerSalt, providerPubkey)]), listOf(['alt', 'Nenya review permission: lets your seller in one trade review you as a buyer'])]), ''));
+  return new Built_4(new WireEvent(buyerPubkey, new Long(0, 0), 20404, listOf([listOf(['nenya', '1']), listOf(['statement', StatementType_ORDER_getInstance().o1p_1]), listOf(['review_key', providerReviewKey]), listOf(['counterparty', ReviewHex_instance.j1o(providerSalt, providerPubkey)]), listOf(['alt', 'Nenya review permission: lets your seller in one trade review you as a buyer'])]), ''));
 };
 protoOf(ReviewStatements).g1b = function (text, secp) {
-  var read = this.b1o(text, secp);
+  var read = this.e1o(text, secp);
   var tmp;
   if (read instanceof Refused_12) {
-    tmp = new Refused_11(read.c1o_1, read.d1o_1);
+    tmp = new Refused_11(read.f1o_1, read.g1o_1);
   } else {
     if (read instanceof Shaped) {
-      tmp = read.f1o_1 ? new Verified(read.e1o_1) : new NotChecked_1('the injected BIP-340 verifier gave no verdict for the statement, so nothing may be built on it');
+      tmp = read.i1o_1 ? new Verified(read.h1o_1) : new NotChecked_1('the injected BIP-340 verifier gave no verdict for the statement, so nothing may be built on it');
     } else {
       noWhenBranchMatchedException();
     }
   }
   return tmp;
 };
-protoOf(ReviewStatements).b1o = function (text, secp) {
+protoOf(ReviewStatements).e1o = function (text, secp) {
   var tmp0_elvis_lhs = strictUtf8OrNull(text);
   var tmp;
   if (tmp0_elvis_lhs == null) {
@@ -24053,7 +24156,7 @@ protoOf(ReviewStatements).b1o = function (text, secp) {
     }
   }
   var read = tmp_0;
-  var signed = SignedEvent_instance.n1p(read, secp);
+  var signed = SignedEvent_instance.q1p(read, secp);
   var tmp_2;
   if (signed instanceof Verified_0) {
     tmp_2 = new Triple(signed.k1c_1, signed.l1c_1, true);
@@ -24162,23 +24265,23 @@ function decodeReview_0(eventJson, secp, limits) {
     }
   }
   var read = tmp;
-  return ReviewVerification_getInstance().o1p(read, secp, limits);
+  return ReviewVerification_getInstance().r1p(read, secp, limits);
 }
 function decode$refuse(reason, detail) {
   return new Refused_13(reason, detail);
 }
 function ReviewVerification() {
   ReviewVerification_instance = this;
-  this.b1p_1 = listOf(['nenya', '1']);
-  this.c1p_1 = 'the injected BIP-340 verifier gave no verdict for the review or its statement, so it is not shown or counted';
-  this.d1p_1 = 2;
-  this.e1p_1 = 3;
-  this.f1p_1 = 2;
+  this.e1p_1 = listOf(['nenya', '1']);
+  this.f1p_1 = 'the injected BIP-340 verifier gave no verdict for the review or its statement, so it is not shown or counted';
+  this.g1p_1 = 2;
+  this.h1p_1 = 3;
+  this.i1p_1 = 2;
 }
-protoOf(ReviewVerification).o1p = function (read, secp, limits) {
-  return this.g1p(read, SignedEvent_instance.i1p(read, secp, limits), secp, limits);
+protoOf(ReviewVerification).r1p = function (read, secp, limits) {
+  return this.j1p(read, SignedEvent_instance.l1p(read, secp, limits), secp, limits);
 };
-protoOf(ReviewVerification).g1p = function (read, signed, secp, limits) {
+protoOf(ReviewVerification).j1p = function (read, signed, secp, limits) {
   var tmp;
   if (signed instanceof Verified_0) {
     tmp = to(signed.k1c_1, true);
@@ -24221,7 +24324,7 @@ protoOf(ReviewVerification).g1p = function (read, signed, secp, limits) {
     return decode$refuse(ReviewRejection_NOT_A_REVIEW_getInstance(), 'a \xA719 review is a kind:31555');
   }
   var tags = event.be_1;
-  var tmp2_elvis_lhs = this.p1p(tags);
+  var tmp2_elvis_lhs = this.s1p(tags);
   var tmp_1;
   if (tmp2_elvis_lhs == null) {
     return decode$refuse(ReviewRejection_WRONG_ADDRESS_getInstance(), '\xA719 needs exactly one `d` of the form p:<64 lowercase hex> and exactly one `p` equal to that hex');
@@ -24246,7 +24349,7 @@ protoOf(ReviewVerification).g1p = function (read, signed, secp, limits) {
     while (tmp0_iterator.h()) {
       var element = tmp0_iterator.i();
       // Inline function 'dev.eryalabs.nenya.review.ReviewVerification.decode.<anonymous>' call
-      if (equals(element, ReviewVerification_getInstance().b1p_1)) {
+      if (equals(element, ReviewVerification_getInstance().e1p_1)) {
         tmp$ret$2 = false;
         break $l$block_0;
       }
@@ -24371,10 +24474,10 @@ protoOf(ReviewVerification).g1p = function (read, signed, secp, limits) {
     tmp_11 = tmp8_elvis_lhs;
   }
   var statementTag = tmp_11;
-  var statementRead = ReviewStatements_getInstance().b1o(statementTag.k(1), secp);
+  var statementRead = ReviewStatements_getInstance().e1o(statementTag.k(1), secp);
   var tmp_12;
   if (statementRead instanceof Refused_12) {
-    return decode$refuse(statementRead.c1o_1, statementRead.d1o_1);
+    return decode$refuse(statementRead.f1o_1, statementRead.g1o_1);
   } else {
     if (statementRead instanceof Shaped) {
       tmp_12 = statementRead;
@@ -24383,7 +24486,7 @@ protoOf(ReviewVerification).g1p = function (read, signed, secp, limits) {
     }
   }
   var read5 = tmp_12;
-  var statement = read5.e1o_1;
+  var statement = read5.h1o_1;
   if (!(statement.q1c_1 === subject)) {
     return decode$refuse(ReviewRejection_STATEMENT_NOT_BY_SUBJECT_getInstance(), "\xA719: the statement must be signed by the review's subject");
   }
@@ -24414,7 +24517,7 @@ protoOf(ReviewVerification).g1p = function (read, signed, secp, limits) {
         // Inline function 'kotlin.contracts.contract' call
         var tmp_14;
         // Inline function 'dev.eryalabs.nenya.review.ReviewVerification.decode.<anonymous>' call
-        if (tmp10_safe_receiver.j() >= 2 && ReviewHex_instance.a1o(tmp10_safe_receiver.k(1))) {
+        if (tmp10_safe_receiver.j() >= 2 && ReviewHex_instance.d1o(tmp10_safe_receiver.k(1))) {
           tmp_14 = tmp10_safe_receiver;
         } else {
           tmp_14 = null;
@@ -24433,7 +24536,7 @@ protoOf(ReviewVerification).g1p = function (read, signed, secp, limits) {
       var preimage = tmp_15;
       var tmp12_safe_receiver = statement.t1c_1;
       var hash = tmp12_safe_receiver == null ? null : tmp12_safe_receiver.sv();
-      if (hash == null || !contentEquals(sha256(ReviewHex_instance.p1o(preimage.k(1))), hash)) {
+      if (hash == null || !contentEquals(sha256(ReviewHex_instance.s1o(preimage.k(1))), hash)) {
         return decode$refuse(ReviewRejection_PREIMAGE_MISMATCH_getInstance(), "SHA-256 of the preimage is not the statement's payment_hash");
       }
 
@@ -24481,7 +24584,7 @@ protoOf(ReviewVerification).g1p = function (read, signed, secp, limits) {
       // Inline function 'kotlin.contracts.contract' call
       var tmp_18;
       // Inline function 'dev.eryalabs.nenya.review.ReviewVerification.decode.<anonymous>' call
-      if (tmp13_safe_receiver.j() >= 2 && ReviewHex_instance.a1o(tmp13_safe_receiver.k(1))) {
+      if (tmp13_safe_receiver.j() >= 2 && ReviewHex_instance.d1o(tmp13_safe_receiver.k(1))) {
         tmp_18 = tmp13_safe_receiver;
       } else {
         tmp_18 = null;
@@ -24496,7 +24599,7 @@ protoOf(ReviewVerification).g1p = function (read, signed, secp, limits) {
       tmp_19 = tmp14_elvis_lhs;
     }
     var salt = tmp_19;
-    if (!(ReviewHex_instance.g1o(salt.k(1), author) === statement.s1c_1)) {
+    if (!(ReviewHex_instance.j1o(salt.k(1), author) === statement.s1c_1)) {
       return decode$refuse(ReviewRejection_SALT_MISMATCH_getInstance(), "SHA-256(salt \u2016 author) is not the statement's counterparty");
     }
     tmp_16 = ReviewMode_NAMED_getInstance();
@@ -24504,11 +24607,11 @@ protoOf(ReviewVerification).g1p = function (read, signed, secp, limits) {
   var mode = tmp_16;
   if (author === subject)
     return decode$refuse(ReviewRejection_AUTHOR_IS_SUBJECT_getInstance(), '\xA719: nobody reviews themselves');
-  if (!outerVerified || !read5.f1o_1)
+  if (!outerVerified || !read5.i1o_1)
     return new NotChecked_2('the injected BIP-340 verifier gave no verdict for the review or its statement, so it is not shown or counted');
   return new Valid_1(new Review(id, subject, author, mode, statement.x1c(), stars, statement.r1c_1, event.xd_1, event.zd_1, statement.s1c_1));
 };
-protoOf(ReviewVerification).p1p = function (tags) {
+protoOf(ReviewVerification).s1p = function (tags) {
   // Inline function 'kotlin.collections.filter' call
   // Inline function 'kotlin.collections.filterTo' call
   var destination = ArrayList_init_$Create$_0();
@@ -24541,7 +24644,7 @@ protoOf(ReviewVerification).p1p = function (tags) {
   // Inline function 'kotlin.text.substring' call
   // Inline function 'kotlin.js.asDynamic' call
   var subject = value.substring(2);
-  if (!ReviewHex_instance.a1o(subject))
+  if (!ReviewHex_instance.d1o(subject))
     return null;
   // Inline function 'kotlin.collections.filter' call
   // Inline function 'kotlin.collections.filterTo' call
@@ -24571,28 +24674,28 @@ function ReviewVerification_getInstance() {
   return ReviewVerification_instance;
 }
 function ReviewTags() {
-  this.q1p_1 = 'nenya';
-  this.r1p_1 = 'statement';
-  this.s1p_1 = 'payment_hash';
-  this.t1p_1 = 'review_key';
-  this.u1p_1 = 'counterparty';
-  this.v1p_1 = 'alt';
-  this.w1p_1 = 'd';
-  this.x1p_1 = 'p';
-  this.y1p_1 = 'rating';
-  this.z1p_1 = 'review_statement';
-  this.a1q_1 = 'preimage';
-  this.b1q_1 = 'salt';
-  this.c1q_1 = 't';
-  this.d1q_1 = 'nenya';
-  this.e1q_1 = '1';
-  this.f1q_1 = 'thumb';
-  this.g1q_1 = 'p:';
-  this.h1q_1 = 'Nenya review permission: lets your buyer in one trade review you as a seller';
-  this.i1q_1 = 'Nenya review permission: lets your seller in one trade review you as a buyer';
-  this.j1q_1 = 'Review withdrawn';
+  this.t1p_1 = 'nenya';
+  this.u1p_1 = 'statement';
+  this.v1p_1 = 'payment_hash';
+  this.w1p_1 = 'review_key';
+  this.x1p_1 = 'counterparty';
+  this.y1p_1 = 'alt';
+  this.z1p_1 = 'd';
+  this.a1q_1 = 'p';
+  this.b1q_1 = 'rating';
+  this.c1q_1 = 'review_statement';
+  this.d1q_1 = 'preimage';
+  this.e1q_1 = 'salt';
+  this.f1q_1 = 't';
+  this.g1q_1 = 'nenya';
+  this.h1q_1 = '1';
+  this.i1q_1 = 'thumb';
+  this.j1q_1 = 'p:';
+  this.k1q_1 = 'Nenya review permission: lets your buyer in one trade review you as a seller';
+  this.l1q_1 = 'Nenya review permission: lets your seller in one trade review you as a buyer';
+  this.m1q_1 = 'Review withdrawn';
 }
-protoOf(ReviewTags).k1q = function (stars) {
+protoOf(ReviewTags).n1q = function (stars) {
   return 'Review: ' + stars + ' of 5 stars';
 };
 var ReviewTags_instance;
@@ -24611,7 +24714,7 @@ function StatementType_initEntries() {
 }
 function StatementType(name, ordinal, token) {
   Enum.call(this, name, ordinal);
-  this.l1p_1 = token;
+  this.o1p_1 = token;
 }
 protoOf(StatementType).x1c = function () {
   return this.equals(StatementType_BILL_getInstance()) ? ReviewRole_SELLER_getInstance() : ReviewRole_BUYER_getInstance();
@@ -24980,13 +25083,13 @@ function review($this, statement, author, salt, stars, content, now, previous, p
   }
   var rating = tmp_0;
   if (!(salt == null)) {
-    if (!ReviewHex_instance.a1o(author) || !ReviewHex_instance.a1o(salt)) {
+    if (!ReviewHex_instance.d1o(author) || !ReviewHex_instance.d1o(salt)) {
       return refuse_2($this, ReviewRejection_MALFORMED_INPUT_getInstance(), '\xA719 fixes the author and the salt as 64 lowercase hex');
     }
     if (author === statement.r1c_1) {
       return refuse_2($this, ReviewRejection_REVIEW_KEY_COLLIDES_getInstance(), 'a review signed by the review key is anonymous, and an anonymous review carries no salt');
     }
-    if (!(ReviewHex_instance.g1o(salt, author) === statement.s1c_1)) {
+    if (!(ReviewHex_instance.j1o(salt, author) === statement.s1c_1)) {
       return refuse_2($this, ReviewRejection_SALT_MISMATCH_getInstance(), "SHA-256(salt \u2016 author) is not this statement's counterparty, so the review would not verify");
     }
   }
@@ -25010,7 +25113,7 @@ function review($this, statement, author, salt, stars, content, now, previous, p
         return refuse_2($this, ReviewRejection_PREIMAGE_MISMATCH_getInstance(), "SHA-256 of the preimage is not the bill statement's payment hash");
       }
 
-      tmp_1 = ReviewHex_instance.q1o(bytes);
+      tmp_1 = ReviewHex_instance.t1o(bytes);
       break;
     case 1:
       if (!(preimage == null)) {
@@ -25083,7 +25186,7 @@ function review($this, statement, author, salt, stars, content, now, previous, p
   }
   this_0.e(listOf(['t', 'nenya']));
   this_0.e(listOf(['nenya', '1']));
-  this_0.e(listOf(['alt', ReviewTags_instance.k1q(stars)]));
+  this_0.e(listOf(['alt', ReviewTags_instance.n1q(stars)]));
   var tags = this_0.j4();
   if (!(PublicEventInvoiceScan_instance.hi(content, tags) == null)) {
     return refuse_2($this, ReviewRejection_CONTENT_CARRIES_INVOICE_getInstance(), '\xA712 item 2: no invoice string may appear in a public event');
@@ -25141,7 +25244,7 @@ protoOf(ReviewWriter).d1c = function (subject, author, now, previous) {
     tmp = tmp0_elvis_lhs;
   }
   var createdAt = tmp;
-  if (!ReviewHex_instance.a1o(subject) || !ReviewHex_instance.a1o(author)) {
+  if (!ReviewHex_instance.d1o(subject) || !ReviewHex_instance.d1o(author)) {
     return refuse_2(this, ReviewRejection_MALFORMED_INPUT_getInstance(), '\xA719 fixes the subject and the author as 64 lowercase hex');
   }
   if (author === subject)
@@ -25334,7 +25437,7 @@ protoOf(Unavailable_0).toString = function () {
 };
 function Companion_30() {
 }
-protoOf(Companion_30).l1q = function (capability) {
+protoOf(Companion_30).o1q = function (capability) {
   return new Unavailable_0(capability, 'no implementation of this seam was injected, so ' + capability.i1h_1 + ' was not attempted; ' + '\xA717 requires this be reported as not performed rather than as a negative result');
 };
 var Companion_instance_30;
@@ -25477,7 +25580,7 @@ function Companion_getInstance_34() {
 function FailClosedEphemeralSigners() {
 }
 protoOf(FailClosedEphemeralSigners).ny = function () {
-  return Companion_instance_30.l1q(SeamCapability_EPHEMERAL_SIGNER_getInstance());
+  return Companion_instance_30.o1q(SeamCapability_EPHEMERAL_SIGNER_getInstance());
 };
 protoOf(FailClosedEphemeralSigners).toString = function () {
   return 'EphemeralSigners.FAIL_CLOSED';
@@ -25489,7 +25592,7 @@ function FailClosedEphemeralSigners_getInstance() {
 function FailClosedClock() {
 }
 protoOf(FailClosedClock).sf = function () {
-  return Companion_instance_30.l1q(SeamCapability_CLOCK_READING_getInstance());
+  return Companion_instance_30.o1q(SeamCapability_CLOCK_READING_getInstance());
 };
 protoOf(FailClosedClock).toString = function () {
   return 'NenyaClock.FAIL_CLOSED';
@@ -25501,7 +25604,7 @@ function FailClosedClock_getInstance() {
 function FailClosedRandomness() {
 }
 protoOf(FailClosedRandomness).qy = function (count) {
-  return Companion_instance_30.l1q(SeamCapability_RANDOM_BYTES_getInstance());
+  return Companion_instance_30.o1q(SeamCapability_RANDOM_BYTES_getInstance());
 };
 protoOf(FailClosedRandomness).toString = function () {
   return 'Randomness.FAIL_CLOSED';
@@ -25513,7 +25616,7 @@ function FailClosedRandomness_getInstance() {
 function FailClosedSecp256k1Ops() {
 }
 protoOf(FailClosedSecp256k1Ops).sx = function (publicKeyXOnly, message, signature) {
-  return Companion_instance_30.l1q(SeamCapability_BIP340_VERIFICATION_getInstance());
+  return Companion_instance_30.o1q(SeamCapability_BIP340_VERIFICATION_getInstance());
 };
 protoOf(FailClosedSecp256k1Ops).toString = function () {
   return 'Secp256k1Ops.FAIL_CLOSED';
@@ -25542,7 +25645,7 @@ var Bolt11Multiplier_PICO_instance;
 var Bolt11Multiplier_WHOLE_BITCOIN_instance;
 function Companion_35() {
 }
-protoOf(Companion_35).m1q = function (letter) {
+protoOf(Companion_35).p1q = function (letter) {
   var tmp$ret$1;
   $l$block: {
     // Inline function 'kotlin.collections.firstOrNull' call
@@ -25550,7 +25653,7 @@ protoOf(Companion_35).m1q = function (letter) {
     while (tmp0_iterator.h()) {
       var element = tmp0_iterator.i();
       // Inline function 'dev.eryalabs.nenya.settlement.Companion.of.<anonymous>' call
-      var tmp = element.p1q_1;
+      var tmp = element.s1q_1;
       var tmp_0 = tmp == null ? null : new Char(tmp);
       var tmp_1 = letter;
       if (equals(tmp_0, tmp_1 == null ? null : new Char(tmp_1))) {
@@ -25588,9 +25691,9 @@ function Bolt11Multiplier_initEntries() {
 var $ENTRIES_13;
 function Bolt11Multiplier(name, ordinal, letter, msatPerUnitNumerator, msatPerUnitDenominator) {
   Enum.call(this, name, ordinal);
-  this.p1q_1 = letter;
-  this.q1q_1 = msatPerUnitNumerator;
-  this.r1q_1 = msatPerUnitDenominator;
+  this.s1q_1 = letter;
+  this.t1q_1 = msatPerUnitNumerator;
+  this.u1q_1 = msatPerUnitDenominator;
 }
 var Bolt11Field_PAYMENT_HASH_instance;
 var Bolt11Field_PAYMENT_SECRET_instance;
@@ -25614,7 +25717,7 @@ function Bolt11Field_initEntries() {
 }
 function Bolt11Field(name, ordinal, type) {
   Enum.call(this, name, ordinal);
-  this.u1q_1 = type;
+  this.x1q_1 = type;
 }
 function Companion_36() {
   Companion_instance_36 = this;
@@ -25633,29 +25736,29 @@ function Companion_getInstance_36() {
   return Companion_instance_36;
 }
 function ParsedBolt11Invoice(networkPrefix, amount, timestamp, expirySeconds, minFinalCltvExpiry, paymentHash, fieldsPresent, featureBits, recoveryId, signatureBytes, signedDigest) {
-  this.v1q_1 = networkPrefix;
-  this.w1q_1 = amount;
-  this.x1q_1 = timestamp;
-  this.y1q_1 = expirySeconds;
-  this.z1q_1 = minFinalCltvExpiry;
-  this.a1r_1 = paymentHash;
-  this.b1r_1 = fieldsPresent;
-  this.c1r_1 = featureBits;
-  this.d1r_1 = recoveryId;
-  this.e1r_1 = signatureBytes;
-  this.f1r_1 = signedDigest;
+  this.y1q_1 = networkPrefix;
+  this.z1q_1 = amount;
+  this.a1r_1 = timestamp;
+  this.b1r_1 = expirySeconds;
+  this.c1r_1 = minFinalCltvExpiry;
+  this.d1r_1 = paymentHash;
+  this.e1r_1 = fieldsPresent;
+  this.f1r_1 = featureBits;
+  this.g1r_1 = recoveryId;
+  this.h1r_1 = signatureBytes;
+  this.i1r_1 = signedDigest;
 }
-protoOf(ParsedBolt11Invoice).g1r = function () {
-  return this.w1q_1;
+protoOf(ParsedBolt11Invoice).j1r = function () {
+  return this.z1q_1;
 };
-protoOf(ParsedBolt11Invoice).h1r = function () {
-  return this.x1q_1;
+protoOf(ParsedBolt11Invoice).k1r = function () {
+  return this.a1r_1;
 };
-protoOf(ParsedBolt11Invoice).i1r = function () {
-  return this.y1q_1;
+protoOf(ParsedBolt11Invoice).l1r = function () {
+  return this.b1r_1;
 };
 protoOf(ParsedBolt11Invoice).z1a = function () {
-  return this.a1r_1;
+  return this.d1r_1;
 };
 protoOf(ParsedBolt11Invoice).toString = function () {
   return 'Bolt11Invoice(redacted)';
@@ -25799,10 +25902,10 @@ function decodeInvoice(text) {
   var elements = paddedBytesOf(covered);
   var signedData = primitiveArrayConcat([this_0, elements]);
   var tmp_0 = numberOf(timestampGroups);
-  var tmp1_elvis_lhs = fields.m1r_1;
+  var tmp1_elvis_lhs = fields.p1r_1;
   var tmp_1 = tmp1_elvis_lhs == null ? new Long(3600, 0) : tmp1_elvis_lhs;
-  var tmp2_elvis_lhs = fields.n1r_1;
-  return new ParsedBolt11Invoice(networkPrefix, amount, tmp_0, tmp_1, tmp2_elvis_lhs == null ? new Long(18, 0) : tmp2_elvis_lhs, Companion_instance_25.gk(encodeLowerHex_2(bytesOf(fields.j1r_1))), readOnlySetOf(fields.k1r_1), readOnlySetOf(fields.l1r_1), packed[packed.length - 1 | 0] & 255, copyOf(packed, packed.length - 1 | 0), sha256(signedData));
+  var tmp2_elvis_lhs = fields.q1r_1;
+  return new ParsedBolt11Invoice(networkPrefix, amount, tmp_0, tmp_1, tmp2_elvis_lhs == null ? new Long(18, 0) : tmp2_elvis_lhs, Companion_instance_25.gk(encodeLowerHex_2(bytesOf(fields.m1r_1))), readOnlySetOf(fields.n1r_1), readOnlySetOf(fields.o1r_1), packed[packed.length - 1 | 0] & 255, copyOf(packed, packed.length - 1 | 0), sha256(signedData));
 }
 function networkPrefixOf(hrp) {
   _init_properties_Bolt11Invoice_kt__8mj79i();
@@ -25856,7 +25959,7 @@ function amountOf(hrp) {
     multiplier = Bolt11Multiplier_WHOLE_BITCOIN_getInstance();
     digits = written;
   } else {
-    var tmp0_elvis_lhs = Companion_instance_35.m1q(last);
+    var tmp0_elvis_lhs = Companion_instance_35.p1q(last);
     var tmp;
     if (tmp0_elvis_lhs == null) {
       throw hrpInvalid();
@@ -25884,7 +25987,7 @@ function amountOf(hrp) {
 function millisatoshisOf(multiplier, digits) {
   _init_properties_Bolt11Invoice_kt__8mj79i();
   var scaled = digits;
-  var divisor = multiplier.r1q_1;
+  var divisor = multiplier.u1q_1;
   while (divisor.f2(new Long(1, 0)) > 0) {
     if (!(charSequenceGet(scaled, scaled.length - 1 | 0) === _Char___init__impl__6a9atx(48))) {
       throw settlementRefusal(SettlementRejection_AMOUNT_SUB_MSAT_getInstance(), "Appendix C requires a `p` amount to be a multiple of ten, because a millisatoshi is the smallest unit this protocol can express, and this invoice's is not \u2014 it names a fraction of a millisatoshi, which \xA74.4 forbids rounding away");
@@ -25897,9 +26000,9 @@ function millisatoshisOf(multiplier, digits) {
     divisor = divisor.j2(new Long(10, 0));
   }
   var units = unitsOf(scaled);
-  if (units.f2((new Long(-1403912192, 488944351)).j2(multiplier.q1q_1)) > 0)
+  if (units.f2((new Long(-1403912192, 488944351)).j2(multiplier.t1q_1)) > 0)
     throw amountOutOfRange();
-  return Msat__times_impl_poztb4(Companion_getInstance_19().sq(units), multiplier.q1q_1);
+  return Msat__times_impl_poztb4(Companion_getInstance_19().sq(units), multiplier.t1q_1);
 }
 function unitsOf(digits) {
   _init_properties_Bolt11Invoice_kt__8mj79i();
@@ -25919,11 +26022,11 @@ function unitsOf(digits) {
   return value;
 }
 function TaggedFields(paymentHash, present, featureBits, expiry, cltv) {
-  this.j1r_1 = paymentHash;
-  this.k1r_1 = present;
-  this.l1r_1 = featureBits;
-  this.m1r_1 = expiry;
-  this.n1r_1 = cltv;
+  this.m1r_1 = paymentHash;
+  this.n1r_1 = present;
+  this.o1r_1 = featureBits;
+  this.p1r_1 = expiry;
+  this.q1r_1 = cltv;
 }
 function readTaggedFields(middle) {
   _init_properties_Bolt11Invoice_kt__8mj79i();
@@ -25945,33 +26048,33 @@ function readTaggedFields(middle) {
       throw fieldTruncated();
     var value = middle.n1(from, from + length | 0);
     at = from + length | 0;
-    if (type === Bolt11Field_PAYMENT_HASH_getInstance().u1q_1 && length === 52) {
+    if (type === Bolt11Field_PAYMENT_HASH_getInstance().x1q_1 && length === 52) {
       if (!(paymentHash == null)) {
         throw settlementRefusal(SettlementRejection_PAYMENT_HASH_DUPLICATED_getInstance(), "\xA79.2 check 3 compares a preimage against **the** payment hash of the stored invoice, and this one carries two well-formed ones; two readers resolving that by first and by last would disagree about which payment settles the order, which is the ambiguity \xA74.3's duplicate rule refuses");
       }
       paymentHash = value;
       present.e(Bolt11Field_PAYMENT_HASH_getInstance());
-    } else if (type === Bolt11Field_PAYMENT_SECRET_getInstance().u1q_1 && length === 52) {
+    } else if (type === Bolt11Field_PAYMENT_SECRET_getInstance().x1q_1 && length === 52) {
       secret = true;
       present.e(Bolt11Field_PAYMENT_SECRET_getInstance());
-    } else if (type === Bolt11Field_DESCRIPTION_HASH_getInstance().u1q_1 && length === 52) {
+    } else if (type === Bolt11Field_DESCRIPTION_HASH_getInstance().x1q_1 && length === 52) {
       descriptions = descriptions + 1 | 0;
       present.e(Bolt11Field_DESCRIPTION_HASH_getInstance());
-    } else if (type === Bolt11Field_DESCRIPTION_getInstance().u1q_1) {
+    } else if (type === Bolt11Field_DESCRIPTION_getInstance().x1q_1) {
       descriptions = descriptions + 1 | 0;
       present.e(Bolt11Field_DESCRIPTION_getInstance());
-    } else if (type === Bolt11Field_EXPIRY_getInstance().u1q_1) {
+    } else if (type === Bolt11Field_EXPIRY_getInstance().x1q_1) {
       if (!(expiry == null)) {
         throw settlementRefusal(SettlementRejection_EXPIRY_DUPLICATED_getInstance(), '\xA79.2 check 5 measures one deadline, and this invoice states two expiries; taking the first and taking the last are both defensible, which is exactly why neither may be chosen silently (\xA74.3)');
       }
       expiry = boundedSeconds(value);
       present.e(Bolt11Field_EXPIRY_getInstance());
-    } else if (type === Bolt11Field_MIN_FINAL_CLTV_EXPIRY_getInstance().u1q_1) {
+    } else if (type === Bolt11Field_MIN_FINAL_CLTV_EXPIRY_getInstance().x1q_1) {
       var seconds = boundedSeconds(value);
       if (cltv == null)
         cltv = seconds;
       present.e(Bolt11Field_MIN_FINAL_CLTV_EXPIRY_getInstance());
-    } else if (type === Bolt11Field_FEATURES_getInstance().u1q_1) {
+    } else if (type === Bolt11Field_FEATURES_getInstance().x1q_1) {
       if (featureBits == null)
         featureBits = bitsOf(value);
       present.e(Bolt11Field_FEATURES_getInstance());
@@ -26159,7 +26262,7 @@ function PaymentMedium(name, ordinal, token) {
   Enum.call(this, name, ordinal);
   this.c14_1 = token;
 }
-protoOf(PaymentMedium).o1r = function () {
+protoOf(PaymentMedium).r1r = function () {
   return this.equals(PaymentMedium_LIGHTNING_getInstance());
 };
 function recogniseShape($this, reference) {
@@ -26293,11 +26396,11 @@ function Companion_39() {
   while (tmp0_iterator.h()) {
     var element = tmp0_iterator.i();
     // Inline function 'dev.eryalabs.nenya.settlement.Companion.REQUIRED.<anonymous>' call
-    if (element.s1r_1.equals(FeeTermRequirement_REQUIRED_getInstance())) {
+    if (element.v1r_1.equals(FeeTermRequirement_REQUIRED_getInstance())) {
       destination.e(element);
     }
   }
-  tmp.t1r_1 = readOnlySetOf(destination);
+  tmp.w1r_1 = readOnlySetOf(destination);
   var tmp_0 = this;
   // Inline function 'kotlin.collections.filter' call
   // Inline function 'kotlin.collections.filterTo' call
@@ -26307,11 +26410,11 @@ function Companion_39() {
   while (tmp0_iterator_0.h()) {
     var element_0 = tmp0_iterator_0.i();
     // Inline function 'dev.eryalabs.nenya.settlement.Companion.OPTIONAL.<anonymous>' call
-    if (element_0.s1r_1.equals(FeeTermRequirement_OPTIONAL_getInstance())) {
+    if (element_0.v1r_1.equals(FeeTermRequirement_OPTIONAL_getInstance())) {
       destination_0.e(element_0);
     }
   }
-  tmp_0.u1r_1 = readOnlySetOf(destination_0);
+  tmp_0.x1r_1 = readOnlySetOf(destination_0);
 }
 var Companion_instance_39;
 function Companion_getInstance_39() {
@@ -26345,8 +26448,8 @@ function FeeTermPoint_initEntries() {
 var $ENTRIES_15;
 function FeeTermPoint(name, ordinal, descriptor, requirement) {
   Enum.call(this, name, ordinal);
-  this.r1r_1 = descriptor;
-  this.s1r_1 = requirement;
+  this.u1r_1 = descriptor;
+  this.v1r_1 = requirement;
 }
 var FeeTermElement_PRESENCE_instance;
 var FeeTermElement_BASIS_POINTS_instance;
@@ -26400,7 +26503,7 @@ protoOf(Companion_40).f1i = function (update) {
 };
 protoOf(Companion_40).g1i = function (request) {
   var tmp;
-  switch (request.j1o_1.x1_1) {
+  switch (request.m1o_1.x1_1) {
     case 1:
       tmp = FeeTermPoint_FEE_PAYMENT_REQUEST_getInstance();
       break;
@@ -26413,9 +26516,9 @@ protoOf(Companion_40).g1i = function (request) {
   }
   return new FeeTermSighting(tmp, feeTag_1(this, request.uf()));
 };
-protoOf(Companion_40).v1r = function (receipt) {
+protoOf(Companion_40).y1r = function (receipt) {
   var tmp;
-  switch (receipt.y1r_1.x1_1) {
+  switch (receipt.b1s_1.x1_1) {
     case 1:
       tmp = FeeTermPoint_FEE_RECEIPT_getInstance();
       break;
@@ -26434,7 +26537,7 @@ protoOf(Companion_40).c1i = function (bid) {
 protoOf(Companion_40).d1i = function (bid) {
   return new FeeTermSighting(FeeTermPoint_BID_getInstance(), feeTag_1(this, bid.uf()));
 };
-protoOf(Companion_40).l1j = function (point, feeTag) {
+protoOf(Companion_40).n1j = function (point, feeTag) {
   if (!(feeTag == null)) {
     if (!(firstOrNull(feeTag) === 'fee')) {
       throw new SettlementException(SettlementRejection_MALFORMED_FEE_TERM_getInstance(), 'fee', '\xA78.4 compares `fee` tags and this sighting was handed a tag of another name; the comparison below is positional, so a tag with another shape would report a divergence in an element \xA78.1 does not have');
@@ -26450,11 +26553,11 @@ function Companion_getInstance_40() {
   return Companion_instance_40;
 }
 function FeeTermSighting(point, term) {
-  this.j1j_1 = point;
-  this.k1j_1 = term;
+  this.l1j_1 = point;
+  this.m1j_1 = term;
 }
 protoOf(FeeTermSighting).toString = function () {
-  return 'FeeTermSighting(point=' + this.j1j_1.w1_1 + ', fee=' + (this.k1j_1 == null ? 'absent' : 'present') + ')';
+  return 'FeeTermSighting(point=' + this.l1j_1.w1_1 + ', fee=' + (this.m1j_1 == null ? 'absent' : 'present') + ')';
 };
 function divergence($this, reference, later) {
   var tmp;
@@ -26497,15 +26600,15 @@ function recipientOf($this, term) {
   return tmp;
 }
 function SamePairEverywhere(points, recipient) {
-  this.c1s_1 = points;
-  this.d1s_1 = recipient;
+  this.f1s_1 = points;
+  this.g1s_1 = recipient;
 }
-protoOf(SamePairEverywhere).e1s = function () {
-  return this.d1s_1;
+protoOf(SamePairEverywhere).h1s = function () {
+  return this.g1s_1;
 };
 protoOf(SamePairEverywhere).toString = function () {
   // Inline function 'kotlin.collections.map' call
-  var this_0 = this.c1s_1;
+  var this_0 = this.f1s_1;
   // Inline function 'kotlin.collections.mapTo' call
   var destination = ArrayList_init_$Create$(collectionSizeOrDefault(this_0, 10));
   var tmp0_iterator = this_0.g();
@@ -26515,17 +26618,17 @@ protoOf(SamePairEverywhere).toString = function () {
     var tmp$ret$0 = item.w1_1;
     destination.e(tmp$ret$0);
   }
-  return 'FeeTermAgreement.Agreed(points=' + toString(destination) + ', ' + ('recipient=' + (this.d1s_1 == null ? 'none' : 'redacted') + ')');
+  return 'FeeTermAgreement.Agreed(points=' + toString(destination) + ', ' + ('recipient=' + (this.g1s_1 == null ? 'none' : 'redacted') + ')');
 };
 function FirstDivergence(points, point, element) {
-  this.f1s_1 = points;
-  this.g1s_1 = point;
-  this.h1s_1 = element;
+  this.i1s_1 = points;
+  this.j1s_1 = point;
+  this.k1s_1 = element;
 }
 protoOf(FirstDivergence).toString = function () {
-  var tmp = 'FeeTermAgreement.Diverged(point=' + this.g1s_1.w1_1 + ', element=' + this.h1s_1.w1_1 + ', ';
+  var tmp = 'FeeTermAgreement.Diverged(point=' + this.j1s_1.w1_1 + ', element=' + this.k1s_1.w1_1 + ', ';
   // Inline function 'kotlin.collections.map' call
-  var this_0 = this.f1s_1;
+  var this_0 = this.i1s_1;
   // Inline function 'kotlin.collections.mapTo' call
   var destination = ArrayList_init_$Create$(collectionSizeOrDefault(this_0, 10));
   var tmp0_iterator = this_0.g();
@@ -26542,9 +26645,9 @@ function Agreed() {
 function Diverged() {
 }
 function Companion_41() {
-  this.i1s_1 = 2;
+  this.l1s_1 = 2;
 }
-protoOf(Companion_41).j1s = function (sightings) {
+protoOf(Companion_41).m1s = function (sightings) {
   // Inline function 'kotlin.collections.filter' call
   // Inline function 'kotlin.collections.filterTo' call
   var destination = ArrayList_init_$Create$_0();
@@ -26552,7 +26655,7 @@ protoOf(Companion_41).j1s = function (sightings) {
   while (tmp0_iterator.h()) {
     var element = tmp0_iterator.i();
     // Inline function 'dev.eryalabs.nenya.settlement.Companion.across.<anonymous>' call
-    if (element.j1j_1.s1r_1.equals(FeeTermRequirement_REQUIRED_getInstance()) || !(element.k1j_1 == null)) {
+    if (element.l1j_1.v1r_1.equals(FeeTermRequirement_REQUIRED_getInstance()) || !(element.m1j_1 == null)) {
       destination.e(element);
     }
   }
@@ -26567,7 +26670,7 @@ protoOf(Companion_41).j1s = function (sightings) {
   while (tmp0_iterator_0.h()) {
     var item = tmp0_iterator_0.i();
     // Inline function 'dev.eryalabs.nenya.settlement.Companion.across.<anonymous>' call
-    var tmp$ret$3 = item.j1j_1;
+    var tmp$ret$3 = item.l1j_1;
     destination_0.e(tmp$ret$3);
   }
   var points = readOnlyListOf(destination_0);
@@ -26579,7 +26682,7 @@ protoOf(Companion_41).j1s = function (sightings) {
       var index = inductionVariable;
       inductionVariable = inductionVariable + 1 | 0;
       var later = compared.k(index);
-      var tmp0_elvis_lhs = divergence(this, reference.k1j_1, later.k1j_1);
+      var tmp0_elvis_lhs = divergence(this, reference.m1j_1, later.m1j_1);
       var tmp;
       if (tmp0_elvis_lhs == null) {
         continue $l$loop;
@@ -26587,10 +26690,10 @@ protoOf(Companion_41).j1s = function (sightings) {
         tmp = tmp0_elvis_lhs;
       }
       var element_0 = tmp;
-      return new FirstDivergence(points, later.j1j_1, element_0);
+      return new FirstDivergence(points, later.l1j_1, element_0);
     }
      while (inductionVariable < last);
-  return new SamePairEverywhere(points, recipientOf(this, reference.k1j_1));
+  return new SamePairEverywhere(points, recipientOf(this, reference.m1j_1));
 };
 var Companion_instance_41;
 function Companion_getInstance_41() {
@@ -26645,36 +26748,36 @@ function FeeTermElement_RECIPIENT_getInstance() {
   return FeeTermElement_RECIPIENT_instance;
 }
 function DecodedPayee(role, recipient) {
-  this.k1s_1 = role;
-  this.l1s_1 = recipient;
+  this.n1s_1 = role;
+  this.o1s_1 = recipient;
 }
 protoOf(DecodedPayee).toString = function () {
-  return 'DecodedPayee(role=' + this.k1s_1.e15_1 + ', recipient=' + (this.l1s_1 == null ? 'absent' : 'redacted') + ')';
+  return 'DecodedPayee(role=' + this.n1s_1.e15_1 + ', recipient=' + (this.o1s_1 == null ? 'absent' : 'redacted') + ')';
 };
 function SettlementTags() {
 }
-protoOf(SettlementTags).m1s = function (rumor, name) {
+protoOf(SettlementTags).p1s = function (rumor, name) {
   var found = rumor.qk().zl(name);
   if (found.j() > 1) {
     throw new SettlementException(SettlementRejection_DUPLICATE_TAG_getInstance(), name, '\xA78.6 fixes what `' + name + '` carries on a payment message and this event carries ' + ('' + found.j() + " of them; \xA74.3's rationale applies unchanged \u2014 resolving it by ") + 'first, last or smallest would let two implementations disagree about which ' + 'invoice an order was settled against');
   }
   return firstOrNull(found);
 };
-protoOf(SettlementTags).n1s = function (rumor) {
+protoOf(SettlementTags).q1s = function (rumor) {
   var tmp0_elvis_lhs = rumor.il();
   var tmp;
   if (tmp0_elvis_lhs == null) {
-    throw this.o1s('order', '\xA77.4 requires an `order` tag on every `kind:16` but a ' + ('`type=' + OrderMessageKind_PRIVATE_BID_getInstance().ck_1 + '`, and on every `kind:17`'));
+    throw this.r1s('order', '\xA77.4 requires an `order` tag on every `kind:16` but a ' + ('`type=' + OrderMessageKind_PRIVATE_BID_getInstance().ck_1 + '`, and on every `kind:17`'));
   } else {
     tmp = tmp0_elvis_lhs;
   }
   return tmp;
 };
-protoOf(SettlementTags).p1s = function (rumor, elements) {
-  var tmp0_elvis_lhs = this.m1s(rumor, 'payment');
+protoOf(SettlementTags).s1s = function (rumor, elements) {
+  var tmp0_elvis_lhs = this.p1s(rumor, 'payment');
   var tmp;
   if (tmp0_elvis_lhs == null) {
-    throw this.o1s('payment', '\xA78.6 requires exactly one `payment` tag on a payment request and \xA79.2 prints one on every receipt');
+    throw this.r1s('payment', '\xA78.6 requires exactly one `payment` tag on a payment request and \xA79.2 prints one on every receipt');
   } else {
     tmp = tmp0_elvis_lhs;
   }
@@ -26684,11 +26787,11 @@ protoOf(SettlementTags).p1s = function (rumor, elements) {
   }
   return tag;
 };
-protoOf(SettlementTags).q1s = function (rumor) {
-  var tmp0_elvis_lhs = this.m1s(rumor, 'payee');
+protoOf(SettlementTags).t1s = function (rumor) {
+  var tmp0_elvis_lhs = this.p1s(rumor, 'payee');
   var tmp;
   if (tmp0_elvis_lhs == null) {
-    throw this.o1s('payee', '\xA78.6: "Payment requests MUST be tagged with their payee role", and \xA79.2 check 1 compares a receipt against the request stored for the same order **and payee**');
+    throw this.r1s('payee', '\xA78.6: "Payment requests MUST be tagged with their payee role", and \xA79.2 check 1 compares a receipt against the request stored for the same order **and payee**');
   } else {
     tmp = tmp0_elvis_lhs;
   }
@@ -26756,7 +26859,7 @@ protoOf(SettlementTags).q1s = function (rumor) {
   var recipient = tmp_2;
   return new DecodedPayee(role, recipient);
 };
-protoOf(SettlementTags).o1s = function (tag, clause) {
+protoOf(SettlementTags).r1s = function (tag, clause) {
   return new SettlementException(SettlementRejection_MISSING_REQUIRED_TAG_getInstance(), tag, clause + '; this event carries no readable `' + tag + '`');
 };
 var SettlementTags_instance;
@@ -26774,41 +26877,41 @@ protoOf(Companion_42).k1b = function (rumor, split) {
     var tmp1_elvis_lhs = tmp0_safe_receiver == null ? null : tmp0_safe_receiver.w1_1;
     throw new SettlementException(tmp, 'type', tmp_0 + ('kind:' + tmp_1 + ' ' + (tmp1_elvis_lhs == null ? 'rumor carrying no type' : tmp1_elvis_lhs) + '. A ') + 'well-formed message of another kind is not a malformed one');
   }
-  var order = SettlementTags_instance.n1s(rumor);
-  var payee = SettlementTags_instance.q1s(rumor);
-  if (!Companion_instance_27.q1m(split).w(payee.k1s_1)) {
+  var order = SettlementTags_instance.q1s(rumor);
+  var payee = SettlementTags_instance.t1s(rumor);
+  if (!Companion_instance_27.s1m(split).w(payee.n1s_1)) {
     throw new SettlementException(SettlementRejection_PAYEE_NOT_REQUIRED_getInstance(), 'payee', "\xA78.6: when a payee's expected amount is `0`, no payment request exists at all for it and any that arrives MUST be rejected (\xA78.3). Accepting one strands the order: the implementation would hold an invoice for a payee no receipt may ever be required from, and \xA711.1 says such an order expires");
   }
-  var tag = SettlementTags_instance.p1s(rumor, 3);
+  var tag = SettlementTags_instance.s1s(rumor, 3);
   var medium = Companion_instance_37.n14(tag.k(1));
   if (!medium.equals(PaymentMedium_LIGHTNING_getInstance())) {
     throw new SettlementException(SettlementRejection_MEDIUM_NOT_LIGHTNING_getInstance(), 'payment', '\xA78.6: a `type=' + OrderMessageKind_PAYMENT_REQUEST_getInstance().ck_1 + '` MUST carry exactly one ' + '`["payment", ' + ('"' + PaymentMedium_LIGHTNING_getInstance().c14_1 + '", "<bolt11>"]` tag. \xA79.4\'s other ') + 'rails are a **receipt** rule \u2014 one MAY be parsed there and evidences ' + 'nothing \u2014 and reading that permission onto a request would store an ' + 'invoice this library can never verify');
   }
   var invoice = Companion_getInstance_38().m14(tag.k(2));
-  return new PaymentRequest(rumor, order, payee.k1s_1, payee.l1s_1, invoice);
+  return new PaymentRequest(rumor, order, payee.n1s_1, payee.o1s_1, invoice);
 };
 var Companion_instance_42;
 function Companion_getInstance_42() {
   return Companion_instance_42;
 }
 function PaymentRequest(rumor, order, payee, feeRecipient, invoice) {
-  this.h1o_1 = rumor;
-  this.i1o_1 = order;
-  this.j1o_1 = payee;
-  this.k1o_1 = feeRecipient;
-  this.l1o_1 = invoice;
+  this.k1o_1 = rumor;
+  this.l1o_1 = order;
+  this.m1o_1 = payee;
+  this.n1o_1 = feeRecipient;
+  this.o1o_1 = invoice;
 }
 protoOf(PaymentRequest).zm = function () {
-  return this.h1o_1.pk();
+  return this.k1o_1.pk();
 };
 protoOf(PaymentRequest).uf = function () {
-  return this.h1o_1.uf();
+  return this.k1o_1.uf();
 };
 protoOf(PaymentRequest).toString = function () {
-  return 'PaymentRequest(payee=' + this.j1o_1.e15_1 + ')';
+  return 'PaymentRequest(payee=' + this.m1o_1.e15_1 + ')';
 };
 function checkSender($this, request, acceptance, feeTermPoints) {
-  switch (request.j1o_1.x1_1) {
+  switch (request.m1o_1.x1_1) {
     case 0:
       if (!(request.zm() === acceptance.kr_1)) {
         throw new SettlementException(SettlementRejection_PROVIDER_REQUEST_NOT_FROM_PROVIDER_getInstance(), 'payee', '\xA78.6: a `type=2` with `["payee", ' + ('"' + Payee_PROVIDER_getInstance().e15_1 + '"]` MUST arrive in a gift wrap whose seal ') + "(kind:13) `pubkey` is the provider's key \u2014 the same key the " + 'acceptance for this order was checked against (\xA77.6, \xA711.2) \u2014 and ' + 'any other MUST be rejected. This is not a missing or a malformed ' + '`payee` tag: the tag is present and well ' + 'formed, and what is wrong is who sealed the message. A provider ' + "invoice from another key is somebody else's bill under the " + "provider's name, and \xA79.2 check 1 would anchor this order's whole " + 'payment evidence to it');
@@ -26816,64 +26919,75 @@ function checkSender($this, request, acceptance, feeTermPoints) {
 
       break;
     case 1:
-      Companion_getInstance_45().r1s(request, feeTermPoints);
+      Companion_getInstance_45().u1s(request, feeTermPoints);
       break;
     default:
       noWhenBranchMatchedException();
       break;
   }
 }
-function checkNotAlreadyStored($this, request, into) {
-  if (!(into.i1j(request.i1o_1, request.j1o_1) == null)) {
+function checkNotAlreadyStored($this, request, into, order) {
+  if (!(into.j1j(request.l1o_1, request.m1o_1) == null)) {
     throw new SettlementException(SettlementRejection_REQUEST_ALREADY_STORED_getInstance(), 'payment', "\xA78.6: once a `type=2` has been accepted for an order and payee, a second MUST be rejected rather than replacing it \u2014 \xA79.2 check 1 compares a receipt against *the* stored request, so a replacement re-points this order's payment evidence after the fact, including after the buyer has paid the first. The record already held is untouched. A provider re-sending its own invoice is refused too: an invoice that expires unpaid is not re-issued inside the order");
   }
-  var paymentHash = Companion_getInstance_36().y1a(request.l1o_1).z1a();
+  var paymentHash = Companion_getInstance_36().y1a(request.o1o_1).z1a();
   var _iterator__ex2g4s = get_entries_8().g();
-  $l$loop_1: while (_iterator__ex2g4s.h()) {
+  $l$loop_2: while (_iterator__ex2g4s.h()) {
     var other = _iterator__ex2g4s.i();
-    if (other.equals(request.j1o_1))
-      continue $l$loop_1;
-    var tmp0_elvis_lhs = into.i1j(request.i1o_1, other);
+    if (other.equals(request.m1o_1))
+      continue $l$loop_2;
+    var tmp0_elvis_lhs = into.j1j(request.l1o_1, other);
     var tmp;
     if (tmp0_elvis_lhs == null) {
-      continue $l$loop_1;
+      continue $l$loop_2;
     } else {
       tmp = tmp0_elvis_lhs;
     }
     var held = tmp;
     if (!Companion_getInstance_36().y1a(held.r1i()).z1a().equals(paymentHash))
-      continue $l$loop_1;
-    throw new SettlementException(SettlementRejection_INVOICE_STORED_FOR_OTHER_PAYEE_getInstance(), 'payment', '\xA78.6: an invoice with the payment hash of one already accepted for another payee on the order MUST be rejected. One payment cannot settle two payees: a combined bill is custody, which \xA71 rules out, and a buyer that has paid one of two invoices sharing a hash cannot pay the other. Both records are untouched');
+      continue $l$loop_2;
+    var tmp_0;
+    if (request.m1o_1.equals(Payee_PROVIDER_getInstance())) {
+      tmp_0 = !equals(order == null ? null : order.q1m(), paymentHash);
+    } else {
+      tmp_0 = false;
+    }
+    if (tmp_0) {
+      into.k1j(request.l1o_1, other);
+      if (into.j1j(request.l1o_1, other) == null)
+        continue $l$loop_2;
+    }
+    throw new SettlementException(SettlementRejection_INVOICE_STORED_FOR_OTHER_PAYEE_getInstance(), 'payment', "\xA78.6: one payment cannot settle two payees. A combined bill is custody, which \xA71 rules out, and a buyer that has paid one of two invoices sharing a hash cannot pay the other. The fee request of the two is the one refused, and the provider's only where the fee request was settled by a recorded receipt or the store did not drop it. The record already held is untouched");
   }
 }
 function Record(order, payee, invoice, acceptedAt, sealedBy) {
-  this.s1s_1 = order;
-  this.t1s_1 = payee;
-  this.u1s_1 = invoice;
-  this.v1s_1 = acceptedAt;
-  this.w1s_1 = sealedBy;
+  this.v1s_1 = order;
+  this.w1s_1 = payee;
+  this.x1s_1 = invoice;
+  this.y1s_1 = acceptedAt;
+  this.z1s_1 = sealedBy;
 }
 protoOf(Record).il = function () {
-  return this.s1s_1;
-};
-protoOf(Record).i1i = function () {
-  return this.t1s_1;
-};
-protoOf(Record).r1i = function () {
-  return this.u1s_1;
-};
-protoOf(Record).u1i = function () {
   return this.v1s_1;
 };
-protoOf(Record).v1i = function () {
+protoOf(Record).i1i = function () {
   return this.w1s_1;
 };
+protoOf(Record).r1i = function () {
+  return this.x1s_1;
+};
+protoOf(Record).u1i = function () {
+  return this.y1s_1;
+};
+protoOf(Record).v1i = function () {
+  return this.z1s_1;
+};
 protoOf(Record).toString = function () {
-  return 'AcceptedPaymentRequest(payee=' + this.t1s_1.e15_1 + ')';
+  return 'AcceptedPaymentRequest(payee=' + this.w1s_1.e15_1 + ')';
 };
 function Companion_43() {
 }
-protoOf(Companion_43).w1h = function (request, acceptance, into, clock, feeTermPoints) {
+protoOf(Companion_43).w1h = function (request, acceptance, into, clock, feeTermPoints, order) {
   var reading = clock.sf();
   var tmp;
   if (reading instanceof Provided) {
@@ -26889,19 +27003,21 @@ protoOf(Companion_43).w1h = function (request, acceptance, into, clock, feeTermP
   if (seconds.f2(new Long(0, 0)) < 0) {
     throw new SettlementException(SettlementRejection_CLOCK_BEFORE_EPOCH_getInstance(), null, 'the injected clock reported a time before 1970. \xA74.3 fixes every timestamp as a non-negative integer, so this clock is not reporting an unusual time \u2014 it is broken, and no acceptance moment can honestly be recorded from it');
   }
-  if (!request.i1o_1.equals(acceptance.ir_1)) {
-    throw new SettlementException(SettlementRejection_REQUEST_FOR_ANOTHER_ORDER_getInstance(), 'order', "this `type=2` names one order and the \xA77.6 acceptance it was offered against names another. Every check below is derived from that acceptance \u2014 the provider's key, \xA78.3's expected amount, the signed fee term \u2014 so judging the request against it would compare it to terms nobody signed for it, and would report each of those checks as performed");
+  if (!request.l1o_1.equals(acceptance.ir_1) || (!(order == null) && !order.re().equals(acceptance.ir_1))) {
+    throw new SettlementException(SettlementRejection_REQUEST_FOR_ANOTHER_ORDER_getInstance(), 'order', "this `type=2` names one order, and the \xA77.6 acceptance it was offered against, or the order passed beside it, is another one's. Every check below is derived from that acceptance \u2014 the provider's key, \xA78.3's expected amount, the signed fee term \u2014 so judging the request against it would compare it to terms nobody signed for it, and would report each of those checks as performed");
   }
   checkSender(this, request, acceptance, feeTermPoints);
-  Companion_getInstance_45().y1s(request.l1o_1, seconds, Companion_getInstance_45().x1s(request.j1o_1, acceptance.jr_1.do_1));
-  checkNotAlreadyStored(this, request, into);
-  var record = new Record(request.i1o_1, request.j1o_1, request.l1o_1, seconds, request.zm());
-  into.h1j(record);
+  Companion_getInstance_45().b1t(request.o1o_1, seconds, Companion_getInstance_45().a1t(request.m1o_1, acceptance.jr_1.do_1));
+  checkNotAlreadyStored(this, request, into, order);
+  var record = new Record(request.l1o_1, request.m1o_1, request.o1o_1, seconds, request.zm());
+  into.i1j(record);
   return record;
 };
 var Companion_instance_43;
 function Companion_getInstance_43() {
   return Companion_instance_43;
+}
+function PaymentRequestStore() {
 }
 function Built_6(event) {
   this.y14_1 = event;
@@ -27122,9 +27238,9 @@ protoOf(PaymentWriter).o14 = function (envelope, order, payee, invoice, feeRecip
     tmp_1 = tmp2_elvis_lhs;
   }
   var token = tmp_1;
-  return assemble_0(this, RumorKind_ORDER_MESSAGE_getInstance(), OrderMessageKind_PAYMENT_REQUEST_getInstance(), envelope, order, this.p13_1, this.z1s(), payee, normalisedPayee, listOf(['payment', token, invoice.s1i_1]), terms, feeRecipient, FeeTermPoint_FEE_PAYMENT_REQUEST_getInstance(), '\xA78.4 point 3', null);
+  return assemble_0(this, RumorKind_ORDER_MESSAGE_getInstance(), OrderMessageKind_PAYMENT_REQUEST_getInstance(), envelope, order, this.p13_1, this.c1t(), payee, normalisedPayee, listOf(['payment', token, invoice.s1i_1]), terms, feeRecipient, FeeTermPoint_FEE_PAYMENT_REQUEST_getInstance(), '\xA78.4 point 3', null);
 };
-protoOf(PaymentWriter).a1t = function (envelope, order, payee, invoice, feeRecipient, medium, terms, $super) {
+protoOf(PaymentWriter).d1t = function (envelope, order, payee, invoice, feeRecipient, medium, terms, $super) {
   feeRecipient = feeRecipient === VOID ? null : feeRecipient;
   medium = medium === VOID ? PaymentMedium_LIGHTNING_getInstance() : medium;
   terms = terms === VOID ? null : terms;
@@ -27132,7 +27248,7 @@ protoOf(PaymentWriter).a1t = function (envelope, order, payee, invoice, feeRecip
 };
 protoOf(PaymentWriter).p14 = function (envelope, proposal, invoice) {
   var recipient = proposal.mf();
-  if (recipient == null || !Companion_instance_27.q1m(proposal.wn_1.do_1).w(Payee_FEE_getInstance())) {
+  if (recipient == null || !Companion_instance_27.s1m(proposal.wn_1.do_1).w(Payee_FEE_getInstance())) {
     return refused(this, SettlementRejection_PAYEE_NOT_REQUIRED_getInstance(), 'fee', "\xA78.6: when the fee amount (\xA78.3) is `0`, no fee payment request exists at all, and this proposal's fee term owes the fee recipient nothing");
   }
   if (!(authorOf(this, envelope) == recipient)) {
@@ -27153,7 +27269,7 @@ protoOf(PaymentWriter).p14 = function (envelope, proposal, invoice) {
     return new Refused_16(null, ChannelRejection_NOT_ADDRESSED_TO_BUYER_getInstance(), null, "\xA78.7: the fee payment request answers the buyer's copy of the order's `type=1`, so its envelope names the buyer \u2014 the proposal's author \u2014 as its one counterparty, and this envelope names another key, more than one, or none");
   }
   try {
-    Companion_getInstance_45().b1t(invoice, Companion_getInstance_45().x1s(Payee_FEE_getInstance(), proposal.wn_1.do_1));
+    Companion_getInstance_45().e1t(invoice, Companion_getInstance_45().a1t(Payee_FEE_getInstance(), proposal.wn_1.do_1));
   } catch ($p) {
     if ($p instanceof SettlementException) {
       var refusal = $p;
@@ -27163,7 +27279,7 @@ protoOf(PaymentWriter).p14 = function (envelope, proposal, invoice) {
       throw $p;
     }
   }
-  return this.a1t(envelope, proposal.un_1, Payee_FEE_getInstance(), invoice, recipient, VOID, proposal.wn_1);
+  return this.d1t(envelope, proposal.un_1, Payee_FEE_getInstance(), invoice, recipient, VOID, proposal.wn_1);
 };
 protoOf(PaymentWriter).t14 = function (envelope, order, payee, reference, proof, feeRecipient, medium, terms) {
   var tmp0_elvis_lhs = payeeTag(this, payee, feeRecipient);
@@ -27192,11 +27308,11 @@ protoOf(PaymentWriter).t14 = function (envelope, order, payee, reference, proof,
     tmp_1 = tmp2_elvis_lhs;
   }
   var token = tmp_1;
-  if (medium.o1r() && !isLowercasePreimageHex(this, proof)) {
+  if (medium.r1r() && !isLowercasePreimageHex(this, proof)) {
     return refused(this, SettlementRejection_PREIMAGE_MALFORMED_getInstance(), 'payment', "\xA79.2 check 2: the proof MUST be **lowercase** hex and MUST decode to exactly 32 bytes. Uppercase and mixed case are rejected rather than normalised \u2014 \xA74.3 names the preimage as one of exactly two values where no normalisation of any kind is permitted \u2014 so a writer that emitted one would emit a receipt this library's own decoder refuses. This proof is " + ('' + proof.length + ' character(s)'));
   }
   var tmp_2 = RumorKind_RECEIPT_getInstance();
-  var tmp_3 = this.c1t();
+  var tmp_3 = this.f1t();
   var tmp_4 = listOf(['payment', token, reference, proof]);
   var tmp_5 = FeeTermPoint_FEE_RECEIPT_getInstance();
   var tmp_6;
@@ -27206,7 +27322,7 @@ protoOf(PaymentWriter).t14 = function (envelope, order, payee, reference, proof,
     // Inline function 'kotlin.let' call
     // Inline function 'kotlin.contracts.contract' call
     // Inline function 'dev.eryalabs.nenya.settlement.PaymentWriter.receipt.<anonymous>' call
-    tmp_6 = Companion_getInstance_45().x1s(payee, terms.do_1);
+    tmp_6 = Companion_getInstance_45().a1t(payee, terms.do_1);
   }
   return assemble_0(this, tmp_2, null, envelope, order, this.q13_1, tmp_3, payee, normalisedPayee, tmp_4, terms, feeRecipient, tmp_5, '\xA78.4 point 4 and \xA79.2 check 6', tmp_6);
 };
@@ -27265,10 +27381,10 @@ protoOf(PaymentWriter).z13 = function (envelope, commitment, payment, decryption
   }
   return tmp_0;
 };
-protoOf(PaymentWriter).z1s = function () {
+protoOf(PaymentWriter).c1t = function () {
   return this.x13_1;
 };
-protoOf(PaymentWriter).c1t = function () {
+protoOf(PaymentWriter).f1t = function () {
   return this.y13_1;
 };
 var PaymentWriter_instance;
@@ -27298,35 +27414,35 @@ protoOf(Companion_44).pm = function (rumor) {
   if (!rumor.ff().equals(RumorKind_RECEIPT_getInstance())) {
     throw new SettlementException(SettlementRejection_NOT_A_RECEIPT_getInstance(), null, "this decoder reads \xA79.2's kind:" + RumorKind_RECEIPT_getInstance().gj_1 + ' receipt; the rumor it ' + ('was handed is a kind:' + rumor.ff().gj_1 + '. A well-formed message of another ') + 'kind is not a malformed one');
   }
-  var order = SettlementTags_instance.n1s(rumor);
-  var payee = SettlementTags_instance.q1s(rumor);
-  var tag = SettlementTags_instance.p1s(rumor, 4);
+  var order = SettlementTags_instance.q1s(rumor);
+  var payee = SettlementTags_instance.t1s(rumor);
+  var tag = SettlementTags_instance.s1s(rumor, 4);
   var medium = Companion_instance_37.n14(tag.k(1));
   var reference = tag.k(2);
   var proof = tag.k(3);
-  var preimage = medium.o1r() ? readPreimage(this, proof) : null;
-  return new PaymentReceipt(rumor, order, payee.k1s_1, medium, reference, preimage);
+  var preimage = medium.r1r() ? readPreimage(this, proof) : null;
+  return new PaymentReceipt(rumor, order, payee.n1s_1, medium, reference, preimage);
 };
 var Companion_instance_44;
 function Companion_getInstance_44() {
   return Companion_instance_44;
 }
 function PaymentReceipt(rumor, order, payee, medium, reference, preimage) {
-  this.w1r_1 = rumor;
-  this.x1r_1 = order;
-  this.y1r_1 = payee;
-  this.z1r_1 = medium;
-  this.a1s_1 = reference;
-  this.b1s_1 = preimage;
+  this.z1r_1 = rumor;
+  this.a1s_1 = order;
+  this.b1s_1 = payee;
+  this.c1s_1 = medium;
+  this.d1s_1 = reference;
+  this.e1s_1 = preimage;
 }
 protoOf(PaymentReceipt).zm = function () {
-  return this.w1r_1.pk();
+  return this.z1r_1.pk();
 };
 protoOf(PaymentReceipt).uf = function () {
-  return this.w1r_1.uf();
+  return this.z1r_1.uf();
 };
 protoOf(PaymentReceipt).toString = function () {
-  return 'PaymentReceipt(payee=' + this.y1r_1.e15_1 + ', medium=' + this.z1r_1.w1_1 + ')';
+  return 'PaymentReceipt(payee=' + this.b1s_1.e15_1 + ', medium=' + this.c1s_1.w1_1 + ')';
 };
 function checkSealedByBuyer($this, receipt, buyer) {
   var tmp;
@@ -27349,7 +27465,7 @@ function requireEarlierPoints($this, earlierPoints, needed) {
   while (tmp0_iterator.h()) {
     var item = tmp0_iterator.i();
     // Inline function 'dev.eryalabs.nenya.settlement.Companion.requireEarlierPoints.<anonymous>' call
-    var tmp$ret$0 = item.j1j_1;
+    var tmp$ret$0 = item.l1j_1;
     destination.e(tmp$ret$0);
   }
   var seen = destination;
@@ -27389,13 +27505,13 @@ function requireEarlierPoints($this, earlierPoints, needed) {
   throw new SettlementException(tmp_0, 'fee', '\xA78.4 marks the `fee` tag REQUIRED at ' + toString(destination_0) + ' before this ' + ('message can exist at all, and ' + missing.w1_1 + ' is not among the points this ') + 'check was handed. Comparing what is left would compare this message against ' + 'itself, which always agrees \u2014 and would let a stranger naming themselves in ' + 'their own `payee` and `fee` tags satisfy \xA78.7 out of a term nobody signed');
 }
 function agreementOrMismatch($this, sightings) {
-  var agreement = Companion_instance_41.j1s(sightings);
+  var agreement = Companion_instance_41.m1s(sightings);
   var tmp;
   if (isInterface(agreement, Agreed)) {
     tmp = agreement;
   } else {
     if (isInterface(agreement, Diverged)) {
-      throw new SettlementException(SettlementRejection_FEE_TERM_MISMATCH_getInstance(), 'fee', '\xA78.4: the same `(bps, recipient)` pair MUST appear byte-identically wherever a `fee` tag appears for an order, and it does not. Any divergence MUST abort the order and MUST be surfaced to the user as a **terms mismatch**, not as a transient error; an implementation MUST NOT take the newest, take the smaller, or renegotiate silently. The point and the side are on `feeTermDivergence`', VOID, agreement);
+      throw new SettlementException(SettlementRejection_FEE_TERM_MISMATCH_getInstance(), 'fee', '\xA78.4: the same `(bps, recipient)` pair MUST appear byte-identically wherever a `fee` tag appears for an order, and it does not. This message is refused and changes no state of the order. It MUST be surfaced to the user as a **terms mismatch**, not as a transient error, and before the provider is paid the user may cancel; an implementation MUST NOT take the newest, take the smaller, or renegotiate silently. The point and the side are on `feeTermDivergence`', VOID, agreement);
     } else {
       noWhenBranchMatchedException();
     }
@@ -27403,13 +27519,13 @@ function agreementOrMismatch($this, sightings) {
   return tmp;
 }
 function checkFeeSeal($this, sealPubkey, agreed, forwarded) {
-  var recipient = agreed.e1s();
+  var recipient = agreed.h1s();
   if (!(recipient == null) && recipient === sealPubkey)
     return Unit_instance;
   throw new SettlementException(SettlementRejection_FEE_SEAL_NOT_RECIPIENT_getInstance(), 'payee', '\xA78.7: a `type=2` payment request with `["payee", ' + ('"' + Payee_FEE_getInstance().e15_1 + '", \u2026]` MUST arrive in a gift wrap whose seal (kind:13) ') + '`pubkey` equals the fee-recipient pubkey named in the signed fee term, and a ' + 'fee invoice forwarded by the provider \u2014 or arriving from any other key \u2014 ' + 'MUST be rejected. ' + (forwarded ? "The seal compared is the one the **stored** `type=2` arrived under: a fee receipt is authored by the buyer (\xA79.2), so its own seal is never the fee recipient's." : "The seal compared is this request's own.") + (recipient == null ? ' The signed fee term names no recipient at all, so there is no key a fee invoice could legally arrive from.' : '') + ' This is not a missing or a malformed `payee` tag: ' + 'the tag is present and well formed, and what is wrong is who sealed the ' + 'message');
 }
 function requireStored($this, receipt, store) {
-  var tmp0_elvis_lhs = store.i1j(receipt.x1r_1, receipt.y1r_1);
+  var tmp0_elvis_lhs = store.j1j(receipt.a1s_1, receipt.b1s_1);
   var tmp;
   if (tmp0_elvis_lhs == null) {
     throw noStoredRequest($this);
@@ -27423,12 +27539,12 @@ function noStoredRequest($this) {
 }
 function checkInvoiceIdentity($this, receipt, store) {
   var stored = requireStored($this, receipt, store);
-  if (receipt.a1s_1 === stored.r1i().s1i_1)
+  if (receipt.d1s_1 === stored.r1i().s1i_1)
     return stored;
   var tmp$ret$1;
   $l$block: {
     // Inline function 'kotlin.text.any' call
-    var indexedObject = receipt.a1s_1;
+    var indexedObject = receipt.d1s_1;
     var inductionVariable = 0;
     while (inductionVariable < charSequenceLength(indexedObject)) {
       var element = charSequenceGet(indexedObject, inductionVariable);
@@ -27453,12 +27569,12 @@ function checkedInvoice($this, stored, expected) {
 }
 function checkParsedAmountAndExpiry($this, invoice, acceptedAt, expected) {
   checkParsedAmount($this, invoice, expected);
-  if (invoice.i1r().f2(acceptedAt.h2(invoice.h1r())) < 0) {
+  if (invoice.l1r().f2(acceptedAt.h2(invoice.k1r())) < 0) {
     throw new SettlementException(SettlementRejection_INVOICE_EXPIRED_getInstance(), 'payment', "\xA79.2 check 5: the invoice's `timestamp + expiry` was already in the past when this implementation accepted it, measured against the value its injected clock held at that moment (\xA74.6). The comparison is deliberately not made against the clock as it reads now \u2014 an invoice that was live when the buyer paid it does not become unpaid because it has since expired \u2014 so this is an invoice that was dead on arrival and was stored anyway");
   }
 }
 function checkParsedAmount($this, invoice, expected) {
-  var tmp0_elvis_lhs = invoice.g1r();
+  var tmp0_elvis_lhs = invoice.j1r();
   var tmp;
   var tmp_0 = tmp0_elvis_lhs;
   if ((tmp_0 == null ? null : new Msat(tmp_0)) == null) {
@@ -27487,74 +27603,78 @@ function applicable($this, payee) {
   }
   return readOnlySetOf(plus_0(tmp, tmp_0));
 }
-function PreimageAndInvoice(receipt, payment, alsoPerformed, buyerChecked) {
-  this.d1t_1 = payment;
-  this.e1t_1 = buyerChecked;
-  this.f1t_1 = receipt.x1r_1;
-  this.g1t_1 = receipt.y1r_1;
-  this.h1t_1 = receipt.z1r_1;
-  this.i1t_1 = receipt.zm();
-  this.j1t_1 = readOnlySetOf(plus_0(plus_0(this.d1t_1.gw(), Companion_getInstance_45().p1h_1), alsoPerformed));
-  this.k1t_1 = readOnlySetOf(minus_0(minus_0(this.d1t_1.hw(), Companion_getInstance_45().p1h_1), alsoPerformed));
+function PreimageAndInvoice(receipt, stored, payment, alsoPerformed, buyerChecked) {
+  this.g1t_1 = payment;
+  this.h1t_1 = buyerChecked;
+  this.i1t_1 = receipt.a1s_1;
+  this.j1t_1 = receipt.b1s_1;
+  this.k1t_1 = receipt.c1s_1;
+  this.l1t_1 = receipt.zm();
+  this.m1t_1 = stored.v1i();
+  this.n1t_1 = readOnlySetOf(plus_0(plus_0(this.g1t_1.gw(), Companion_getInstance_45().p1h_1), alsoPerformed));
+  this.o1t_1 = readOnlySetOf(minus_0(minus_0(this.g1t_1.hw(), Companion_getInstance_45().p1h_1), alsoPerformed));
 }
 protoOf(PreimageAndInvoice).m1i = function () {
-  return this.d1t_1;
-};
-protoOf(PreimageAndInvoice).l1i = function () {
-  return this.e1t_1;
-};
-protoOf(PreimageAndInvoice).il = function () {
-  return this.f1t_1;
-};
-protoOf(PreimageAndInvoice).i1i = function () {
   return this.g1t_1;
 };
-protoOf(PreimageAndInvoice).j1i = function () {
+protoOf(PreimageAndInvoice).l1i = function () {
   return this.h1t_1;
 };
-protoOf(PreimageAndInvoice).zm = function () {
+protoOf(PreimageAndInvoice).il = function () {
   return this.i1t_1;
 };
-protoOf(PreimageAndInvoice).gw = function () {
+protoOf(PreimageAndInvoice).i1i = function () {
   return this.j1t_1;
 };
-protoOf(PreimageAndInvoice).hw = function () {
+protoOf(PreimageAndInvoice).j1i = function () {
   return this.k1t_1;
 };
-protoOf(PreimageAndInvoice).toString = function () {
-  return 'Settlement.Evidenced(payee=' + this.g1t_1.e15_1 + ', medium=' + this.h1t_1.w1_1 + ', ' + ('performed=' + toString(this.j1t_1) + ', notPerformedHere=' + toString(this.k1t_1) + ')');
-};
-function NoRule(receipt, checksNotPerformedHere, buyerChecked) {
-  this.l1t_1 = checksNotPerformedHere;
-  this.m1t_1 = buyerChecked;
-  this.n1t_1 = receipt.x1r_1;
-  this.o1t_1 = receipt.y1r_1;
-  this.p1t_1 = receipt.z1r_1;
-  this.q1t_1 = receipt.zm();
-}
-protoOf(NoRule).hw = function () {
+protoOf(PreimageAndInvoice).zm = function () {
   return this.l1t_1;
 };
-protoOf(NoRule).l1i = function () {
+protoOf(PreimageAndInvoice).t1m = function () {
   return this.m1t_1;
 };
-protoOf(NoRule).il = function () {
+protoOf(PreimageAndInvoice).gw = function () {
   return this.n1t_1;
 };
-protoOf(NoRule).i1i = function () {
+protoOf(PreimageAndInvoice).hw = function () {
   return this.o1t_1;
 };
-protoOf(NoRule).j1i = function () {
+protoOf(PreimageAndInvoice).toString = function () {
+  return 'Settlement.Evidenced(payee=' + this.j1t_1.e15_1 + ', medium=' + this.k1t_1.w1_1 + ', ' + ('performed=' + toString(this.n1t_1) + ', notPerformedHere=' + toString(this.o1t_1) + ')');
+};
+function NoRule(receipt, checksNotPerformedHere, buyerChecked) {
+  this.p1t_1 = checksNotPerformedHere;
+  this.q1t_1 = buyerChecked;
+  this.r1t_1 = receipt.a1s_1;
+  this.s1t_1 = receipt.b1s_1;
+  this.t1t_1 = receipt.c1s_1;
+  this.u1t_1 = receipt.zm();
+}
+protoOf(NoRule).hw = function () {
   return this.p1t_1;
 };
-protoOf(NoRule).zm = function () {
+protoOf(NoRule).l1i = function () {
   return this.q1t_1;
+};
+protoOf(NoRule).il = function () {
+  return this.r1t_1;
+};
+protoOf(NoRule).i1i = function () {
+  return this.s1t_1;
+};
+protoOf(NoRule).j1i = function () {
+  return this.t1t_1;
+};
+protoOf(NoRule).zm = function () {
+  return this.u1t_1;
 };
 protoOf(NoRule).gw = function () {
   return emptySet();
 };
 protoOf(NoRule).toString = function () {
-  return 'Settlement.Unverified(payee=' + this.o1t_1.e15_1 + ', medium=' + this.p1t_1.w1_1 + ', ' + ('notPerformedHere=' + toString(this.l1t_1) + ')');
+  return 'Settlement.Unverified(payee=' + this.s1t_1.e15_1 + ', medium=' + this.t1t_1.w1_1 + ', ' + ('notPerformedHere=' + toString(this.p1t_1) + ')');
 };
 function Evidenced() {
 }
@@ -27569,46 +27689,46 @@ function Companion_45() {
 }
 protoOf(Companion_45).u1h = function (receipt, store, split, buyer) {
   checkSealedByBuyer(this, receipt, buyer);
-  var preimage = receipt.b1s_1;
-  if (!receipt.z1r_1.o1r() || preimage == null) {
-    return new NoRule(receipt, applicable(this, receipt.y1r_1), !(buyer == null));
+  var preimage = receipt.e1s_1;
+  if (!receipt.c1s_1.r1r() || preimage == null) {
+    return new NoRule(receipt, applicable(this, receipt.b1s_1), !(buyer == null));
   }
   var stored = checkInvoiceIdentity(this, receipt, store);
-  var invoice = checkedInvoice(this, stored, this.x1s(receipt.y1r_1, split));
-  var payment = Companion_getInstance_28().x1n(receipt.y1r_1, invoice.z1a(), preimage);
-  return new PreimageAndInvoice(receipt, payment, emptySet(), !(buyer == null));
+  var invoice = checkedInvoice(this, stored, this.a1t(receipt.b1s_1, split));
+  var payment = Companion_getInstance_28().a1o(receipt.b1s_1, invoice.z1a(), preimage);
+  return new PreimageAndInvoice(receipt, stored, payment, emptySet(), !(buyer == null));
 };
 protoOf(Companion_45).v1h = function (receipt, store, order, earlierPoints, buyer) {
-  if (!receipt.y1r_1.equals(Payee_FEE_getInstance())) {
+  if (!receipt.b1s_1.equals(Payee_FEE_getInstance())) {
     throw new SettlementException(SettlementRejection_PAYEE_IS_NOT_FEE_getInstance(), 'payee', '\xA79.2 check 6 is stated "for a `payee=fee` receipt" and this one names the provider. Check 6 does not apply to a provider receipt at all, and running \xA78.4 over one as though it did would refuse the conformant provider receipt \xA79.2\'s own worked example prints \u2014 which carries no `fee` tag, exactly as \xA78.4 permits');
   }
   checkSealedByBuyer(this, receipt, order.up());
   checkSealedByBuyer(this, receipt, buyer);
   var buyerChecked = !(order.up() == null) || !(buyer == null);
-  var preimage = receipt.b1s_1;
-  if (!receipt.z1r_1.o1r() || preimage == null) {
-    return new NoRule(receipt, applicable(this, receipt.y1r_1), buyerChecked);
+  var preimage = receipt.e1s_1;
+  if (!receipt.c1s_1.r1r() || preimage == null) {
+    return new NoRule(receipt, applicable(this, receipt.b1s_1), buyerChecked);
   }
   requireEarlierPoints(this, earlierPoints, this.t1h_1);
-  if (!Companion_instance_27.q1m(order.go().do_1).w(Payee_FEE_getInstance())) {
+  if (!Companion_instance_27.s1m(order.go().do_1).w(Payee_FEE_getInstance())) {
     throw new SettlementException(SettlementRejection_PAYEE_NOT_REQUIRED_getInstance(), 'payee', "\xA78.3: a computed `fee_msat` of zero means no fee invoice may be sent or accepted, even though the term named a recipient \u2014 and a receipt is evidence of paying an invoice that may not exist. \xA78.1's read rule reaches the same answer for an order proposed with no `fee` tag at all");
   }
-  var agreed = agreementOrMismatch(this, plus_1(earlierPoints, Companion_instance_40.v1r(receipt)));
+  var agreed = agreementOrMismatch(this, plus_1(earlierPoints, Companion_instance_40.y1r(receipt)));
   var stored = requireStored(this, receipt, store);
   checkFeeSeal(this, stored.v1i(), agreed, true);
   if (!get_FEE_RECEIPT_STATES().w(order.pn())) {
     var tmp = SettlementRejection_FEE_RECEIPT_STATE_NOT_AWAITING_PAYMENT_getInstance();
-    var tmp_0 = '\xA79.2 check 6: a `payee=fee` receipt is accepted once the order has reached ' + ('`' + OrderState_AWAITING_PAYMENT_getInstance().nn_1 + '` (\xA78.5), and this order is ');
+    var tmp_0 = '\xA79.2 check 6: a `payee=fee` receipt is accepted while the order is ' + ('`' + OrderState_AWAITING_PAYMENT_getInstance().nn_1 + '`, `' + OrderState_PAID_getInstance().nn_1 + '`, ') + ('`' + OrderState_RELEASED_getInstance().nn_1 + '` or `' + OrderState_SETTLED_getInstance().nn_1 + '` (\xA78.5), and ');
     var tmp0_elvis_lhs = order.pn().nn_1;
-    throw new SettlementException(tmp, null, tmp_0 + ('`' + (tmp0_elvis_lhs == null ? 'unknown' : tmp0_elvis_lhs) + '`. The state was read from this ') + "implementation's own order and not from a status token a " + 'counterparty sent. Note what this does **not** refuse: the fee payment ' + ('**request** is accepted as part of `' + OrderState_COMMITTED_getInstance().nn_1 + ' \u2192 ') + ('' + OrderState_AWAITING_PAYMENT_getInstance().nn_1 + '` and never earlier \u2014 \xA78.5 says a ') + 'rule that refused it while the order was still ' + ('`' + OrderState_COMMITTED_getInstance().nn_1 + '` would make ') + ('`' + OrderState_AWAITING_PAYMENT_getInstance().nn_1 + '` unreachable for every fee-bearing ') + 'order');
+    throw new SettlementException(tmp, null, tmp_0 + ('this order is `' + (tmp0_elvis_lhs == null ? 'unknown' : tmp0_elvis_lhs) + '`. The state was read from ') + "this implementation's own order and not from a status token a " + 'counterparty sent. Note what this does **not** refuse: the fee payment ' + '**request** is accepted while the order is ' + ('`' + OrderState_COMMITTED_getInstance().nn_1 + '` and never earlier \u2014 \xA78.5 says a ') + 'rule that refused it there would make ' + ('`' + OrderState_AWAITING_PAYMENT_getInstance().nn_1 + '` unreachable for every fee-bearing ') + 'order');
   }
   var identified = checkInvoiceIdentity(this, receipt, store);
-  var invoice = checkedInvoice(this, identified, this.x1s(receipt.y1r_1, order.go().do_1));
-  var payment = Companion_getInstance_28().x1n(receipt.y1r_1, invoice.z1a(), preimage);
-  return new PreimageAndInvoice(receipt, payment, this.q1h_1, buyerChecked);
+  var invoice = checkedInvoice(this, identified, this.a1t(receipt.b1s_1, order.go().do_1));
+  var payment = Companion_getInstance_28().a1o(receipt.b1s_1, invoice.z1a(), preimage);
+  return new PreimageAndInvoice(receipt, identified, payment, this.q1h_1, buyerChecked);
 };
-protoOf(Companion_45).r1s = function (request, earlierPoints) {
-  if (!request.j1o_1.equals(Payee_FEE_getInstance())) {
+protoOf(Companion_45).u1s = function (request, earlierPoints) {
+  if (!request.m1o_1.equals(Payee_FEE_getInstance())) {
     throw new SettlementException(SettlementRejection_PAYEE_IS_NOT_FEE_getInstance(), 'payee', '\xA78.7 is a rule about a `type=2` carrying `["payee", ' + ('"' + Payee_FEE_getInstance().e15_1 + '", \u2026]` and this one names ') + ('`' + Payee_PROVIDER_getInstance().e15_1 + '`. \xA78.4 makes the `fee` tag OPTIONAL on a ') + 'provider request and says an implementation MUST NOT require one there');
   }
   requireEarlierPoints(this, earlierPoints, this.s1h_1);
@@ -27616,7 +27736,7 @@ protoOf(Companion_45).r1s = function (request, earlierPoints) {
   checkFeeSeal(this, request.zm(), agreed, false);
   return agreed;
 };
-protoOf(Companion_45).x1s = function (payee, split) {
+protoOf(Companion_45).a1t = function (payee, split) {
   var tmp;
   switch (payee.x1_1) {
     case 0:
@@ -27631,10 +27751,10 @@ protoOf(Companion_45).x1s = function (payee, split) {
   }
   return tmp;
 };
-protoOf(Companion_45).y1s = function (invoice, acceptedAt, expected) {
+protoOf(Companion_45).b1t = function (invoice, acceptedAt, expected) {
   return checkParsedAmountAndExpiry(this, Companion_getInstance_36().y1a(invoice), acceptedAt, expected);
 };
-protoOf(Companion_45).b1t = function (invoice, expected) {
+protoOf(Companion_45).e1t = function (invoice, expected) {
   return checkParsedAmount(this, Companion_getInstance_36().y1a(invoice), expected);
 };
 var Companion_instance_45;
@@ -27696,7 +27816,7 @@ var SettlementRejection_RELEASE_FOR_ANOTHER_ORDER_instance;
 var SettlementRejection_RELEASE_OF_ANOTHER_COMMITMENT_instance;
 function Companion_46() {
   Companion_instance_46 = this;
-  this.r1t_1 = readOnlySetOf(listOf([SettlementRejection_CHECKSUM_INVALID_getInstance(), SettlementRejection_HRP_INVALID_getInstance(), SettlementRejection_AMOUNT_SUB_MSAT_getInstance(), SettlementRejection_AMOUNT_OUT_OF_RANGE_getInstance(), SettlementRejection_FIELD_TRUNCATED_getInstance(), SettlementRejection_PAYMENT_HASH_MISSING_getInstance(), SettlementRejection_PAYMENT_HASH_DUPLICATED_getInstance(), SettlementRejection_EXPIRY_DUPLICATED_getInstance(), SettlementRejection_EXPIRY_OUT_OF_RANGE_getInstance(), SettlementRejection_PAYMENT_SECRET_MISSING_getInstance(), SettlementRejection_DESCRIPTION_NOT_EXACTLY_ONE_getInstance()]));
+  this.v1t_1 = readOnlySetOf(listOf([SettlementRejection_CHECKSUM_INVALID_getInstance(), SettlementRejection_HRP_INVALID_getInstance(), SettlementRejection_AMOUNT_SUB_MSAT_getInstance(), SettlementRejection_AMOUNT_OUT_OF_RANGE_getInstance(), SettlementRejection_FIELD_TRUNCATED_getInstance(), SettlementRejection_PAYMENT_HASH_MISSING_getInstance(), SettlementRejection_PAYMENT_HASH_DUPLICATED_getInstance(), SettlementRejection_EXPIRY_DUPLICATED_getInstance(), SettlementRejection_EXPIRY_OUT_OF_RANGE_getInstance(), SettlementRejection_PAYMENT_SECRET_MISSING_getInstance(), SettlementRejection_DESCRIPTION_NOT_EXACTLY_ONE_getInstance()]));
 }
 var Companion_instance_46;
 function Companion_getInstance_46() {
@@ -27995,7 +28115,7 @@ function NenyaKind_getInstance() {
 }
 function Companion_47() {
 }
-protoOf(Companion_47).r1j = function (kind) {
+protoOf(Companion_47).t1j = function (kind) {
   if (!NenyaKind_getInstance().vc_1.w(kind)) {
     throw new TagException(TagRejection_MALFORMED_CONTEXT_getInstance(), "\xA75.3's listing rules apply to " + toString(NenyaKind_getInstance().vc_1) + ' and this is kind ' + kind);
   }
@@ -28016,55 +28136,55 @@ function Companion_getInstance_47() {
 }
 function TagContext(kind, orderMessageType) {
   orderMessageType = orderMessageType === VOID ? null : orderMessageType;
-  this.s1t_1 = kind;
-  this.t1t_1 = orderMessageType;
-  if (this.s1t_1 < 0) {
-    throw new TagException(TagRejection_MALFORMED_CONTEXT_getInstance(), 'a nostr kind is a non-negative number; this context declares ' + this.s1t_1);
+  this.w1t_1 = kind;
+  this.x1t_1 = orderMessageType;
+  if (this.w1t_1 < 0) {
+    throw new TagException(TagRejection_MALFORMED_CONTEXT_getInstance(), 'a nostr kind is a non-negative number; this context declares ' + this.w1t_1);
   }
-  if (this.s1t_1 === 16 && this.t1t_1 == null) {
+  if (this.w1t_1 === 16 && this.x1t_1 == null) {
     throw new TagException(TagRejection_MALFORMED_CONTEXT_getInstance(), '\xA77.4 discriminates a kind:16 by its `type` tag, so a context for one must name the type');
   }
-  if (!(this.s1t_1 === 16) && !(this.t1t_1 == null)) {
-    throw new TagException(TagRejection_MALFORMED_CONTEXT_getInstance(), 'only a kind:16 carries a `type` (\xA77.4); this context ' + ('declares kind ' + this.s1t_1));
+  if (!(this.w1t_1 === 16) && !(this.x1t_1 == null)) {
+    throw new TagException(TagRejection_MALFORMED_CONTEXT_getInstance(), 'only a kind:16 carries a `type` (\xA77.4); this context ' + ('declares kind ' + this.w1t_1));
   }
-  if (!(this.t1t_1 == null) && this.t1t_1 < 1) {
-    throw new TagException(TagRejection_MALFORMED_CONTEXT_getInstance(), "\xA77.4's `type` values start at 1; this context declares " + this.t1t_1);
+  if (!(this.x1t_1 == null) && this.x1t_1 < 1) {
+    throw new TagException(TagRejection_MALFORMED_CONTEXT_getInstance(), "\xA77.4's `type` values start at 1; this context declares " + this.x1t_1);
   }
 }
-protoOf(TagContext).u1t = function () {
-  return NenyaKind_getInstance().vc_1.w(this.s1t_1);
+protoOf(TagContext).y1t = function () {
+  return NenyaKind_getInstance().vc_1.w(this.w1t_1);
 };
-protoOf(TagContext).v1t = function () {
-  return this.s1t_1 === 30404;
+protoOf(TagContext).z1t = function () {
+  return this.w1t_1 === 30404;
 };
-protoOf(TagContext).w1t = function () {
-  return this.s1t_1 === 16 && (this.t1t_1 === 1 || this.t1t_1 === 6);
+protoOf(TagContext).a1u = function () {
+  return this.w1t_1 === 16 && (this.x1t_1 === 1 || this.x1t_1 === 6);
 };
-protoOf(TagContext).x1t = function () {
-  return this.u1t() || this.s1t_1 === 1111;
+protoOf(TagContext).b1u = function () {
+  return this.y1t() || this.w1t_1 === 1111;
 };
 protoOf(TagContext).equals = function (other) {
   var tmp;
   var tmp_0;
   if (other instanceof TagContext) {
-    tmp_0 = other.s1t_1 === this.s1t_1;
+    tmp_0 = other.w1t_1 === this.w1t_1;
   } else {
     tmp_0 = false;
   }
   if (tmp_0) {
-    tmp = other.t1t_1 == this.t1t_1;
+    tmp = other.x1t_1 == this.x1t_1;
   } else {
     tmp = false;
   }
   return tmp;
 };
 protoOf(TagContext).hashCode = function () {
-  var tmp = imul(this.s1t_1, 31);
-  var tmp0_elvis_lhs = this.t1t_1;
+  var tmp = imul(this.w1t_1, 31);
+  var tmp0_elvis_lhs = this.x1t_1;
   return tmp + (tmp0_elvis_lhs == null ? 0 : tmp0_elvis_lhs) | 0;
 };
 protoOf(TagContext).toString = function () {
-  return this.t1t_1 == null ? 'TagContext(kind=' + this.s1t_1 + ')' : 'TagContext(kind=' + this.s1t_1 + ', type=' + this.t1t_1 + ')';
+  return this.x1t_1 == null ? 'TagContext(kind=' + this.w1t_1 + ')' : 'TagContext(kind=' + this.w1t_1 + ', type=' + this.x1t_1 + ')';
 };
 var TagRejection_MALFORMED_CONTEXT_instance;
 var TagRejection_KIND_MISMATCH_instance;
@@ -28290,10 +28410,10 @@ function checkListingRules($this, context, counts) {
     var spec = _iterator__ex2g4s.i();
     var tmp0_elvis_lhs = counts.s1(spec.cg_1);
     var count = tmp0_elvis_lhs == null ? 0 : tmp0_elvis_lhs;
-    switch (spec.fg_1.u1j(context).x1_1) {
+    switch (spec.fg_1.w1j(context).x1_1) {
       case 0:
         if (count === 0) {
-          throw new TagException(TagRejection_MISSING_REQUIRED_getInstance(), '\xA75.3 marks `' + spec.cg_1 + '` ' + spec.fg_1.y1k() + ' and this ' + 'listing carries none');
+          throw new TagException(TagRejection_MISSING_REQUIRED_getInstance(), '\xA75.3 marks `' + spec.cg_1 + '` ' + spec.fg_1.a1l() + ' and this ' + 'listing carries none');
         }
 
         break;
@@ -28318,11 +28438,11 @@ function checkListingRules($this, context, counts) {
 function checkItemRules($this, context, counts) {
   var tmp0_elvis_lhs = counts.s1('item');
   var count = tmp0_elvis_lhs == null ? 0 : tmp0_elvis_lhs;
-  if (context.w1t() && !(count === 1)) {
-    throw new TagException(count === 0 ? TagRejection_MISSING_REQUIRED_getInstance() : TagRejection_DUPLICATE_TAG_getInstance(), '\xA75.3 requires exactly one `item` tag on a kind:' + context.s1t_1 + ' ' + ('type=' + context.t1t_1 + '; this one carries ' + count));
+  if (context.a1u() && !(count === 1)) {
+    throw new TagException(count === 0 ? TagRejection_MISSING_REQUIRED_getInstance() : TagRejection_DUPLICATE_TAG_getInstance(), '\xA75.3 requires exactly one `item` tag on a kind:' + context.w1t_1 + ' ' + ('type=' + context.x1t_1 + '; this one carries ' + count));
   }
-  if (context.x1t() && count > 0) {
-    throw new TagException(TagRejection_FORBIDDEN_TAG_getInstance(), '\xA75.3 gives `item` cardinality 0 on kind ' + context.s1t_1 + '; this one carries ' + count);
+  if (context.b1u() && count > 0) {
+    throw new TagException(TagRejection_FORBIDDEN_TAG_getInstance(), '\xA75.3 gives `item` cardinality 0 on kind ' + context.w1t_1 + '; this one carries ' + count);
   }
 }
 function checkImageBound($this, counts, limits) {
@@ -28416,7 +28536,7 @@ function decode($this, context, tags) {
         break;
     }
   }
-  if (context.u1t()) {
+  if (context.y1t()) {
     checkListingTopics($this, context, topics);
   }
   return new TagSet(context, tags, dValue, texts.s1('title'), texts.s1('summary'), timestamps.s1('published_at'), price, texts.s1('status'), toList(topics), texts.s1('m'), toList(images), timestamps.s1('expiration'), texts.s1('alt'), nenyaVersion, toList(pubkeyRefs), fee, feeRecipient, texts.s1('license'), timestamps.s1('deliver_by'), item, toList(unknown));
@@ -28465,7 +28585,7 @@ function checkListingTopics($this, context, topics) {
   }
   var sides = tmp$ret$5;
   if (!(sides === 1)) {
-    throw new TagException(TagRejection_MISSING_TOPIC_getInstance(), '\xA75.3 requires exactly one of `request` / `wts` on a listing; this ' + ('kind:' + context.s1t_1 + ' carries ' + sides));
+    throw new TagException(TagRejection_MISSING_TOPIC_getInstance(), '\xA75.3 requires exactly one of `request` / `wts` on a listing; this ' + ('kind:' + context.w1t_1 + ' carries ' + sides));
   }
 }
 function value_0($this, tag, what) {
@@ -28534,13 +28654,13 @@ function readFee($this, tag) {
     }
   }
   var term = tmp;
-  if (term.d1l() && !(tag.j() === 3)) {
+  if (term.f1l() && !(tag.j() === 3)) {
     throw new TagException(TagRejection_WRONG_ARITY_getInstance(), '\xA78.1 makes the recipient REQUIRED when basis points are greater than zero; ' + ('this `fee` carries ' + tag.j() + ' elements'));
   }
-  if (!term.d1l() && !(tag.j() === 2)) {
+  if (!term.f1l() && !(tag.j() === 2)) {
     throw new TagException(TagRejection_WRONG_ARITY_getInstance(), '\xA78.1 requires the recipient be OMITTED at zero basis points, so the canonical no-fee form is the two-element `["fee", "0"]`');
   }
-  var recipient = term.d1l() ? readPubkeyHex(tag.k(2), 'a `fee` recipient') : null;
+  var recipient = term.f1l() ? readPubkeyHex(tag.k(2), 'a `fee` recipient') : null;
   return to(term, recipient);
 }
 function readImage($this, tag) {
@@ -28585,8 +28705,8 @@ function Companion_49() {
   this.pe_1 = 3;
 }
 protoOf(Companion_49).qe = function (event, context, limits) {
-  if (!(event.ce().yd_1 === context.s1t_1)) {
-    throw new TagException(TagRejection_KIND_MISMATCH_getInstance(), 'the context declares kind ' + context.s1t_1 + ' and the event carries kind ' + ('' + event.ce().yd_1 + "; \xA75.3's cardinality and requirement rules are a ") + 'function of the kind, so reading one under the other applies the wrong set');
+  if (!(event.ce().yd_1 === context.w1t_1)) {
+    throw new TagException(TagRejection_KIND_MISMATCH_getInstance(), 'the context declares kind ' + context.w1t_1 + ' and the event carries kind ' + ('' + event.ce().yd_1 + "; \xA75.3's cardinality and requirement rules are a ") + 'function of the kind, so reading one under the other applies the wrong set');
   }
   var tags = event.ce().be_1;
   // Inline function 'kotlin.collections.mutableMapOf' call
@@ -28601,7 +28721,7 @@ protoOf(Companion_49).qe = function (event, context, limits) {
     counts.y2(key, value);
   }
   checkDuplicates(this, counts);
-  if (context.u1t()) {
+  if (context.y1t()) {
     checkListingRules(this, context, counts);
   }
   checkItemRules(this, context, counts);
@@ -28748,8 +28868,8 @@ protoOf(Coordinate).toString = function () {
 };
 function Companion_51() {
   Companion_instance_51 = this;
-  this.y1t_1 = 'https://';
-  this.z1t_1 = Regex_init_$Create$('[0-9]+x[0-9]+');
+  this.c1u_1 = 'https://';
+  this.d1u_1 = Regex_init_$Create$('[0-9]+x[0-9]+');
 }
 var Companion_instance_51;
 function Companion_getInstance_51() {
@@ -28770,7 +28890,7 @@ function ImageRef(url, dimensions) {
   if (!startsWith(tmp$ret$2, 'https://')) {
     throw new TagException(TagRejection_NOT_HTTPS_getInstance(), '\xA75.3 says an `image` MUST be an `https:` URL, never inline bytes and never a `data:` URI');
   }
-  if (!(dimensions == null) && !Companion_getInstance_51().z1t_1.d9(dimensions)) {
+  if (!(dimensions == null) && !Companion_getInstance_51().d1u_1.d9(dimensions)) {
     throw new TagException(TagRejection_MALFORMED_NUMBER_getInstance(), "\xA75.3 encodes an `image` tag's third element as `<width>x<height>`");
   }
   this.uh_1 = url;
@@ -28836,7 +28956,7 @@ protoOf(PubkeyRef).toString = function () {
   return 'PubkeyRef(redacted)';
 };
 function Companion_52() {
-  this.a1u_1 = '1';
+  this.e1u_1 = '1';
 }
 var Companion_instance_52;
 function Companion_getInstance_52() {
@@ -28897,13 +29017,13 @@ protoOf(TagWriter).xh = function (term, recipient) {
   if (equals(term, Absent_instance)) {
     throw new TagException(TagRejection_ABSENT_FEE_TERM_getInstance(), '\xA78.1\'s absent fee term is written by emitting no `fee` tag at all; the two-element `["fee", "0"]` is a stated zero, which is a different and signed statement');
   }
-  if (term.d1l() && recipient == null) {
+  if (term.f1l() && recipient == null) {
     throw new TagException(TagRejection_WRONG_ARITY_getInstance(), '\xA78.1 makes the fee recipient REQUIRED when basis points are greater than zero');
   }
-  if (!term.d1l() && !(recipient == null)) {
+  if (!term.f1l() && !(recipient == null)) {
     throw new TagException(TagRejection_WRONG_ARITY_getInstance(), '\xA78.1 requires the fee recipient be OMITTED at zero basis points, so the canonical no-fee form is the two-element `["fee", "0"]`');
   }
-  var bps = term.c1l().toString();
+  var bps = term.e1l().toString();
   return recipient == null ? listOf(['fee', bps]) : listOf(['fee', bps, readPubkeyHex(recipient, 'a fee recipient')]);
 };
 protoOf(TagWriter).bi = function (name, unixSeconds) {
@@ -28966,7 +29086,7 @@ function readAmount(value, unit, what) {
     } else if (get_MILLISATOSHI_UNITS().w(unit)) {
       tmp = Companion_getInstance_19().sq(readPermissiveDecimal(value, what));
     } else if (get_BITCOIN_UNITS().w(unit)) {
-      tmp = Companion_getInstance_19().g1l(value);
+      tmp = Companion_getInstance_19().i1l(value);
     } else {
       throw new TagException(TagRejection_UNKNOWN_UNIT_getInstance(), '\xA74.4 lists the unit tokens an implementation MUST accept on read; ' + what + ' carries ' + 'one that is not among them');
     }
@@ -29170,7 +29290,7 @@ function TagRequirement_initEntries() {
 }
 function TagRequirement(name, ordinal, token) {
   Enum.call(this, name, ordinal);
-  this.d1u_1 = token;
+  this.h1u_1 = token;
 }
 var TagSide_BOTH_instance;
 var TagSide_NEITHER_instance;
@@ -29184,11 +29304,11 @@ function TagSide_initEntries() {
 }
 function TagSide(name, ordinal, token) {
   Enum.call(this, name, ordinal);
-  this.g1u_1 = token;
+  this.k1u_1 = token;
 }
 function Companion_53() {
 }
-protoOf(Companion_53).h1u = function (requirement) {
+protoOf(Companion_53).l1u = function (requirement) {
   return new ListingRequirement(requirement, requirement);
 };
 var Companion_instance_53;
@@ -29196,35 +29316,35 @@ function Companion_getInstance_53() {
   return Companion_instance_53;
 }
 function ListingRequirement(onRequests, onOffers) {
-  this.s1j_1 = onRequests;
-  this.t1j_1 = onOffers;
+  this.u1j_1 = onRequests;
+  this.v1j_1 = onOffers;
 }
-protoOf(ListingRequirement).y1k = function () {
-  return this.s1j_1.equals(this.t1j_1) ? this.s1j_1.d1u_1 : this.s1j_1.d1u_1 + ' on requests, ' + this.t1j_1.d1u_1 + ' on offers';
+protoOf(ListingRequirement).a1l = function () {
+  return this.u1j_1.equals(this.v1j_1) ? this.u1j_1.h1u_1 : this.u1j_1.h1u_1 + ' on requests, ' + this.v1j_1.h1u_1 + ' on offers';
 };
-protoOf(ListingRequirement).u1j = function (context) {
-  return context.v1t() ? this.s1j_1 : this.t1j_1;
+protoOf(ListingRequirement).w1j = function (context) {
+  return context.z1t() ? this.u1j_1 : this.v1j_1;
 };
 protoOf(ListingRequirement).equals = function (other) {
   var tmp;
   var tmp_0;
   if (other instanceof ListingRequirement) {
-    tmp_0 = other.s1j_1.equals(this.s1j_1);
+    tmp_0 = other.u1j_1.equals(this.u1j_1);
   } else {
     tmp_0 = false;
   }
   if (tmp_0) {
-    tmp = other.t1j_1.equals(this.t1j_1);
+    tmp = other.v1j_1.equals(this.v1j_1);
   } else {
     tmp = false;
   }
   return tmp;
 };
 protoOf(ListingRequirement).hashCode = function () {
-  return imul(this.s1j_1.hashCode(), 31) + this.t1j_1.hashCode() | 0;
+  return imul(this.u1j_1.hashCode(), 31) + this.v1j_1.hashCode() | 0;
 };
 protoOf(ListingRequirement).toString = function () {
-  return this.y1k();
+  return this.a1l();
 };
 var TagEncoding_TEXT_instance;
 var TagEncoding_OPAQUE_instance;
@@ -29265,17 +29385,17 @@ function TagSpec(name, side, cardinality, requirement, encoding) {
   this.gg_1 = encoding;
 }
 protoOf(TagSpec).toString = function () {
-  return this.cg_1 + ' | ' + this.dg_1.g1u_1 + ' | ' + this.eg_1.jg_1 + ' | ' + this.fg_1.y1k();
+  return this.cg_1 + ' | ' + this.dg_1.k1u_1 + ' | ' + this.eg_1.jg_1 + ' | ' + this.fg_1.a1l();
 };
 function spec($this, name, cardinality, requirement, encoding) {
-  return new TagSpec(name, TagSide_BOTH_getInstance(), cardinality, Companion_instance_53.h1u(requirement), encoding);
+  return new TagSpec(name, TagSide_BOTH_getInstance(), cardinality, Companion_instance_53.l1u(requirement), encoding);
 }
 function forbidden_0($this, name) {
-  return new TagSpec(name, TagSide_BOTH_getInstance(), TagCardinality_ZERO_getInstance(), Companion_instance_53.h1u(TagRequirement_MUST_NOT_getInstance()), TagEncoding_NONE_getInstance());
+  return new TagSpec(name, TagSide_BOTH_getInstance(), TagCardinality_ZERO_getInstance(), Companion_instance_53.l1u(TagRequirement_MUST_NOT_getInstance()), TagEncoding_NONE_getInstance());
 }
 function NenyaTags() {
   NenyaTags_instance = this;
-  this.zf_1 = listOf([spec(this, 'd', TagCardinality_EXACTLY_ONE_getInstance(), TagRequirement_MUST_getInstance(), TagEncoding_OPAQUE_getInstance()), spec(this, 'title', TagCardinality_EXACTLY_ONE_getInstance(), TagRequirement_MUST_getInstance(), TagEncoding_TEXT_getInstance()), spec(this, 'summary', TagCardinality_ZERO_OR_ONE_getInstance(), TagRequirement_SHOULD_getInstance(), TagEncoding_TEXT_getInstance()), spec(this, 'published_at', TagCardinality_ZERO_OR_ONE_getInstance(), TagRequirement_SHOULD_getInstance(), TagEncoding_TIMESTAMP_getInstance()), spec(this, 'price', TagCardinality_EXACTLY_ONE_getInstance(), TagRequirement_MUST_getInstance(), TagEncoding_PRICE_getInstance()), spec(this, 'status', TagCardinality_ZERO_OR_ONE_getInstance(), TagRequirement_SHOULD_getInstance(), TagEncoding_TEXT_getInstance()), spec(this, 't', TagCardinality_TWO_OR_MORE_getInstance(), TagRequirement_MUST_getInstance(), TagEncoding_TOPIC_getInstance()), spec(this, 'm', TagCardinality_ZERO_OR_ONE_getInstance(), TagRequirement_SHOULD_getInstance(), TagEncoding_TEXT_getInstance()), spec(this, 'image', TagCardinality_ZERO_OR_MORE_getInstance(), TagRequirement_MAY_getInstance(), TagEncoding_IMAGE_getInstance()), spec(this, 'expiration', TagCardinality_ZERO_OR_ONE_getInstance(), TagRequirement_SHOULD_getInstance(), TagEncoding_TIMESTAMP_getInstance()), new TagSpec('alt', TagSide_BOTH_getInstance(), TagCardinality_ZERO_OR_ONE_getInstance(), new ListingRequirement(TagRequirement_MUST_getInstance(), TagRequirement_SHOULD_getInstance()), TagEncoding_TEXT_getInstance()), spec(this, 'nenya', TagCardinality_EXACTLY_ONE_getInstance(), TagRequirement_MUST_getInstance(), TagEncoding_VERSION_getInstance()), spec(this, 'p', TagCardinality_ZERO_OR_MORE_getInstance(), TagRequirement_MAY_getInstance(), TagEncoding_PUBKEY_REF_getInstance()), spec(this, 'fee', TagCardinality_ZERO_OR_ONE_getInstance(), TagRequirement_MAY_getInstance(), TagEncoding_FEE_getInstance()), spec(this, 'license', TagCardinality_ZERO_OR_ONE_getInstance(), TagRequirement_MAY_getInstance(), TagEncoding_TEXT_getInstance()), spec(this, 'deliver_by', TagCardinality_ZERO_OR_ONE_getInstance(), TagRequirement_MAY_getInstance(), TagEncoding_TIMESTAMP_getInstance()), new TagSpec('item', TagSide_NEITHER_getInstance(), TagCardinality_ZERO_getInstance(), Companion_instance_53.h1u(TagRequirement_MUST_NOT_getInstance()), TagEncoding_ITEM_getInstance()), forbidden_0(this, 'g'), forbidden_0(this, 'location')]);
+  this.zf_1 = listOf([spec(this, 'd', TagCardinality_EXACTLY_ONE_getInstance(), TagRequirement_MUST_getInstance(), TagEncoding_OPAQUE_getInstance()), spec(this, 'title', TagCardinality_EXACTLY_ONE_getInstance(), TagRequirement_MUST_getInstance(), TagEncoding_TEXT_getInstance()), spec(this, 'summary', TagCardinality_ZERO_OR_ONE_getInstance(), TagRequirement_SHOULD_getInstance(), TagEncoding_TEXT_getInstance()), spec(this, 'published_at', TagCardinality_ZERO_OR_ONE_getInstance(), TagRequirement_SHOULD_getInstance(), TagEncoding_TIMESTAMP_getInstance()), spec(this, 'price', TagCardinality_EXACTLY_ONE_getInstance(), TagRequirement_MUST_getInstance(), TagEncoding_PRICE_getInstance()), spec(this, 'status', TagCardinality_ZERO_OR_ONE_getInstance(), TagRequirement_SHOULD_getInstance(), TagEncoding_TEXT_getInstance()), spec(this, 't', TagCardinality_TWO_OR_MORE_getInstance(), TagRequirement_MUST_getInstance(), TagEncoding_TOPIC_getInstance()), spec(this, 'm', TagCardinality_ZERO_OR_ONE_getInstance(), TagRequirement_SHOULD_getInstance(), TagEncoding_TEXT_getInstance()), spec(this, 'image', TagCardinality_ZERO_OR_MORE_getInstance(), TagRequirement_MAY_getInstance(), TagEncoding_IMAGE_getInstance()), spec(this, 'expiration', TagCardinality_ZERO_OR_ONE_getInstance(), TagRequirement_SHOULD_getInstance(), TagEncoding_TIMESTAMP_getInstance()), new TagSpec('alt', TagSide_BOTH_getInstance(), TagCardinality_ZERO_OR_ONE_getInstance(), new ListingRequirement(TagRequirement_MUST_getInstance(), TagRequirement_SHOULD_getInstance()), TagEncoding_TEXT_getInstance()), spec(this, 'nenya', TagCardinality_EXACTLY_ONE_getInstance(), TagRequirement_MUST_getInstance(), TagEncoding_VERSION_getInstance()), spec(this, 'p', TagCardinality_ZERO_OR_MORE_getInstance(), TagRequirement_MAY_getInstance(), TagEncoding_PUBKEY_REF_getInstance()), spec(this, 'fee', TagCardinality_ZERO_OR_ONE_getInstance(), TagRequirement_MAY_getInstance(), TagEncoding_FEE_getInstance()), spec(this, 'license', TagCardinality_ZERO_OR_ONE_getInstance(), TagRequirement_MAY_getInstance(), TagEncoding_TEXT_getInstance()), spec(this, 'deliver_by', TagCardinality_ZERO_OR_ONE_getInstance(), TagRequirement_MAY_getInstance(), TagEncoding_TIMESTAMP_getInstance()), new TagSpec('item', TagSide_NEITHER_getInstance(), TagCardinality_ZERO_getInstance(), Companion_instance_53.l1u(TagRequirement_MUST_NOT_getInstance()), TagEncoding_ITEM_getInstance()), forbidden_0(this, 'g'), forbidden_0(this, 'location')]);
   var tmp = this;
   // Inline function 'kotlin.collections.map' call
   var this_0 = this.zf_1;
@@ -29520,18 +29640,18 @@ protoOf(EventId).toString = function () {
   return 'EventId(redacted)';
 };
 function IdChecked(id, event, limits) {
-  this.i1u_1 = id;
-  this.j1u_1 = event;
-  this.k1u_1 = limits;
+  this.m1u_1 = id;
+  this.n1u_1 = event;
+  this.o1u_1 = limits;
 }
 protoOf(IdChecked).re = function () {
-  return this.i1u_1;
+  return this.m1u_1;
 };
 protoOf(IdChecked).ce = function () {
-  return this.j1u_1;
+  return this.n1u_1;
 };
 protoOf(IdChecked).toString = function () {
-  return 'CheckedEvent(event=' + this.j1u_1.toString() + ', limits=' + this.k1u_1.toString() + ')';
+  return 'CheckedEvent(event=' + this.n1u_1.toString() + ', limits=' + this.o1u_1.toString() + ')';
 };
 function Companion_55() {
 }
@@ -29628,10 +29748,10 @@ protoOf(ReadEvent).toString = function () {
   return 'ReadEvent(event=' + this.is_1.toString() + ', signed=' + !(this.ks_1 == null) + ')';
 };
 function readStringValue($this, field) {
-  if (!has($this) || !(charSequenceGet($this.l1u_1, $this.n1u_1) === _Char___init__impl__6a9atx(34))) {
-    throw new JsonException(JsonRejection_VALUE_NOT_A_STRING_getInstance(), '\xA74.1 defines `' + field + '` as a JSON string; offset ' + $this.n1u_1 + ' opens with something else');
+  if (!has($this) || !(charSequenceGet($this.p1u_1, $this.r1u_1) === _Char___init__impl__6a9atx(34))) {
+    throw new JsonException(JsonRejection_VALUE_NOT_A_STRING_getInstance(), '\xA74.1 defines `' + field + '` as a JSON string; offset ' + $this.r1u_1 + ' opens with something else');
   }
-  $this.n1u_1 = $this.n1u_1 + 1 | 0;
+  $this.r1u_1 = $this.r1u_1 + 1 | 0;
   return readStringBody($this);
 }
 function readStringBody($this) {
@@ -29639,21 +29759,21 @@ function readStringBody($this) {
   while (true) {
     if (!has($this))
       throw unterminated($this, 'a string');
-    var character = charSequenceGet($this.l1u_1, $this.n1u_1);
+    var character = charSequenceGet($this.p1u_1, $this.r1u_1);
     if (character === _Char___init__impl__6a9atx(34)) {
-      $this.n1u_1 = $this.n1u_1 + 1 | 0;
+      $this.r1u_1 = $this.r1u_1 + 1 | 0;
       return out.toString();
     } else {
       if (character === _Char___init__impl__6a9atx(92)) {
-        $this.n1u_1 = $this.n1u_1 + 1 | 0;
+        $this.r1u_1 = $this.r1u_1 + 1 | 0;
         readEscape($this, out);
       } else {
         // Inline function 'kotlin.code' call
         if (Char__toInt_impl_vasixd(character) < 32)
-          throw new JsonException(JsonRejection_RAW_CONTROL_CHARACTER_getInstance(), 'a raw character below 0x20 inside a string at offset ' + $this.n1u_1 + '; RFC 8259 ' + "requires it be escaped, which is what \xA74.1's rule 2 emits");
+          throw new JsonException(JsonRejection_RAW_CONTROL_CHARACTER_getInstance(), 'a raw character below 0x20 inside a string at offset ' + $this.r1u_1 + '; RFC 8259 ' + "requires it be escaped, which is what \xA74.1's rule 2 emits");
         else {
           out.z6(character);
-          $this.n1u_1 = $this.n1u_1 + 1 | 0;
+          $this.r1u_1 = $this.r1u_1 + 1 | 0;
         }
       }
     }
@@ -29662,8 +29782,8 @@ function readStringBody($this) {
 function readEscape($this, out) {
   if (!has($this))
     throw unterminated($this, 'an escape');
-  var marker = charSequenceGet($this.l1u_1, $this.n1u_1);
-  $this.n1u_1 = $this.n1u_1 + 1 | 0;
+  var marker = charSequenceGet($this.p1u_1, $this.r1u_1);
+  $this.r1u_1 = $this.r1u_1 + 1 | 0;
   if (marker === _Char___init__impl__6a9atx(34))
     out.z6(_Char___init__impl__6a9atx(34));
   else if (marker === _Char___init__impl__6a9atx(92))
@@ -29683,25 +29803,25 @@ function readEscape($this, out) {
   else if (marker === _Char___init__impl__6a9atx(117)) {
     readUnicodeEscape($this, out);
   } else
-    throw new JsonException(JsonRejection_BAD_ESCAPE_getInstance(), 'an escape JSON does not define, at offset ' + ($this.n1u_1 - 1 | 0));
+    throw new JsonException(JsonRejection_BAD_ESCAPE_getInstance(), 'an escape JSON does not define, at offset ' + ($this.r1u_1 - 1 | 0));
 }
 function readUnicodeEscape($this, out) {
   var unit = readFourHexDigits($this);
-  var progression = Companion_getInstance_56().t1u_1;
+  var progression = Companion_getInstance_56().x1u_1;
   var containsLower = progression.r_1;
   if (unit <= progression.s_1 ? containsLower <= unit : false) {
-    if (($this.n1u_1 + 1 | 0) >= $this.l1u_1.length || !(charSequenceGet($this.l1u_1, $this.n1u_1) === _Char___init__impl__6a9atx(92)) || !(charSequenceGet($this.l1u_1, $this.n1u_1 + 1 | 0) === _Char___init__impl__6a9atx(117))) {
+    if (($this.r1u_1 + 1 | 0) >= $this.p1u_1.length || !(charSequenceGet($this.p1u_1, $this.r1u_1) === _Char___init__impl__6a9atx(92)) || !(charSequenceGet($this.p1u_1, $this.r1u_1 + 1 | 0) === _Char___init__impl__6a9atx(117))) {
       throw unpairedSurrogate($this);
     }
-    $this.n1u_1 = $this.n1u_1 + 2 | 0;
+    $this.r1u_1 = $this.r1u_1 + 2 | 0;
     var low = readFourHexDigits($this);
-    var progression_0 = Companion_getInstance_56().u1u_1;
+    var progression_0 = Companion_getInstance_56().y1u_1;
     var containsLower_0 = progression_0.r_1;
     if (!(low <= progression_0.s_1 ? containsLower_0 <= low : false))
       throw unpairedSurrogate($this);
     out.z6(numberToChar(unit)).z6(numberToChar(low));
   } else {
-    var progression_1 = Companion_getInstance_56().u1u_1;
+    var progression_1 = Companion_getInstance_56().y1u_1;
     var containsLower_1 = progression_1.r_1;
     if (unit <= progression_1.s_1 ? containsLower_1 <= unit : false)
       throw unpairedSurrogate($this);
@@ -29711,7 +29831,7 @@ function readUnicodeEscape($this, out) {
   }
 }
 function readFourHexDigits($this) {
-  if (($this.n1u_1 + 4 | 0) > $this.l1u_1.length)
+  if (($this.r1u_1 + 4 | 0) > $this.p1u_1.length)
     throw unterminated($this, 'a `\\u` escape');
   var value = 0;
   var inductionVariable = 0;
@@ -29719,31 +29839,31 @@ function readFourHexDigits($this) {
     do {
       var offset = inductionVariable;
       inductionVariable = inductionVariable + 1 | 0;
-      var digit = nibbleOrMinusOne($this, charSequenceGet($this.l1u_1, $this.n1u_1 + offset | 0));
+      var digit = nibbleOrMinusOne($this, charSequenceGet($this.p1u_1, $this.r1u_1 + offset | 0));
       if (digit < 0) {
-        throw new JsonException(JsonRejection_BAD_ESCAPE_getInstance(), 'a `\\u` escape is four hexadecimal digits; offset ' + ($this.n1u_1 + offset | 0) + ' is not one');
+        throw new JsonException(JsonRejection_BAD_ESCAPE_getInstance(), 'a `\\u` escape is four hexadecimal digits; offset ' + ($this.r1u_1 + offset | 0) + ' is not one');
       }
       value = value << 4 | digit;
     }
      while (inductionVariable < 4);
-  $this.n1u_1 = $this.n1u_1 + 4 | 0;
+  $this.r1u_1 = $this.r1u_1 + 4 | 0;
   return value;
 }
 function readNumber($this, field) {
   if (!has($this))
     throw unterminated($this, 'a number');
-  var first = charSequenceGet($this.l1u_1, $this.n1u_1);
+  var first = charSequenceGet($this.p1u_1, $this.r1u_1);
   if (first === _Char___init__impl__6a9atx(45) || first === _Char___init__impl__6a9atx(43)) {
     throw new JsonException(JsonRejection_SIGNED_NUMBER_getInstance(), '`' + field + '` is a non-negative integer and \xA74.3 forbids accepting a signed form');
   }
   if (!(_Char___init__impl__6a9atx(48) <= first ? first <= _Char___init__impl__6a9atx(57) : false)) {
-    throw new JsonException(JsonRejection_NUMBER_EXPECTED_getInstance(), '\xA74.1 emits `' + field + '` as a bare JSON number; offset ' + $this.n1u_1 + ' opens with something ' + 'else \u2014 a quoted number, `null`, `NaN` and `Infinity` all land here');
+    throw new JsonException(JsonRejection_NUMBER_EXPECTED_getInstance(), '\xA74.1 emits `' + field + '` as a bare JSON number; offset ' + $this.r1u_1 + ' opens with something ' + 'else \u2014 a quoted number, `null`, `NaN` and `Infinity` all land here');
   }
-  var start = $this.n1u_1;
+  var start = $this.r1u_1;
   $l$loop: while (true) {
     var tmp;
     if (has($this)) {
-      var containsArg = charSequenceGet($this.l1u_1, $this.n1u_1);
+      var containsArg = charSequenceGet($this.p1u_1, $this.r1u_1);
       tmp = _Char___init__impl__6a9atx(48) <= containsArg ? containsArg <= _Char___init__impl__6a9atx(57) : false;
     } else {
       tmp = false;
@@ -29751,13 +29871,13 @@ function readNumber($this, field) {
     if (!tmp) {
       break $l$loop;
     }
-    $this.n1u_1 = $this.n1u_1 + 1 | 0;
+    $this.r1u_1 = $this.r1u_1 + 1 | 0;
   }
-  var digits = $this.n1u_1 - start | 0;
-  if (charSequenceGet($this.l1u_1, start) === _Char___init__impl__6a9atx(48) && digits > 1) {
+  var digits = $this.r1u_1 - start | 0;
+  if (charSequenceGet($this.p1u_1, start) === _Char___init__impl__6a9atx(48) && digits > 1) {
     throw new JsonException(JsonRejection_LEADING_ZERO_getInstance(), '`' + field + '` carries a leading zero; JSON has no such number, and two spellings ' + 'of one timestamp are two event ids');
   }
-  if (has($this) && (charSequenceGet($this.l1u_1, $this.n1u_1) === _Char___init__impl__6a9atx(46) || charSequenceGet($this.l1u_1, $this.n1u_1) === _Char___init__impl__6a9atx(101) || charSequenceGet($this.l1u_1, $this.n1u_1) === _Char___init__impl__6a9atx(69))) {
+  if (has($this) && (charSequenceGet($this.p1u_1, $this.r1u_1) === _Char___init__impl__6a9atx(46) || charSequenceGet($this.p1u_1, $this.r1u_1) === _Char___init__impl__6a9atx(101) || charSequenceGet($this.p1u_1, $this.r1u_1) === _Char___init__impl__6a9atx(69))) {
     throw new JsonException(JsonRejection_FRACTIONAL_OR_EXPONENTIAL_getInstance(), '\xA74.3 forbids accepting `' + field + '` in a floating-point or exponential form');
   }
   if (digits > 19) {
@@ -29765,12 +29885,12 @@ function readNumber($this, field) {
   }
   var value = new Long(0, 0);
   var inductionVariable = start;
-  var last = $this.n1u_1;
+  var last = $this.r1u_1;
   if (inductionVariable < last)
     do {
       var index = inductionVariable;
       inductionVariable = inductionVariable + 1 | 0;
-      var digit = Char__minus_impl_a2frrh(charSequenceGet($this.l1u_1, index), _Char___init__impl__6a9atx(48));
+      var digit = Char__minus_impl_a2frrh(charSequenceGet($this.p1u_1, index), _Char___init__impl__6a9atx(48));
       var tmp_0 = value;
       // Inline function 'kotlin.Long.minus' call
       var tmp$ret$0 = (new Long(-1, 2147483647)).h2(toLong(digit));
@@ -29784,40 +29904,40 @@ function readNumber($this, field) {
   return value;
 }
 function readTags($this) {
-  if (!has($this) || !(charSequenceGet($this.l1u_1, $this.n1u_1) === _Char___init__impl__6a9atx(91))) {
-    throw new JsonException(JsonRejection_TAGS_NOT_AN_ARRAY_getInstance(), '\xA74.1 defines `tags` as an array; offset ' + $this.n1u_1 + ' opens with something else');
+  if (!has($this) || !(charSequenceGet($this.p1u_1, $this.r1u_1) === _Char___init__impl__6a9atx(91))) {
+    throw new JsonException(JsonRejection_TAGS_NOT_AN_ARRAY_getInstance(), '\xA74.1 defines `tags` as an array; offset ' + $this.r1u_1 + ' opens with something else');
   }
-  $this.n1u_1 = $this.n1u_1 + 1 | 0;
+  $this.r1u_1 = $this.r1u_1 + 1 | 0;
   var tags = ArrayList_init_$Create$_0();
   var afterComma = false;
   while (true) {
     skipWhitespace($this);
     if (!has($this))
       throw unterminated($this, '`tags`');
-    if (charSequenceGet($this.l1u_1, $this.n1u_1) === _Char___init__impl__6a9atx(93)) {
+    if (charSequenceGet($this.p1u_1, $this.r1u_1) === _Char___init__impl__6a9atx(93)) {
       if (afterComma)
         throw trailingComma($this, '`tags`');
-      $this.n1u_1 = $this.n1u_1 + 1 | 0;
+      $this.r1u_1 = $this.r1u_1 + 1 | 0;
       return tags;
     }
-    if (!(charSequenceGet($this.l1u_1, $this.n1u_1) === _Char___init__impl__6a9atx(91))) {
+    if (!(charSequenceGet($this.p1u_1, $this.r1u_1) === _Char___init__impl__6a9atx(91))) {
       tagIsNotAnArray($this);
     }
-    if (tags.j() >= $this.m1u_1.w1u_1) {
-      throw new WireException(WireRejection_TOO_MANY_TAGS_getInstance(), 'the event carries more than ' + $this.m1u_1.w1u_1 + ' tags; \xA74.3 requires ' + 'rejecting rather than truncating');
+    if (tags.j() >= $this.q1u_1.a1v_1) {
+      throw new WireException(WireRejection_TOO_MANY_TAGS_getInstance(), 'the event carries more than ' + $this.q1u_1.a1v_1 + ' tags; \xA74.3 requires ' + 'rejecting rather than truncating');
     }
-    $this.n1u_1 = $this.n1u_1 + 1 | 0;
+    $this.r1u_1 = $this.r1u_1 + 1 | 0;
     tags.e(readTag($this));
     afterComma = false;
     skipWhitespace($this);
     if (!has($this))
       throw unterminated($this, '`tags`');
-    var tmp0_subject = charSequenceGet($this.l1u_1, $this.n1u_1);
+    var tmp0_subject = charSequenceGet($this.p1u_1, $this.r1u_1);
     if (tmp0_subject === _Char___init__impl__6a9atx(44)) {
-      $this.n1u_1 = $this.n1u_1 + 1 | 0;
+      $this.r1u_1 = $this.r1u_1 + 1 | 0;
       afterComma = true;
     } else if (tmp0_subject !== _Char___init__impl__6a9atx(93))
-      throw new JsonException(JsonRejection_UNEXPECTED_CHARACTER_getInstance(), 'a `,` or a `]` must follow a tag; offset ' + $this.n1u_1 + ' carries something else');
+      throw new JsonException(JsonRejection_UNEXPECTED_CHARACTER_getInstance(), 'a `,` or a `]` must follow a tag; offset ' + $this.r1u_1 + ' carries something else');
   }
 }
 function readTag($this) {
@@ -29827,52 +29947,52 @@ function readTag($this) {
     skipWhitespace($this);
     if (!has($this))
       throw unterminated($this, 'a tag');
-    if (charSequenceGet($this.l1u_1, $this.n1u_1) === _Char___init__impl__6a9atx(93)) {
+    if (charSequenceGet($this.p1u_1, $this.r1u_1) === _Char___init__impl__6a9atx(93)) {
       if (afterComma)
         throw trailingComma($this, 'a tag');
-      $this.n1u_1 = $this.n1u_1 + 1 | 0;
+      $this.r1u_1 = $this.r1u_1 + 1 | 0;
       return values;
     }
-    if (!(charSequenceGet($this.l1u_1, $this.n1u_1) === _Char___init__impl__6a9atx(34))) {
+    if (!(charSequenceGet($this.p1u_1, $this.r1u_1) === _Char___init__impl__6a9atx(34))) {
       tagElementIsNotAString($this);
     }
-    $this.n1u_1 = $this.n1u_1 + 1 | 0;
+    $this.r1u_1 = $this.r1u_1 + 1 | 0;
     values.e(readStringBody($this));
     afterComma = false;
     skipWhitespace($this);
     if (!has($this))
       throw unterminated($this, 'a tag');
-    var tmp0_subject = charSequenceGet($this.l1u_1, $this.n1u_1);
+    var tmp0_subject = charSequenceGet($this.p1u_1, $this.r1u_1);
     if (tmp0_subject === _Char___init__impl__6a9atx(44)) {
-      $this.n1u_1 = $this.n1u_1 + 1 | 0;
+      $this.r1u_1 = $this.r1u_1 + 1 | 0;
       afterComma = true;
     } else if (tmp0_subject !== _Char___init__impl__6a9atx(93))
-      throw new JsonException(JsonRejection_UNEXPECTED_CHARACTER_getInstance(), 'a `,` or a `]` must follow a tag value; offset ' + $this.n1u_1 + ' carries something else');
+      throw new JsonException(JsonRejection_UNEXPECTED_CHARACTER_getInstance(), 'a `,` or a `]` must follow a tag value; offset ' + $this.r1u_1 + ' carries something else');
   }
 }
 function tagIsNotAnArray($this) {
-  if (startsWith_0($this.l1u_1, 'null', $this.n1u_1))
+  if (startsWith_0($this.p1u_1, 'null', $this.r1u_1))
     throw nullTagElement($this);
-  throw new JsonException(JsonRejection_TAG_NOT_AN_ARRAY_getInstance(), '\xA74.3: a tag is an array of one or more strings; offset ' + $this.n1u_1 + ' opens with something else');
+  throw new JsonException(JsonRejection_TAG_NOT_AN_ARRAY_getInstance(), '\xA74.3: a tag is an array of one or more strings; offset ' + $this.r1u_1 + ' opens with something else');
 }
 function tagElementIsNotAString($this) {
-  if (charSequenceGet($this.l1u_1, $this.n1u_1) === _Char___init__impl__6a9atx(91)) {
-    throw new JsonException(JsonRejection_NESTED_ARRAY_getInstance(), 'an array where a tag value belongs, at offset ' + $this.n1u_1 + ". An event's JSON is exactly " + 'three levels deep, so this reader neither recurses nor counts depth: ' + 'anything deeper is refused at the character that opens it');
+  if (charSequenceGet($this.p1u_1, $this.r1u_1) === _Char___init__impl__6a9atx(91)) {
+    throw new JsonException(JsonRejection_NESTED_ARRAY_getInstance(), 'an array where a tag value belongs, at offset ' + $this.r1u_1 + ". An event's JSON is exactly " + 'three levels deep, so this reader neither recurses nor counts depth: ' + 'anything deeper is refused at the character that opens it');
   }
-  if (startsWith_0($this.l1u_1, 'null', $this.n1u_1))
+  if (startsWith_0($this.p1u_1, 'null', $this.r1u_1))
     throw nullTagElement($this);
-  throw new JsonException(JsonRejection_TAG_ELEMENT_NOT_A_STRING_getInstance(), '\xA74.3 requires rejecting an event containing a non-string tag element; offset ' + $this.n1u_1 + ' ' + 'is not a string');
+  throw new JsonException(JsonRejection_TAG_ELEMENT_NOT_A_STRING_getInstance(), '\xA74.3 requires rejecting an event containing a non-string tag element; offset ' + $this.r1u_1 + ' ' + 'is not a string');
 }
 function has($this) {
-  return $this.n1u_1 < $this.l1u_1.length;
+  return $this.r1u_1 < $this.p1u_1.length;
 }
 function skipWhitespace($this) {
-  while ($this.n1u_1 < $this.l1u_1.length) {
-    var tmp0_subject = charSequenceGet($this.l1u_1, $this.n1u_1);
+  while ($this.r1u_1 < $this.p1u_1.length) {
+    var tmp0_subject = charSequenceGet($this.p1u_1, $this.r1u_1);
     if (tmp0_subject === _Char___init__impl__6a9atx(32) || tmp0_subject === _Char___init__impl__6a9atx(9) || (tmp0_subject === _Char___init__impl__6a9atx(10) || tmp0_subject === _Char___init__impl__6a9atx(13))) {
-      $this.n1u_1 = $this.n1u_1 + 1 | 0;
+      $this.r1u_1 = $this.r1u_1 + 1 | 0;
     } else if (tmp0_subject === _Char___init__impl__6a9atx(47))
-      throw new JsonException(JsonRejection_COMMENT_getInstance(), 'a `/` at offset ' + $this.n1u_1 + ', where JSON has no use for one; comments are not JSON');
+      throw new JsonException(JsonRejection_COMMENT_getInstance(), 'a `/` at offset ' + $this.r1u_1 + ', where JSON has no use for one; comments are not JSON');
     else
       return Unit_instance;
   }
@@ -29892,29 +30012,29 @@ function required($this, value, key) {
   return tmp;
 }
 function unterminated($this, what) {
-  return new JsonException(JsonRejection_UNTERMINATED_getInstance(), 'the text ended inside ' + what + ', at offset ' + $this.n1u_1 + ' of ' + $this.l1u_1.length);
+  return new JsonException(JsonRejection_UNTERMINATED_getInstance(), 'the text ended inside ' + what + ', at offset ' + $this.r1u_1 + ' of ' + $this.p1u_1.length);
 }
 function trailingComma($this, what) {
-  return new JsonException(JsonRejection_TRAILING_COMMA_getInstance(), 'a trailing comma closes ' + what + ' at offset ' + $this.n1u_1 + ". NIP-59's own worked gift wrap carries " + 'one; \xA718 says a parser that accepts it is a parser that accepts malformed input ' + 'from a relay');
+  return new JsonException(JsonRejection_TRAILING_COMMA_getInstance(), 'a trailing comma closes ' + what + ' at offset ' + $this.r1u_1 + ". NIP-59's own worked gift wrap carries " + 'one; \xA718 says a parser that accepts it is a parser that accepts malformed input ' + 'from a relay');
 }
 function unpairedSurrogate($this) {
-  return new WireException(WireRejection_UNPAIRED_SURROGATE_getInstance(), 'an escaped UTF-16 surrogate before offset ' + $this.n1u_1 + ' is not part of a pair, so it is not a ' + 'character and has no UTF-8 encoding; \xA74.1 requires rejecting it rather than ' + 'substituting a replacement character, which would change the id');
+  return new WireException(WireRejection_UNPAIRED_SURROGATE_getInstance(), 'an escaped UTF-16 surrogate before offset ' + $this.r1u_1 + ' is not part of a pair, so it is not a ' + 'character and has no UTF-8 encoding; \xA74.1 requires rejecting it rather than ' + 'substituting a replacement character, which would change the id');
 }
 function nullTagElement($this) {
-  return new WireException(WireRejection_NULL_TAG_ELEMENT_getInstance(), 'a null at offset ' + $this.n1u_1 + ' where \xA74.3 requires a tag or a tag value; \xA74.3 requires ' + 'rejecting an event containing a non-string or null tag element');
+  return new WireException(WireRejection_NULL_TAG_ELEMENT_getInstance(), 'a null at offset ' + $this.r1u_1 + ' where \xA74.3 requires a tag or a tag value; \xA74.3 requires ' + 'rejecting an event containing a non-string or null tag element');
 }
 function nibbleOrMinusOne($this, character) {
   return (_Char___init__impl__6a9atx(48) <= character ? character <= _Char___init__impl__6a9atx(57) : false) ? Char__minus_impl_a2frrh(character, _Char___init__impl__6a9atx(48)) : (_Char___init__impl__6a9atx(97) <= character ? character <= _Char___init__impl__6a9atx(102) : false) ? Char__minus_impl_a2frrh(character, _Char___init__impl__6a9atx(97)) + 10 | 0 : (_Char___init__impl__6a9atx(65) <= character ? character <= _Char___init__impl__6a9atx(70) : false) ? Char__minus_impl_a2frrh(character, _Char___init__impl__6a9atx(65)) + 10 | 0 : -1;
 }
 function Companion_56() {
   Companion_instance_56 = this;
-  this.o1u_1 = 4;
-  this.p1u_1 = 19;
-  this.q1u_1 = 'null';
-  this.r1u_1 = 8;
-  this.s1u_1 = 12;
-  this.t1u_1 = numberRangeToNumber(55296, 56319);
-  this.u1u_1 = numberRangeToNumber(56320, 57343);
+  this.s1u_1 = 4;
+  this.t1u_1 = 19;
+  this.u1u_1 = 'null';
+  this.v1u_1 = 8;
+  this.w1u_1 = 12;
+  this.x1u_1 = numberRangeToNumber(55296, 56319);
+  this.y1u_1 = numberRangeToNumber(56320, 57343);
 }
 var Companion_instance_56;
 function Companion_getInstance_56() {
@@ -29972,16 +30092,16 @@ function write_0($this, event, id, sig, limits) {
 }
 function Reader(text, limits) {
   Companion_getInstance_56();
-  this.l1u_1 = text;
-  this.m1u_1 = limits;
-  this.n1u_1 = 0;
+  this.p1u_1 = text;
+  this.q1u_1 = limits;
+  this.r1u_1 = 0;
 }
-protoOf(Reader).z1u = function () {
+protoOf(Reader).d1v = function () {
   skipWhitespace(this);
-  if (!has(this) || !(charSequenceGet(this.l1u_1, this.n1u_1) === _Char___init__impl__6a9atx(123))) {
-    throw new JsonException(JsonRejection_NOT_AN_OBJECT_getInstance(), "\xA77.1's payload is one top-level JSON object; this text does not open one " + ('(at offset ' + this.n1u_1 + ')'));
+  if (!has(this) || !(charSequenceGet(this.p1u_1, this.r1u_1) === _Char___init__impl__6a9atx(123))) {
+    throw new JsonException(JsonRejection_NOT_AN_OBJECT_getInstance(), "\xA77.1's payload is one top-level JSON object; this text does not open one " + ('(at offset ' + this.r1u_1 + ')'));
   }
-  this.n1u_1 = this.n1u_1 + 1 | 0;
+  this.r1u_1 = this.r1u_1 + 1 | 0;
   var id = null;
   var pubkey = null;
   var createdAt = null;
@@ -29994,22 +30114,22 @@ protoOf(Reader).z1u = function () {
     skipWhitespace(this);
     if (!has(this))
       throw unterminated(this, 'the object');
-    if (charSequenceGet(this.l1u_1, this.n1u_1) === _Char___init__impl__6a9atx(125)) {
+    if (charSequenceGet(this.p1u_1, this.r1u_1) === _Char___init__impl__6a9atx(125)) {
       if (afterComma)
         throw trailingComma(this, 'the object');
-      this.n1u_1 = this.n1u_1 + 1 | 0;
+      this.r1u_1 = this.r1u_1 + 1 | 0;
       break $l$loop;
     }
-    if (!(charSequenceGet(this.l1u_1, this.n1u_1) === _Char___init__impl__6a9atx(34))) {
-      throw new JsonException(JsonRejection_KEY_NOT_A_STRING_getInstance(), 'an object key is a JSON string; offset ' + this.n1u_1 + ' opens with something else');
+    if (!(charSequenceGet(this.p1u_1, this.r1u_1) === _Char___init__impl__6a9atx(34))) {
+      throw new JsonException(JsonRejection_KEY_NOT_A_STRING_getInstance(), 'an object key is a JSON string; offset ' + this.r1u_1 + ' opens with something else');
     }
-    this.n1u_1 = this.n1u_1 + 1 | 0;
+    this.r1u_1 = this.r1u_1 + 1 | 0;
     var key = readStringBody(this);
     skipWhitespace(this);
-    if (!has(this) || !(charSequenceGet(this.l1u_1, this.n1u_1) === _Char___init__impl__6a9atx(58))) {
-      throw new JsonException(JsonRejection_UNEXPECTED_CHARACTER_getInstance(), 'a `:` must follow an object key; offset ' + this.n1u_1 + ' carries something else');
+    if (!has(this) || !(charSequenceGet(this.p1u_1, this.r1u_1) === _Char___init__impl__6a9atx(58))) {
+      throw new JsonException(JsonRejection_UNEXPECTED_CHARACTER_getInstance(), 'a `:` must follow an object key; offset ' + this.r1u_1 + ' carries something else');
     }
-    this.n1u_1 = this.n1u_1 + 1 | 0;
+    this.r1u_1 = this.r1u_1 + 1 | 0;
     skipWhitespace(this);
     switch (key) {
       case 'id':
@@ -30046,22 +30166,22 @@ protoOf(Reader).z1u = function () {
         sig = checkedEventSignature(readStringValue(this, 'sig'));
         break;
       default:
-        throw new JsonException(JsonRejection_UNKNOWN_KEY_getInstance(), 'an unknown top-level key before offset ' + this.n1u_1 + '. \xA77.1 permits refusing an ' + 'eighth field: it is either a different protocol or a value being ' + 'smuggled past a parser that ignores it. The key itself is not quoted ' + 'here, because a stranger chose it (\xA712).');
+        throw new JsonException(JsonRejection_UNKNOWN_KEY_getInstance(), 'an unknown top-level key before offset ' + this.r1u_1 + '. \xA77.1 permits refusing an ' + 'eighth field: it is either a different protocol or a value being ' + 'smuggled past a parser that ignores it. The key itself is not quoted ' + 'here, because a stranger chose it (\xA712).');
     }
     afterComma = false;
     skipWhitespace(this);
     if (!has(this))
       throw unterminated(this, 'the object');
-    var tmp1_subject = charSequenceGet(this.l1u_1, this.n1u_1);
+    var tmp1_subject = charSequenceGet(this.p1u_1, this.r1u_1);
     if (tmp1_subject === _Char___init__impl__6a9atx(44)) {
-      this.n1u_1 = this.n1u_1 + 1 | 0;
+      this.r1u_1 = this.r1u_1 + 1 | 0;
       afterComma = true;
     } else if (tmp1_subject !== _Char___init__impl__6a9atx(125))
-      throw new JsonException(JsonRejection_UNEXPECTED_CHARACTER_getInstance(), 'a `,` or a `}` must follow an object member; offset ' + this.n1u_1 + ' carries something else');
+      throw new JsonException(JsonRejection_UNEXPECTED_CHARACTER_getInstance(), 'a `,` or a `}` must follow an object member; offset ' + this.r1u_1 + ' carries something else');
   }
   skipWhitespace(this);
   if (has(this)) {
-    throw new JsonException(JsonRejection_TRAILING_DATA_getInstance(), '' + (this.l1u_1.length - this.n1u_1 | 0) + ' character(s) follow the closing `}`; one event object is ' + 'the whole payload (\xA77.1)');
+    throw new JsonException(JsonRejection_TRAILING_DATA_getInstance(), '' + (this.p1u_1.length - this.r1u_1 | 0) + ' character(s) follow the closing `}`; one event object is ' + 'the whole payload (\xA77.1)');
   }
   var tmp = new WireEvent(required(this, pubkey, 'pubkey'), required(this, createdAt, 'created_at'), required(this, kind, 'kind'), required(this, tags, 'tags'), required(this, content, 'content'));
   // Inline function 'kotlin.also' call
@@ -30093,7 +30213,7 @@ protoOf(EventJson).h11 = function (event, id, limits, $super) {
 protoOf(EventJson).my = function (event, id, sig, limits) {
   return write_0(this, event, id, checkedEventSignature(sig), limits);
 };
-protoOf(EventJson).m1p = function (event, id, sig, limits, $super) {
+protoOf(EventJson).p1p = function (event, id, sig, limits, $super) {
   limits = limits === VOID ? Companion_getInstance_57().a10_1 : limits;
   return $super === VOID ? this.my(event, id, sig, limits) : $super.my.call(this, event, id, sig, limits);
 };
@@ -30102,8 +30222,8 @@ protoOf(EventJson).lx = function (text, limits) {
   if (charSequenceLength(text) === 0) {
     throw new JsonException(JsonRejection_EMPTY_INPUT_getInstance(), "there is no text to read; \xA77.1's payload is one JSON object");
   }
-  if (text.length > limits.v1u_1) {
-    throw new JsonException(JsonRejection_TOO_LARGE_getInstance(), 'the text is ' + text.length + ' characters, which is already past the ' + ('' + limits.v1u_1 + '-byte bound; \xA74.3 requires rejecting rather ') + 'than truncating');
+  if (text.length > limits.z1u_1) {
+    throw new JsonException(JsonRejection_TOO_LARGE_getInstance(), 'the text is ' + text.length + ' characters, which is already past the ' + ('' + limits.z1u_1 + '-byte bound; \xA74.3 requires rejecting rather ') + 'than truncating');
   }
   // Inline function 'dev.eryalabs.nenya.wire.wireUtf8' call
   var tmp0_elvis_lhs = strictUtf8OrNull(text);
@@ -30117,15 +30237,15 @@ protoOf(EventJson).lx = function (text, limits) {
     tmp = tmp0_elvis_lhs;
   }
   var bytes = tmp.length;
-  if (bytes > limits.v1u_1) {
-    throw new JsonException(JsonRejection_TOO_LARGE_getInstance(), 'the text is ' + bytes + ' UTF-8 bytes and the bound is ' + limits.v1u_1 + '; ' + '\xA74.3 measures this one in bytes, not characters, and requires rejecting rather ' + 'than truncating');
+  if (bytes > limits.z1u_1) {
+    throw new JsonException(JsonRejection_TOO_LARGE_getInstance(), 'the text is ' + bytes + ' UTF-8 bytes and the bound is ' + limits.z1u_1 + '; ' + '\xA74.3 measures this one in bytes, not characters, and requires rejecting rather ' + 'than truncating');
   }
   // Inline function 'kotlin.code' call
   var this_0 = charSequenceGet(text, 0);
   if (Char__toInt_impl_vasixd(this_0) === 65279) {
     throw new JsonException(JsonRejection_BYTE_ORDER_MARK_getInstance(), 'the text opens with U+FEFF; RFC 8259 forbids it, and skipping it silently would read different bytes from the ones whose id is about to be checked');
   }
-  return (new Reader(text, limits)).z1u();
+  return (new Reader(text, limits)).d1v();
 };
 protoOf(EventJson).hs = function (text, limits, $super) {
   limits = limits === VOID ? Companion_getInstance_57().a10_1 : limits;
@@ -30321,7 +30441,7 @@ function nibble_5($this, character) {
 }
 function SignedEvent() {
 }
-protoOf(SignedEvent).a1v = function (text, secp, limits) {
+protoOf(SignedEvent).e1v = function (text, secp, limits) {
   var tmp;
   try {
     tmp = EventJson_instance.lx(text, limits);
@@ -30340,14 +30460,14 @@ protoOf(SignedEvent).a1v = function (text, secp, limits) {
     }
   }
   var read = tmp;
-  return this.i1p(read, secp, limits);
+  return this.l1p(read, secp, limits);
 };
 protoOf(SignedEvent).t1a = function (text, secp, limits, $super) {
   secp = secp === VOID ? Companion_getInstance_34().vz_1 : secp;
   limits = limits === VOID ? Companion_getInstance_57().a10_1 : limits;
-  return $super === VOID ? this.a1v(text, secp, limits) : $super.a1v.call(this, text, secp, limits);
+  return $super === VOID ? this.e1v(text, secp, limits) : $super.e1v.call(this, text, secp, limits);
 };
-protoOf(SignedEvent).i1p = function (read, secp, limits) {
+protoOf(SignedEvent).l1p = function (read, secp, limits) {
   var tmp;
   try {
     tmp = Companion_instance_55.nx(read.js_1, read.is_1, limits);
@@ -30394,10 +30514,10 @@ protoOf(SignedEvent).i1p = function (read, secp, limits) {
   }
   return tmp_3;
 };
-protoOf(SignedEvent).n1p = function (read, secp, limits, $super) {
+protoOf(SignedEvent).q1p = function (read, secp, limits, $super) {
   secp = secp === VOID ? Companion_getInstance_34().vz_1 : secp;
   limits = limits === VOID ? Companion_getInstance_57().a10_1 : limits;
-  return $super === VOID ? this.i1p(read, secp, limits) : $super.i1p.call(this, read, secp, limits);
+  return $super === VOID ? this.l1p(read, secp, limits) : $super.l1p.call(this, read, secp, limits);
 };
 var SignedEvent_instance;
 function SignedEvent_getInstance() {
@@ -30486,20 +30606,20 @@ function WireLimits(maxSerialisedEventBytes, maxTagsPerEvent, maxTagValueBytes, 
   maxTagsPerEvent = maxTagsPerEvent === VOID ? 512 : maxTagsPerEvent;
   maxTagValueBytes = maxTagValueBytes === VOID ? 1024 : maxTagValueBytes;
   maxContentBytes = maxContentBytes === VOID ? 16384 : maxContentBytes;
-  this.v1u_1 = maxSerialisedEventBytes;
-  this.w1u_1 = maxTagsPerEvent;
-  this.x1u_1 = maxTagValueBytes;
-  this.y1u_1 = maxContentBytes;
-  requirePositive(Companion_getInstance_57(), this.v1u_1, 'maxSerialisedEventBytes');
-  requirePositive(Companion_getInstance_57(), this.w1u_1, 'maxTagsPerEvent');
-  requirePositive(Companion_getInstance_57(), this.x1u_1, 'maxTagValueBytes');
-  requirePositive(Companion_getInstance_57(), this.y1u_1, 'maxContentBytes');
+  this.z1u_1 = maxSerialisedEventBytes;
+  this.a1v_1 = maxTagsPerEvent;
+  this.b1v_1 = maxTagValueBytes;
+  this.c1v_1 = maxContentBytes;
+  requirePositive(Companion_getInstance_57(), this.z1u_1, 'maxSerialisedEventBytes');
+  requirePositive(Companion_getInstance_57(), this.a1v_1, 'maxTagsPerEvent');
+  requirePositive(Companion_getInstance_57(), this.b1v_1, 'maxTagValueBytes');
+  requirePositive(Companion_getInstance_57(), this.c1v_1, 'maxContentBytes');
 }
 protoOf(WireLimits).toString = function () {
-  return 'WireLimits(maxSerialisedEventBytes=' + this.v1u_1 + ', ' + ('maxTagsPerEvent=' + this.w1u_1 + ', maxTagValueBytes=' + this.x1u_1 + ', ') + ('maxContentBytes=' + this.y1u_1 + ')');
+  return 'WireLimits(maxSerialisedEventBytes=' + this.z1u_1 + ', ' + ('maxTagsPerEvent=' + this.a1v_1 + ', maxTagValueBytes=' + this.b1v_1 + ', ') + ('maxContentBytes=' + this.c1v_1 + ')');
 };
 function Companion_58() {
-  this.b1v_1 = 64;
+  this.f1v_1 = 64;
 }
 var Companion_instance_58;
 function Companion_getInstance_58() {
@@ -30548,8 +30668,8 @@ function WireEvent(pubkey, createdAt, kind, tags, content) {
   tmp.be_1 = readOnlyListOf(destination);
 }
 protoOf(WireEvent).iy = function (limits) {
-  if (this.be_1.j() > limits.w1u_1) {
-    throw new WireException(WireRejection_TOO_MANY_TAGS_getInstance(), 'the event carries ' + this.be_1.j() + ' tags and the bound is ' + limits.w1u_1 + '; ' + '\xA74.3 requires rejecting rather than truncating');
+  if (this.be_1.j() > limits.a1v_1) {
+    throw new WireException(WireRejection_TOO_MANY_TAGS_getInstance(), 'the event carries ' + this.be_1.j() + ' tags and the bound is ' + limits.a1v_1 + '; ' + '\xA74.3 requires rejecting rather than truncating');
   }
   var iterator = this.be_1.g();
   var index = 0;
@@ -30572,8 +30692,8 @@ protoOf(WireEvent).iy = function (limits) {
         tmp = tmp0_elvis_lhs;
       }
       var bytes = tmp.length;
-      if (bytes > limits.x1u_1) {
-        throw new WireException(WireRejection_TAG_VALUE_TOO_LONG_getInstance(), 'a value of tag ' + index_0 + ' is ' + bytes + ' UTF-8 bytes and the bound is ' + ('' + limits.x1u_1 + '; \xA74.3 measures this one in bytes, not characters'));
+      if (bytes > limits.b1v_1) {
+        throw new WireException(WireRejection_TAG_VALUE_TOO_LONG_getInstance(), 'a value of tag ' + index_0 + ' is ' + bytes + ' UTF-8 bytes and the bound is ' + ('' + limits.b1v_1 + '; \xA74.3 measures this one in bytes, not characters'));
       }
     }
   }
@@ -30589,8 +30709,8 @@ protoOf(WireEvent).iy = function (limits) {
     tmp_1 = tmp0_elvis_lhs_0;
   }
   var contentBytes = tmp_1.length;
-  if (contentBytes > limits.y1u_1) {
-    throw new WireException(WireRejection_CONTENT_TOO_LONG_getInstance(), 'content is ' + contentBytes + ' UTF-8 bytes and the bound is ' + limits.y1u_1 + '; ' + '\xA74.3 requires rejecting rather than truncating');
+  if (contentBytes > limits.c1v_1) {
+    throw new WireException(WireRejection_CONTENT_TOO_LONG_getInstance(), 'content is ' + contentBytes + ' UTF-8 bytes and the bound is ' + limits.c1v_1 + '; ' + '\xA74.3 requires rejecting rather than truncating');
   }
   var out = StringBuilder_init_$Create$();
   out.y6('[0,');
@@ -30637,8 +30757,8 @@ protoOf(WireEvent).iy = function (limits) {
     tmp_3 = tmp0_elvis_lhs_1;
   }
   var serialisedBytes = tmp_3.length;
-  if (serialisedBytes > limits.v1u_1) {
-    throw new WireException(WireRejection_SERIALISED_EVENT_TOO_LARGE_getInstance(), 'the canonical serialisation is ' + serialisedBytes + ' UTF-8 bytes and the bound is ' + ('' + limits.v1u_1 + '; \xA74.3 requires rejecting rather than truncating'));
+  if (serialisedBytes > limits.z1u_1) {
+    throw new WireException(WireRejection_SERIALISED_EVENT_TOO_LARGE_getInstance(), 'the canonical serialisation is ' + serialisedBytes + ' UTF-8 bytes and the bound is ' + ('' + limits.z1u_1 + '; \xA74.3 requires rejecting rather than truncating'));
   }
   return serialisation;
 };
@@ -31224,16 +31344,16 @@ defineProp(protoOf(JsAcceptedRequestResult), 'tag', protoOf(JsAcceptedRequestRes
 defineProp(protoOf(JsAcceptedRequestResult), 'detail', protoOf(JsAcceptedRequestResult).e11);
 defineProp(protoOf(JsFeeTermSightingResult), 'kind', protoOf(JsFeeTermSightingResult).ff);
 defineProp(protoOf(JsFeeTermSightingResult), 'ok', protoOf(JsFeeTermSightingResult).c11);
-defineProp(protoOf(JsFeeTermSightingResult), 'sighting', protoOf(JsFeeTermSightingResult).f1j);
+defineProp(protoOf(JsFeeTermSightingResult), 'sighting', protoOf(JsFeeTermSightingResult).g1j);
 defineProp(protoOf(JsFeeTermSightingResult), 'reason', protoOf(JsFeeTermSightingResult).m11);
 defineProp(protoOf(JsFeeTermSightingResult), 'reasonVocabulary', protoOf(JsFeeTermSightingResult).n11);
 defineProp(protoOf(JsFeeTermSightingResult), 'tag', protoOf(JsFeeTermSightingResult).o11);
 defineProp(protoOf(JsFeeTermSightingResult), 'detail', protoOf(JsFeeTermSightingResult).e11);
 protoOf(Absent).a17 = get_confirmationRequired;
-protoOf(Absent).e1l = feeOn;
+protoOf(Absent).g1l = feeOn;
 protoOf(Absent).op = splitOn;
 protoOf(Stated).a17 = get_confirmationRequired;
-protoOf(Stated).e1l = feeOn;
+protoOf(Stated).g1l = feeOn;
 protoOf(Stated).op = splitOn;
 protoOf(OpenOrder).s19 = get_feeRecipientIsProvider;
 protoOf(OpenOrder).q19 = get_feeReceiptVerified;

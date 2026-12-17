@@ -845,7 +845,7 @@ export declare class JsEnvironment {
 }
 export declare function verifySettlement(receipt: JsRumor, store: JsPaymentRequestStore, terms: JsOrderTerms, buyerPubkey?: Nullable<string>): JsSettlementResult;
 export declare function verifyFeeReceipt(receipt: JsRumor, store: JsPaymentRequestStore, order: JsOrder, earlierPoints?: Array<JsFeeTermSighting>, buyerPubkey?: Nullable<string>): JsSettlementResult;
-export declare function acceptPaymentRequest(request: JsRumor, proposalRumor: JsRumor, acceptanceRumor: JsRumor, providerPubkey: string, store: JsPaymentRequestStore, environment?: JsEnvironment, earlierPoints?: Array<JsFeeTermSighting>): JsAcceptedRequestResult;
+export declare function acceptPaymentRequest(request: JsRumor, proposalRumor: JsRumor, acceptanceRumor: JsRumor, providerPubkey: string, store: JsPaymentRequestStore, environment?: JsEnvironment, earlierPoints?: Array<JsFeeTermSighting>, order?: Nullable<JsOrder>): JsAcceptedRequestResult;
 export declare function bidFeeSighting(bid: JsBid): JsFeeTermSighting;
 export declare function privateBidFeeSighting(rumor: JsRumor): JsFeeTermSightingResult;
 export declare function proposalFeeSighting(proposalRumor: JsRumor): JsFeeTermSightingResult;
@@ -895,9 +895,10 @@ export declare class JsAcceptedRequestResult {
     toString(): string;
 }
 export declare class JsPaymentRequestStore {
-    constructor(find?: Nullable<(p0: string, p1: string) => Nullable<JsAcceptedRequest>>, store?: Nullable<(p0: JsAcceptedRequest) => void>);
+    constructor(find?: Nullable<(p0: string, p1: string) => Nullable<JsAcceptedRequest>>, store?: Nullable<(p0: JsAcceptedRequest) => void>, remove?: Nullable<(p0: string, p1: string) => void>);
     get find(): Nullable<(p0: string, p1: string) => Nullable<JsAcceptedRequest>>;
     get store(): Nullable<(p0: JsAcceptedRequest) => void>;
+    get remove(): Nullable<(p0: string, p1: string) => void>;
     toString(): string;
 }
 export declare class JsFeeTermSighting {
