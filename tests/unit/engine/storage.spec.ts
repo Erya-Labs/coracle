@@ -7,9 +7,20 @@ const databases = new Map<string, {version: number; stores: Map<string, Map<stri
 // A browser that lets no page save anything, as some private windows do.
 let broken = false
 
+// The open connections. A browser can close them by itself.
+let connections: {open: boolean}[] = []
+
+const closeAll = () => {
+  for (const connection of connections.splice(0)) connection.open = false
+}
+
 vi.mock("idb", () => ({
   openDB: async (name: string, version?: number, {upgrade}: any = {}) => {
     if (broken) throw new Error("SecurityError")
+
+    const connection = {open: true}
+
+    connections.push(connection)
 
     const db = databases.get(name) ?? {version: 0, stores: new Map()}
     const keyPaths: Record<string, string> = {relays: "url", handles: "nip05", zappers: "lnurl"}
@@ -23,15 +34,19 @@ vi.mock("idb", () => ({
       createObjectStore: (n: string) => db.stores.set(n, new Map()),
       deleteObjectStore: (n: string) => db.stores.delete(n),
       close: () => {},
-      transaction: (table: string) => ({
-        done: Promise.resolve(),
-        objectStore: () => ({
-          getAll: async () => [...db.stores.get(table)!.values()],
-          put: (item: any) =>
-            db.stores.get(table)!.set(item[keyPaths[table] ?? "id"], structuredClone(item)),
-          delete: async (id: string) => db.stores.get(table)!.delete(id),
-        }),
-      }),
+      transaction: (table: string) => {
+        if (!connection.open) throw new Error("InvalidStateError")
+
+        return {
+          done: Promise.resolve(),
+          objectStore: () => ({
+            getAll: async () => [...db.stores.get(table)!.values()],
+            put: (item: any) =>
+              db.stores.get(table)!.set(item[keyPaths[table] ?? "id"], structuredClone(item)),
+            delete: async (id: string) => db.stores.get(table)!.delete(id),
+          }),
+        }
+      },
     }
 
     databases.set(name, db)
@@ -74,6 +89,7 @@ describe("the place order messages are kept in", () => {
     const storage = new Map<string, string>()
 
     databases.clear()
+    connections = []
     broken = false
     vi.stubGlobal("localStorage", {
       getItem: (k: string) => storage.get(k) ?? null,
@@ -171,6 +187,40 @@ describe("the place order messages are kept in", () => {
     expect(logged).not.toHaveBeenCalledWith("Failed to initialize storage", expect.anything())
     await expect(orderMessages.getAll()).rejects.toThrow()
     await expect(orderMessages.append([kept("d")])).rejects.toThrow()
+
+    logged.mockRestore()
+  })
+
+  it("is opened again after the browser closed it", async () => {
+    const {orderMessages} = await open("1".repeat(64))
+
+    await orderMessages.append([kept("d")])
+    closeAll()
+    await orderMessages.append([kept("e")])
+    closeAll()
+
+    const [first, second] = await Promise.all([orderMessages.getAll(), orderMessages.getAll()])
+
+    expect(first).toEqual(second)
+    expect(first.map(m => [m.id[0], m.n])).toEqual([
+      ["d", 1],
+      ["e", 2],
+    ])
+  })
+
+  it("is tried again with each write while it can't be opened again", async () => {
+    const logged = vi.spyOn(console, "error").mockImplementation(() => {})
+    const {orderMessages} = await open("1".repeat(64))
+
+    await orderMessages.append([kept("d")])
+    closeAll()
+    broken = true
+    await expect(orderMessages.append([kept("e")])).rejects.toThrow()
+    await expect(orderMessages.append([kept("e")])).rejects.toThrow()
+    broken = false
+    await orderMessages.append([kept("e")])
+
+    expect((await orderMessages.getAll()).map(m => m.id[0])).toEqual(["d", "e"])
 
     logged.mockRestore()
   })

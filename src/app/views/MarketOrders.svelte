@@ -47,6 +47,7 @@
     connectOrderChannel,
     goOnWithoutKept,
     isClosedOrder,
+    keepFailed,
     keptOrders,
     keyDue,
     lateProofWanted,
@@ -551,6 +552,10 @@
   {#if ready && $keptOrders === "without"}
     <Card>
       <p class="text-neutral-400">{KEPT_WORDS.without}</p>
+    </Card>
+  {:else if ready && $keepFailed}
+    <Card>
+      <p>{KEPT_WORDS.notSaved}</p>
     </Card>
   {/if}
   {#if !ready}

@@ -206,6 +206,9 @@ arrives late, therefore does not change what an order has already reached.
 - In some private windows the database never works. **Go on without them** continues with what the
   relays still hold, until the page is reloaded. An order can then be missing, and one that was already
   paid can ask for money again. A warning stays on the screen.
+- When the browser closes the database while **My Orders** is open, for example because the disk is full,
+  the app opens it again and writes what it could not write before. As long as that fails, or a write does
+  not answer within 10 seconds, **My Orders** says that order messages are not being saved on this device.
 - A message that its sender set to expire is refused and never counts.
 - Each account on a device has its own such database.
 - Logging out deletes the databases of all accounts on the device, together with the order secrets,

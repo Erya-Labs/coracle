@@ -33,6 +33,7 @@ export class IDB {
   connection: Maybe<Promise<Maybe<IDBPDatabase>>>
   resolved: Maybe<IDBPDatabase>
   failedToConnect = false
+  connectedBefore = false
   closed = false
 
   constructor(readonly options: IDBOptions) {}
@@ -81,11 +82,17 @@ export class IDB {
 
     if (!this.connection) {
       this.connection = this.open()
-        .then(connection => (this.resolved = connection))
+        .then(connection => {
+          this.connectedBefore = true
+
+          return (this.resolved = connection)
+        })
         .catch(e => {
           console.error("Failed to connect to indexeddb", e)
 
-          this.failedToConnect = true
+          // A database that worked before is tried again with the next read or write.
+          if (this.connectedBefore) this.connection = undefined
+          else this.failedToConnect = true
 
           return undefined
         })
@@ -104,14 +111,28 @@ export class IDB {
     return connection
   }
 
+  // The browser can close a connection by itself, for example when the disk fails or the site's data is
+  // removed. It can't be used again, so the next read or write opens a new one.
+  private transaction = async <M extends IDBTransactionMode>(table: string, mode: M) => {
+    const connection = await this.getConnection()
+
+    try {
+      return connection?.transaction(table, mode)
+    } catch {
+      // Another read or write may be opening the new one already.
+      if (this.resolved === connection) await this.close()
+
+      return (await this.getConnection())?.transaction(table, mode)
+    }
+  }
+
   table = <T>(name: string) => new IDBTable<T>(this, name)
 
   getAll = async <T>(table: string): Promise<T[]> => {
-    const connection = await this.getConnection()
+    const tx = await this.transaction(table, "readonly")
 
-    if (!connection) return []
+    if (!tx) return []
 
-    const tx = connection.transaction(table, "readonly")
     const store = tx.objectStore(table)
     const result = await store.getAll()
 
@@ -121,11 +142,10 @@ export class IDB {
   }
 
   bulkPut = async <T>(table: string, data: Iterable<T>) => {
-    const connection = await this.getConnection()
+    const tx = await this.transaction(table, "readwrite")
 
-    if (!connection) return
+    if (!tx) return
 
-    const tx = connection.transaction(table, "readwrite")
     const store = tx.objectStore(table)
 
     await Promise.all(
@@ -144,11 +164,10 @@ export class IDB {
   // Adds the items that are not there yet, each with the next number `n`. In one transaction, so two
   // tabs never give out the same number, and an item keeps the first one it got.
   append = async <T extends {id: string; n?: number}>(table: string, data: Iterable<T>) => {
-    const connection = await this.getConnection()
+    const tx = await this.transaction(table, "readwrite")
 
-    if (!connection) return
+    if (!tx) return
 
-    const tx = connection.transaction(table, "readwrite")
     const store = tx.objectStore(table)
     const items: T[] = await store.getAll()
     const ids = new Set(items.map(item => item.id))
@@ -160,11 +179,10 @@ export class IDB {
   }
 
   bulkDelete = async (table: string, ids: Iterable<string>) => {
-    const connection = await this.getConnection()
+    const tx = await this.transaction(table, "readwrite")
 
-    if (!connection) return
+    if (!tx) return
 
-    const tx = connection.transaction(table, "readwrite")
     const store = tx.objectStore(table)
 
     await Promise.all(Array.from(ids).map(id => store.delete(id)))

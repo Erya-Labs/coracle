@@ -224,7 +224,10 @@ export const keptOrders = writable<"reading" | "read" | "unreadable" | "unopened
   "reading",
 )
 
-// A read that takes longer than this counts as failed until it answers.
+// The messages that counted since could not be kept, at least not until the next try.
+export const keepFailed = writable(false)
+
+// A read or write that takes longer than this counts as failed until it answers.
 const READ_LIMIT = 10_000
 
 let state: any = null
@@ -238,6 +241,7 @@ const initState = async (signer: ISigner | undefined) => {
   pending = signer
   orderThreads.set(new Map())
   keptOrders.set("reading")
+  keepFailed.set(false)
 
   if (!signer?.nip44) return null
 
@@ -1741,11 +1745,16 @@ const keepCounted = async (current: any) => {
     while (current.counted.length > 0) {
       const counted = [...current.counted]
 
-      await current.messages.append(counted)
+      await Promise.race([
+        current.messages.append(counted),
+        sleep(READ_LIMIT).then(() => Promise.reject(new Error("the write took too long"))),
+      ])
       current.counted.splice(0, counted.length)
+      if (state === current) keepFailed.set(false)
     }
   } catch {
     // Tried again with the next load.
+    if (state === current) keepFailed.set(true)
   } finally {
     current.keeping = false
   }

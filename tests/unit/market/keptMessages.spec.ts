@@ -365,6 +365,37 @@ describe("a message that counted", () => {
     expect((get(reopened.mod.orderThreads as any) as Map<string, any>).size).toBe(1)
   })
 
+  it("counts as not kept when writing it takes more than 10 seconds, and is written again", async () => {
+    const {relay, buyer, listing} = await start({reviews: false})
+    const {getAll, append} = messageStore(buyer.messages)
+    const messages = {getAll, append: vi.fn(append)}
+
+    messages.append.mockReturnValueOnce(new Promise(() => {}))
+
+    await buyer.mod.connectOrderChannel(
+      relay.publish,
+      async (f: any[]) => relay.query(f),
+      buyer.signer,
+      {messages},
+    )
+    await buyer.call((m: any) => m.proposeOrder(listing))
+
+    const now = Date.now()
+
+    vi.useRealTimers()
+    vi.useFakeTimers({toFake: ["Date", "setTimeout"], now})
+    await buyer.sync()
+    await vi.advanceTimersByTimeAsync(9_000)
+    expect(get(buyer.mod.keepFailed)).toBe(false)
+    await vi.advanceTimersByTimeAsync(1_000)
+    expect(get(buyer.mod.keepFailed)).toBe(true)
+
+    await buyer.sync()
+    await vi.advanceTimersByTimeAsync(0)
+    expect(get(buyer.mod.keepFailed)).toBe(false)
+    expect(buyer.messages.size).toBe(1)
+  })
+
   it("is kept on a later load, in its place, when the device failed to write it", async () => {
     const ctx = await start({reviews: false})
     const {relay, seller, buyer, listing} = ctx
@@ -384,6 +415,13 @@ describe("a message that counted", () => {
 
     expect(buyer.state()).toBe("PROPOSED")
     expect(buyer.messages.size).toBe(0)
+    // My Orders says so until it worked.
+    expect(get(buyer.mod.keepFailed)).toBe(true)
+
+    await buyer.sync()
+
+    expect(buyer.messages.size).toBe(1)
+    expect(get(buyer.mod.keepFailed)).toBe(false)
 
     await seller.sync()
     await seller.call((m: any, t: any) => m.acceptOrder(t))
