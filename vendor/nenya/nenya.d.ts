@@ -488,6 +488,7 @@ export declare class JsStatusUpdateResult {
 export declare function openOrder(machine: JsOrderMachine, orderIdHex: string, terms: JsOrderTerms, createdAtSeconds?: Nullable<string>): JsOrderResult;
 export declare function openOrderFromProposal(machine: JsOrderMachine, proposalRumor: JsRumor): JsOrderResult;
 export declare function stepOrder(machine: JsOrderMachine, order: JsOrder, event: JsOrderEvent): JsOrderOutcome;
+export declare function recordFeeReceipt(order: JsOrder, settlement: JsSettlement): JsOrderOutcome;
 export declare function stepOrderWithStatusUpdate(machine: JsOrderMachine, order: JsOrder, proposalRumor: JsRumor, statusRumor: JsRumor, providerPubkey: string): JsOrderOutcome;
 export declare function stepOrderWithCommitment(machine: JsOrderMachine, order: JsOrder, proposalRumor: JsRumor, commitmentRumor: JsRumor, providerPubkey: string): JsOrderOutcome;
 export declare function stepOrderWithRelease(machine: JsOrderMachine, order: JsOrder, proposalRumor: JsRumor, releaseRumor: JsRumor, providerPubkey: string): JsOrderOutcome;
@@ -567,6 +568,8 @@ export declare class JsOrder {
     get feeBasisPoints(): Nullable<number>;
     get feeConfirmationRequired(): boolean;
     get feePayeeRequired(): boolean;
+    get feeReceiptVerified(): boolean;
+    get feeOpen(): boolean;
     get expirationSeconds(): Nullable<string>;
     get deliverBySeconds(): Nullable<string>;
     get provider(): Nullable<string>;
@@ -840,7 +843,7 @@ export declare class JsEnvironment {
     get freshSigner(): Nullable<() => Nullable<JsSigner>>;
     toString(): string;
 }
-export declare function verifySettlement(receipt: JsRumor, store: JsPaymentRequestStore, terms: JsOrderTerms): JsSettlementResult;
+export declare function verifySettlement(receipt: JsRumor, store: JsPaymentRequestStore, terms: JsOrderTerms, buyerPubkey?: Nullable<string>): JsSettlementResult;
 export declare function verifyFeeReceipt(receipt: JsRumor, store: JsPaymentRequestStore, order: JsOrder, earlierPoints?: Array<JsFeeTermSighting>): JsSettlementResult;
 export declare function acceptPaymentRequest(request: JsRumor, proposalRumor: JsRumor, acceptanceRumor: JsRumor, providerPubkey: string, store: JsPaymentRequestStore, environment?: JsEnvironment, earlierPoints?: Array<JsFeeTermSighting>): JsAcceptedRequestResult;
 export declare function bidFeeSighting(bid: JsBid): JsFeeTermSighting;

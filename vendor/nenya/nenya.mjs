@@ -51,8 +51,8 @@ import {
   mapOf1xd03cq9cnmy8 as mapOf,
   UnsupportedOperationException_init_$Create$1usmxm8d6ijjz as UnsupportedOperationException_init_$Create$,
   hashCodeq5arwsb9dgti as hashCode,
-  KtList3hktaavzmj137 as KtList,
   MutableIterablez3x4ksk1fmrm as MutableIterable,
+  KtList3hktaavzmj137 as KtList,
   KtSetjrjc7fhfd6b9 as KtSet,
   ArrayList_init_$Create$3c5f9d0lbt4oq as ArrayList_init_$Create$_1,
   emptySetcxexqki71qfa as emptySet,
@@ -202,7 +202,7 @@ initMetadataForClass(Built_1, 'Built');
 initMetadataForClass(Refused_2, 'Refused');
 initMetadataForClass(Message, 'Message');
 initMetadataForObject(RumorWriter, 'RumorWriter');
-initMetadataForClass(ReadOnlyList, 'ReadOnlyList', VOID, VOID, [Collection, KtList, MutableIterable]);
+initMetadataForClass(ReadOnlyList, 'ReadOnlyList', VOID, VOID, [Collection, MutableIterable, KtList]);
 initMetadataForClass(ReadOnlySet, 'ReadOnlySet', VOID, VOID, [Collection, KtSet, MutableIterable]);
 initMetadataForClass(ReadOnlyIterator, 'ReadOnlyIterator');
 initMetadataForClass(ReadOnlyListIterator, 'ReadOnlyListIterator');
@@ -338,12 +338,12 @@ initMetadataForObject(ListingWriter, 'ListingWriter');
 initMetadataForClass(Found, 'Found');
 initMetadataForObject(PublicEventInvoiceScan, 'PublicEventInvoiceScan');
 function get_confirmationRequired() {
-  return this.x1k() > 500;
+  return this.b1l() > 500;
 }
 function feeOn(price) {
   Msat__requireWithinSupply_impl_sk6ubr(price);
   var priceMsat = _Msat___get_millisatoshis__impl__rjbnyg(price);
-  var bps = toLong(this.x1k());
+  var bps = toLong(this.b1l());
   var whole = priceMsat.j2(new Long(10000, 0)).i2(bps);
   var remainder = priceMsat.k2(new Long(10000, 0)).i2(bps).j2(new Long(10000, 0));
   return Companion_getInstance_19().sq(whole.g2(remainder));
@@ -407,6 +407,12 @@ function get_feeRecipientIsProvider() {
   // Inline function 'kotlin.text.lowercase' call
   // Inline function 'kotlin.js.asDynamic' call
   return tmp_1 === accepted.toLowerCase();
+}
+function get_feeReceiptVerified() {
+  return !(this.n1m() == null) && !equals(this.n1m(), this.m1m());
+}
+function get_feeOpen() {
+  return get_FEE_RECEIPT_STATES().w(this.pn()) && this.go().do_1.co_1 && !this.q19();
 }
 initMetadataForInterface(Order, 'Order');
 initMetadataForClass(At, 'At');
@@ -5241,7 +5247,7 @@ function Capabilities() {
   tmp_0.gv_1 = unmodifiable(this, destination_0);
   this.hv_1 = unmodifiable(this, toList(get_entries_11()));
   this.iv_1 = unmodifiable(this, plus(plus(toList(this.fv_1), toList(this.gv_1)), toList(this.hv_1)));
-  this.jv_1 = readOnlyListOf(listOf([new ConformanceItem(1, ConformanceStatus_PERFORMED_HERE_getInstance(), setOf_0(['4.1', '4.3']), setOf_0(['dev.eryalabs.nenya.wire.WireEvent', 'dev.eryalabs.nenya.wire.EventId', 'dev.eryalabs.nenya.wire.CheckedEvent', 'dev.eryalabs.nenya.wire.WireLimits', 'dev.eryalabs.nenya.wire.EventJson', 'dev.eryalabs.nenya.tag.TagLimits']), emptySet(), "\xA74.1's canonical serialisation is emitted byte for byte and the id is recomputed with this library's own FIPS 180-4 SHA-256; nothing downstream reads an event that did not pass that check, because every decoder takes a CheckedEvent. \xA74.3's hex, timestamp, tag-shape, duplicate, unknown-tag and resource rules are all enforced, the fifth bound in the tag layer where the `image` vocabulary lives. Both halves of this item are closed: EventJson.read turns a relay's bytes into a WireEvent under \xA77.1's object rules \u2014 strictly, bounded before it scans, with no JSON library, which STOP RULE 11's budget does not hold \u2014 and it hands back the claimed id as a claim, so CheckedEvent remains the only thing that has checked one. The earlier narrowing, that reading was the embedding client's step, no longer applies; the behaviour it was visible in does, and is stated rather than implied. The 64 KiB bound WireEvent enforces is measured over the canonical serialisation, which omits `id`, `sig` and the JSON object's field names, so it is a lower bound on the true serialised size and under-rejects by of the order of two hundred bytes; EventJson.read measures the same bound over the object form, which is the exact bytes, so the reading path does not under-reject at all. \xA74.3 requires a bound and requires reject-never-truncate; both hold on both paths. A client that needs WireEvent's own bound measured over the exact bytes a relay sent it should inject a correspondingly smaller WireLimits."), new ConformanceItem(2, ConformanceStatus_PERFORMED_HERE_getInstance(), setOf_0(['5.3', '4.4']), setOf_0(['dev.eryalabs.nenya.tag.TagSet', 'dev.eryalabs.nenya.tag.NenyaTags', 'dev.eryalabs.nenya.tag.TagWriter', 'dev.eryalabs.nenya.tag.TagSpec', 'dev.eryalabs.nenya.money.Msat']), emptySet(), "\xA75.3's table is not transcribed: NenyaTags is held equal to the table parsed out of the document at test time. Both `fee` arities are read and written. The Card. and Requirement columns are applied to listings only and the kind is taken as an input everywhere else, which is the half \xA75.3 says rejects this document's own bid example when it is got wrong. Money is strict on write and permissive on read across \xA74.4's eight unit tokens, and there is no floating-point amount anywhere: Msat is a value class over a Long. One judgement call, recorded here rather than left to be discovered: \xA75.3's Encoding cell for `image` prints three elements while \xA75.1 calls a Nenya offer an unmodified NIP-99 listing, where the dimensions element is optional. This library reads and writes both arities, because refusing the two-element form would refuse a conformant NIP-99 offer. That is a disagreement inside the document and a human has been asked to settle it."), new ConformanceItem(3, ConformanceStatus_PERFORMED_HERE_getInstance(), setOf_0(['6', '6.1']), setOf_0(['dev.eryalabs.nenya.bid.Bid', 'dev.eryalabs.nenya.channel.PrivateBid']), emptySet(), "Public bidding is implemented and is the default, which is what \xA717 asks for: `A`/`a`, `K`/`k` and `P`/`p` all REQUIRED, all cross-checked against the coordinate they scope to, and `E`/`e` scoping refused by name. \xA76.1's OPTIONAL private bid is written by RumorWriter.privateBid and read by PrivateBid: a `type=6` carrying an `order` tag or no `price` is refused by name, and its terms are read under \xA76's rules unchanged. Choosing public or private per bid is the client's: this library never turns one into the other."), new ConformanceItem(4, ConformanceStatus_PARTIAL_getInstance(), setOf_0(['7.2', '7.3']), setOf_0(['dev.eryalabs.nenya.channel.AttributedRumor', 'dev.eryalabs.nenya.channel.Attribution', 'dev.eryalabs.nenya.channel.RumorKind', 'dev.eryalabs.nenya.channel.OrderMessageKind', 'dev.eryalabs.nenya.envelope.GiftWrap', 'dev.eryalabs.nenya.envelope.SealedMessage', 'dev.eryalabs.nenya.envelope.OpenedMessage', 'dev.eryalabs.nenya.envelope.OutgoingWrap', 'dev.eryalabs.nenya.envelope.SignatureCheck', 'dev.eryalabs.nenya.envelope.EnvelopeLimits']), setOf_0([SeamCapability_NIP44_ENCRYPTION_getInstance(), SeamCapability_NIP44_DECRYPTION_getInstance(), SeamCapability_RELAY_PUBLISH_getInstance()]), "Done: \xA77.2's pubkey-equality check, which \xA77.2 requires even of an implementation that cannot verify the seal's signature \u2014 a rumor whose claimed `pubkey` is not the seal's is discarded, no value is produced for it, and a message that survives without a verdict on the seal is reported as authenticated-by-decryption only. Attribution carries a second constant, SIGNATURE_VERIFIED, and the door to it is narrow rather than wide: the channel codec cannot return it at all \u2014 it is handed two keys and a rumor, never a seal or a verifier \u2014 and it is reachable only from GiftWrap.open, after the injected Secp256k1Ops answered VALID for the kind:13 seal's signature over the id that package recomputed. Never on the strength of the gift wrap's signature, whatever its verdict (\xA77.2). \xA77.4's envelope with it: the four rumor kinds and the six `type` values are held equal to \xA77.4's own tables parsed at test time, an unimplemented `type` lands in a sink rather than on the nearest known value, `type=4` is readable and unemittable, and the required-tag rule and its one `type=6` exception are both enforced. The gift wrap's throwaway pubkey stays unrepresentable across both packages, and what holds it there is pinned rather than argued: the channel codec's entry point has no parameter one could arrive in, and in the envelope package no published member is named after one and the members of the three \xA77.1 result types that hand back text are exactly two, both listed by name. ChannelStructureTest and EnvelopeStructureTest assert that by reflection rather than by review. The one honest edge: a wrap's own `pubkey` field is inside the bytes OutgoingWrap.json publishes, because \xA77.1 step 3 signs the wrap with that key and a relay has to receive it \u2014 reading it back out is a JSON parse a client writes on purpose, not a value the API hands over. And \xA77.1's two procedures are now here, which is what changed: GiftWrap.seal orchestrates rumor \u2192 seal \u2192 wrap twice, once to the recipient and once to the sender's own key, all or nothing; GiftWrap.open orchestrates wrap \u2192 seal \u2192 rumor in the step order \xA77.1 fixes, refusing with a named reason and reporting nothing below a failed step. Not done, and all three constants stay: sealing, wrapping and opening are *orchestrated* here and none of their cryptography is performed here \u2014 every encryption and decryption is the injected signer's and every signature verdict the injected Secp256k1Ops', so NIP44_ENCRYPTION and NIP44_DECRYPTION are still not performed by this library; and \xA77.3's `kind:10050` publication needs a relay, which nothing here opens a socket to."), new ConformanceItem(5, ConformanceStatus_PARTIAL_getInstance(), setOf_0(['8.1', '8.3', '8.4', '8.5', '8.6']), setOf_0(['dev.eryalabs.nenya.money.FeeSplit', 'dev.eryalabs.nenya.money.FeeTerm', 'dev.eryalabs.nenya.order.OrderMachine', 'dev.eryalabs.nenya.settlement.FeeTermAgreement', 'dev.eryalabs.nenya.settlement.FeeTermPoint']), setOf_0([SeamCapability_BIP340_VERIFICATION_getInstance(), SeamCapability_RELAY_REQUEST_getInstance()]), "Done: the fee is computed by \xA78.3's published 64-bit decomposition and checked against BigInteger over a sampled corpus, so it does not overflow; a fee payment is refused before `awaiting_payment` while the fee payment *request* is accepted as part of `committed \u2192 awaiting_payment` and never earlier (\xA78.5). The fee is not enforced against the buyer; the refusal of a fee payment before `awaiting_payment` reads the buyer's own order. A payee whose computed amount is 0 requires no invoice (\xA78.3), which is the clause that deadlocks an order when it is missed; \xA78.6's two invoices are two payees and there is no combined-invoice shape to refuse because there is none to build. \xA78.4 is done too, and that is what changed here: the `(bps, recipient)` pair is compared over the **raw tag elements**, which is what byte-identical means, across all four points \xA78.4 marks REQUIRED and the three it marks OPTIONAL \u2014 with the MUST NOT on those three honoured, so a `payee=provider` message carrying no `fee` tag is accepted and one carrying a disagreeing tag is not. The answer names which point diverged and which half of the pair, because \xA78.4 requires a divergence be surfaced as a terms mismatch, and the point set is held equal to \xA78.4 parsed out of the document at test time. \xA78.7's sealing key is compared too, against the seal the `type=2` arrived under. Not done, and both constants stay: `requires a signed fee term` needs BIP-340 verification, which this library does not have \u2014 so the \xA78.7 binding is only as strong as the decryption the caller performed, and no signature behind any of these terms is verified by anybody here; and \xA78.1's reachability check on a named fee recipient needs a relay query, which nothing here opens a socket for."), new ConformanceItem(6, ConformanceStatus_PERFORMED_HERE_getInstance(), setOf('9.2'), setOf_0(['dev.eryalabs.nenya.payment.VerifiedPayment', 'dev.eryalabs.nenya.payment.Payee', 'dev.eryalabs.nenya.order.OrderMachine', 'dev.eryalabs.nenya.settlement.PaymentRequestStore', 'dev.eryalabs.nenya.settlement.Settlement', 'dev.eryalabs.nenya.settlement.Bolt11Invoice']), emptySet(), "All six of \xA79.2's checks are now performed on the path OrderMachine consumes, which is why this item moved off PARTIAL. This is the buyer's `paid`. A provider's release rests on the evidence `PaymentWriter.release` takes, and an `Order` a provider opens on a fee-bearing order does not pass `committed` without the fee request. `awaiting_payment \u2192 paid` takes a Settlement.Evidenced per required payee \u2014 a bare VerifiedPayment is not expressible there \u2014 and Settlement.verify performs check 1 (the receipt's BOLT-11 string compared byte-identically against the stored one, with a receipt nothing was stored for rejected outright), check 2 (lowercase hex decoding to exactly 32 bytes), check 3 in full, check 4 (the amount against `price_msat` for a provider receipt and \xA78.3's `fee_msat` for a fee one, in either direction, with an any-amount invoice rejected) and check 5 (`timestamp + expiry` against the clock reading persisted at acceptance, never against the clock at verification, because \xA79.2 says an invoice that was live when the buyer paid it does not become unpaid because it has since expired). Settlement.verifyFeeReceipt performs check 6's three besides: \xA78.4's byte-identical fee term across every point it marks REQUIRED, \xA78.7's sealing key against the seal the stored `type=2` arrived under, and \xA78.5's state precondition read off this implementation's own order rather than off a status token a counterparty sent. What closed last was check 3's PROVENANCE, and it closed by SUBTRACTION of a parameter: neither entry point takes a payment hash any more, so check 3's operand is the 256-bit `p` field of the stored invoice, read off the same parse checks 4 and 5 are made against. There is no argument left through which a caller could hand in the SHA-256 of a preimage it chose and get a true comparison about an invoice nobody issued. Parsing the invoice for its AMOUNT never established that and was never claimed to. Two narrowings, stated plainly rather than implied, because this item is the one that governs reaching `paid`. FIRST, DURABLE PERSISTENCE IS THE EMBEDDING CLIENT'S: \xA717 item 6 is about what an implementation has KEPT, and PaymentRequestStore is an injected interface \u2014 keyed by (order, payee), holding the BOLT-11 string verbatim alongside the value the injected clock held when the request was accepted, and refusing to accept at all rather than storing against a fabricated time when the clock is fail-closed \u2014 whose one shipped implementation, PaymentRequestStore.inMemory, survives no restart. A client that needs an order to be checkable after a process dies MUST implement that interface over something durable; nothing here will tell it that it has not, because a store is the client's own persistence and \xA713 says this library does not defend its user against the client embedding it. There is no enum constant for that gap, which is why this item is PERFORMED_HERE with the narrowing written out rather than PARTIAL with nothing to point at \u2014 the structural limit ConformanceStatus.PARTIAL records, and the same shape items 1 and 9 take. SECOND, NO SIGNATURE IS VERIFIED ANYWHERE: SeamCapability.BIP340_VERIFICATION stays in the union, so check 6's sealing-key equality and \xA77.2's attribution are only as strong as the decryption the caller performed. PaymentCheck.INVOICE_IDENTITY, PAYMENT_HASH_PROVENANCE, INVOICE_AMOUNT and INVOICE_EXPIRY all remain in Capabilities.NOT_PERFORMED_HERE, and that is deliberate and is not a contradiction of this item's status: that union is derived from VerifiedPayment.CHECKS_PERFORMED_HERE and is a claim about a BARE VerifiedPayment.verify, which holds no store, parses no invoice and takes its payment hash as a parameter. The machine-readable record of what the store path did is each result's own Settlement.checksPerformed, which composes checks 1, 3, 4 and 5 with T3's two rather than widening VerifiedPayment's global claim. Decision B's gate is unchanged and still bites: `awaiting_payment \u2192 paid` REFUSES with TransitionRejection.PAYMENT_CHECKS_NOT_PERFORMED while any check that applies to the receipts offered was performed by nobody, computed from what applies to each payee minus what that receipt recorded as PERFORMED and never from its checksNotPerformedHere, so a record that wrongly subtracted a check cannot hide its own omission from it. What changed is that a priced order can now pass that gate rather than only a free one: a fee receipt put through plain Settlement.verify is still refused, missing exactly check 6's three. Every order in `paid`, `released` or `settled` carries an empty paymentChecksNotPerformedHere, and that emptiness is an invariant of the gate \u2014 now one that six performed checks satisfy rather than one only an order owing no receipt could reach. It is still not a warrant: \xA79.1 stands one layer above this surface, and the thing that establishes a particular payment is VerifiedPayment over a preimage this library hashed itself, not a status read off this item."), new ConformanceItem(7, ConformanceStatus_PARTIAL_getInstance(), setOf_0(['10', '10.2']), setOf_0(['dev.eryalabs.nenya.delivery.DeliverableCommitment', 'dev.eryalabs.nenya.delivery.ServedBytesVerified', 'dev.eryalabs.nenya.delivery.DeliveryEvidence', 'dev.eryalabs.nenya.channel.DeliveryCommitmentMessage', 'dev.eryalabs.nenya.channel.DeliverableReleaseMessage', 'dev.eryalabs.nenya.channel.DeliveryTags']), setOf_0([DeliveryCheck_GCM_AUTHENTICATION_getInstance(), DeliveryCheck_ENCRYPTION_PARAMETERS_getInstance(), DeliveryCheck_COMMITMENT_CARRIES_NO_KEY_getInstance(), DeliveryCheck_SERVED_BYTES_PROVENANCE_getInstance()]), '`x` and `ox` are both computed here with this library\'s own FIPS 180-4 SHA-256, in \xA710.4\'s order, enforced by the type system rather than by a comment \u2014 there is no way to reach the `ox` check without having passed the `x` check. \xA710.3\'s four-operand identity check is implemented as its own call, now in both of the shapes \xA710.3 and \xA710.4 need: over parsed values, which is what the state machine runs, and over the raw tag value elements, which is what \xA710.3 actually says \u2014 `["size", "018342912"]` against `["size", "18342912"]` is a divergence there and cannot be one in a numeric comparison. What changed here is that the two delivery messages are now decoded rather than assembled from typed parameters: a `kind:16` `type=5` is refused by name if it carries `decryption-key` or `decryption-nonce` (\xA710.1), a `kind:15` has both values held to \xA710.2\'s encodings \u2014 lowercase hex of 64 and 24 characters, or standard base64 decoding to 32 and 12 bytes, refused when it is the wrong length under both \u2014 and both messages are refused for an `encryption-algorithm` other than `aes-gcm`. \xA710.3\'s binding is enforced where \xA710.3 puts it, on the `order` tag and not on hash equality: building the `paid \u2192 released` event takes the open `Order`, refuses a release naming another order, and refuses one naming an order this implementation\'s own view does not hold in `paid`. Neither key nor nonce is published by any member or any `toString`: they are checked and dropped, because this library does not decrypt and the caller already holds the rumor it decrypted (\xA712 item 11). THE FOUR CONSTANTS BELOW ALL STAY, AND THE TWO THAT LOOK LIKE CONTRADICTIONS ARE NOT ONE. `Capabilities.NOT_PERFORMED_HERE` is derived from `DeliveryEvidence.CHECKS_PERFORMED_HERE`, so it is a claim about the VERIFICATION CHAIN \u2014 a commitment and two byte arrays \u2014 which holds no tags and no order and genuinely performs neither COMMITMENT_CARRIES_NO_KEY nor RELEASE_ORDER_BINDING. The machine-readable record of what the DECODED path did is the order\'s own `deliveryChecksPerformed`, which the two message types fill through `asOrderEvent` and which an order built from a bare `DeliverableCommitment` or `DeliverableRelease` leaves empty, because nobody checked. The same shape \xA717 item 6 takes for the payment store, and for the same reason: widening the global claim on the strength of a path a caller may not have taken is the over-claim this surface exists to prevent. ENCRYPTION_PARAMETERS stays for a second reason too \u2014 the algorithm token matches and the key and nonce are the right lengths, but \xA710.2 is AES-256-GCM whole, including a nonce never reused with the same key, a 128-bit tag appended to the ciphertext and no AAD, and this library performs no encryption at all. GCM_AUTHENTICATION and SERVED_BYTES_PROVENANCE are unchanged and unreachable from here: \xA710.4 step 2 is the caller\'s decryption, and nothing in this library opens a socket.'), new ConformanceItem(8, ConformanceStatus_PERFORMED_HERE_getInstance(), setOf('11'), setOf_0(['dev.eryalabs.nenya.order.OrderMachine', 'dev.eryalabs.nenya.order.OrderState', 'dev.eryalabs.nenya.order.OrderEvent']), emptySet(), "The transition function is total over the whole state-by-event cross-product and every unlisted pair is a named rejection rather than a fall-through. The legal set is held **equal** to \xA711.2's table, transcribed line by line with spec line numbers and itself parsed back out of the document at test time, so neither a truncated transcription nor an invented edge passes. \xA711.1's eleventh case \u2014 an unrecognised status reads as `unknown` and transitions nowhere \u2014 is implemented as \xA711.1 requires. \xA78.8's surfacing of a buyer's wait for the fee request, and its offer of a cancellation while the wait lasts, are the client's: this library has no screen. It answers the wait without a clock, through the order's state `committed`, the terms' `feePayeeRequired` and the store's `find` for the fee payee, and it accepts the buyer's `cancelled` there; that cancel does not recover a payment (\xA78.8)."), new ConformanceItem(9, ConformanceStatus_PERFORMED_HERE_getInstance(), setOf('12'), setOf_0(['dev.eryalabs.nenya.seam.OrderId', 'dev.eryalabs.nenya.payment.VerifiedPayment', 'dev.eryalabs.nenya.tag.TagSet', 'dev.eryalabs.nenya.review.ReviewWriter']), emptySet(), "The clause is read as being about order-scoped identifiers, and that reading is stated rather than assumed, because the literal one is unsatisfiable: \xA712 item 2 names the listing coordinate, the `d` value, the title and the counterparty pubkey, and \xA75.3 REQUIRES `d` and `title` on a public listing while \xA76 REQUIRES `a` and `p` on a public bid. A specification cannot forbid in one section what it mandates in another, so the values the clause closes a channel for are the ones a *public* event has no reason to carry. On that reading: this library writes nothing into a payment layer \u2014 it builds no BOLT-11 description and no wallet memo \u2014 logs nothing at all, and emits only listings, public bids and \xA719's reviews. All three carry free text \u2014 `content`, `summary`, extension tags \u2014 that an author could paste a value into, so `ListingWriter`, `BidWriter` and `ReviewWriter` refuse an event carrying a BOLT-11 invoice in `content` or in any element of any tag, by \xA712 item 2's automatic check: a maximal ASCII letter-and-digit run, lowercased when it carries no lowercase letter, that `Bolt11Invoice.parse` accepts. An invoice split across runs or otherwise encoded is not found, and that check looks for no order id and no preimage. `ReviewWriter` also refuses a review whose `content` contains, in any letter case, a value the caller names \u2014 \xA719.4's order id, listing coordinate and listing title \u2014 and a caller that names none has none looked for. A review carries only what \xA712 item 12 permits: the subject's key, the author's key when named, and in a review of a provider the payment hash and preimage of its invoice. \xA719's statements are not public events: they travel inside a sealed rumor or a review. \xA712 item 5's `g` and `location` are refused on read and unemittable on write. Every type holding one of \xA712 item 11's values redacts it from its string representation, with a control per type asserting the full hex is absent. The negative obligation is what is claimed here; the positive one \u2014 that no future caller writes one somewhere \u2014 is not something a library can assert about its embedder."), new ConformanceItem(10, ConformanceStatus_PERFORMED_HERE_getInstance(), setOf('14'), setOf_0(['dev.eryalabs.nenya.money.Msat', 'dev.eryalabs.nenya.order.OrderState', 'dev.eryalabs.nenya.seam.Wallet']), emptySet(), "\xA714 is a list of things not to do, and this library does none of them: no custody, because it never holds a balance and the wallet is the client's; no escrow, because \xA711.4's seam is reserved and OrderState declares no `held`; no arbitration role; no index server, no relay, no blob server and no mint, because nothing here opens a socket; no hardcoded fee recipient, because the recipient is a field of the signed term and nothing here supplies a default for it; no identity field to write a real name into; no NIP-04, no NIP-90 and no NIP-15 anywhere on the dependency budget; no zap receipt read as evidence, because the only evidence is a hashed preimage; and no floating-point money \u2014 Msat is a Long and no published signature in this library mentions a Double or a Float."), new ConformanceItem(11, ConformanceStatus_PARTIAL_getInstance(), setOf('19'), setOf_0(['dev.eryalabs.nenya.review.ReviewStatements', 'dev.eryalabs.nenya.review.ReviewChecks', 'dev.eryalabs.nenya.review.ReviewWriter', 'dev.eryalabs.nenya.review.ReviewScore', 'dev.eryalabs.nenya.review.ReviewRows', 'dev.eryalabs.nenya.channel.ReviewStatementMessage', 'dev.eryalabs.nenya.wire.SignedEvent']), setOf(SeamCapability_BIP340_VERIFICATION_getInstance()), "Done: \xA719's statement templates and their strict reader, the type=7 writer and decoder, the rows the provider adds to its acceptance and its bill, the provider's check of a type=7 and the buyer's check of a bill, the review writer, the eight verification steps, the score, and created_at. Every signature is checked against the id this library recomputes, and a review or statement with no verdict is answered NOT_CHECKED and never counted. Not done here: the BIP-340 verdict itself, which is the injected Secp256k1Ops'. With the fail-closed default every review is NOT_CHECKED and the score counts none. Key generation, signing, publishing, keeping orders paid by a simulated payment out of reviews, and the user's warnings are the client's.")]));
+  this.jv_1 = readOnlyListOf(listOf([new ConformanceItem(1, ConformanceStatus_PERFORMED_HERE_getInstance(), setOf_0(['4.1', '4.3']), setOf_0(['dev.eryalabs.nenya.wire.WireEvent', 'dev.eryalabs.nenya.wire.EventId', 'dev.eryalabs.nenya.wire.CheckedEvent', 'dev.eryalabs.nenya.wire.WireLimits', 'dev.eryalabs.nenya.wire.EventJson', 'dev.eryalabs.nenya.tag.TagLimits']), emptySet(), "\xA74.1's canonical serialisation is emitted byte for byte and the id is recomputed with this library's own FIPS 180-4 SHA-256; nothing downstream reads an event that did not pass that check, because every decoder takes a CheckedEvent. \xA74.3's hex, timestamp, tag-shape, duplicate, unknown-tag and resource rules are all enforced, the fifth bound in the tag layer where the `image` vocabulary lives. Both halves of this item are closed: EventJson.read turns a relay's bytes into a WireEvent under \xA77.1's object rules \u2014 strictly, bounded before it scans, with no JSON library, which STOP RULE 11's budget does not hold \u2014 and it hands back the claimed id as a claim, so CheckedEvent remains the only thing that has checked one. The earlier narrowing, that reading was the embedding client's step, no longer applies; the behaviour it was visible in does, and is stated rather than implied. The 64 KiB bound WireEvent enforces is measured over the canonical serialisation, which omits `id`, `sig` and the JSON object's field names, so it is a lower bound on the true serialised size and under-rejects by of the order of two hundred bytes; EventJson.read measures the same bound over the object form, which is the exact bytes, so the reading path does not under-reject at all. \xA74.3 requires a bound and requires reject-never-truncate; both hold on both paths. A client that needs WireEvent's own bound measured over the exact bytes a relay sent it should inject a correspondingly smaller WireLimits."), new ConformanceItem(2, ConformanceStatus_PERFORMED_HERE_getInstance(), setOf_0(['5.3', '4.4']), setOf_0(['dev.eryalabs.nenya.tag.TagSet', 'dev.eryalabs.nenya.tag.NenyaTags', 'dev.eryalabs.nenya.tag.TagWriter', 'dev.eryalabs.nenya.tag.TagSpec', 'dev.eryalabs.nenya.money.Msat']), emptySet(), "\xA75.3's table is not transcribed: NenyaTags is held equal to the table parsed out of the document at test time. Both `fee` arities are read and written. The Card. and Requirement columns are applied to listings only and the kind is taken as an input everywhere else, which is the half \xA75.3 says rejects this document's own bid example when it is got wrong. Money is strict on write and permissive on read across \xA74.4's eight unit tokens, and there is no floating-point amount anywhere: Msat is a value class over a Long. One judgement call, recorded here rather than left to be discovered: \xA75.3's Encoding cell for `image` prints three elements while \xA75.1 calls a Nenya offer an unmodified NIP-99 listing, where the dimensions element is optional. This library reads and writes both arities, because refusing the two-element form would refuse a conformant NIP-99 offer. That is a disagreement inside the document and a human has been asked to settle it."), new ConformanceItem(3, ConformanceStatus_PERFORMED_HERE_getInstance(), setOf_0(['6', '6.1']), setOf_0(['dev.eryalabs.nenya.bid.Bid', 'dev.eryalabs.nenya.channel.PrivateBid']), emptySet(), "Public bidding is implemented and is the default, which is what \xA717 asks for: `A`/`a`, `K`/`k` and `P`/`p` all REQUIRED, all cross-checked against the coordinate they scope to, and `E`/`e` scoping refused by name. \xA76.1's OPTIONAL private bid is written by RumorWriter.privateBid and read by PrivateBid: a `type=6` carrying an `order` tag or no `price` is refused by name, and its terms are read under \xA76's rules unchanged. Choosing public or private per bid is the client's: this library never turns one into the other."), new ConformanceItem(4, ConformanceStatus_PARTIAL_getInstance(), setOf_0(['7.1', '7.2', '7.3']), setOf_0(['dev.eryalabs.nenya.channel.AttributedRumor', 'dev.eryalabs.nenya.channel.Attribution', 'dev.eryalabs.nenya.channel.RumorKind', 'dev.eryalabs.nenya.channel.OrderMessageKind', 'dev.eryalabs.nenya.envelope.GiftWrap', 'dev.eryalabs.nenya.envelope.SealedMessage', 'dev.eryalabs.nenya.envelope.OpenedMessage', 'dev.eryalabs.nenya.envelope.OutgoingWrap', 'dev.eryalabs.nenya.envelope.SignatureCheck', 'dev.eryalabs.nenya.envelope.EnvelopeLimits']), setOf_0([SeamCapability_NIP44_ENCRYPTION_getInstance(), SeamCapability_NIP44_DECRYPTION_getInstance(), SeamCapability_RELAY_PUBLISH_getInstance()]), "Done: \xA77.2's pubkey-equality check, which \xA77.2 requires even of an implementation that cannot verify the seal's signature \u2014 a rumor whose claimed `pubkey` is not the seal's is discarded, no value is produced for it, and a message that survives without a verdict on the seal is reported as authenticated-by-decryption only. Attribution carries a second constant, SIGNATURE_VERIFIED, and the door to it is narrow rather than wide: the channel codec cannot return it at all \u2014 it is handed two keys and a rumor, never a seal or a verifier \u2014 and it is reachable only from GiftWrap.open, after the injected Secp256k1Ops answered VALID for the kind:13 seal's signature over the id that package recomputed. Never on the strength of the gift wrap's signature, whatever its verdict (\xA77.2). \xA77.4's envelope with it: the four rumor kinds and the six `type` values are held equal to \xA77.4's own tables parsed at test time, an unimplemented `type` lands in a sink rather than on the nearest known value, `type=4` is readable and unemittable, and the required-tag rule and its one `type=6` exception are both enforced. The gift wrap's throwaway pubkey stays unrepresentable across both packages, and what holds it there is pinned rather than argued: the channel codec's entry point has no parameter one could arrive in, and in the envelope package no published member is named after one and the members of the three \xA77.1 result types that hand back text are exactly two, both listed by name. ChannelStructureTest and EnvelopeStructureTest assert that by reflection rather than by review. The one honest edge: a wrap's own `pubkey` field is inside the bytes OutgoingWrap.json publishes, because \xA77.1 step 3 signs the wrap with that key and a relay has to receive it \u2014 reading it back out is a JSON parse a client writes on purpose, not a value the API hands over. And \xA77.1's two procedures are now here, which is what changed: GiftWrap.seal orchestrates rumor \u2192 seal \u2192 wrap twice, once to the recipient and once to the sender's own key, all or nothing; GiftWrap.open orchestrates wrap \u2192 seal \u2192 rumor in the step order \xA77.1 fixes, refusing with a named reason and reporting nothing below a failed step. A wrap carrying an `expiration` tag is refused there before any decryption, and GiftWrap.seal writes none. Keeping an accepted message after its wrap is deleted or missing is the client's: this library stores no message and takes none back. Not done, and all three constants stay: sealing, wrapping and opening are *orchestrated* here and none of their cryptography is performed here \u2014 every encryption and decryption is the injected signer's and every signature verdict the injected Secp256k1Ops', so NIP44_ENCRYPTION and NIP44_DECRYPTION are still not performed by this library; and \xA77.3's `kind:10050` publication needs a relay, which nothing here opens a socket to."), new ConformanceItem(5, ConformanceStatus_PARTIAL_getInstance(), setOf_0(['8.1', '8.3', '8.4', '8.5', '8.6']), setOf_0(['dev.eryalabs.nenya.money.FeeSplit', 'dev.eryalabs.nenya.money.FeeTerm', 'dev.eryalabs.nenya.order.OrderMachine', 'dev.eryalabs.nenya.settlement.FeeTermAgreement', 'dev.eryalabs.nenya.settlement.FeeTermPoint']), setOf_0([SeamCapability_BIP340_VERIFICATION_getInstance(), SeamCapability_RELAY_REQUEST_getInstance()]), "Done: the fee is computed by \xA78.3's published 64-bit decomposition and checked against BigInteger over a sampled corpus, so it does not overflow; a fee payment is refused before `awaiting_payment` while the fee payment *request* is accepted as part of `committed \u2192 awaiting_payment` and never earlier (\xA78.5). The fee is not enforced against the buyer; the refusal of a fee payment before `awaiting_payment` reads the buyer's own order. A payee whose computed amount is 0 requires no invoice (\xA78.3), which is the clause that deadlocks an order when it is missed; \xA78.6's two invoices are two payees and there is no combined-invoice shape to refuse because there is none to build, and an invoice with the payment hash of the one already accepted for the other payee is refused when it arrives. \xA78.4 is done too, and that is what changed here: the `(bps, recipient)` pair is compared over the **raw tag elements**, which is what byte-identical means, across all four points \xA78.4 marks REQUIRED and the three it marks OPTIONAL \u2014 with the MUST NOT on those three honoured, so a `payee=provider` message carrying no `fee` tag is accepted and one carrying a disagreeing tag is not. The answer names which point diverged and which half of the pair, because \xA78.4 requires a divergence be surfaced as a terms mismatch, and the point set is held equal to \xA78.4 parsed out of the document at test time. \xA78.7's sealing key is compared too, against the seal the `type=2` arrived under. Not done, and both constants stay: `requires a signed fee term` needs BIP-340 verification, which this library does not have \u2014 so the \xA78.7 binding is only as strong as the decryption the caller performed, and no signature behind any of these terms is verified by anybody here; and \xA78.1's reachability check on a named fee recipient needs a relay query, which nothing here opens a socket for."), new ConformanceItem(6, ConformanceStatus_PERFORMED_HERE_getInstance(), setOf('9.2'), setOf_0(['dev.eryalabs.nenya.payment.VerifiedPayment', 'dev.eryalabs.nenya.payment.Payee', 'dev.eryalabs.nenya.order.OrderMachine', 'dev.eryalabs.nenya.settlement.PaymentRequestStore', 'dev.eryalabs.nenya.settlement.Settlement', 'dev.eryalabs.nenya.settlement.Bolt11Invoice']), emptySet(), "All six of \xA79.2's checks are now performed on the path OrderMachine consumes, which is why this item moved off PARTIAL. This is the buyer's `paid`. A provider's release rests on the evidence `PaymentWriter.release` takes, and an `Order` a provider opens on a fee-bearing order does not pass `committed` without the fee request. `awaiting_payment \u2192 paid` takes the provider's Settlement.Evidenced \u2014 a bare VerifiedPayment is not expressible there \u2014 and does not wait for the fee recipient's, which OrderMachine.recordFeeReceipt records before or after it and `Order.feeOpen` reports as outstanding. \xA79.2's rule that a receipt counts only from the order's buyer is applied wherever that key is known: OrderMachine compares the receipt's seal with the buyer of the decoded proposal, PaymentWriter.release with the party the release is addressed to, and Settlement.verify with the buyer its caller names. An order opened from typed values records no buyer, so there the caller MUST name it. Further, Settlement.verify performs check 1 (the receipt's BOLT-11 string compared byte-identically against the stored one, with a receipt nothing was stored for rejected outright), check 2 (lowercase hex decoding to exactly 32 bytes), check 3 in full, check 4 (the amount against `price_msat` for a provider receipt and \xA78.3's `fee_msat` for a fee one, in either direction, with an any-amount invoice rejected) and check 5 (`timestamp + expiry` against the clock reading persisted at acceptance, never against the clock at verification, because \xA79.2 says an invoice that was live when the buyer paid it does not become unpaid because it has since expired). Settlement.verifyFeeReceipt performs check 6's three besides: \xA78.4's byte-identical fee term across every point it marks REQUIRED, \xA78.7's sealing key against the seal the stored `type=2` arrived under, and \xA78.5's state precondition read off this implementation's own order rather than off a status token a counterparty sent. What closed last was check 3's PROVENANCE, and it closed by SUBTRACTION of a parameter: neither entry point takes a payment hash any more, so check 3's operand is the 256-bit `p` field of the stored invoice, read off the same parse checks 4 and 5 are made against. There is no argument left through which a caller could hand in the SHA-256 of a preimage it chose and get a true comparison about an invoice nobody issued. Parsing the invoice for its AMOUNT never established that and was never claimed to. Two narrowings, stated plainly rather than implied, because this item is the one that governs reaching `paid`. FIRST, DURABLE PERSISTENCE IS THE EMBEDDING CLIENT'S: \xA717 item 6 is about what an implementation has KEPT, and PaymentRequestStore is an injected interface \u2014 keyed by (order, payee), holding the BOLT-11 string verbatim alongside the value the injected clock held when the request was accepted, and refusing to accept at all rather than storing against a fabricated time when the clock is fail-closed \u2014 whose one shipped implementation, PaymentRequestStore.inMemory, survives no restart. A client that needs an order to be checkable after a process dies MUST implement that interface over something durable; nothing here will tell it that it has not, because a store is the client's own persistence and \xA713 says this library does not defend its user against the client embedding it. There is no enum constant for that gap, which is why this item is PERFORMED_HERE with the narrowing written out rather than PARTIAL with nothing to point at \u2014 the structural limit ConformanceStatus.PARTIAL records, and the same shape items 1 and 9 take. SECOND, NO SIGNATURE IS VERIFIED ANYWHERE: SeamCapability.BIP340_VERIFICATION stays in the union, so check 6's sealing-key equality and \xA77.2's attribution are only as strong as the decryption the caller performed. PaymentCheck.INVOICE_IDENTITY, PAYMENT_HASH_PROVENANCE, INVOICE_AMOUNT and INVOICE_EXPIRY all remain in Capabilities.NOT_PERFORMED_HERE, and that is deliberate and is not a contradiction of this item's status: that union is derived from VerifiedPayment.CHECKS_PERFORMED_HERE and is a claim about a BARE VerifiedPayment.verify, which holds no store, parses no invoice and takes its payment hash as a parameter. The machine-readable record of what the store path did is each result's own Settlement.checksPerformed, which composes checks 1, 3, 4 and 5 with T3's two rather than widening VerifiedPayment's global claim. Decision B's gate is unchanged and still bites: `awaiting_payment \u2192 paid` REFUSES with TransitionRejection.PAYMENT_CHECKS_NOT_PERFORMED while any check that applies to the receipts offered was performed by nobody, computed from what applies to each payee minus what that receipt recorded as PERFORMED and never from its checksNotPerformedHere, so a record that wrongly subtracted a check cannot hide its own omission from it. What changed is that a priced order can now pass that gate rather than only a free one: a fee receipt put through plain Settlement.verify is still refused, missing exactly check 6's three. Every order in `paid`, `released` or `settled` carries an empty paymentChecksNotPerformedHere, and that emptiness is an invariant of the gate \u2014 now one that six performed checks satisfy rather than one only an order owing no receipt could reach. It is still not a warrant: \xA79.1 stands one layer above this surface, and the thing that establishes a particular payment is VerifiedPayment over a preimage this library hashed itself, not a status read off this item."), new ConformanceItem(7, ConformanceStatus_PARTIAL_getInstance(), setOf_0(['10', '10.2']), setOf_0(['dev.eryalabs.nenya.delivery.DeliverableCommitment', 'dev.eryalabs.nenya.delivery.ServedBytesVerified', 'dev.eryalabs.nenya.delivery.DeliveryEvidence', 'dev.eryalabs.nenya.channel.DeliveryCommitmentMessage', 'dev.eryalabs.nenya.channel.DeliverableReleaseMessage', 'dev.eryalabs.nenya.channel.DeliveryTags']), setOf_0([DeliveryCheck_GCM_AUTHENTICATION_getInstance(), DeliveryCheck_ENCRYPTION_PARAMETERS_getInstance(), DeliveryCheck_COMMITMENT_CARRIES_NO_KEY_getInstance(), DeliveryCheck_SERVED_BYTES_PROVENANCE_getInstance()]), '`x` and `ox` are both computed here with this library\'s own FIPS 180-4 SHA-256, in \xA710.4\'s order, enforced by the type system rather than by a comment \u2014 there is no way to reach the `ox` check without having passed the `x` check. \xA710.3\'s four-operand identity check is implemented as its own call, now in both of the shapes \xA710.3 and \xA710.4 need: over parsed values, which is what the state machine runs, and over the raw tag value elements, which is what \xA710.3 actually says \u2014 `["size", "018342912"]` against `["size", "18342912"]` is a divergence there and cannot be one in a numeric comparison. What changed here is that the two delivery messages are now decoded rather than assembled from typed parameters: a `kind:16` `type=5` is refused by name if it carries `decryption-key` or `decryption-nonce` (\xA710.1), a `kind:15` has both values held to \xA710.2\'s encodings \u2014 lowercase hex of 64 and 24 characters, or standard base64 decoding to 32 and 12 bytes, refused when it is the wrong length under both \u2014 and both messages are refused for an `encryption-algorithm` other than `aes-gcm`. \xA710.3\'s binding is enforced where \xA710.3 puts it, on the `order` tag and not on hash equality: building the `paid \u2192 released` event takes the open `Order`, refuses a release naming another order, and refuses one naming an order this implementation\'s own view does not hold in `paid`. Neither key nor nonce is published by any member or any `toString`: they are checked and dropped, because this library does not decrypt and the caller already holds the rumor it decrypted (\xA712 item 11). THE FOUR CONSTANTS BELOW ALL STAY, AND THE TWO THAT LOOK LIKE CONTRADICTIONS ARE NOT ONE. `Capabilities.NOT_PERFORMED_HERE` is derived from `DeliveryEvidence.CHECKS_PERFORMED_HERE`, so it is a claim about the VERIFICATION CHAIN \u2014 a commitment and two byte arrays \u2014 which holds no tags and no order and genuinely performs neither COMMITMENT_CARRIES_NO_KEY nor RELEASE_ORDER_BINDING. The machine-readable record of what the DECODED path did is the order\'s own `deliveryChecksPerformed`, which the two message types fill through `asOrderEvent` and which an order built from a bare `DeliverableCommitment` or `DeliverableRelease` leaves empty, because nobody checked. The same shape \xA717 item 6 takes for the payment store, and for the same reason: widening the global claim on the strength of a path a caller may not have taken is the over-claim this surface exists to prevent. ENCRYPTION_PARAMETERS stays for a second reason too \u2014 the algorithm token matches and the key and nonce are the right lengths, but \xA710.2 is AES-256-GCM whole, including a nonce never reused with the same key, a 128-bit tag appended to the ciphertext and no AAD, and this library performs no encryption at all. GCM_AUTHENTICATION and SERVED_BYTES_PROVENANCE are unchanged and unreachable from here: \xA710.4 step 2 is the caller\'s decryption, and nothing in this library opens a socket.'), new ConformanceItem(8, ConformanceStatus_PERFORMED_HERE_getInstance(), setOf('11'), setOf_0(['dev.eryalabs.nenya.order.OrderMachine', 'dev.eryalabs.nenya.order.OrderState', 'dev.eryalabs.nenya.order.OrderEvent']), emptySet(), "The transition function is total over the whole state-by-event cross-product and every unlisted pair is a named rejection rather than a fall-through. The legal set is held **equal** to \xA711.2's table, transcribed line by line with spec line numbers and itself parsed back out of the document at test time, so neither a truncated transcription nor an invented edge passes. \xA711.1's eleventh case \u2014 an unrecognised status reads as `unknown` and transitions nowhere \u2014 is implemented as \xA711.1 requires. \xA78.8's surfacing of a buyer's wait for the fee request, and its offer of a cancellation while the wait lasts, are the client's: this library has no screen. It answers the wait without a clock, through the order's state `committed`, the terms' `feePayeeRequired` and the store's `find` for the fee payee, and it accepts the buyer's `cancelled` there; that cancel does not recover a payment (\xA78.8)."), new ConformanceItem(9, ConformanceStatus_PERFORMED_HERE_getInstance(), setOf('12'), setOf_0(['dev.eryalabs.nenya.seam.OrderId', 'dev.eryalabs.nenya.payment.VerifiedPayment', 'dev.eryalabs.nenya.tag.TagSet', 'dev.eryalabs.nenya.review.ReviewWriter']), emptySet(), "The clause is read as being about order-scoped identifiers, and that reading is stated rather than assumed, because the literal one is unsatisfiable: \xA712 item 2 names the listing coordinate, the `d` value, the title and the counterparty pubkey, and \xA75.3 REQUIRES `d` and `title` on a public listing while \xA76 REQUIRES `a` and `p` on a public bid. A specification cannot forbid in one section what it mandates in another, so the values the clause closes a channel for are the ones a *public* event has no reason to carry. On that reading: this library writes nothing into a payment layer \u2014 it builds no BOLT-11 description and no wallet memo \u2014 logs nothing at all, and emits only listings, public bids and \xA719's reviews. All three carry free text \u2014 `content`, `summary`, extension tags \u2014 that an author could paste a value into, so `ListingWriter`, `BidWriter` and `ReviewWriter` refuse an event carrying a BOLT-11 invoice in `content` or in any element of any tag, by \xA712 item 2's automatic check: a maximal ASCII letter-and-digit run, lowercased when it carries no lowercase letter, that `Bolt11Invoice.parse` accepts. An invoice split across runs or otherwise encoded is not found, and that check looks for no order id and no preimage. `ReviewWriter` also refuses a review whose `content` contains, in any letter case, a value the caller names \u2014 \xA719.4's order id, listing coordinate and listing title \u2014 and a caller that names none has none looked for. A review carries only what \xA712 item 12 permits: the subject's key, the author's key when named, and in a review of a provider the payment hash and preimage of its invoice. \xA719's statements are not public events: they travel inside a sealed rumor or a review. \xA712 item 5's `g` and `location` are refused on read and unemittable on write. Every type holding one of \xA712 item 11's values redacts it from its string representation, with a control per type asserting the full hex is absent. The negative obligation is what is claimed here; the positive one \u2014 that no future caller writes one somewhere \u2014 is not something a library can assert about its embedder."), new ConformanceItem(10, ConformanceStatus_PERFORMED_HERE_getInstance(), setOf('14'), setOf_0(['dev.eryalabs.nenya.money.Msat', 'dev.eryalabs.nenya.order.OrderState', 'dev.eryalabs.nenya.seam.Wallet']), emptySet(), "\xA714 is a list of things not to do, and this library does none of them: no custody, because it never holds a balance and the wallet is the client's; no escrow, because \xA711.4's seam is reserved and OrderState declares no `held`; no arbitration role; no index server, no relay, no blob server and no mint, because nothing here opens a socket; no hardcoded fee recipient, because the recipient is a field of the signed term and nothing here supplies a default for it; no identity field to write a real name into; no NIP-04, no NIP-90 and no NIP-15 anywhere on the dependency budget; no zap receipt read as evidence, because the only evidence is a hashed preimage; and no floating-point money \u2014 Msat is a Long and no published signature in this library mentions a Double or a Float."), new ConformanceItem(11, ConformanceStatus_PARTIAL_getInstance(), setOf('19'), setOf_0(['dev.eryalabs.nenya.review.ReviewStatements', 'dev.eryalabs.nenya.review.ReviewChecks', 'dev.eryalabs.nenya.review.ReviewWriter', 'dev.eryalabs.nenya.review.ReviewScore', 'dev.eryalabs.nenya.review.ReviewRows', 'dev.eryalabs.nenya.channel.ReviewStatementMessage', 'dev.eryalabs.nenya.wire.SignedEvent']), setOf(SeamCapability_BIP340_VERIFICATION_getInstance()), "Done: \xA719's statement templates and their strict reader, the type=7 writer and decoder, the rows the provider adds to its acceptance and its bill, the provider's check of a type=7 and the buyer's check of a bill, the review writer, the eight verification steps, the score, and created_at. Every signature is checked against the id this library recomputes, and a review or statement with no verdict is answered NOT_CHECKED and never counted. Not done here: the BIP-340 verdict itself, which is the injected Secp256k1Ops'. With the fail-closed default every review is NOT_CHECKED and the score counts none. Key generation, signing, publishing, keeping orders paid by a simulated payment out of reviews, and the user's warnings are the client's.")]));
   this.kv_1 = readOnlyListOf(listOf([new OpenItem('OPEN-4', OpenItemStatus_UNSUPPORTED_getInstance(), setOf('9.4'), 'Ecash settlement evidence is not verified. A `payment` tag naming `ecash` (or `bitcoin`) is parsed, and Settlement.verify answers Settlement.Unverified with no check performed, so it never advances an order. \xA79.4 requires exactly that.'), new OpenItem('OPEN-5', OpenItemStatus_UNSUPPORTED_getInstance(), setOf('5.3'), 'No `license` vocabulary. The token is carried as free text, read and written as the event has it, and nothing here acts on its value.'), new OpenItem('OPEN-7', OpenItemStatus_UNSUPPORTED_getInstance(), setOf('8.7'), "Only \xA78.7's transport binding: the key that sealed the stored fee `type=2` is compared with the fee recipient the signed fee term names, and a fee receipt is refused when they differ. Neither stronger binding is performed: no fee-recipient signature over the invoice's `payment_hash` is checked and no BOLT-11 node key is recovered. The seal binding is only as strong as the decryption the caller performed, because no signature is verified here.")]));
 }
 protoOf(Capabilities).qv = function () {
@@ -5887,6 +5893,7 @@ var EnvelopeRejection_NOT_A_GIFT_WRAP_instance;
 var EnvelopeRejection_MISSING_RECIPIENT_instance;
 var EnvelopeRejection_AMBIGUOUS_RECIPIENT_instance;
 var EnvelopeRejection_NOT_ADDRESSED_TO_ME_instance;
+var EnvelopeRejection_WRAP_HAS_EXPIRATION_instance;
 var EnvelopeRejection_READER_PUBLIC_KEY_UNAVAILABLE_instance;
 var EnvelopeRejection_READER_PUBLIC_KEY_MALFORMED_instance;
 var EnvelopeRejection_WRAP_SIGNATURE_INVALID_instance;
@@ -5943,25 +5950,26 @@ function EnvelopeRejection_initEntries() {
   EnvelopeRejection_MISSING_RECIPIENT_instance = new EnvelopeRejection('MISSING_RECIPIENT', 29, EnvelopeSide_OPEN_getInstance());
   EnvelopeRejection_AMBIGUOUS_RECIPIENT_instance = new EnvelopeRejection('AMBIGUOUS_RECIPIENT', 30, EnvelopeSide_OPEN_getInstance());
   EnvelopeRejection_NOT_ADDRESSED_TO_ME_instance = new EnvelopeRejection('NOT_ADDRESSED_TO_ME', 31, EnvelopeSide_OPEN_getInstance());
-  EnvelopeRejection_READER_PUBLIC_KEY_UNAVAILABLE_instance = new EnvelopeRejection('READER_PUBLIC_KEY_UNAVAILABLE', 32, EnvelopeSide_OPEN_getInstance());
-  EnvelopeRejection_READER_PUBLIC_KEY_MALFORMED_instance = new EnvelopeRejection('READER_PUBLIC_KEY_MALFORMED', 33, EnvelopeSide_OPEN_getInstance());
-  EnvelopeRejection_WRAP_SIGNATURE_INVALID_instance = new EnvelopeRejection('WRAP_SIGNATURE_INVALID', 34, EnvelopeSide_OPEN_getInstance());
-  EnvelopeRejection_COULD_NOT_DECRYPT_WRAP_instance = new EnvelopeRejection('COULD_NOT_DECRYPT_WRAP', 35, EnvelopeSide_OPEN_getInstance());
-  EnvelopeRejection_WRAP_DECRYPTION_REFUSED_instance = new EnvelopeRejection('WRAP_DECRYPTION_REFUSED', 36, EnvelopeSide_OPEN_getInstance());
-  EnvelopeRejection_SEAL_TOO_LARGE_instance = new EnvelopeRejection('SEAL_TOO_LARGE', 37, EnvelopeSide_OPEN_getInstance());
-  EnvelopeRejection_MALFORMED_SEAL_instance = new EnvelopeRejection('MALFORMED_SEAL', 38, EnvelopeSide_OPEN_getInstance());
-  EnvelopeRejection_SEAL_UNSIGNED_instance = new EnvelopeRejection('SEAL_UNSIGNED', 39, EnvelopeSide_OPEN_getInstance());
-  EnvelopeRejection_SEAL_ID_MISMATCH_instance = new EnvelopeRejection('SEAL_ID_MISMATCH', 40, EnvelopeSide_OPEN_getInstance());
-  EnvelopeRejection_NOT_A_SEAL_instance = new EnvelopeRejection('NOT_A_SEAL', 41, EnvelopeSide_OPEN_getInstance());
-  EnvelopeRejection_SEAL_HAS_TAGS_instance = new EnvelopeRejection('SEAL_HAS_TAGS', 42, EnvelopeSide_OPEN_getInstance());
-  EnvelopeRejection_SEAL_SIGNATURE_INVALID_instance = new EnvelopeRejection('SEAL_SIGNATURE_INVALID', 43, EnvelopeSide_OPEN_getInstance());
-  EnvelopeRejection_COULD_NOT_DECRYPT_SEAL_instance = new EnvelopeRejection('COULD_NOT_DECRYPT_SEAL', 44, EnvelopeSide_OPEN_getInstance());
-  EnvelopeRejection_SEAL_DECRYPTION_REFUSED_instance = new EnvelopeRejection('SEAL_DECRYPTION_REFUSED', 45, EnvelopeSide_OPEN_getInstance());
-  EnvelopeRejection_RUMOR_TOO_LARGE_TO_OPEN_instance = new EnvelopeRejection('RUMOR_TOO_LARGE_TO_OPEN', 46, EnvelopeSide_OPEN_getInstance());
-  EnvelopeRejection_MALFORMED_RUMOR_instance = new EnvelopeRejection('MALFORMED_RUMOR', 47, EnvelopeSide_OPEN_getInstance());
-  EnvelopeRejection_RUMOR_SIGNED_instance = new EnvelopeRejection('RUMOR_SIGNED', 48, EnvelopeSide_OPEN_getInstance());
-  EnvelopeRejection_RUMOR_ID_MISMATCH_instance = new EnvelopeRejection('RUMOR_ID_MISMATCH', 49, EnvelopeSide_OPEN_getInstance());
-  EnvelopeRejection_RUMOR_REFUSED_instance = new EnvelopeRejection('RUMOR_REFUSED', 50, EnvelopeSide_OPEN_getInstance());
+  EnvelopeRejection_WRAP_HAS_EXPIRATION_instance = new EnvelopeRejection('WRAP_HAS_EXPIRATION', 32, EnvelopeSide_OPEN_getInstance());
+  EnvelopeRejection_READER_PUBLIC_KEY_UNAVAILABLE_instance = new EnvelopeRejection('READER_PUBLIC_KEY_UNAVAILABLE', 33, EnvelopeSide_OPEN_getInstance());
+  EnvelopeRejection_READER_PUBLIC_KEY_MALFORMED_instance = new EnvelopeRejection('READER_PUBLIC_KEY_MALFORMED', 34, EnvelopeSide_OPEN_getInstance());
+  EnvelopeRejection_WRAP_SIGNATURE_INVALID_instance = new EnvelopeRejection('WRAP_SIGNATURE_INVALID', 35, EnvelopeSide_OPEN_getInstance());
+  EnvelopeRejection_COULD_NOT_DECRYPT_WRAP_instance = new EnvelopeRejection('COULD_NOT_DECRYPT_WRAP', 36, EnvelopeSide_OPEN_getInstance());
+  EnvelopeRejection_WRAP_DECRYPTION_REFUSED_instance = new EnvelopeRejection('WRAP_DECRYPTION_REFUSED', 37, EnvelopeSide_OPEN_getInstance());
+  EnvelopeRejection_SEAL_TOO_LARGE_instance = new EnvelopeRejection('SEAL_TOO_LARGE', 38, EnvelopeSide_OPEN_getInstance());
+  EnvelopeRejection_MALFORMED_SEAL_instance = new EnvelopeRejection('MALFORMED_SEAL', 39, EnvelopeSide_OPEN_getInstance());
+  EnvelopeRejection_SEAL_UNSIGNED_instance = new EnvelopeRejection('SEAL_UNSIGNED', 40, EnvelopeSide_OPEN_getInstance());
+  EnvelopeRejection_SEAL_ID_MISMATCH_instance = new EnvelopeRejection('SEAL_ID_MISMATCH', 41, EnvelopeSide_OPEN_getInstance());
+  EnvelopeRejection_NOT_A_SEAL_instance = new EnvelopeRejection('NOT_A_SEAL', 42, EnvelopeSide_OPEN_getInstance());
+  EnvelopeRejection_SEAL_HAS_TAGS_instance = new EnvelopeRejection('SEAL_HAS_TAGS', 43, EnvelopeSide_OPEN_getInstance());
+  EnvelopeRejection_SEAL_SIGNATURE_INVALID_instance = new EnvelopeRejection('SEAL_SIGNATURE_INVALID', 44, EnvelopeSide_OPEN_getInstance());
+  EnvelopeRejection_COULD_NOT_DECRYPT_SEAL_instance = new EnvelopeRejection('COULD_NOT_DECRYPT_SEAL', 45, EnvelopeSide_OPEN_getInstance());
+  EnvelopeRejection_SEAL_DECRYPTION_REFUSED_instance = new EnvelopeRejection('SEAL_DECRYPTION_REFUSED', 46, EnvelopeSide_OPEN_getInstance());
+  EnvelopeRejection_RUMOR_TOO_LARGE_TO_OPEN_instance = new EnvelopeRejection('RUMOR_TOO_LARGE_TO_OPEN', 47, EnvelopeSide_OPEN_getInstance());
+  EnvelopeRejection_MALFORMED_RUMOR_instance = new EnvelopeRejection('MALFORMED_RUMOR', 48, EnvelopeSide_OPEN_getInstance());
+  EnvelopeRejection_RUMOR_SIGNED_instance = new EnvelopeRejection('RUMOR_SIGNED', 49, EnvelopeSide_OPEN_getInstance());
+  EnvelopeRejection_RUMOR_ID_MISMATCH_instance = new EnvelopeRejection('RUMOR_ID_MISMATCH', 50, EnvelopeSide_OPEN_getInstance());
+  EnvelopeRejection_RUMOR_REFUSED_instance = new EnvelopeRejection('RUMOR_REFUSED', 51, EnvelopeSide_OPEN_getInstance());
 }
 function EnvelopeRejection(name, ordinal, side) {
   Enum.call(this, name, ordinal);
@@ -5987,7 +5995,7 @@ function SignatureCheck(name, ordinal) {
   Enum.call(this, name, ordinal);
 }
 function notPerformed($this) {
-  return $this.jx_1 ? GiftWrap_getInstance().uw_1 : GiftWrap_getInstance().vw_1;
+  return $this.kx_1 ? GiftWrap_getInstance().vw_1 : GiftWrap_getInstance().ww_1;
 }
 function boundBeforeParsing($this, text, bound, tooLarge, malformed, what) {
   if (text.length > bound)
@@ -6009,7 +6017,7 @@ function tooLargeFor($this, reason, what, size, bound) {
 function readEvent($this, text, layerLimits, malformed) {
   var tmp;
   try {
-    tmp = EventJson_instance.kx(text, layerLimits);
+    tmp = EventJson_instance.lx(text, layerLimits);
   } catch ($p) {
     var tmp_0;
     if ($p instanceof IllegalArgumentException) {
@@ -6024,12 +6032,12 @@ function readEvent($this, text, layerLimits, malformed) {
 function readRumor($this, text) {
   var tmp;
   try {
-    tmp = EventJson_instance.kx(text, $this.hx_1);
+    tmp = EventJson_instance.lx(text, $this.ix_1);
   } catch ($p) {
     var tmp_0;
     if ($p instanceof JsonException) {
       var refused = $p;
-      if (refused.lx_1.equals(JsonRejection_SIGNATURE_MALFORMED_getInstance())) {
+      if (refused.mx_1.equals(JsonRejection_SIGNATURE_MALFORMED_getInstance())) {
         throw refuse(GiftWrap_getInstance(), EnvelopeRejection_RUMOR_SIGNED_getInstance(), "\xA77.1 step 8 rejects a rumor carrying a `sig` key with any value at all, including an empty string, and this one carries a `sig` that is not even a signature's shape", refused);
       }
       throw malformedLayer($this, EnvelopeRejection_MALFORMED_RUMOR_getInstance(), refused);
@@ -6047,7 +6055,7 @@ function readRumor($this, text) {
 function checkId($this, read, layerLimits, mismatch, malformed) {
   var tmp;
   try {
-    tmp = Companion_instance_55.mx(read.js_1, read.is_1, layerLimits);
+    tmp = Companion_instance_55.nx(read.js_1, read.is_1, layerLimits);
   } catch ($p) {
     var tmp_0;
     if ($p instanceof WireException) {
@@ -6103,13 +6111,13 @@ function missingRecipient($this, what) {
   return refuse$default(GiftWrap_getInstance(), EnvelopeRejection_MISSING_RECIPIENT_getInstance(), '\xA77.1 step 3 requires exactly one `p` tag naming the reader, with the ' + ("recipient's pubkey as its value, and this wrap carries " + what));
 }
 function readerKey($this) {
-  var answer = $this.fx_1.nx();
+  var answer = $this.gx_1.ox();
   var tmp;
   if (answer instanceof Provided) {
     tmp = answer.tf_1;
   } else {
     if (answer instanceof Unavailable_0) {
-      throw refuse$default(GiftWrap_getInstance(), EnvelopeRejection_READER_PUBLIC_KEY_UNAVAILABLE_getInstance(), "\xA77.1 step 3 compares the wrap's `p` tag against the reader's own public key " + ('and the injected signer answered unavailable (' + answer.ox_1.w1_1 + ')'));
+      throw refuse$default(GiftWrap_getInstance(), EnvelopeRejection_READER_PUBLIC_KEY_UNAVAILABLE_getInstance(), "\xA77.1 step 3 compares the wrap's `p` tag against the reader's own public key " + ('and the injected signer answered unavailable (' + answer.px_1.w1_1 + ')'));
     } else {
       noWhenBranchMatchedException();
     }
@@ -6125,10 +6133,10 @@ function readerKey($this) {
   return tmp_0;
 }
 function verify($this, publicKeyHex, id, signatureHex, invalid) {
-  var verdict = $this.gx_1.rx(decodeHex(GiftWrap_getInstance(), publicKeyHex), id.sv(), decodeHex(GiftWrap_getInstance(), signatureHex));
+  var verdict = $this.hx_1.sx(decodeHex(GiftWrap_getInstance(), publicKeyHex), id.sv(), decodeHex(GiftWrap_getInstance(), signatureHex));
   var tmp;
   if (verdict instanceof Unavailable_0) {
-    $this.jx_1 = false;
+    $this.kx_1 = false;
     tmp = SignatureCheck_NOT_CHECKED_getInstance();
   } else {
     if (verdict instanceof Provided) {
@@ -6146,13 +6154,13 @@ function verify($this, publicKeyHex, id, signatureHex, invalid) {
   return tmp;
 }
 function decrypt($this, counterpartyPublicKeyHex, payload, notPerformed, refused) {
-  var answer = $this.fx_1.sx(counterpartyPublicKeyHex, payload);
+  var answer = $this.gx_1.tx(counterpartyPublicKeyHex, payload);
   var tmp;
   if (answer instanceof Provided) {
     tmp = answer.tf_1;
   } else {
     if (answer instanceof Unavailable_0) {
-      throw refuse$default(GiftWrap_getInstance(), notPerformed, '\xA77.1 decrypts at both layers through the injected signer and it answered ' + ('unavailable (' + answer.ox_1.w1_1 + '): the decryption was **not ') + 'attempted**, which \xA717 requires be reported as such rather than as a ' + 'negative result');
+      throw refuse$default(GiftWrap_getInstance(), notPerformed, '\xA77.1 decrypts at both layers through the injected signer and it answered ' + ('unavailable (' + answer.px_1.w1_1 + '): the decryption was **not ') + 'attempted**, which \xA717 requires be reported as such rather than as a ' + 'negative result');
     } else {
       noWhenBranchMatchedException();
     }
@@ -6160,7 +6168,7 @@ function decrypt($this, counterpartyPublicKeyHex, payload, notPerformed, refused
   var decryption = tmp;
   var tmp_0;
   if (decryption instanceof Decrypted) {
-    tmp_0 = decryption.tx_1;
+    tmp_0 = decryption.ux_1;
   } else {
     if (equals(decryption, Refused_instance)) {
       throw refuse$default(GiftWrap_getInstance(), refused, "\xA77.1 decrypts at both layers through the injected signer, and it performed this decryption and refused the payload: NIP-44 v2 is authenticated encryption, so a `content` whose MAC does not match under the reader's conversation with the key this layer carries is refused rather than decoded; \xA717 requires a check that ran and failed be distinguished from one that did not run");
@@ -6176,10 +6184,10 @@ function attribute_0($this, sealPubkey, rumor, sealCheck) {
     var tmp_0;
     switch (sealCheck.x1_1) {
       case 0:
-        tmp_0 = Companion_getInstance_1().kl(sealPubkey, rumor, $this.ix_1);
+        tmp_0 = Companion_getInstance_1().kl(sealPubkey, rumor, $this.jx_1);
         break;
       case 1:
-        tmp_0 = Companion_getInstance_1().jl(sealPubkey, rumor, $this.ix_1);
+        tmp_0 = Companion_getInstance_1().jl(sealPubkey, rumor, $this.jx_1);
         break;
       default:
         noWhenBranchMatchedException();
@@ -6199,21 +6207,21 @@ function attribute_0($this, sealPubkey, rumor, sealCheck) {
 }
 function sealFor($this, addressee) {
   var createdAt = randomisedCreatedAt($this);
-  var content = ciphertext($this, $this.xx_1, addressee, $this.ux_1);
+  var content = ciphertext($this, $this.yx_1, addressee, $this.vx_1);
   if (content.length > 65535) {
     throw sealTooLarge($this, content.length, null);
   }
-  var seal = new WireEvent($this.vx_1, createdAt, 13, emptyList(), content);
-  var written = write($this, seal, $this.xx_1, GiftWrap_getInstance().qw_1, EnvelopeRejection_SEAL_TOO_LARGE_TO_EMIT_getInstance());
-  var bytes = written.fy_1.length;
+  var seal = new WireEvent($this.wx_1, createdAt, 13, emptyList(), content);
+  var written = write($this, seal, $this.yx_1, GiftWrap_getInstance().rw_1, EnvelopeRejection_SEAL_TOO_LARGE_TO_EMIT_getInstance());
+  var bytes = written.gy_1.length;
   if (bytes > 65535)
     throw sealTooLarge($this, bytes, null);
-  return written.fy_1;
+  return written.gy_1;
 }
 function write($this, event, signer, limits, tooLarge) {
   var tmp;
   try {
-    tmp = event.hy(limits);
+    tmp = event.iy(limits);
   } catch ($p) {
     var tmp_0;
     if ($p instanceof IllegalArgumentException) {
@@ -6224,12 +6232,12 @@ function write($this, event, signer, limits, tooLarge) {
     }
   }
   var serialisation = tmp;
-  var id = Companion_instance_54.ky(event, limits);
+  var id = Companion_instance_54.ly(event, limits);
   var signature_0 = signature($this, signer, serialisation);
   verifyOnEmit($this, event.ae_1, id, signature_0);
   var tmp_1;
   try {
-    tmp_1 = EventJson_instance.ly(event, id, signature_0, limits);
+    tmp_1 = EventJson_instance.my(event, id, signature_0, limits);
   } catch ($p) {
     var tmp_2;
     if ($p instanceof IllegalArgumentException) {
@@ -6243,9 +6251,9 @@ function write($this, event, signer, limits, tooLarge) {
   return new Written(json, id);
 }
 function verifyOnEmit($this, publicKeyHex, id, signature) {
-  var verdict = $this.ay_1.rx(decodeHex(GiftWrap_getInstance(), publicKeyHex), id.sv(), decodeHex(GiftWrap_getInstance(), signature));
+  var verdict = $this.by_1.sx(decodeHex(GiftWrap_getInstance(), publicKeyHex), id.sv(), decodeHex(GiftWrap_getInstance(), signature));
   if (verdict instanceof Unavailable_0)
-    $this.ey_1 = false;
+    $this.fy_1 = false;
   else {
     if (verdict instanceof Provided) {
       if (!verdict.tf_1.equals(SignatureVerdict_VALID_getInstance())) {
@@ -6257,13 +6265,13 @@ function verifyOnEmit($this, publicKeyHex, id, signature) {
   }
 }
 function freshSigner($this) {
-  var answer = $this.yx_1.my();
+  var answer = $this.zx_1.ny();
   var tmp;
   if (answer instanceof Provided) {
     tmp = answer.tf_1;
   } else {
     if (answer instanceof Unavailable_0) {
-      throw refuse$default(GiftWrap_getInstance(), EnvelopeRejection_EPHEMERAL_SIGNER_UNAVAILABLE_getInstance(), '\xA77.1 step 3 requires a freshly generated keypair for every single wrap and the ' + ('injected one-time signer answered unavailable (' + answer.ox_1.w1_1 + '); ') + 'a library that minted one itself would be performing key generation it has ' + 'no dependency for');
+      throw refuse$default(GiftWrap_getInstance(), EnvelopeRejection_EPHEMERAL_SIGNER_UNAVAILABLE_getInstance(), '\xA77.1 step 3 requires a freshly generated keypair for every single wrap and the ' + ('injected one-time signer answered unavailable (' + answer.px_1.w1_1 + '); ') + 'a library that minted one itself would be performing key generation it has ' + 'no dependency for');
     } else {
       noWhenBranchMatchedException();
     }
@@ -6271,13 +6279,13 @@ function freshSigner($this) {
   return tmp;
 }
 function ciphertext($this, signer, addressee, plaintext) {
-  var answer = signer.ny(addressee, plaintext);
+  var answer = signer.oy(addressee, plaintext);
   var tmp;
   if (answer instanceof Provided) {
     tmp = answer.tf_1;
   } else {
     if (answer instanceof Unavailable_0) {
-      throw refuse$default(GiftWrap_getInstance(), EnvelopeRejection_ENCRYPTION_UNAVAILABLE_getInstance(), '\xA77.1 encrypts at both layers through the injected signer, and it answered ' + ('unavailable (' + answer.ox_1.w1_1 + ')'));
+      throw refuse$default(GiftWrap_getInstance(), EnvelopeRejection_ENCRYPTION_UNAVAILABLE_getInstance(), '\xA77.1 encrypts at both layers through the injected signer, and it answered ' + ('unavailable (' + answer.px_1.w1_1 + ')'));
     } else {
       noWhenBranchMatchedException();
     }
@@ -6307,13 +6315,13 @@ function ciphertext($this, signer, addressee, plaintext) {
   return payload;
 }
 function signature($this, signer, serialisation) {
-  var answer = signer.oy(serialisation);
+  var answer = signer.py(serialisation);
   var tmp;
   if (answer instanceof Provided) {
     tmp = answer.tf_1;
   } else {
     if (answer instanceof Unavailable_0) {
-      throw refuse$default(GiftWrap_getInstance(), EnvelopeRejection_SIGNATURE_UNAVAILABLE_getInstance(), "\xA77.1 signs the seal with the sender's key and the wrap with the throwaway one, " + ('and the injected signer answered unavailable (' + answer.ox_1.w1_1 + ')'));
+      throw refuse$default(GiftWrap_getInstance(), EnvelopeRejection_SIGNATURE_UNAVAILABLE_getInstance(), "\xA77.1 signs the seal with the sender's key and the wrap with the throwaway one, " + ('and the injected signer answered unavailable (' + answer.px_1.w1_1 + ')'));
     } else {
       noWhenBranchMatchedException();
     }
@@ -6325,8 +6333,8 @@ function signature($this, signer, serialisation) {
   return signature;
 }
 function randomisedCreatedAt($this) {
-  var floor = $this.cy_1.f2(new Long(172800, 0)) > 0 ? $this.cy_1.h2(new Long(172800, 0)) : new Long(0, 0);
-  var width = $this.cy_1.h2(floor).g2(new Long(1, 0));
+  var floor = $this.dy_1.f2(new Long(172800, 0)) > 0 ? $this.dy_1.h2(new Long(172800, 0)) : new Long(0, 0);
+  var width = $this.dy_1.h2(floor).g2(new Long(1, 0));
   var ceiling = (new Long(0, 1)).j2(width).i2(width);
   var attempt = 0;
   while (attempt < 64) {
@@ -6338,13 +6346,13 @@ function randomisedCreatedAt($this) {
   throw refuse$default(GiftWrap_getInstance(), EnvelopeRejection_RANDOMNESS_UNUSABLE_getInstance(), 'the injected randomness source produced 64 draws in a row outside the range a uniform value can be taken from; \xA77.1 step 5 requires a uniform draw into the past and forbids substituting the true time for one');
 }
 function unsignedDraw($this) {
-  var answer = $this.zx_1.py(4);
+  var answer = $this.ay_1.qy(4);
   var tmp;
   if (answer instanceof Provided) {
     tmp = answer.tf_1;
   } else {
     if (answer instanceof Unavailable_0) {
-      throw refuse$default(GiftWrap_getInstance(), EnvelopeRejection_RANDOMNESS_UNAVAILABLE_getInstance(), "\xA77.1 step 5 randomises every seal's and every wrap's created_at from the injected source and the source answered unavailable " + ('(' + answer.ox_1.w1_1 + '); there is no fallback'));
+      throw refuse$default(GiftWrap_getInstance(), EnvelopeRejection_RANDOMNESS_UNAVAILABLE_getInstance(), "\xA77.1 step 5 randomises every seal's and every wrap's created_at from the injected source and the source answered unavailable " + ('(' + answer.px_1.w1_1 + '); there is no fallback'));
     } else {
       noWhenBranchMatchedException();
     }
@@ -6373,15 +6381,15 @@ function reused($this, what) {
   return refuse$default(GiftWrap_getInstance(), EnvelopeRejection_THROWAWAY_SIGNER_REUSED_getInstance(), 'a throwaway signer was asked to ' + what + '; \xA77.1 step 3 gives every gift wrap its own ' + 'keypair, so each is used for exactly one encryption and one signature and never ' + 'for a decryption');
 }
 function Opening(me, secp, limits, tagLimits) {
-  this.fx_1 = me;
-  this.gx_1 = secp;
-  this.hx_1 = limits;
-  this.ix_1 = tagLimits;
-  this.jx_1 = true;
+  this.gx_1 = me;
+  this.hx_1 = secp;
+  this.ix_1 = limits;
+  this.jx_1 = tagLimits;
+  this.kx_1 = true;
 }
 protoOf(Opening).hr = function (wrapJson) {
   boundBeforeParsing(this, wrapJson, 90112, EnvelopeRejection_WRAP_TOO_LARGE_getInstance(), EnvelopeRejection_MALFORMED_WRAP_getInstance(), "the gift wrap's JSON");
-  var wrap = readEvent(this, wrapJson, GiftWrap_getInstance().sw_1, EnvelopeRejection_MALFORMED_WRAP_getInstance());
+  var wrap = readEvent(this, wrapJson, GiftWrap_getInstance().tw_1, EnvelopeRejection_MALFORMED_WRAP_getInstance());
   var tmp0_elvis_lhs = wrap.ks_1;
   var tmp;
   if (tmp0_elvis_lhs == null) {
@@ -6390,7 +6398,7 @@ protoOf(Opening).hr = function (wrapJson) {
     tmp = tmp0_elvis_lhs;
   }
   var wrapSignature = tmp;
-  var wrapChecked = checkId(this, wrap, GiftWrap_getInstance().sw_1, EnvelopeRejection_WRAP_ID_MISMATCH_getInstance(), EnvelopeRejection_MALFORMED_WRAP_getInstance());
+  var wrapChecked = checkId(this, wrap, GiftWrap_getInstance().tw_1, EnvelopeRejection_WRAP_ID_MISMATCH_getInstance(), EnvelopeRejection_MALFORMED_WRAP_getInstance());
   if (!(wrap.is_1.yd_1 === 1059)) {
     throw refuse$default(GiftWrap_getInstance(), EnvelopeRejection_NOT_A_GIFT_WRAP_getInstance(), '\xA77.1 step 3: the kind is 1059 and only ' + ('1059, and this event is kind:' + wrap.is_1.yd_1 + '; ') + '21059 is defined elsewhere for another purpose and MUST NOT be used here');
   }
@@ -6398,19 +6406,47 @@ protoOf(Opening).hr = function (wrapJson) {
   if (!(addressee === readerKey(this))) {
     throw refuse$default(GiftWrap_getInstance(), EnvelopeRejection_NOT_ADDRESSED_TO_ME_getInstance(), "\xA77.1 step 3: the wrap's `p` tag names a key that is not this reader's, and the step requires rejecting before any decryption \u2014 so no ciphertext a stranger addressed elsewhere is ever handed to the signer");
   }
+  var tmp$ret$0;
+  $l$block_0: {
+    // Inline function 'kotlin.collections.any' call
+    var this_0 = wrap.is_1.be_1;
+    var tmp_0;
+    if (isInterface(this_0, Collection)) {
+      tmp_0 = this_0.p();
+    } else {
+      tmp_0 = false;
+    }
+    if (tmp_0) {
+      tmp$ret$0 = false;
+      break $l$block_0;
+    }
+    var tmp0_iterator = this_0.g();
+    while (tmp0_iterator.h()) {
+      var element = tmp0_iterator.i();
+      // Inline function 'dev.eryalabs.nenya.envelope.Opening.read.<anonymous>' call
+      if (element.k(0) === 'expiration') {
+        tmp$ret$0 = true;
+        break $l$block_0;
+      }
+    }
+    tmp$ret$0 = false;
+  }
+  if (tmp$ret$0) {
+    throw refuse$default(GiftWrap_getInstance(), EnvelopeRejection_WRAP_HAS_EXPIRATION_getInstance(), '\xA77.1 step 3 rejects a gift wrap carrying an `expiration` tag: relays and event stores drop such an event (NIP-40), so the message would not be there at the next load');
+  }
   var wrapCheck = verify(this, wrap.is_1.ae_1, wrapChecked.re(), wrapSignature, EnvelopeRejection_WRAP_SIGNATURE_INVALID_getInstance());
   var sealJson = decrypt(this, wrap.is_1.ae_1, wrap.is_1.zd_1, EnvelopeRejection_COULD_NOT_DECRYPT_WRAP_getInstance(), EnvelopeRejection_WRAP_DECRYPTION_REFUSED_getInstance());
   boundBeforeParsing(this, sealJson, 65535, EnvelopeRejection_SEAL_TOO_LARGE_getInstance(), EnvelopeRejection_MALFORMED_SEAL_getInstance(), 'the decrypted seal');
-  var seal = readEvent(this, sealJson, GiftWrap_getInstance().tw_1, EnvelopeRejection_MALFORMED_SEAL_getInstance());
+  var seal = readEvent(this, sealJson, GiftWrap_getInstance().uw_1, EnvelopeRejection_MALFORMED_SEAL_getInstance());
   var tmp1_elvis_lhs = seal.ks_1;
-  var tmp_0;
+  var tmp_1;
   if (tmp1_elvis_lhs == null) {
     throw refuse$default(GiftWrap_getInstance(), EnvelopeRejection_SEAL_UNSIGNED_getInstance(), "\xA77.2 makes the kind:13 seal's signature the thing that binds every term in the rumor to a key, and this seal carries no `sig` key at all; a seal with none has nothing for a better equipped reader to check either");
   } else {
-    tmp_0 = tmp1_elvis_lhs;
+    tmp_1 = tmp1_elvis_lhs;
   }
-  var sealSignature = tmp_0;
-  var sealChecked = checkId(this, seal, GiftWrap_getInstance().tw_1, EnvelopeRejection_SEAL_ID_MISMATCH_getInstance(), EnvelopeRejection_MALFORMED_SEAL_getInstance());
+  var sealSignature = tmp_1;
+  var sealChecked = checkId(this, seal, GiftWrap_getInstance().uw_1, EnvelopeRejection_SEAL_ID_MISMATCH_getInstance(), EnvelopeRejection_MALFORMED_SEAL_getInstance());
   if (!(seal.is_1.yd_1 === 13)) {
     throw refuse$default(GiftWrap_getInstance(), EnvelopeRejection_NOT_A_SEAL_getInstance(), '\xA77.1 step 6 rejects any kind other than 13 inside a gift wrap, ' + ('and this one is kind:' + seal.is_1.yd_1));
   }
@@ -6425,20 +6461,17 @@ protoOf(Opening).hr = function (wrapJson) {
   if (!(rumor.ks_1 == null)) {
     throw refuse$default(GiftWrap_getInstance(), EnvelopeRejection_RUMOR_SIGNED_getInstance(), '\xA77.1 step 8 rejects a rumor carrying a `sig` key with any value at all: it is either a sender that does not understand the construction or an attempt to have the rumor treated as independently signed');
   }
-  var rumorChecked = checkId(this, rumor, this.hx_1, EnvelopeRejection_RUMOR_ID_MISMATCH_getInstance(), EnvelopeRejection_MALFORMED_RUMOR_getInstance());
+  var rumorChecked = checkId(this, rumor, this.ix_1, EnvelopeRejection_RUMOR_ID_MISMATCH_getInstance(), EnvelopeRejection_MALFORMED_RUMOR_getInstance());
   var attributed = attribute_0(this, seal.is_1.ae_1, rumorChecked, sealCheck);
   return new Opened(attributed, sealCheck, wrapCheck, wrapChecked.re(), notPerformed(this));
 };
 function Opened(rumor, sealSignature, wrapSignature, wrapId, notPerformedHere) {
-  this.qy_1 = rumor;
-  this.ry_1 = sealSignature;
-  this.sy_1 = wrapSignature;
-  this.ty_1 = wrapId;
-  this.uy_1 = notPerformedHere;
+  this.ry_1 = rumor;
+  this.sy_1 = sealSignature;
+  this.ty_1 = wrapSignature;
+  this.uy_1 = wrapId;
+  this.vy_1 = notPerformedHere;
 }
-protoOf(Opened).vy = function () {
-  return this.qy_1;
-};
 protoOf(Opened).wy = function () {
   return this.ry_1;
 };
@@ -6448,13 +6481,16 @@ protoOf(Opened).xy = function () {
 protoOf(Opened).yy = function () {
   return this.ty_1;
 };
-protoOf(Opened).uk = function () {
+protoOf(Opened).zy = function () {
   return this.uy_1;
 };
+protoOf(Opened).uk = function () {
+  return this.vy_1;
+};
 protoOf(Opened).toString = function () {
-  var tmp = 'OpenedMessage(attribution=' + this.qy_1.rk().w1_1 + ', seal=' + this.ry_1.w1_1 + ', ';
+  var tmp = 'OpenedMessage(attribution=' + this.ry_1.rk().w1_1 + ', seal=' + this.sy_1.w1_1 + ', ';
   // Inline function 'kotlin.collections.map' call
-  var this_0 = this.uy_1;
+  var this_0 = this.vy_1;
   // Inline function 'kotlin.collections.mapTo' call
   var destination = ArrayList_init_$Create$(collectionSizeOrDefault(this_0, 10));
   var tmp0_iterator = this_0.g();
@@ -6464,119 +6500,119 @@ protoOf(Opened).toString = function () {
     var tmp$ret$0 = item.w1_1;
     destination.e(tmp$ret$0);
   }
-  return tmp + ('wrap=' + this.sy_1.w1_1 + ', notPerformedHere=' + toString(destination) + ')');
+  return tmp + ('wrap=' + this.ty_1.w1_1 + ', notPerformedHere=' + toString(destination) + ')');
 };
 function Emission(rumorJson, senderKey, recipientKey, sender, ephemeral, randomness, secp, relayHint, now) {
-  this.ux_1 = rumorJson;
-  this.vx_1 = senderKey;
-  this.wx_1 = recipientKey;
-  this.xx_1 = sender;
-  this.yx_1 = ephemeral;
-  this.zx_1 = randomness;
-  this.ay_1 = secp;
-  this.by_1 = relayHint;
-  this.cy_1 = now;
+  this.vx_1 = rumorJson;
+  this.wx_1 = senderKey;
+  this.xx_1 = recipientKey;
+  this.yx_1 = sender;
+  this.zx_1 = ephemeral;
+  this.ay_1 = randomness;
+  this.by_1 = secp;
+  this.cy_1 = relayHint;
+  this.dy_1 = now;
   var tmp = this;
   // Inline function 'kotlin.collections.mutableListOf' call
-  tmp.dy_1 = ArrayList_init_$Create$_0();
-  this.ey_1 = true;
+  tmp.ey_1 = ArrayList_init_$Create$_0();
+  this.fy_1 = true;
 }
-protoOf(Emission).zy = function () {
-  return this.ey_1 ? GiftWrap_getInstance().uw_1 : GiftWrap_getInstance().vw_1;
+protoOf(Emission).az = function () {
+  return this.fy_1 ? GiftWrap_getInstance().vw_1 : GiftWrap_getInstance().ww_1;
 };
-protoOf(Emission).az = function (addressee) {
+protoOf(Emission).bz = function (addressee) {
   var sealJson = sealFor(this, addressee);
   var throwaway = new OneShotSigner(freshSigner(this));
   var throwawayKey = publicKeyOf(GiftWrap_getInstance(), throwaway);
-  if (throwawayKey === this.vx_1 || throwawayKey === this.wx_1) {
+  if (throwawayKey === this.wx_1 || throwawayKey === this.xx_1) {
     throw refuse$default(GiftWrap_getInstance(), EnvelopeRejection_EPHEMERAL_KEY_IS_IDENTITY_getInstance(), "\xA77.1 step 4: the throwaway keypair MUST equal neither party's key; a wrap signed by a key either party uses elsewhere links the two, which is the correlation the construction exists to remove");
   }
-  if (this.dy_1.w(throwawayKey)) {
+  if (this.ey_1.w(throwawayKey)) {
     throw refuse$default(GiftWrap_getInstance(), EnvelopeRejection_EPHEMERAL_KEY_REUSED_getInstance(), '\xA77.1 steps 3 and 4: a freshly generated keypair, new for every single wrap, and different between the two copies of one message; this one-time signer handed out a key it had already handed out');
   }
   // Inline function 'kotlin.collections.plusAssign' call
-  this.dy_1.e(throwawayKey);
+  this.ey_1.e(throwawayKey);
   var createdAt = randomisedCreatedAt(this);
   var content = ciphertext(this, throwaway, addressee, sealJson);
   if (content.length > 87472) {
     throw refuse$default(GiftWrap_getInstance(), EnvelopeRejection_WRAP_TOO_LARGE_TO_EMIT_getInstance(), "the wrap's content is " + content.length + ' characters and \xA74.3 bounds a ' + 'kind:1059 content at ' + '87472, which is the base64 of the ' + 'largest payload NIP-44 can produce');
   }
   var tmp;
-  if (this.by_1 == null) {
+  if (this.cy_1 == null) {
     tmp = listOf(['p', addressee]);
   } else {
-    tmp = listOf(['p', addressee, this.by_1]);
+    tmp = listOf(['p', addressee, this.cy_1]);
   }
   var tag = tmp;
   var wrap = new WireEvent(throwawayKey, createdAt, 1059, listOf_0(tag), content);
-  var written = write(this, wrap, throwaway, GiftWrap_getInstance().rw_1, EnvelopeRejection_WRAP_TOO_LARGE_TO_EMIT_getInstance());
-  return new Wrap(written.fy_1, written.gy_1, addressee);
+  var written = write(this, wrap, throwaway, GiftWrap_getInstance().sw_1, EnvelopeRejection_WRAP_TOO_LARGE_TO_EMIT_getInstance());
+  return new Wrap(written.gy_1, written.hy_1, addressee);
 };
 function Written(json, id) {
-  this.fy_1 = json;
-  this.gy_1 = id;
+  this.gy_1 = json;
+  this.hy_1 = id;
 }
 function OneShotSigner(delegate) {
-  this.bz_1 = delegate;
-  this.cz_1 = false;
+  this.cz_1 = delegate;
   this.dz_1 = false;
+  this.ez_1 = false;
 }
-protoOf(OneShotSigner).nx = function () {
-  return this.bz_1.nx();
+protoOf(OneShotSigner).ox = function () {
+  return this.cz_1.ox();
 };
-protoOf(OneShotSigner).oy = function (canonicalSerialisation) {
-  if (this.dz_1)
+protoOf(OneShotSigner).py = function (canonicalSerialisation) {
+  if (this.ez_1)
     throw reused(this, 'sign a second event');
-  this.dz_1 = true;
-  return this.bz_1.oy(canonicalSerialisation);
+  this.ez_1 = true;
+  return this.cz_1.py(canonicalSerialisation);
 };
-protoOf(OneShotSigner).ny = function (counterpartyPublicKeyHex, plaintext) {
-  if (this.cz_1)
+protoOf(OneShotSigner).oy = function (counterpartyPublicKeyHex, plaintext) {
+  if (this.dz_1)
     throw reused(this, 'encrypt a second payload');
-  this.cz_1 = true;
-  return this.bz_1.ny(counterpartyPublicKeyHex, plaintext);
+  this.dz_1 = true;
+  return this.cz_1.oy(counterpartyPublicKeyHex, plaintext);
 };
-protoOf(OneShotSigner).sx = function (counterpartyPublicKeyHex, payload) {
+protoOf(OneShotSigner).tx = function (counterpartyPublicKeyHex, payload) {
   throw reused(this, 'decrypt');
 };
 protoOf(OneShotSigner).toString = function () {
-  return 'GiftWrap.OneShotSigner(used=' + this.dz_1 + ')';
+  return 'GiftWrap.OneShotSigner(used=' + this.ez_1 + ')';
 };
 function Wrap(json, id, addressee) {
-  this.ez_1 = json;
-  this.fz_1 = id;
-  this.gz_1 = addressee;
+  this.fz_1 = json;
+  this.gz_1 = id;
+  this.hz_1 = addressee;
 }
-protoOf(Wrap).hz = function () {
-  return this.ez_1;
-};
-protoOf(Wrap).re = function () {
+protoOf(Wrap).iz = function () {
   return this.fz_1;
 };
-protoOf(Wrap).iz = function () {
+protoOf(Wrap).re = function () {
   return this.gz_1;
 };
+protoOf(Wrap).jz = function () {
+  return this.hz_1;
+};
 protoOf(Wrap).toString = function () {
-  return 'OutgoingWrap(jsonChars=' + this.ez_1.length + ')';
+  return 'OutgoingWrap(jsonChars=' + this.fz_1.length + ')';
 };
 function Sealed(toRecipient, toSelf, notPerformedHere) {
-  this.jz_1 = toRecipient;
-  this.kz_1 = toSelf;
-  this.lz_1 = notPerformedHere;
+  this.kz_1 = toRecipient;
+  this.lz_1 = toSelf;
+  this.mz_1 = notPerformedHere;
 }
-protoOf(Sealed).mz = function () {
-  return this.jz_1;
-};
 protoOf(Sealed).nz = function () {
   return this.kz_1;
 };
-protoOf(Sealed).uk = function () {
+protoOf(Sealed).oz = function () {
   return this.lz_1;
 };
+protoOf(Sealed).uk = function () {
+  return this.mz_1;
+};
 protoOf(Sealed).toString = function () {
-  var tmp = 'SealedMessage(toRecipient=' + toString(this.jz_1) + ', toSelf=' + toString(this.kz_1) + ', ';
+  var tmp = 'SealedMessage(toRecipient=' + toString(this.kz_1) + ', toSelf=' + toString(this.lz_1) + ', ';
   // Inline function 'kotlin.collections.map' call
-  var this_0 = this.lz_1;
+  var this_0 = this.mz_1;
   // Inline function 'kotlin.collections.mapTo' call
   var destination = ArrayList_init_$Create$(collectionSizeOrDefault(this_0, 10));
   var tmp0_iterator = this_0.g();
@@ -6589,13 +6625,13 @@ protoOf(Sealed).toString = function () {
   return tmp + ('notPerformedHere=' + toString(destination) + ')');
 };
 function publicKeyOf($this, signer) {
-  var answer = signer.nx();
+  var answer = signer.ox();
   var tmp;
   if (answer instanceof Provided) {
     tmp = answer.tf_1;
   } else {
     if (answer instanceof Unavailable_0) {
-      throw refuse$default($this, EnvelopeRejection_SIGNER_PUBLIC_KEY_UNAVAILABLE_getInstance(), "\xA77.1 needs a signer's own public key for the event it is about to sign, and the " + ('signer answered unavailable (' + answer.ox_1.w1_1 + ')'));
+      throw refuse$default($this, EnvelopeRejection_SIGNER_PUBLIC_KEY_UNAVAILABLE_getInstance(), "\xA77.1 needs a signer's own public key for the event it is about to sign, and the " + ('signer answered unavailable (' + answer.px_1.w1_1 + ')'));
     } else {
       noWhenBranchMatchedException();
     }
@@ -6612,7 +6648,7 @@ function checkedKey($this, key, reason) {
 function rumorJson($this, rumor, limits) {
   var tmp;
   try {
-    tmp = EventJson_instance.oz(rumor, Companion_instance_54.ky(rumor, limits), limits);
+    tmp = EventJson_instance.pz(rumor, Companion_instance_54.ly(rumor, limits), limits);
   } catch ($p) {
     var tmp_0;
     if ($p instanceof IllegalArgumentException) {
@@ -6640,7 +6676,7 @@ function clockReading($this, clock) {
     tmp = answer.tf_1;
   } else {
     if (answer instanceof Unavailable_0) {
-      throw refuse$default($this, EnvelopeRejection_CLOCK_UNAVAILABLE_getInstance(), '\xA77.1 step 5 randomises every timestamp in the envelope relative to the injected ' + ('clock and it answered unavailable (' + answer.ox_1.w1_1 + '); \xA74.6 makes that ') + 'clock the only time this library is allowed to know');
+      throw refuse$default($this, EnvelopeRejection_CLOCK_UNAVAILABLE_getInstance(), '\xA77.1 step 5 randomises every timestamp in the envelope relative to the injected ' + ('clock and it answered unavailable (' + answer.px_1.w1_1 + '); \xA74.6 makes that ') + 'clock the only time this library is allowed to know');
     } else {
       noWhenBranchMatchedException();
     }
@@ -6721,24 +6757,25 @@ function GiftWrap() {
   GiftWrap_instance = this;
   this.nw_1 = new Long(172800, 0);
   this.ow_1 = 'p';
-  this.pw_1 = 1;
-  this.qw_1 = new WireLimits(65535, 1, 1024, 65535);
-  this.rw_1 = new WireLimits(90112, 1, 1024, 87472);
-  this.sw_1 = new WireLimits(90112, 512, 1024, 87472);
-  this.tw_1 = new WireLimits(65535, 512, 1024, 65535);
-  this.uw_1 = readOnlySetOf(emptyList());
-  this.vw_1 = readOnlySetOf(listOf_0(SeamCapability_BIP340_VERIFICATION_getInstance()));
-  this.ww_1 = 4;
-  this.xw_1 = new Long(0, 1);
-  this.yw_1 = 64;
-  this.zw_1 = 8;
-  this.ax_1 = new Long(255, 0);
-  this.bx_1 = 4;
-  this.cx_1 = 10;
-  this.dx_1 = 33;
-  this.ex_1 = 126;
+  this.pw_1 = 'expiration';
+  this.qw_1 = 1;
+  this.rw_1 = new WireLimits(65535, 1, 1024, 65535);
+  this.sw_1 = new WireLimits(90112, 1, 1024, 87472);
+  this.tw_1 = new WireLimits(90112, 512, 1024, 87472);
+  this.uw_1 = new WireLimits(65535, 512, 1024, 65535);
+  this.vw_1 = readOnlySetOf(emptyList());
+  this.ww_1 = readOnlySetOf(listOf_0(SeamCapability_BIP340_VERIFICATION_getInstance()));
+  this.xw_1 = 4;
+  this.yw_1 = new Long(0, 1);
+  this.zw_1 = 64;
+  this.ax_1 = 8;
+  this.bx_1 = new Long(255, 0);
+  this.cx_1 = 4;
+  this.dx_1 = 10;
+  this.ex_1 = 33;
+  this.fx_1 = 126;
 }
-protoOf(GiftWrap).pz = function (rumor, recipientPubkey, sender, ephemeral, clock, randomness, secp, recipientRelayHint, limits) {
+protoOf(GiftWrap).qz = function (rumor, recipientPubkey, sender, ephemeral, clock, randomness, secp, recipientRelayHint, limits) {
   var senderKey = publicKeyOf(this, sender);
   var recipient = checkedKey(this, recipientPubkey, EnvelopeRejection_RECIPIENT_KEY_MALFORMED_getInstance());
   if (recipient === senderKey) {
@@ -6755,27 +6792,27 @@ protoOf(GiftWrap).pz = function (rumor, recipientPubkey, sender, ephemeral, cloc
   var hint = checkedRelayHint(this, recipientRelayHint);
   var now = clockReading(this, clock);
   var state = new Emission(rumorJson_0, senderKey, recipient, sender, ephemeral, randomness, secp, hint, now);
-  var toRecipient = state.az(recipient);
-  var toSelf = state.az(senderKey);
-  return new Sealed(toRecipient, toSelf, state.zy());
+  var toRecipient = state.bz(recipient);
+  var toSelf = state.bz(senderKey);
+  return new Sealed(toRecipient, toSelf, state.az());
 };
-protoOf(GiftWrap).qz = function (rumor, recipientPubkey, sender, ephemeral, clock, randomness, secp, recipientRelayHint, limits, $super) {
-  ephemeral = ephemeral === VOID ? Companion_getInstance_31().rz_1 : ephemeral;
-  clock = clock === VOID ? Companion_getInstance_32().sz_1 : clock;
-  randomness = randomness === VOID ? Companion_getInstance_33().tz_1 : randomness;
-  secp = secp === VOID ? Companion_getInstance_34().uz_1 : secp;
+protoOf(GiftWrap).rz = function (rumor, recipientPubkey, sender, ephemeral, clock, randomness, secp, recipientRelayHint, limits, $super) {
+  ephemeral = ephemeral === VOID ? Companion_getInstance_31().sz_1 : ephemeral;
+  clock = clock === VOID ? Companion_getInstance_32().tz_1 : clock;
+  randomness = randomness === VOID ? Companion_getInstance_33().uz_1 : randomness;
+  secp = secp === VOID ? Companion_getInstance_34().vz_1 : secp;
   recipientRelayHint = recipientRelayHint === VOID ? null : recipientRelayHint;
-  limits = limits === VOID ? Companion_getInstance_57().zz_1 : limits;
-  return $super === VOID ? this.pz(rumor, recipientPubkey, sender, ephemeral, clock, randomness, secp, recipientRelayHint, limits) : $super.pz.call(this, rumor, recipientPubkey, sender, ephemeral, clock, randomness, secp, recipientRelayHint, limits);
+  limits = limits === VOID ? Companion_getInstance_57().a10_1 : limits;
+  return $super === VOID ? this.qz(rumor, recipientPubkey, sender, ephemeral, clock, randomness, secp, recipientRelayHint, limits) : $super.qz.call(this, rumor, recipientPubkey, sender, ephemeral, clock, randomness, secp, recipientRelayHint, limits);
 };
-protoOf(GiftWrap).a10 = function (wrapJson, me, secp, limits, tagLimits) {
+protoOf(GiftWrap).b10 = function (wrapJson, me, secp, limits, tagLimits) {
   return (new Opening(me, secp, limits, tagLimits)).hr(wrapJson);
 };
-protoOf(GiftWrap).b10 = function (wrapJson, me, secp, limits, tagLimits, $super) {
-  secp = secp === VOID ? Companion_getInstance_34().uz_1 : secp;
-  limits = limits === VOID ? Companion_getInstance_57().zz_1 : limits;
+protoOf(GiftWrap).c10 = function (wrapJson, me, secp, limits, tagLimits, $super) {
+  secp = secp === VOID ? Companion_getInstance_34().vz_1 : secp;
+  limits = limits === VOID ? Companion_getInstance_57().a10_1 : limits;
   tagLimits = tagLimits === VOID ? Companion_getInstance_48().ue_1 : tagLimits;
-  return $super === VOID ? this.a10(wrapJson, me, secp, limits, tagLimits) : $super.a10.call(this, wrapJson, me, secp, limits, tagLimits);
+  return $super === VOID ? this.b10(wrapJson, me, secp, limits, tagLimits) : $super.b10.call(this, wrapJson, me, secp, limits, tagLimits);
 };
 var GiftWrap_instance;
 function GiftWrap_getInstance() {
@@ -6919,6 +6956,10 @@ function EnvelopeRejection_NOT_ADDRESSED_TO_ME_getInstance() {
   EnvelopeRejection_initEntries();
   return EnvelopeRejection_NOT_ADDRESSED_TO_ME_instance;
 }
+function EnvelopeRejection_WRAP_HAS_EXPIRATION_getInstance() {
+  EnvelopeRejection_initEntries();
+  return EnvelopeRejection_WRAP_HAS_EXPIRATION_instance;
+}
 function EnvelopeRejection_READER_PUBLIC_KEY_UNAVAILABLE_getInstance() {
   EnvelopeRejection_initEntries();
   return EnvelopeRejection_READER_PUBLIC_KEY_UNAVAILABLE_instance;
@@ -7009,16 +7050,16 @@ function JsAsyncSigner(publicKeyHex, signEvent, nip44Encrypt, nip44Decrypt) {
   this.nip44Encrypt = nip44Encrypt;
   this.nip44Decrypt = nip44Decrypt;
 }
-protoOf(JsAsyncSigner).c10 = function () {
+protoOf(JsAsyncSigner).d10 = function () {
   return this.publicKeyHex;
 };
-protoOf(JsAsyncSigner).d10 = function () {
+protoOf(JsAsyncSigner).e10 = function () {
   return this.signEvent;
 };
-protoOf(JsAsyncSigner).e10 = function () {
+protoOf(JsAsyncSigner).f10 = function () {
   return this.nip44Encrypt;
 };
-protoOf(JsAsyncSigner).f10 = function () {
+protoOf(JsAsyncSigner).g10 = function () {
   return this.nip44Decrypt;
 };
 protoOf(JsAsyncSigner).toString = function () {
@@ -7027,74 +7068,74 @@ protoOf(JsAsyncSigner).toString = function () {
 function sealAsync(rumor, recipientPubkey, sender, onResult, environment, recipientRelayHint) {
   environment = environment === VOID ? new JsEnvironment() : environment;
   recipientRelayHint = recipientRelayHint === VOID ? null : recipientRelayHint;
-  (new ReplayDriver(onResult, sealAsync$lambda(rumor, recipientPubkey, sender, environment, recipientRelayHint))).m10();
+  (new ReplayDriver(onResult, sealAsync$lambda(rumor, recipientPubkey, sender, environment, recipientRelayHint))).n10();
 }
 function openAsync(wrapJson, me, onResult, environment) {
   environment = environment === VOID ? new JsEnvironment() : environment;
-  (new ReplayDriver(onResult, openAsync$lambda(wrapJson, me, environment))).m10();
+  (new ReplayDriver(onResult, openAsync$lambda(wrapJson, me, environment))).n10();
 }
 function runOnce($this) {
-  $this.i10_1.t10();
-  var answer = $this.h10_1($this.i10_1);
-  var ask = $this.i10_1.r10_1;
+  $this.j10_1.u10();
+  var answer = $this.i10_1($this.j10_1);
+  var ask = $this.j10_1.s10_1;
   if (!(ask == null))
     ask();
-  else if (!$this.i10_1.s10_1) {
-    $this.j10_1 = true;
-    $this.g10_1(answer);
+  else if (!$this.j10_1.t10_1) {
+    $this.k10_1 = true;
+    $this.h10_1(answer);
   }
 }
 function ReplayDriver$drive$ref($boundThis) {
   var l = function () {
-    $boundThis.m10();
+    $boundThis.n10();
     return Unit_instance;
   };
   l.callableName = 'drive';
   return l;
 }
 function ReplayDriver(onResult, attempt) {
-  this.g10_1 = onResult;
-  this.h10_1 = attempt;
+  this.h10_1 = onResult;
+  this.i10_1 = attempt;
   var tmp = this;
-  tmp.i10_1 = new ReplayMemo(ReplayDriver$drive$ref(this));
-  this.j10_1 = false;
+  tmp.j10_1 = new ReplayMemo(ReplayDriver$drive$ref(this));
   this.k10_1 = false;
   this.l10_1 = false;
+  this.m10_1 = false;
 }
-protoOf(ReplayDriver).m10 = function () {
-  if (this.k10_1) {
-    this.l10_1 = true;
+protoOf(ReplayDriver).n10 = function () {
+  if (this.l10_1) {
+    this.m10_1 = true;
     return Unit_instance;
   }
-  this.k10_1 = true;
+  this.l10_1 = true;
   try {
     do {
-      this.l10_1 = false;
-      if (this.j10_1)
+      this.m10_1 = false;
+      if (this.k10_1)
         return Unit_instance;
       runOnce(this);
     }
-     while (this.l10_1);
+     while (this.m10_1);
   }finally {
-    this.k10_1 = false;
+    this.l10_1 = false;
   }
 };
 protoOf(ReplayDriver).toString = function () {
   return 'ReplayDriver(redacted)';
 };
 function Filed(question, answered, answer) {
-  this.u10_1 = question;
-  this.v10_1 = answered;
-  this.w10_1 = answer;
+  this.v10_1 = question;
+  this.w10_1 = answered;
+  this.x10_1 = answer;
 }
 function filedAnswer($this, at, question) {
-  var entry = $this.o10_1.k(at);
-  if (!equals(entry.u10_1, question) || !entry.v10_1) {
-    $this.q10_1 = true;
-    $this.s10_1 = true;
+  var entry = $this.p10_1.k(at);
+  if (!equals(entry.v10_1, question) || !entry.w10_1) {
+    $this.r10_1 = true;
+    $this.t10_1 = true;
     return null;
   }
-  var tmp = entry.w10_1;
+  var tmp = entry.x10_1;
   return (tmp == null ? true : !(tmp == null)) ? tmp : THROW_CCE();
 }
 function throwaway($this, minted) {
@@ -7106,10 +7147,10 @@ function throwaway($this, minted) {
 function ReplayMemo$await$lambda$lambda($entry, this$0) {
   return function (answer) {
     var tmp;
-    if (!$entry.v10_1) {
-      $entry.v10_1 = true;
-      $entry.w10_1 = answer;
-      tmp = this$0.n10_1();
+    if (!$entry.w10_1) {
+      $entry.w10_1 = true;
+      $entry.x10_1 = answer;
+      tmp = this$0.o10_1();
     }
     return Unit_instance;
   };
@@ -7129,7 +7170,7 @@ function ReplayMemo$signer$lambda$lambda($async) {
 function ReplayMemo$signer$lambda(this$0, $async) {
   return function () {
     var tmp = listOf_0('publicKeyHex');
-    return this$0.x10(tmp, ReplayMemo$signer$lambda$lambda($async));
+    return this$0.y10(tmp, ReplayMemo$signer$lambda$lambda($async));
   };
 }
 function ReplayMemo$signer$lambda$lambda_0($async, $serialisation) {
@@ -7141,7 +7182,7 @@ function ReplayMemo$signer$lambda$lambda_0($async, $serialisation) {
 function ReplayMemo$signer$lambda_0(this$0, $async) {
   return function (serialisation) {
     var tmp = listOf(['signEvent', serialisation]);
-    return this$0.x10(tmp, ReplayMemo$signer$lambda$lambda_0($async, serialisation));
+    return this$0.y10(tmp, ReplayMemo$signer$lambda$lambda_0($async, serialisation));
   };
 }
 function ReplayMemo$signer$lambda$lambda_1($async, $key, $plaintext) {
@@ -7153,7 +7194,7 @@ function ReplayMemo$signer$lambda$lambda_1($async, $key, $plaintext) {
 function ReplayMemo$signer$lambda_1(this$0, $async) {
   return function (key, plaintext) {
     var tmp = listOf(['nip44Encrypt', key, plaintext]);
-    return this$0.x10(tmp, ReplayMemo$signer$lambda$lambda_1($async, key, plaintext));
+    return this$0.y10(tmp, ReplayMemo$signer$lambda$lambda_1($async, key, plaintext));
   };
 }
 function ReplayMemo$signer$lambda$lambda_2($async, $key, $payload) {
@@ -7165,7 +7206,7 @@ function ReplayMemo$signer$lambda$lambda_2($async, $key, $payload) {
 function ReplayMemo$signer$lambda_2(this$0, $async) {
   return function (key, payload) {
     var tmp = listOf(['nip44Decrypt', key, payload]);
-    return this$0.x10(tmp, ReplayMemo$signer$lambda$lambda_2($async, key, payload));
+    return this$0.y10(tmp, ReplayMemo$signer$lambda$lambda_2($async, key, payload));
   };
 }
 function ReplayMemo$environment$lambda$lambda($this) {
@@ -7176,7 +7217,7 @@ function ReplayMemo$environment$lambda$lambda($this) {
 function ReplayMemo$environment$lambda(this$0, $this) {
   return function () {
     var tmp = listOf_0('nowSeconds');
-    return this$0.y10(tmp, ReplayMemo$environment$lambda$lambda($this));
+    return this$0.z10(tmp, ReplayMemo$environment$lambda$lambda($this));
   };
 }
 function ReplayMemo$environment$lambda$lambda_0($this, $count) {
@@ -7187,7 +7228,7 @@ function ReplayMemo$environment$lambda$lambda_0($this, $count) {
 function ReplayMemo$environment$lambda_0(this$0, $this) {
   return function (count) {
     var tmp = listOf(['randomBytesHex', count.toString()]);
-    return this$0.y10(tmp, ReplayMemo$environment$lambda$lambda_0($this, count));
+    return this$0.z10(tmp, ReplayMemo$environment$lambda$lambda_0($this, count));
   };
 }
 function ReplayMemo$environment$lambda$lambda_1($this, $key, $message, $signature) {
@@ -7198,7 +7239,7 @@ function ReplayMemo$environment$lambda$lambda_1($this, $key, $message, $signatur
 function ReplayMemo$environment$lambda_1(this$0, $this) {
   return function (key, message, signature) {
     var tmp = listOf(['verifySchnorr', key, message, signature]);
-    return this$0.y10(tmp, ReplayMemo$environment$lambda$lambda_1($this, key, message, signature));
+    return this$0.z10(tmp, ReplayMemo$environment$lambda$lambda_1($this, key, message, signature));
   };
 }
 function ReplayMemo$environment$lambda$lambda_2($this, this$0) {
@@ -7219,7 +7260,7 @@ function ReplayMemo$environment$lambda$lambda_2($this, this$0) {
 function ReplayMemo$environment$lambda_2(this$0, $this) {
   return function () {
     var tmp = listOf_0('freshSigner');
-    return this$0.y10(tmp, ReplayMemo$environment$lambda$lambda_2($this, this$0));
+    return this$0.z10(tmp, ReplayMemo$environment$lambda$lambda_2($this, this$0));
   };
 }
 function ReplayMemo$throwaway$lambda$lambda($minted) {
@@ -7230,7 +7271,7 @@ function ReplayMemo$throwaway$lambda$lambda($minted) {
 function ReplayMemo$throwaway$lambda(this$0, $minted) {
   return function () {
     var tmp = listOf_0('throwaway.publicKeyHex');
-    return this$0.y10(tmp, ReplayMemo$throwaway$lambda$lambda($minted));
+    return this$0.z10(tmp, ReplayMemo$throwaway$lambda$lambda($minted));
   };
 }
 function ReplayMemo$throwaway$lambda$lambda_0($minted, $serialisation) {
@@ -7241,7 +7282,7 @@ function ReplayMemo$throwaway$lambda$lambda_0($minted, $serialisation) {
 function ReplayMemo$throwaway$lambda_0(this$0, $minted) {
   return function (serialisation) {
     var tmp = listOf(['throwaway.signEvent', serialisation]);
-    return this$0.y10(tmp, ReplayMemo$throwaway$lambda$lambda_0($minted, serialisation));
+    return this$0.z10(tmp, ReplayMemo$throwaway$lambda$lambda_0($minted, serialisation));
   };
 }
 function ReplayMemo$throwaway$lambda$lambda_1($minted, $key, $plaintext) {
@@ -7252,7 +7293,7 @@ function ReplayMemo$throwaway$lambda$lambda_1($minted, $key, $plaintext) {
 function ReplayMemo$throwaway$lambda_1(this$0, $minted) {
   return function (key, plaintext) {
     var tmp = listOf(['throwaway.nip44Encrypt', key, plaintext]);
-    return this$0.y10(tmp, ReplayMemo$throwaway$lambda$lambda_1($minted, key, plaintext));
+    return this$0.z10(tmp, ReplayMemo$throwaway$lambda$lambda_1($minted, key, plaintext));
   };
 }
 function ReplayMemo$throwaway$lambda$lambda_2($minted, $key, $payload) {
@@ -7263,63 +7304,63 @@ function ReplayMemo$throwaway$lambda$lambda_2($minted, $key, $payload) {
 function ReplayMemo$throwaway$lambda_2(this$0, $minted) {
   return function (key, payload) {
     var tmp = listOf(['throwaway.nip44Decrypt', key, payload]);
-    return this$0.y10(tmp, ReplayMemo$throwaway$lambda$lambda_2($minted, key, payload));
+    return this$0.z10(tmp, ReplayMemo$throwaway$lambda$lambda_2($minted, key, payload));
   };
 }
 function ReplayMemo(rerun) {
-  this.n10_1 = rerun;
+  this.o10_1 = rerun;
   var tmp = this;
   // Inline function 'kotlin.collections.mutableListOf' call
-  tmp.o10_1 = ArrayList_init_$Create$_0();
-  this.p10_1 = 0;
-  this.q10_1 = false;
-  this.r10_1 = null;
-  this.s10_1 = false;
+  tmp.p10_1 = ArrayList_init_$Create$_0();
+  this.q10_1 = 0;
+  this.r10_1 = false;
+  this.s10_1 = null;
+  this.t10_1 = false;
 }
-protoOf(ReplayMemo).t10 = function () {
-  this.p10_1 = 0;
-  this.q10_1 = false;
-  this.r10_1 = null;
-  this.s10_1 = false;
+protoOf(ReplayMemo).u10 = function () {
+  this.q10_1 = 0;
+  this.r10_1 = false;
+  this.s10_1 = null;
+  this.t10_1 = false;
 };
-protoOf(ReplayMemo).y10 = function (question, ask) {
-  if (this.q10_1)
+protoOf(ReplayMemo).z10 = function (question, ask) {
+  if (this.r10_1)
     return null;
-  var _unary__edvuaz = this.p10_1;
-  this.p10_1 = _unary__edvuaz + 1 | 0;
+  var _unary__edvuaz = this.q10_1;
+  this.q10_1 = _unary__edvuaz + 1 | 0;
   var at = _unary__edvuaz;
-  if (at < this.o10_1.j())
+  if (at < this.p10_1.j())
     return filedAnswer(this, at, question);
   var answer = ask();
   // Inline function 'kotlin.collections.plusAssign' call
-  var this_0 = this.o10_1;
+  var this_0 = this.p10_1;
   var element = new Filed(question, true, answer);
   this_0.e(element);
   return answer;
 };
-protoOf(ReplayMemo).x10 = function (question, fire) {
-  if (this.q10_1)
+protoOf(ReplayMemo).y10 = function (question, fire) {
+  if (this.r10_1)
     return null;
-  var _unary__edvuaz = this.p10_1;
-  this.p10_1 = _unary__edvuaz + 1 | 0;
+  var _unary__edvuaz = this.q10_1;
+  this.q10_1 = _unary__edvuaz + 1 | 0;
   var at = _unary__edvuaz;
-  if (at < this.o10_1.j())
+  if (at < this.p10_1.j())
     return filedAnswer(this, at, question);
   var entry = new Filed(question, false, null);
   // Inline function 'kotlin.collections.plusAssign' call
-  this.o10_1.e(entry);
-  this.q10_1 = true;
+  this.p10_1.e(entry);
+  this.r10_1 = true;
   var tmp = this;
-  tmp.r10_1 = ReplayMemo$await$lambda(fire, entry, this);
+  tmp.s10_1 = ReplayMemo$await$lambda(fire, entry, this);
   return null;
 };
-protoOf(ReplayMemo).z10 = function (async) {
+protoOf(ReplayMemo).a11 = function (async) {
   var tmp = ReplayMemo$signer$lambda(this, async);
   var tmp_0 = ReplayMemo$signer$lambda_0(this, async);
   var tmp_1 = ReplayMemo$signer$lambda_1(this, async);
   return new JsSigner(tmp, tmp_0, tmp_1, ReplayMemo$signer$lambda_2(this, async));
 };
-protoOf(ReplayMemo).a11 = function (page) {
+protoOf(ReplayMemo).b11 = function (page) {
   var tmp0_safe_receiver = page.nowSeconds;
   var tmp;
   if (tmp0_safe_receiver == null) {
@@ -7370,12 +7411,12 @@ protoOf(ReplayMemo).toString = function () {
 };
 function sealAsync$lambda($rumor, $recipientPubkey, $sender, $environment, $recipientRelayHint) {
   return function (memo) {
-    return seal($rumor, $recipientPubkey, memo.z10($sender), memo.a11($environment), $recipientRelayHint);
+    return seal($rumor, $recipientPubkey, memo.a11($sender), memo.b11($environment), $recipientRelayHint);
   };
 }
 function openAsync$lambda($wrapJson, $me, $environment) {
   return function (memo) {
-    return open($wrapJson, memo.z10($me), memo.a11($environment));
+    return open($wrapJson, memo.a11($me), memo.b11($environment));
   };
 }
 function JsSeamAnswer(ok, value, capability, detail) {
@@ -7384,16 +7425,16 @@ function JsSeamAnswer(ok, value, capability, detail) {
   this.capability = capability;
   this.detail = detail;
 }
-protoOf(JsSeamAnswer).b11 = function () {
+protoOf(JsSeamAnswer).c11 = function () {
   return this.ok;
 };
 protoOf(JsSeamAnswer).p1 = function () {
   return this.value;
 };
-protoOf(JsSeamAnswer).c11 = function () {
+protoOf(JsSeamAnswer).d11 = function () {
   return this.capability;
 };
-protoOf(JsSeamAnswer).d11 = function () {
+protoOf(JsSeamAnswer).e11 = function () {
   return this.detail;
 };
 protoOf(JsSeamAnswer).toString = function () {
@@ -7401,36 +7442,36 @@ protoOf(JsSeamAnswer).toString = function () {
 };
 function JsWireEvent$unsignedJson$lambda(this$0) {
   return function () {
-    return EventJson_instance.g11(this$0.e11_1, Companion_instance_54.f11(this$0.e11_1));
+    return EventJson_instance.h11(this$0.f11_1, Companion_instance_54.g11(this$0.f11_1));
   };
 }
 function JsWireEvent(event) {
-  this.e11_1 = event;
+  this.f11_1 = event;
 }
-protoOf(JsWireEvent).h11 = function () {
-  return this.e11_1;
+protoOf(JsWireEvent).i11 = function () {
+  return this.f11_1;
 };
 protoOf(JsWireEvent).ff = function () {
-  return this.e11_1.yd_1;
-};
-protoOf(JsWireEvent).i11 = function () {
-  return this.e11_1.ae_1;
+  return this.f11_1.yd_1;
 };
 protoOf(JsWireEvent).j11 = function () {
-  return JsDecimal_instance.k11(this.e11_1.xd_1);
+  return this.f11_1.ae_1;
+};
+protoOf(JsWireEvent).k11 = function () {
+  return JsDecimal_instance.l11(this.f11_1.xd_1);
 };
 protoOf(JsWireEvent).tk = function () {
-  return this.e11_1.zd_1;
+  return this.f11_1.zd_1;
 };
 protoOf(JsWireEvent).qk = function () {
   var tmp = 0;
-  var tmp_0 = this.e11_1.be_1.j();
+  var tmp_0 = this.f11_1.be_1.j();
   // Inline function 'kotlin.arrayOfNulls' call
   var tmp_1 = fillArrayVal(Array(tmp_0), null);
   while (tmp < tmp_0) {
     var tmp_2 = tmp;
     // Inline function 'kotlin.collections.toTypedArray' call
-    var this_0 = this.e11_1.be_1.k(tmp_2);
+    var this_0 = this.f11_1.be_1.k(tmp_2);
     tmp_1[tmp_2] = copyToArray(this_0);
     tmp = tmp + 1 | 0;
   }
@@ -7440,7 +7481,7 @@ protoOf(JsWireEvent).unsignedJson = function () {
   return jsText(JsWireEvent$unsignedJson$lambda(this));
 };
 protoOf(JsWireEvent).toString = function () {
-  return 'JsWireEvent(kind=' + this.kind + ', tags=' + this.e11_1.be_1.j() + ')';
+  return 'JsWireEvent(kind=' + this.kind + ', tags=' + this.f11_1.be_1.j() + ')';
 };
 function JsText(kind, ok, value, reason, reasonVocabulary, detail) {
   this.kind = kind;
@@ -7453,19 +7494,19 @@ function JsText(kind, ok, value, reason, reasonVocabulary, detail) {
 protoOf(JsText).ff = function () {
   return this.kind;
 };
-protoOf(JsText).b11 = function () {
+protoOf(JsText).c11 = function () {
   return this.ok;
 };
 protoOf(JsText).p1 = function () {
   return this.value;
 };
-protoOf(JsText).l11 = function () {
+protoOf(JsText).m11 = function () {
   return this.reason;
 };
-protoOf(JsText).m11 = function () {
+protoOf(JsText).n11 = function () {
   return this.reasonVocabulary;
 };
-protoOf(JsText).d11 = function () {
+protoOf(JsText).e11 = function () {
   return this.detail;
 };
 protoOf(JsText).toString = function () {
@@ -7484,25 +7525,25 @@ function JsBuildResult(kind, ok, event, reason, reasonVocabulary, tag, tagReason
 protoOf(JsBuildResult).ff = function () {
   return this.kind;
 };
-protoOf(JsBuildResult).b11 = function () {
+protoOf(JsBuildResult).c11 = function () {
   return this.ok;
 };
 protoOf(JsBuildResult).ce = function () {
   return this.event;
 };
-protoOf(JsBuildResult).l11 = function () {
+protoOf(JsBuildResult).m11 = function () {
   return this.reason;
 };
-protoOf(JsBuildResult).m11 = function () {
+protoOf(JsBuildResult).n11 = function () {
   return this.reasonVocabulary;
 };
-protoOf(JsBuildResult).n11 = function () {
+protoOf(JsBuildResult).o11 = function () {
   return this.tag;
 };
-protoOf(JsBuildResult).o11 = function () {
+protoOf(JsBuildResult).p11 = function () {
   return this.tagReason;
 };
-protoOf(JsBuildResult).d11 = function () {
+protoOf(JsBuildResult).e11 = function () {
   return this.detail;
 };
 protoOf(JsBuildResult).toString = function () {
@@ -7517,13 +7558,13 @@ protoOf(JsBuildResult).toString = function () {
 };
 function JsDecimal() {
 }
-protoOf(JsDecimal).k11 = function (value) {
+protoOf(JsDecimal).l11 = function (value) {
   return value.toString();
 };
-protoOf(JsDecimal).p11 = function (value) {
+protoOf(JsDecimal).q11 = function (value) {
   return value == null ? null : value.toString();
 };
-protoOf(JsDecimal).q11 = function (text) {
+protoOf(JsDecimal).r11 = function (text) {
   // Inline function 'kotlin.text.isEmpty' call
   if (charSequenceLength(text) === 0)
     return null;
@@ -7563,7 +7604,7 @@ function digit($this, c) {
 }
 function JsHex() {
 }
-protoOf(JsHex).r11 = function (text) {
+protoOf(JsHex).s11 = function (text) {
   if (!((text.length % 2 | 0) === 0))
     return null;
   var out = new Int8Array(text.length / 2 | 0);
@@ -7613,7 +7654,7 @@ function jsText(compute) {
     } else {
       if ($p instanceof JsonException) {
         var refused_0 = $p;
-        tmp_0 = new JsText('refused', false, null, refused_0.lx_1.w1_1, 'JsonRejection', refused_0.message);
+        tmp_0 = new JsText('refused', false, null, refused_0.mx_1.w1_1, 'JsonRejection', refused_0.message);
       } else {
         throw $p;
       }
@@ -7633,13 +7674,13 @@ function jsRefused(reason, reasonVocabulary, tag, tagReason, detail) {
 }
 function Companion_15() {
   Companion_instance_15 = this;
-  this.s11_1 = 'MALFORMED_DECIMAL';
-  this.t11_1 = 'WRONG_ROW_ARITY';
-  this.u11_1 = 'UNKNOWN_PAYEE_TOKEN';
-  this.v11_1 = 'NOT_A_BOUND_RUMOR';
-  this.w11_1 = 'UNCONSTRUCTIBLE_VALUE';
-  this.x11_1 = 'JsCrossing';
-  this.y11_1 = setOf_0(['MALFORMED_DECIMAL', 'WRONG_ROW_ARITY', 'UNKNOWN_PAYEE_TOKEN', 'NOT_A_BOUND_RUMOR', 'UNCONSTRUCTIBLE_VALUE']);
+  this.t11_1 = 'MALFORMED_DECIMAL';
+  this.u11_1 = 'WRONG_ROW_ARITY';
+  this.v11_1 = 'UNKNOWN_PAYEE_TOKEN';
+  this.w11_1 = 'NOT_A_BOUND_RUMOR';
+  this.x11_1 = 'UNCONSTRUCTIBLE_VALUE';
+  this.y11_1 = 'JsCrossing';
+  this.z11_1 = setOf_0(['MALFORMED_DECIMAL', 'WRONG_ROW_ARITY', 'UNKNOWN_PAYEE_TOKEN', 'NOT_A_BOUND_RUMOR', 'UNCONSTRUCTIBLE_VALUE']);
 }
 var Companion_instance_15;
 function Companion_getInstance_15() {
@@ -7651,22 +7692,22 @@ function JsCrossing(reason, field, why) {
   Companion_getInstance_15();
   RuntimeException_init_$Init$(why, this);
   captureStack(this, JsCrossing);
-  this.z11_1 = reason;
-  this.a12_1 = field;
-  this.b12_1 = why;
+  this.a12_1 = reason;
+  this.b12_1 = field;
+  this.c12_1 = why;
 }
 function JsRefusal(reason, vocabulary, tag, tagReason, detail) {
   tag = tag === VOID ? null : tag;
   tagReason = tagReason === VOID ? null : tagReason;
   detail = detail === VOID ? null : detail;
-  this.c12_1 = reason;
-  this.d12_1 = vocabulary;
-  this.e12_1 = tag;
-  this.f12_1 = tagReason;
-  this.g12_1 = detail;
+  this.d12_1 = reason;
+  this.e12_1 = vocabulary;
+  this.f12_1 = tag;
+  this.g12_1 = tagReason;
+  this.h12_1 = detail;
 }
 function crossedNumber(field, text) {
-  var tmp0_elvis_lhs = JsDecimal_instance.q11(text);
+  var tmp0_elvis_lhs = JsDecimal_instance.r11(text);
   var tmp;
   if (tmp0_elvis_lhs == null) {
     throw new JsCrossing('MALFORMED_DECIMAL', field, "this boundary carries a number as an exact decimal string \u2014 ASCII digits, an optional leading `-`, no `+`, no leading zeros, no exponent and no decimal point \u2014 because a JavaScript number holds neither \xA74.4's supply cap nor a 64-bit timestamp exactly; " + ('the value crossed for `' + field + '` is not that form'));
@@ -7721,10 +7762,10 @@ function capabilities() {
 }
 function JsCapabilities() {
 }
-protoOf(JsCapabilities).h12 = function () {
+protoOf(JsCapabilities).i12 = function () {
   return 'NENYA-1';
 };
-protoOf(JsCapabilities).i12 = function () {
+protoOf(JsCapabilities).j12 = function () {
   var tmp = 0;
   var tmp_0 = Capabilities_getInstance().jv_1.j();
   // Inline function 'kotlin.arrayOfNulls' call
@@ -7751,7 +7792,7 @@ protoOf(JsCapabilities).uk = function () {
   }
   return copyToArray(destination);
 };
-protoOf(JsCapabilities).j12 = function () {
+protoOf(JsCapabilities).k12 = function () {
   var tmp = 0;
   var tmp_0 = Capabilities_getInstance().kv_1.j();
   // Inline function 'kotlin.arrayOfNulls' call
@@ -7763,35 +7804,35 @@ protoOf(JsCapabilities).j12 = function () {
   }
   return tmp_1;
 };
-protoOf(JsCapabilities).k12 = function () {
+protoOf(JsCapabilities).l12 = function () {
   return Capabilities_getInstance().qv();
 };
 protoOf(JsCapabilities).toString = function () {
   return 'JsCapabilities(' + Capabilities_getInstance().jv_1.j() + ' items)';
 };
 function JsConformanceItem(item) {
-  this.l12_1 = item;
+  this.m12_1 = item;
 }
-protoOf(JsConformanceItem).m12 = function () {
-  return this.l12_1.uu_1;
-};
 protoOf(JsConformanceItem).n12 = function () {
-  return this.l12_1.vu_1.w1_1;
+  return this.m12_1.uu_1;
 };
 protoOf(JsConformanceItem).o12 = function () {
-  // Inline function 'kotlin.collections.toTypedArray' call
-  var this_0 = this.l12_1.xu_1;
-  return copyToArray(this_0);
+  return this.m12_1.vu_1.w1_1;
 };
 protoOf(JsConformanceItem).p12 = function () {
   // Inline function 'kotlin.collections.toTypedArray' call
-  var this_0 = this.l12_1.yu_1;
+  var this_0 = this.m12_1.xu_1;
   return copyToArray(this_0);
 };
 protoOf(JsConformanceItem).q12 = function () {
   // Inline function 'kotlin.collections.toTypedArray' call
+  var this_0 = this.m12_1.yu_1;
+  return copyToArray(this_0);
+};
+protoOf(JsConformanceItem).r12 = function () {
+  // Inline function 'kotlin.collections.toTypedArray' call
   // Inline function 'kotlin.collections.map' call
-  var this_0 = this.l12_1.zu_1;
+  var this_0 = this.m12_1.zu_1;
   var tmp1_map_$receiver = Capabilities_getInstance();
   // Inline function 'kotlin.collections.mapTo' call
   var destination = ArrayList_init_$Create$(collectionSizeOrDefault(this_0, 10));
@@ -7803,28 +7844,28 @@ protoOf(JsConformanceItem).q12 = function () {
   }
   return copyToArray(destination);
 };
-protoOf(JsConformanceItem).r12 = function () {
-  return this.l12_1.wu_1;
+protoOf(JsConformanceItem).s12 = function () {
+  return this.m12_1.wu_1;
 };
 protoOf(JsConformanceItem).toString = function () {
   return 'JsConformanceItem(#' + this.number + ', ' + this.status + ')';
 };
 function JsOpenItem(item) {
-  this.s12_1 = item;
+  this.t12_1 = item;
 }
 protoOf(JsOpenItem).re = function () {
-  return this.s12_1.av_1;
-};
-protoOf(JsOpenItem).n12 = function () {
-  return this.s12_1.bv_1.w1_1;
+  return this.t12_1.av_1;
 };
 protoOf(JsOpenItem).o12 = function () {
+  return this.t12_1.bv_1.w1_1;
+};
+protoOf(JsOpenItem).p12 = function () {
   // Inline function 'kotlin.collections.toTypedArray' call
-  var this_0 = this.s12_1.dv_1;
+  var this_0 = this.t12_1.dv_1;
   return copyToArray(this_0);
 };
-protoOf(JsOpenItem).r12 = function () {
-  return this.s12_1.cv_1;
+protoOf(JsOpenItem).s12 = function () {
+  return this.t12_1.cv_1;
 };
 protoOf(JsOpenItem).toString = function () {
   return 'JsOpenItem(' + this.id + ', ' + this.status + ')';
@@ -7855,10 +7896,10 @@ function JsRumorEnvelope(authorPubkey, createdAtSeconds, counterparties, content
   this.nenyaVersion = nenyaVersion;
   this.extraTags = extraTags;
 }
-protoOf(JsRumorEnvelope).t12 = function () {
+protoOf(JsRumorEnvelope).u12 = function () {
   return this.authorPubkey;
 };
-protoOf(JsRumorEnvelope).j11 = function () {
+protoOf(JsRumorEnvelope).k11 = function () {
   return this.createdAtSeconds;
 };
 protoOf(JsRumorEnvelope).yk = function () {
@@ -7870,7 +7911,7 @@ protoOf(JsRumorEnvelope).tk = function () {
 protoOf(JsRumorEnvelope).of = function () {
   return this.nenyaVersion;
 };
-protoOf(JsRumorEnvelope).u12 = function () {
+protoOf(JsRumorEnvelope).v12 = function () {
   return this.extraTags;
 };
 protoOf(JsRumorEnvelope).toString = function () {
@@ -7885,16 +7926,16 @@ function JsOrderTerms(priceMsat, feeBasisPoints, expirationSeconds, deliverBySec
   this.expirationSeconds = expirationSeconds;
   this.deliverBySeconds = deliverBySeconds;
 }
-protoOf(JsOrderTerms).v12 = function () {
+protoOf(JsOrderTerms).w12 = function () {
   return this.priceMsat;
 };
-protoOf(JsOrderTerms).w12 = function () {
+protoOf(JsOrderTerms).x12 = function () {
   return this.feeBasisPoints;
 };
-protoOf(JsOrderTerms).x12 = function () {
+protoOf(JsOrderTerms).y12 = function () {
   return this.expirationSeconds;
 };
-protoOf(JsOrderTerms).y12 = function () {
+protoOf(JsOrderTerms).z12 = function () {
   return this.deliverBySeconds;
 };
 protoOf(JsOrderTerms).toString = function () {
@@ -7906,16 +7947,16 @@ function JsCommitment(xHex, oxHex, mimeType, sizeBytes) {
   this.mimeType = mimeType;
   this.sizeBytes = sizeBytes;
 }
-protoOf(JsCommitment).z12 = function () {
+protoOf(JsCommitment).a13 = function () {
   return this.xHex;
 };
-protoOf(JsCommitment).a13 = function () {
+protoOf(JsCommitment).b13 = function () {
   return this.oxHex;
 };
-protoOf(JsCommitment).b13 = function () {
+protoOf(JsCommitment).c13 = function () {
   return this.mimeType;
 };
-protoOf(JsCommitment).c13 = function () {
+protoOf(JsCommitment).d13 = function () {
   return this.sizeBytes;
 };
 protoOf(JsCommitment).toString = function () {
@@ -7927,16 +7968,16 @@ function JsRelease(xHex, oxHex, fileType, sizeBytes) {
   this.fileType = fileType;
   this.sizeBytes = sizeBytes;
 }
-protoOf(JsRelease).z12 = function () {
+protoOf(JsRelease).a13 = function () {
   return this.xHex;
 };
-protoOf(JsRelease).a13 = function () {
+protoOf(JsRelease).b13 = function () {
   return this.oxHex;
 };
-protoOf(JsRelease).d13 = function () {
+protoOf(JsRelease).e13 = function () {
   return this.fileType;
 };
-protoOf(JsRelease).c13 = function () {
+protoOf(JsRelease).d13 = function () {
   return this.sizeBytes;
 };
 protoOf(JsRelease).toString = function () {
@@ -7966,8 +8007,8 @@ function buildChat(envelope, orderIdHex) {
     if ($p instanceof JsCrossing) {
       var refused = $p;
       // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
-      var it = new JsRefusal(refused.z11_1, 'JsCrossing', refused.a12_1, null, refused.b12_1);
-      tmp_3 = jsRefused(it.c12_1, it.d12_1, it.e12_1, it.f12_1, it.g12_1);
+      var it = new JsRefusal(refused.a12_1, 'JsCrossing', refused.b12_1, null, refused.c12_1);
+      tmp_3 = jsRefused(it.d12_1, it.e12_1, it.f12_1, it.g12_1, it.h12_1);
     } else {
       if ($p instanceof ListingException) {
         var refused_0 = $p;
@@ -7975,80 +8016,80 @@ function buildChat(envelope, orderIdHex) {
         var tmp_4 = refused_0.cause;
         var tmp0_safe_receiver = tmp_4 instanceof TagException ? tmp_4 : null;
         var tmp1_safe_receiver = tmp0_safe_receiver == null ? null : tmp0_safe_receiver.yf_1;
-        var it_0 = new JsRefusal(refused_0.j13_1.w1_1, 'ListingRejection', refused_0.k13_1, tmp1_safe_receiver == null ? null : tmp1_safe_receiver.w1_1, refused_0.message);
-        tmp_3 = jsRefused(it_0.c12_1, it_0.d12_1, it_0.e12_1, it_0.f12_1, it_0.g12_1);
+        var it_0 = new JsRefusal(refused_0.k13_1.w1_1, 'ListingRejection', refused_0.l13_1, tmp1_safe_receiver == null ? null : tmp1_safe_receiver.w1_1, refused_0.message);
+        tmp_3 = jsRefused(it_0.d12_1, it_0.e12_1, it_0.f12_1, it_0.g12_1, it_0.h12_1);
       } else {
         if ($p instanceof BidException) {
           var refused_1 = $p;
           // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
           var it_1 = new JsRefusal(refused_1.wf_1.w1_1, 'BidRejection', refused_1.xf_1, null, refused_1.message);
-          tmp_3 = jsRefused(it_1.c12_1, it_1.d12_1, it_1.e12_1, it_1.f12_1, it_1.g12_1);
+          tmp_3 = jsRefused(it_1.d12_1, it_1.e12_1, it_1.f12_1, it_1.g12_1, it_1.h12_1);
         } else {
           if ($p instanceof OrderStateException) {
             var refused_2 = $p;
             // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
-            var it_2 = new JsRefusal(refused_2.i13_1.w1_1, 'OrderStateRejection', null, null, refused_2.message);
-            tmp_3 = jsRefused(it_2.c12_1, it_2.d12_1, it_2.e12_1, it_2.f12_1, it_2.g12_1);
+            var it_2 = new JsRefusal(refused_2.j13_1.w1_1, 'OrderStateRejection', null, null, refused_2.message);
+            tmp_3 = jsRefused(it_2.d12_1, it_2.e12_1, it_2.f12_1, it_2.g12_1, it_2.h12_1);
           } else {
             if ($p instanceof EnvelopeException) {
               var refused_3 = $p;
               // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
               var it_3 = new JsRefusal(refused_3.mw_1.w1_1, 'EnvelopeRejection', null, null, refused_3.message);
-              tmp_3 = jsRefused(it_3.c12_1, it_3.d12_1, it_3.e12_1, it_3.f12_1, it_3.g12_1);
+              tmp_3 = jsRefused(it_3.d12_1, it_3.e12_1, it_3.f12_1, it_3.g12_1, it_3.h12_1);
             } else {
               if ($p instanceof TagException) {
                 var refused_4 = $p;
                 // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
                 var it_4 = new JsRefusal(refused_4.yf_1.w1_1, 'TagRejection', null, refused_4.yf_1.w1_1, refused_4.message);
-                tmp_3 = jsRefused(it_4.c12_1, it_4.d12_1, it_4.e12_1, it_4.f12_1, it_4.g12_1);
+                tmp_3 = jsRefused(it_4.d12_1, it_4.e12_1, it_4.f12_1, it_4.g12_1, it_4.h12_1);
               } else {
                 if ($p instanceof MoneyException) {
                   var refused_5 = $p;
                   // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
                   var it_5 = new JsRefusal(refused_5.eq_1.w1_1, 'MoneyRejection', null, null, refused_5.message);
-                  tmp_3 = jsRefused(it_5.c12_1, it_5.d12_1, it_5.e12_1, it_5.f12_1, it_5.g12_1);
+                  tmp_3 = jsRefused(it_5.d12_1, it_5.e12_1, it_5.f12_1, it_5.g12_1, it_5.h12_1);
                 } else {
                   if ($p instanceof SeamException) {
                     var refused_6 = $p;
                     // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
                     var it_6 = new JsRefusal(refused_6.hk_1.w1_1, 'SeamRejection', null, null, refused_6.message);
-                    tmp_3 = jsRefused(it_6.c12_1, it_6.d12_1, it_6.e12_1, it_6.f12_1, it_6.g12_1);
+                    tmp_3 = jsRefused(it_6.d12_1, it_6.e12_1, it_6.f12_1, it_6.g12_1, it_6.h12_1);
                   } else {
                     if ($p instanceof DeliveryException) {
                       var refused_7 = $p;
                       // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
                       var it_7 = new JsRefusal(refused_7.gm_1.w1_1, 'DeliveryRejection', null, null, refused_7.message);
-                      tmp_3 = jsRefused(it_7.c12_1, it_7.d12_1, it_7.e12_1, it_7.f12_1, it_7.g12_1);
+                      tmp_3 = jsRefused(it_7.d12_1, it_7.e12_1, it_7.f12_1, it_7.g12_1, it_7.h12_1);
                     } else {
                       if ($p instanceof PaymentException) {
                         var refused_8 = $p;
                         // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
-                        var it_8 = new JsRefusal(refused_8.h13_1.w1_1, 'PaymentRejection', null, null, refused_8.message);
-                        tmp_3 = jsRefused(it_8.c12_1, it_8.d12_1, it_8.e12_1, it_8.f12_1, it_8.g12_1);
+                        var it_8 = new JsRefusal(refused_8.i13_1.w1_1, 'PaymentRejection', null, null, refused_8.message);
+                        tmp_3 = jsRefused(it_8.d12_1, it_8.e12_1, it_8.f12_1, it_8.g12_1, it_8.h12_1);
                       } else {
                         if ($p instanceof ChannelException) {
                           var refused_9 = $p;
                           // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
                           var it_9 = new JsRefusal(refused_9.ll_1.w1_1, 'ChannelRejection', refused_9.ml_1, null, refused_9.message);
-                          tmp_3 = jsRefused(it_9.c12_1, it_9.d12_1, it_9.e12_1, it_9.f12_1, it_9.g12_1);
+                          tmp_3 = jsRefused(it_9.d12_1, it_9.e12_1, it_9.f12_1, it_9.g12_1, it_9.h12_1);
                         } else {
                           if ($p instanceof SettlementException) {
                             var refused_10 = $p;
                             // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
-                            var it_10 = new JsRefusal(refused_10.e13_1.w1_1, 'SettlementRejection', refused_10.f13_1, null, refused_10.message);
-                            tmp_3 = jsRefused(it_10.c12_1, it_10.d12_1, it_10.e12_1, it_10.f12_1, it_10.g12_1);
+                            var it_10 = new JsRefusal(refused_10.f13_1.w1_1, 'SettlementRejection', refused_10.g13_1, null, refused_10.message);
+                            tmp_3 = jsRefused(it_10.d12_1, it_10.e12_1, it_10.f12_1, it_10.g12_1, it_10.h12_1);
                           } else {
                             if ($p instanceof WireException) {
                               var refused_11 = $p;
                               // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
                               var it_11 = new JsRefusal(refused_11.ji_1.w1_1, 'WireRejection', null, null, refused_11.message);
-                              tmp_3 = jsRefused(it_11.c12_1, it_11.d12_1, it_11.e12_1, it_11.f12_1, it_11.g12_1);
+                              tmp_3 = jsRefused(it_11.d12_1, it_11.e12_1, it_11.f12_1, it_11.g12_1, it_11.h12_1);
                             } else {
                               if ($p instanceof JsonException) {
                                 var refused_12 = $p;
                                 // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
-                                var it_12 = new JsRefusal(refused_12.lx_1.w1_1, 'JsonRejection', null, null, refused_12.message);
-                                tmp_3 = jsRefused(it_12.c12_1, it_12.d12_1, it_12.e12_1, it_12.f12_1, it_12.g12_1);
+                                var it_12 = new JsRefusal(refused_12.mx_1.w1_1, 'JsonRejection', null, null, refused_12.message);
+                                tmp_3 = jsRefused(it_12.d12_1, it_12.e12_1, it_12.f12_1, it_12.g12_1, it_12.h12_1);
                               } else {
                                 throw $p;
                               }
@@ -8083,8 +8124,8 @@ function buildProposal(envelope, orderIdHex, itemCoordinate, terms, feeRecipient
     if ($p instanceof JsCrossing) {
       var refused = $p;
       // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
-      var it = new JsRefusal(refused.z11_1, 'JsCrossing', refused.a12_1, null, refused.b12_1);
-      tmp_0 = jsRefused(it.c12_1, it.d12_1, it.e12_1, it.f12_1, it.g12_1);
+      var it = new JsRefusal(refused.a12_1, 'JsCrossing', refused.b12_1, null, refused.c12_1);
+      tmp_0 = jsRefused(it.d12_1, it.e12_1, it.f12_1, it.g12_1, it.h12_1);
     } else {
       if ($p instanceof ListingException) {
         var refused_0 = $p;
@@ -8092,80 +8133,80 @@ function buildProposal(envelope, orderIdHex, itemCoordinate, terms, feeRecipient
         var tmp_1 = refused_0.cause;
         var tmp0_safe_receiver = tmp_1 instanceof TagException ? tmp_1 : null;
         var tmp1_safe_receiver = tmp0_safe_receiver == null ? null : tmp0_safe_receiver.yf_1;
-        var it_0 = new JsRefusal(refused_0.j13_1.w1_1, 'ListingRejection', refused_0.k13_1, tmp1_safe_receiver == null ? null : tmp1_safe_receiver.w1_1, refused_0.message);
-        tmp_0 = jsRefused(it_0.c12_1, it_0.d12_1, it_0.e12_1, it_0.f12_1, it_0.g12_1);
+        var it_0 = new JsRefusal(refused_0.k13_1.w1_1, 'ListingRejection', refused_0.l13_1, tmp1_safe_receiver == null ? null : tmp1_safe_receiver.w1_1, refused_0.message);
+        tmp_0 = jsRefused(it_0.d12_1, it_0.e12_1, it_0.f12_1, it_0.g12_1, it_0.h12_1);
       } else {
         if ($p instanceof BidException) {
           var refused_1 = $p;
           // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
           var it_1 = new JsRefusal(refused_1.wf_1.w1_1, 'BidRejection', refused_1.xf_1, null, refused_1.message);
-          tmp_0 = jsRefused(it_1.c12_1, it_1.d12_1, it_1.e12_1, it_1.f12_1, it_1.g12_1);
+          tmp_0 = jsRefused(it_1.d12_1, it_1.e12_1, it_1.f12_1, it_1.g12_1, it_1.h12_1);
         } else {
           if ($p instanceof OrderStateException) {
             var refused_2 = $p;
             // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
-            var it_2 = new JsRefusal(refused_2.i13_1.w1_1, 'OrderStateRejection', null, null, refused_2.message);
-            tmp_0 = jsRefused(it_2.c12_1, it_2.d12_1, it_2.e12_1, it_2.f12_1, it_2.g12_1);
+            var it_2 = new JsRefusal(refused_2.j13_1.w1_1, 'OrderStateRejection', null, null, refused_2.message);
+            tmp_0 = jsRefused(it_2.d12_1, it_2.e12_1, it_2.f12_1, it_2.g12_1, it_2.h12_1);
           } else {
             if ($p instanceof EnvelopeException) {
               var refused_3 = $p;
               // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
               var it_3 = new JsRefusal(refused_3.mw_1.w1_1, 'EnvelopeRejection', null, null, refused_3.message);
-              tmp_0 = jsRefused(it_3.c12_1, it_3.d12_1, it_3.e12_1, it_3.f12_1, it_3.g12_1);
+              tmp_0 = jsRefused(it_3.d12_1, it_3.e12_1, it_3.f12_1, it_3.g12_1, it_3.h12_1);
             } else {
               if ($p instanceof TagException) {
                 var refused_4 = $p;
                 // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
                 var it_4 = new JsRefusal(refused_4.yf_1.w1_1, 'TagRejection', null, refused_4.yf_1.w1_1, refused_4.message);
-                tmp_0 = jsRefused(it_4.c12_1, it_4.d12_1, it_4.e12_1, it_4.f12_1, it_4.g12_1);
+                tmp_0 = jsRefused(it_4.d12_1, it_4.e12_1, it_4.f12_1, it_4.g12_1, it_4.h12_1);
               } else {
                 if ($p instanceof MoneyException) {
                   var refused_5 = $p;
                   // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
                   var it_5 = new JsRefusal(refused_5.eq_1.w1_1, 'MoneyRejection', null, null, refused_5.message);
-                  tmp_0 = jsRefused(it_5.c12_1, it_5.d12_1, it_5.e12_1, it_5.f12_1, it_5.g12_1);
+                  tmp_0 = jsRefused(it_5.d12_1, it_5.e12_1, it_5.f12_1, it_5.g12_1, it_5.h12_1);
                 } else {
                   if ($p instanceof SeamException) {
                     var refused_6 = $p;
                     // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
                     var it_6 = new JsRefusal(refused_6.hk_1.w1_1, 'SeamRejection', null, null, refused_6.message);
-                    tmp_0 = jsRefused(it_6.c12_1, it_6.d12_1, it_6.e12_1, it_6.f12_1, it_6.g12_1);
+                    tmp_0 = jsRefused(it_6.d12_1, it_6.e12_1, it_6.f12_1, it_6.g12_1, it_6.h12_1);
                   } else {
                     if ($p instanceof DeliveryException) {
                       var refused_7 = $p;
                       // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
                       var it_7 = new JsRefusal(refused_7.gm_1.w1_1, 'DeliveryRejection', null, null, refused_7.message);
-                      tmp_0 = jsRefused(it_7.c12_1, it_7.d12_1, it_7.e12_1, it_7.f12_1, it_7.g12_1);
+                      tmp_0 = jsRefused(it_7.d12_1, it_7.e12_1, it_7.f12_1, it_7.g12_1, it_7.h12_1);
                     } else {
                       if ($p instanceof PaymentException) {
                         var refused_8 = $p;
                         // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
-                        var it_8 = new JsRefusal(refused_8.h13_1.w1_1, 'PaymentRejection', null, null, refused_8.message);
-                        tmp_0 = jsRefused(it_8.c12_1, it_8.d12_1, it_8.e12_1, it_8.f12_1, it_8.g12_1);
+                        var it_8 = new JsRefusal(refused_8.i13_1.w1_1, 'PaymentRejection', null, null, refused_8.message);
+                        tmp_0 = jsRefused(it_8.d12_1, it_8.e12_1, it_8.f12_1, it_8.g12_1, it_8.h12_1);
                       } else {
                         if ($p instanceof ChannelException) {
                           var refused_9 = $p;
                           // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
                           var it_9 = new JsRefusal(refused_9.ll_1.w1_1, 'ChannelRejection', refused_9.ml_1, null, refused_9.message);
-                          tmp_0 = jsRefused(it_9.c12_1, it_9.d12_1, it_9.e12_1, it_9.f12_1, it_9.g12_1);
+                          tmp_0 = jsRefused(it_9.d12_1, it_9.e12_1, it_9.f12_1, it_9.g12_1, it_9.h12_1);
                         } else {
                           if ($p instanceof SettlementException) {
                             var refused_10 = $p;
                             // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
-                            var it_10 = new JsRefusal(refused_10.e13_1.w1_1, 'SettlementRejection', refused_10.f13_1, null, refused_10.message);
-                            tmp_0 = jsRefused(it_10.c12_1, it_10.d12_1, it_10.e12_1, it_10.f12_1, it_10.g12_1);
+                            var it_10 = new JsRefusal(refused_10.f13_1.w1_1, 'SettlementRejection', refused_10.g13_1, null, refused_10.message);
+                            tmp_0 = jsRefused(it_10.d12_1, it_10.e12_1, it_10.f12_1, it_10.g12_1, it_10.h12_1);
                           } else {
                             if ($p instanceof WireException) {
                               var refused_11 = $p;
                               // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
                               var it_11 = new JsRefusal(refused_11.ji_1.w1_1, 'WireRejection', null, null, refused_11.message);
-                              tmp_0 = jsRefused(it_11.c12_1, it_11.d12_1, it_11.e12_1, it_11.f12_1, it_11.g12_1);
+                              tmp_0 = jsRefused(it_11.d12_1, it_11.e12_1, it_11.f12_1, it_11.g12_1, it_11.h12_1);
                             } else {
                               if ($p instanceof JsonException) {
                                 var refused_12 = $p;
                                 // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
-                                var it_12 = new JsRefusal(refused_12.lx_1.w1_1, 'JsonRejection', null, null, refused_12.message);
-                                tmp_0 = jsRefused(it_12.c12_1, it_12.d12_1, it_12.e12_1, it_12.f12_1, it_12.g12_1);
+                                var it_12 = new JsRefusal(refused_12.mx_1.w1_1, 'JsonRejection', null, null, refused_12.message);
+                                tmp_0 = jsRefused(it_12.d12_1, it_12.e12_1, it_12.f12_1, it_12.g12_1, it_12.h12_1);
                               } else {
                                 throw $p;
                               }
@@ -8194,14 +8235,14 @@ function buildProposalAgainst(listing, environment, envelope, orderIdHex, terms,
   var tmp;
   try {
     // Inline function 'dev.eryalabs.nenya.js.buildProposalAgainst.<anonymous>' call
-    tmp = asListingOrderResult(ListingOrderWriter_instance.qo(listing.l13_1, asClock(environment), asRumorEnvelope(envelope), Companion_instance_29.gk(orderIdHex), asOrderTerms(terms), feeRecipient, crossedNumberOrNull('amount', amountSat)));
+    tmp = asListingOrderResult(ListingOrderWriter_instance.qo(listing.m13_1, asClock(environment), asRumorEnvelope(envelope), Companion_instance_29.gk(orderIdHex), asOrderTerms(terms), feeRecipient, crossedNumberOrNull('amount', amountSat)));
   } catch ($p) {
     var tmp_0;
     if ($p instanceof JsCrossing) {
       var refused = $p;
       // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
-      var it = new JsRefusal(refused.z11_1, 'JsCrossing', refused.a12_1, null, refused.b12_1);
-      tmp_0 = jsRefused(it.c12_1, it.d12_1, it.e12_1, it.f12_1, it.g12_1);
+      var it = new JsRefusal(refused.a12_1, 'JsCrossing', refused.b12_1, null, refused.c12_1);
+      tmp_0 = jsRefused(it.d12_1, it.e12_1, it.f12_1, it.g12_1, it.h12_1);
     } else {
       if ($p instanceof ListingException) {
         var refused_0 = $p;
@@ -8209,80 +8250,80 @@ function buildProposalAgainst(listing, environment, envelope, orderIdHex, terms,
         var tmp_1 = refused_0.cause;
         var tmp0_safe_receiver = tmp_1 instanceof TagException ? tmp_1 : null;
         var tmp1_safe_receiver = tmp0_safe_receiver == null ? null : tmp0_safe_receiver.yf_1;
-        var it_0 = new JsRefusal(refused_0.j13_1.w1_1, 'ListingRejection', refused_0.k13_1, tmp1_safe_receiver == null ? null : tmp1_safe_receiver.w1_1, refused_0.message);
-        tmp_0 = jsRefused(it_0.c12_1, it_0.d12_1, it_0.e12_1, it_0.f12_1, it_0.g12_1);
+        var it_0 = new JsRefusal(refused_0.k13_1.w1_1, 'ListingRejection', refused_0.l13_1, tmp1_safe_receiver == null ? null : tmp1_safe_receiver.w1_1, refused_0.message);
+        tmp_0 = jsRefused(it_0.d12_1, it_0.e12_1, it_0.f12_1, it_0.g12_1, it_0.h12_1);
       } else {
         if ($p instanceof BidException) {
           var refused_1 = $p;
           // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
           var it_1 = new JsRefusal(refused_1.wf_1.w1_1, 'BidRejection', refused_1.xf_1, null, refused_1.message);
-          tmp_0 = jsRefused(it_1.c12_1, it_1.d12_1, it_1.e12_1, it_1.f12_1, it_1.g12_1);
+          tmp_0 = jsRefused(it_1.d12_1, it_1.e12_1, it_1.f12_1, it_1.g12_1, it_1.h12_1);
         } else {
           if ($p instanceof OrderStateException) {
             var refused_2 = $p;
             // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
-            var it_2 = new JsRefusal(refused_2.i13_1.w1_1, 'OrderStateRejection', null, null, refused_2.message);
-            tmp_0 = jsRefused(it_2.c12_1, it_2.d12_1, it_2.e12_1, it_2.f12_1, it_2.g12_1);
+            var it_2 = new JsRefusal(refused_2.j13_1.w1_1, 'OrderStateRejection', null, null, refused_2.message);
+            tmp_0 = jsRefused(it_2.d12_1, it_2.e12_1, it_2.f12_1, it_2.g12_1, it_2.h12_1);
           } else {
             if ($p instanceof EnvelopeException) {
               var refused_3 = $p;
               // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
               var it_3 = new JsRefusal(refused_3.mw_1.w1_1, 'EnvelopeRejection', null, null, refused_3.message);
-              tmp_0 = jsRefused(it_3.c12_1, it_3.d12_1, it_3.e12_1, it_3.f12_1, it_3.g12_1);
+              tmp_0 = jsRefused(it_3.d12_1, it_3.e12_1, it_3.f12_1, it_3.g12_1, it_3.h12_1);
             } else {
               if ($p instanceof TagException) {
                 var refused_4 = $p;
                 // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
                 var it_4 = new JsRefusal(refused_4.yf_1.w1_1, 'TagRejection', null, refused_4.yf_1.w1_1, refused_4.message);
-                tmp_0 = jsRefused(it_4.c12_1, it_4.d12_1, it_4.e12_1, it_4.f12_1, it_4.g12_1);
+                tmp_0 = jsRefused(it_4.d12_1, it_4.e12_1, it_4.f12_1, it_4.g12_1, it_4.h12_1);
               } else {
                 if ($p instanceof MoneyException) {
                   var refused_5 = $p;
                   // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
                   var it_5 = new JsRefusal(refused_5.eq_1.w1_1, 'MoneyRejection', null, null, refused_5.message);
-                  tmp_0 = jsRefused(it_5.c12_1, it_5.d12_1, it_5.e12_1, it_5.f12_1, it_5.g12_1);
+                  tmp_0 = jsRefused(it_5.d12_1, it_5.e12_1, it_5.f12_1, it_5.g12_1, it_5.h12_1);
                 } else {
                   if ($p instanceof SeamException) {
                     var refused_6 = $p;
                     // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
                     var it_6 = new JsRefusal(refused_6.hk_1.w1_1, 'SeamRejection', null, null, refused_6.message);
-                    tmp_0 = jsRefused(it_6.c12_1, it_6.d12_1, it_6.e12_1, it_6.f12_1, it_6.g12_1);
+                    tmp_0 = jsRefused(it_6.d12_1, it_6.e12_1, it_6.f12_1, it_6.g12_1, it_6.h12_1);
                   } else {
                     if ($p instanceof DeliveryException) {
                       var refused_7 = $p;
                       // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
                       var it_7 = new JsRefusal(refused_7.gm_1.w1_1, 'DeliveryRejection', null, null, refused_7.message);
-                      tmp_0 = jsRefused(it_7.c12_1, it_7.d12_1, it_7.e12_1, it_7.f12_1, it_7.g12_1);
+                      tmp_0 = jsRefused(it_7.d12_1, it_7.e12_1, it_7.f12_1, it_7.g12_1, it_7.h12_1);
                     } else {
                       if ($p instanceof PaymentException) {
                         var refused_8 = $p;
                         // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
-                        var it_8 = new JsRefusal(refused_8.h13_1.w1_1, 'PaymentRejection', null, null, refused_8.message);
-                        tmp_0 = jsRefused(it_8.c12_1, it_8.d12_1, it_8.e12_1, it_8.f12_1, it_8.g12_1);
+                        var it_8 = new JsRefusal(refused_8.i13_1.w1_1, 'PaymentRejection', null, null, refused_8.message);
+                        tmp_0 = jsRefused(it_8.d12_1, it_8.e12_1, it_8.f12_1, it_8.g12_1, it_8.h12_1);
                       } else {
                         if ($p instanceof ChannelException) {
                           var refused_9 = $p;
                           // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
                           var it_9 = new JsRefusal(refused_9.ll_1.w1_1, 'ChannelRejection', refused_9.ml_1, null, refused_9.message);
-                          tmp_0 = jsRefused(it_9.c12_1, it_9.d12_1, it_9.e12_1, it_9.f12_1, it_9.g12_1);
+                          tmp_0 = jsRefused(it_9.d12_1, it_9.e12_1, it_9.f12_1, it_9.g12_1, it_9.h12_1);
                         } else {
                           if ($p instanceof SettlementException) {
                             var refused_10 = $p;
                             // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
-                            var it_10 = new JsRefusal(refused_10.e13_1.w1_1, 'SettlementRejection', refused_10.f13_1, null, refused_10.message);
-                            tmp_0 = jsRefused(it_10.c12_1, it_10.d12_1, it_10.e12_1, it_10.f12_1, it_10.g12_1);
+                            var it_10 = new JsRefusal(refused_10.f13_1.w1_1, 'SettlementRejection', refused_10.g13_1, null, refused_10.message);
+                            tmp_0 = jsRefused(it_10.d12_1, it_10.e12_1, it_10.f12_1, it_10.g12_1, it_10.h12_1);
                           } else {
                             if ($p instanceof WireException) {
                               var refused_11 = $p;
                               // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
                               var it_11 = new JsRefusal(refused_11.ji_1.w1_1, 'WireRejection', null, null, refused_11.message);
-                              tmp_0 = jsRefused(it_11.c12_1, it_11.d12_1, it_11.e12_1, it_11.f12_1, it_11.g12_1);
+                              tmp_0 = jsRefused(it_11.d12_1, it_11.e12_1, it_11.f12_1, it_11.g12_1, it_11.h12_1);
                             } else {
                               if ($p instanceof JsonException) {
                                 var refused_12 = $p;
                                 // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
-                                var it_12 = new JsRefusal(refused_12.lx_1.w1_1, 'JsonRejection', null, null, refused_12.message);
-                                tmp_0 = jsRefused(it_12.c12_1, it_12.d12_1, it_12.e12_1, it_12.f12_1, it_12.g12_1);
+                                var it_12 = new JsRefusal(refused_12.mx_1.w1_1, 'JsonRejection', null, null, refused_12.message);
+                                tmp_0 = jsRefused(it_12.d12_1, it_12.e12_1, it_12.f12_1, it_12.g12_1, it_12.h12_1);
                               } else {
                                 throw $p;
                               }
@@ -8310,14 +8351,14 @@ function buildProposalForBid(listing, bid, environment, envelope, orderIdHex, ac
   var tmp;
   try {
     // Inline function 'dev.eryalabs.nenya.js.buildProposalForBid.<anonymous>' call
-    tmp = asListingOrderResult(ListingOrderWriter_instance.fp(listing.l13_1, bid.m13_1, asClock(environment), asRumorEnvelope(envelope), Companion_instance_29.gk(orderIdHex), crossedSecondsOrNull('expiration', acceptBy)));
+    tmp = asListingOrderResult(ListingOrderWriter_instance.fp(listing.m13_1, bid.n13_1, asClock(environment), asRumorEnvelope(envelope), Companion_instance_29.gk(orderIdHex), crossedSecondsOrNull('expiration', acceptBy)));
   } catch ($p) {
     var tmp_0;
     if ($p instanceof JsCrossing) {
       var refused = $p;
       // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
-      var it = new JsRefusal(refused.z11_1, 'JsCrossing', refused.a12_1, null, refused.b12_1);
-      tmp_0 = jsRefused(it.c12_1, it.d12_1, it.e12_1, it.f12_1, it.g12_1);
+      var it = new JsRefusal(refused.a12_1, 'JsCrossing', refused.b12_1, null, refused.c12_1);
+      tmp_0 = jsRefused(it.d12_1, it.e12_1, it.f12_1, it.g12_1, it.h12_1);
     } else {
       if ($p instanceof ListingException) {
         var refused_0 = $p;
@@ -8325,80 +8366,80 @@ function buildProposalForBid(listing, bid, environment, envelope, orderIdHex, ac
         var tmp_1 = refused_0.cause;
         var tmp0_safe_receiver = tmp_1 instanceof TagException ? tmp_1 : null;
         var tmp1_safe_receiver = tmp0_safe_receiver == null ? null : tmp0_safe_receiver.yf_1;
-        var it_0 = new JsRefusal(refused_0.j13_1.w1_1, 'ListingRejection', refused_0.k13_1, tmp1_safe_receiver == null ? null : tmp1_safe_receiver.w1_1, refused_0.message);
-        tmp_0 = jsRefused(it_0.c12_1, it_0.d12_1, it_0.e12_1, it_0.f12_1, it_0.g12_1);
+        var it_0 = new JsRefusal(refused_0.k13_1.w1_1, 'ListingRejection', refused_0.l13_1, tmp1_safe_receiver == null ? null : tmp1_safe_receiver.w1_1, refused_0.message);
+        tmp_0 = jsRefused(it_0.d12_1, it_0.e12_1, it_0.f12_1, it_0.g12_1, it_0.h12_1);
       } else {
         if ($p instanceof BidException) {
           var refused_1 = $p;
           // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
           var it_1 = new JsRefusal(refused_1.wf_1.w1_1, 'BidRejection', refused_1.xf_1, null, refused_1.message);
-          tmp_0 = jsRefused(it_1.c12_1, it_1.d12_1, it_1.e12_1, it_1.f12_1, it_1.g12_1);
+          tmp_0 = jsRefused(it_1.d12_1, it_1.e12_1, it_1.f12_1, it_1.g12_1, it_1.h12_1);
         } else {
           if ($p instanceof OrderStateException) {
             var refused_2 = $p;
             // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
-            var it_2 = new JsRefusal(refused_2.i13_1.w1_1, 'OrderStateRejection', null, null, refused_2.message);
-            tmp_0 = jsRefused(it_2.c12_1, it_2.d12_1, it_2.e12_1, it_2.f12_1, it_2.g12_1);
+            var it_2 = new JsRefusal(refused_2.j13_1.w1_1, 'OrderStateRejection', null, null, refused_2.message);
+            tmp_0 = jsRefused(it_2.d12_1, it_2.e12_1, it_2.f12_1, it_2.g12_1, it_2.h12_1);
           } else {
             if ($p instanceof EnvelopeException) {
               var refused_3 = $p;
               // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
               var it_3 = new JsRefusal(refused_3.mw_1.w1_1, 'EnvelopeRejection', null, null, refused_3.message);
-              tmp_0 = jsRefused(it_3.c12_1, it_3.d12_1, it_3.e12_1, it_3.f12_1, it_3.g12_1);
+              tmp_0 = jsRefused(it_3.d12_1, it_3.e12_1, it_3.f12_1, it_3.g12_1, it_3.h12_1);
             } else {
               if ($p instanceof TagException) {
                 var refused_4 = $p;
                 // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
                 var it_4 = new JsRefusal(refused_4.yf_1.w1_1, 'TagRejection', null, refused_4.yf_1.w1_1, refused_4.message);
-                tmp_0 = jsRefused(it_4.c12_1, it_4.d12_1, it_4.e12_1, it_4.f12_1, it_4.g12_1);
+                tmp_0 = jsRefused(it_4.d12_1, it_4.e12_1, it_4.f12_1, it_4.g12_1, it_4.h12_1);
               } else {
                 if ($p instanceof MoneyException) {
                   var refused_5 = $p;
                   // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
                   var it_5 = new JsRefusal(refused_5.eq_1.w1_1, 'MoneyRejection', null, null, refused_5.message);
-                  tmp_0 = jsRefused(it_5.c12_1, it_5.d12_1, it_5.e12_1, it_5.f12_1, it_5.g12_1);
+                  tmp_0 = jsRefused(it_5.d12_1, it_5.e12_1, it_5.f12_1, it_5.g12_1, it_5.h12_1);
                 } else {
                   if ($p instanceof SeamException) {
                     var refused_6 = $p;
                     // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
                     var it_6 = new JsRefusal(refused_6.hk_1.w1_1, 'SeamRejection', null, null, refused_6.message);
-                    tmp_0 = jsRefused(it_6.c12_1, it_6.d12_1, it_6.e12_1, it_6.f12_1, it_6.g12_1);
+                    tmp_0 = jsRefused(it_6.d12_1, it_6.e12_1, it_6.f12_1, it_6.g12_1, it_6.h12_1);
                   } else {
                     if ($p instanceof DeliveryException) {
                       var refused_7 = $p;
                       // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
                       var it_7 = new JsRefusal(refused_7.gm_1.w1_1, 'DeliveryRejection', null, null, refused_7.message);
-                      tmp_0 = jsRefused(it_7.c12_1, it_7.d12_1, it_7.e12_1, it_7.f12_1, it_7.g12_1);
+                      tmp_0 = jsRefused(it_7.d12_1, it_7.e12_1, it_7.f12_1, it_7.g12_1, it_7.h12_1);
                     } else {
                       if ($p instanceof PaymentException) {
                         var refused_8 = $p;
                         // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
-                        var it_8 = new JsRefusal(refused_8.h13_1.w1_1, 'PaymentRejection', null, null, refused_8.message);
-                        tmp_0 = jsRefused(it_8.c12_1, it_8.d12_1, it_8.e12_1, it_8.f12_1, it_8.g12_1);
+                        var it_8 = new JsRefusal(refused_8.i13_1.w1_1, 'PaymentRejection', null, null, refused_8.message);
+                        tmp_0 = jsRefused(it_8.d12_1, it_8.e12_1, it_8.f12_1, it_8.g12_1, it_8.h12_1);
                       } else {
                         if ($p instanceof ChannelException) {
                           var refused_9 = $p;
                           // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
                           var it_9 = new JsRefusal(refused_9.ll_1.w1_1, 'ChannelRejection', refused_9.ml_1, null, refused_9.message);
-                          tmp_0 = jsRefused(it_9.c12_1, it_9.d12_1, it_9.e12_1, it_9.f12_1, it_9.g12_1);
+                          tmp_0 = jsRefused(it_9.d12_1, it_9.e12_1, it_9.f12_1, it_9.g12_1, it_9.h12_1);
                         } else {
                           if ($p instanceof SettlementException) {
                             var refused_10 = $p;
                             // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
-                            var it_10 = new JsRefusal(refused_10.e13_1.w1_1, 'SettlementRejection', refused_10.f13_1, null, refused_10.message);
-                            tmp_0 = jsRefused(it_10.c12_1, it_10.d12_1, it_10.e12_1, it_10.f12_1, it_10.g12_1);
+                            var it_10 = new JsRefusal(refused_10.f13_1.w1_1, 'SettlementRejection', refused_10.g13_1, null, refused_10.message);
+                            tmp_0 = jsRefused(it_10.d12_1, it_10.e12_1, it_10.f12_1, it_10.g12_1, it_10.h12_1);
                           } else {
                             if ($p instanceof WireException) {
                               var refused_11 = $p;
                               // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
                               var it_11 = new JsRefusal(refused_11.ji_1.w1_1, 'WireRejection', null, null, refused_11.message);
-                              tmp_0 = jsRefused(it_11.c12_1, it_11.d12_1, it_11.e12_1, it_11.f12_1, it_11.g12_1);
+                              tmp_0 = jsRefused(it_11.d12_1, it_11.e12_1, it_11.f12_1, it_11.g12_1, it_11.h12_1);
                             } else {
                               if ($p instanceof JsonException) {
                                 var refused_12 = $p;
                                 // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
-                                var it_12 = new JsRefusal(refused_12.lx_1.w1_1, 'JsonRejection', null, null, refused_12.message);
-                                tmp_0 = jsRefused(it_12.c12_1, it_12.d12_1, it_12.e12_1, it_12.f12_1, it_12.g12_1);
+                                var it_12 = new JsRefusal(refused_12.mx_1.w1_1, 'JsonRejection', null, null, refused_12.message);
+                                tmp_0 = jsRefused(it_12.d12_1, it_12.e12_1, it_12.f12_1, it_12.g12_1, it_12.h12_1);
                               } else {
                                 throw $p;
                               }
@@ -8425,14 +8466,14 @@ function buildAgreementAgainst(listing, environment, envelope, proposalRumor) {
   var tmp;
   try {
     // Inline function 'dev.eryalabs.nenya.js.buildAgreementAgainst.<anonymous>' call
-    tmp = asListingOrderResult(ListingOrderWriter_instance.qp(listing.l13_1, asClock(environment), asRumorEnvelope(envelope), Companion_getInstance_5().pm(asBoundRumor(proposalRumor, 'kind:16 type=1 order proposal'))));
+    tmp = asListingOrderResult(ListingOrderWriter_instance.qp(listing.m13_1, asClock(environment), asRumorEnvelope(envelope), Companion_getInstance_5().pm(asBoundRumor(proposalRumor, 'kind:16 type=1 order proposal'))));
   } catch ($p) {
     var tmp_0;
     if ($p instanceof JsCrossing) {
       var refused = $p;
       // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
-      var it = new JsRefusal(refused.z11_1, 'JsCrossing', refused.a12_1, null, refused.b12_1);
-      tmp_0 = jsRefused(it.c12_1, it.d12_1, it.e12_1, it.f12_1, it.g12_1);
+      var it = new JsRefusal(refused.a12_1, 'JsCrossing', refused.b12_1, null, refused.c12_1);
+      tmp_0 = jsRefused(it.d12_1, it.e12_1, it.f12_1, it.g12_1, it.h12_1);
     } else {
       if ($p instanceof ListingException) {
         var refused_0 = $p;
@@ -8440,80 +8481,80 @@ function buildAgreementAgainst(listing, environment, envelope, proposalRumor) {
         var tmp_1 = refused_0.cause;
         var tmp0_safe_receiver = tmp_1 instanceof TagException ? tmp_1 : null;
         var tmp1_safe_receiver = tmp0_safe_receiver == null ? null : tmp0_safe_receiver.yf_1;
-        var it_0 = new JsRefusal(refused_0.j13_1.w1_1, 'ListingRejection', refused_0.k13_1, tmp1_safe_receiver == null ? null : tmp1_safe_receiver.w1_1, refused_0.message);
-        tmp_0 = jsRefused(it_0.c12_1, it_0.d12_1, it_0.e12_1, it_0.f12_1, it_0.g12_1);
+        var it_0 = new JsRefusal(refused_0.k13_1.w1_1, 'ListingRejection', refused_0.l13_1, tmp1_safe_receiver == null ? null : tmp1_safe_receiver.w1_1, refused_0.message);
+        tmp_0 = jsRefused(it_0.d12_1, it_0.e12_1, it_0.f12_1, it_0.g12_1, it_0.h12_1);
       } else {
         if ($p instanceof BidException) {
           var refused_1 = $p;
           // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
           var it_1 = new JsRefusal(refused_1.wf_1.w1_1, 'BidRejection', refused_1.xf_1, null, refused_1.message);
-          tmp_0 = jsRefused(it_1.c12_1, it_1.d12_1, it_1.e12_1, it_1.f12_1, it_1.g12_1);
+          tmp_0 = jsRefused(it_1.d12_1, it_1.e12_1, it_1.f12_1, it_1.g12_1, it_1.h12_1);
         } else {
           if ($p instanceof OrderStateException) {
             var refused_2 = $p;
             // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
-            var it_2 = new JsRefusal(refused_2.i13_1.w1_1, 'OrderStateRejection', null, null, refused_2.message);
-            tmp_0 = jsRefused(it_2.c12_1, it_2.d12_1, it_2.e12_1, it_2.f12_1, it_2.g12_1);
+            var it_2 = new JsRefusal(refused_2.j13_1.w1_1, 'OrderStateRejection', null, null, refused_2.message);
+            tmp_0 = jsRefused(it_2.d12_1, it_2.e12_1, it_2.f12_1, it_2.g12_1, it_2.h12_1);
           } else {
             if ($p instanceof EnvelopeException) {
               var refused_3 = $p;
               // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
               var it_3 = new JsRefusal(refused_3.mw_1.w1_1, 'EnvelopeRejection', null, null, refused_3.message);
-              tmp_0 = jsRefused(it_3.c12_1, it_3.d12_1, it_3.e12_1, it_3.f12_1, it_3.g12_1);
+              tmp_0 = jsRefused(it_3.d12_1, it_3.e12_1, it_3.f12_1, it_3.g12_1, it_3.h12_1);
             } else {
               if ($p instanceof TagException) {
                 var refused_4 = $p;
                 // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
                 var it_4 = new JsRefusal(refused_4.yf_1.w1_1, 'TagRejection', null, refused_4.yf_1.w1_1, refused_4.message);
-                tmp_0 = jsRefused(it_4.c12_1, it_4.d12_1, it_4.e12_1, it_4.f12_1, it_4.g12_1);
+                tmp_0 = jsRefused(it_4.d12_1, it_4.e12_1, it_4.f12_1, it_4.g12_1, it_4.h12_1);
               } else {
                 if ($p instanceof MoneyException) {
                   var refused_5 = $p;
                   // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
                   var it_5 = new JsRefusal(refused_5.eq_1.w1_1, 'MoneyRejection', null, null, refused_5.message);
-                  tmp_0 = jsRefused(it_5.c12_1, it_5.d12_1, it_5.e12_1, it_5.f12_1, it_5.g12_1);
+                  tmp_0 = jsRefused(it_5.d12_1, it_5.e12_1, it_5.f12_1, it_5.g12_1, it_5.h12_1);
                 } else {
                   if ($p instanceof SeamException) {
                     var refused_6 = $p;
                     // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
                     var it_6 = new JsRefusal(refused_6.hk_1.w1_1, 'SeamRejection', null, null, refused_6.message);
-                    tmp_0 = jsRefused(it_6.c12_1, it_6.d12_1, it_6.e12_1, it_6.f12_1, it_6.g12_1);
+                    tmp_0 = jsRefused(it_6.d12_1, it_6.e12_1, it_6.f12_1, it_6.g12_1, it_6.h12_1);
                   } else {
                     if ($p instanceof DeliveryException) {
                       var refused_7 = $p;
                       // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
                       var it_7 = new JsRefusal(refused_7.gm_1.w1_1, 'DeliveryRejection', null, null, refused_7.message);
-                      tmp_0 = jsRefused(it_7.c12_1, it_7.d12_1, it_7.e12_1, it_7.f12_1, it_7.g12_1);
+                      tmp_0 = jsRefused(it_7.d12_1, it_7.e12_1, it_7.f12_1, it_7.g12_1, it_7.h12_1);
                     } else {
                       if ($p instanceof PaymentException) {
                         var refused_8 = $p;
                         // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
-                        var it_8 = new JsRefusal(refused_8.h13_1.w1_1, 'PaymentRejection', null, null, refused_8.message);
-                        tmp_0 = jsRefused(it_8.c12_1, it_8.d12_1, it_8.e12_1, it_8.f12_1, it_8.g12_1);
+                        var it_8 = new JsRefusal(refused_8.i13_1.w1_1, 'PaymentRejection', null, null, refused_8.message);
+                        tmp_0 = jsRefused(it_8.d12_1, it_8.e12_1, it_8.f12_1, it_8.g12_1, it_8.h12_1);
                       } else {
                         if ($p instanceof ChannelException) {
                           var refused_9 = $p;
                           // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
                           var it_9 = new JsRefusal(refused_9.ll_1.w1_1, 'ChannelRejection', refused_9.ml_1, null, refused_9.message);
-                          tmp_0 = jsRefused(it_9.c12_1, it_9.d12_1, it_9.e12_1, it_9.f12_1, it_9.g12_1);
+                          tmp_0 = jsRefused(it_9.d12_1, it_9.e12_1, it_9.f12_1, it_9.g12_1, it_9.h12_1);
                         } else {
                           if ($p instanceof SettlementException) {
                             var refused_10 = $p;
                             // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
-                            var it_10 = new JsRefusal(refused_10.e13_1.w1_1, 'SettlementRejection', refused_10.f13_1, null, refused_10.message);
-                            tmp_0 = jsRefused(it_10.c12_1, it_10.d12_1, it_10.e12_1, it_10.f12_1, it_10.g12_1);
+                            var it_10 = new JsRefusal(refused_10.f13_1.w1_1, 'SettlementRejection', refused_10.g13_1, null, refused_10.message);
+                            tmp_0 = jsRefused(it_10.d12_1, it_10.e12_1, it_10.f12_1, it_10.g12_1, it_10.h12_1);
                           } else {
                             if ($p instanceof WireException) {
                               var refused_11 = $p;
                               // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
                               var it_11 = new JsRefusal(refused_11.ji_1.w1_1, 'WireRejection', null, null, refused_11.message);
-                              tmp_0 = jsRefused(it_11.c12_1, it_11.d12_1, it_11.e12_1, it_11.f12_1, it_11.g12_1);
+                              tmp_0 = jsRefused(it_11.d12_1, it_11.e12_1, it_11.f12_1, it_11.g12_1, it_11.h12_1);
                             } else {
                               if ($p instanceof JsonException) {
                                 var refused_12 = $p;
                                 // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
-                                var it_12 = new JsRefusal(refused_12.lx_1.w1_1, 'JsonRejection', null, null, refused_12.message);
-                                tmp_0 = jsRefused(it_12.c12_1, it_12.d12_1, it_12.e12_1, it_12.f12_1, it_12.g12_1);
+                                var it_12 = new JsRefusal(refused_12.mx_1.w1_1, 'JsonRejection', null, null, refused_12.message);
+                                tmp_0 = jsRefused(it_12.d12_1, it_12.e12_1, it_12.f12_1, it_12.g12_1, it_12.h12_1);
                               } else {
                                 throw $p;
                               }
@@ -8563,8 +8604,8 @@ function buildStatusUpdate(envelope, orderIdHex, statusToken, itemCoordinate, te
     if ($p instanceof JsCrossing) {
       var refused = $p;
       // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
-      var it = new JsRefusal(refused.z11_1, 'JsCrossing', refused.a12_1, null, refused.b12_1);
-      tmp_6 = jsRefused(it.c12_1, it.d12_1, it.e12_1, it.f12_1, it.g12_1);
+      var it = new JsRefusal(refused.a12_1, 'JsCrossing', refused.b12_1, null, refused.c12_1);
+      tmp_6 = jsRefused(it.d12_1, it.e12_1, it.f12_1, it.g12_1, it.h12_1);
     } else {
       if ($p instanceof ListingException) {
         var refused_0 = $p;
@@ -8572,80 +8613,80 @@ function buildStatusUpdate(envelope, orderIdHex, statusToken, itemCoordinate, te
         var tmp_7 = refused_0.cause;
         var tmp0_safe_receiver = tmp_7 instanceof TagException ? tmp_7 : null;
         var tmp1_safe_receiver = tmp0_safe_receiver == null ? null : tmp0_safe_receiver.yf_1;
-        var it_0 = new JsRefusal(refused_0.j13_1.w1_1, 'ListingRejection', refused_0.k13_1, tmp1_safe_receiver == null ? null : tmp1_safe_receiver.w1_1, refused_0.message);
-        tmp_6 = jsRefused(it_0.c12_1, it_0.d12_1, it_0.e12_1, it_0.f12_1, it_0.g12_1);
+        var it_0 = new JsRefusal(refused_0.k13_1.w1_1, 'ListingRejection', refused_0.l13_1, tmp1_safe_receiver == null ? null : tmp1_safe_receiver.w1_1, refused_0.message);
+        tmp_6 = jsRefused(it_0.d12_1, it_0.e12_1, it_0.f12_1, it_0.g12_1, it_0.h12_1);
       } else {
         if ($p instanceof BidException) {
           var refused_1 = $p;
           // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
           var it_1 = new JsRefusal(refused_1.wf_1.w1_1, 'BidRejection', refused_1.xf_1, null, refused_1.message);
-          tmp_6 = jsRefused(it_1.c12_1, it_1.d12_1, it_1.e12_1, it_1.f12_1, it_1.g12_1);
+          tmp_6 = jsRefused(it_1.d12_1, it_1.e12_1, it_1.f12_1, it_1.g12_1, it_1.h12_1);
         } else {
           if ($p instanceof OrderStateException) {
             var refused_2 = $p;
             // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
-            var it_2 = new JsRefusal(refused_2.i13_1.w1_1, 'OrderStateRejection', null, null, refused_2.message);
-            tmp_6 = jsRefused(it_2.c12_1, it_2.d12_1, it_2.e12_1, it_2.f12_1, it_2.g12_1);
+            var it_2 = new JsRefusal(refused_2.j13_1.w1_1, 'OrderStateRejection', null, null, refused_2.message);
+            tmp_6 = jsRefused(it_2.d12_1, it_2.e12_1, it_2.f12_1, it_2.g12_1, it_2.h12_1);
           } else {
             if ($p instanceof EnvelopeException) {
               var refused_3 = $p;
               // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
               var it_3 = new JsRefusal(refused_3.mw_1.w1_1, 'EnvelopeRejection', null, null, refused_3.message);
-              tmp_6 = jsRefused(it_3.c12_1, it_3.d12_1, it_3.e12_1, it_3.f12_1, it_3.g12_1);
+              tmp_6 = jsRefused(it_3.d12_1, it_3.e12_1, it_3.f12_1, it_3.g12_1, it_3.h12_1);
             } else {
               if ($p instanceof TagException) {
                 var refused_4 = $p;
                 // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
                 var it_4 = new JsRefusal(refused_4.yf_1.w1_1, 'TagRejection', null, refused_4.yf_1.w1_1, refused_4.message);
-                tmp_6 = jsRefused(it_4.c12_1, it_4.d12_1, it_4.e12_1, it_4.f12_1, it_4.g12_1);
+                tmp_6 = jsRefused(it_4.d12_1, it_4.e12_1, it_4.f12_1, it_4.g12_1, it_4.h12_1);
               } else {
                 if ($p instanceof MoneyException) {
                   var refused_5 = $p;
                   // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
                   var it_5 = new JsRefusal(refused_5.eq_1.w1_1, 'MoneyRejection', null, null, refused_5.message);
-                  tmp_6 = jsRefused(it_5.c12_1, it_5.d12_1, it_5.e12_1, it_5.f12_1, it_5.g12_1);
+                  tmp_6 = jsRefused(it_5.d12_1, it_5.e12_1, it_5.f12_1, it_5.g12_1, it_5.h12_1);
                 } else {
                   if ($p instanceof SeamException) {
                     var refused_6 = $p;
                     // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
                     var it_6 = new JsRefusal(refused_6.hk_1.w1_1, 'SeamRejection', null, null, refused_6.message);
-                    tmp_6 = jsRefused(it_6.c12_1, it_6.d12_1, it_6.e12_1, it_6.f12_1, it_6.g12_1);
+                    tmp_6 = jsRefused(it_6.d12_1, it_6.e12_1, it_6.f12_1, it_6.g12_1, it_6.h12_1);
                   } else {
                     if ($p instanceof DeliveryException) {
                       var refused_7 = $p;
                       // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
                       var it_7 = new JsRefusal(refused_7.gm_1.w1_1, 'DeliveryRejection', null, null, refused_7.message);
-                      tmp_6 = jsRefused(it_7.c12_1, it_7.d12_1, it_7.e12_1, it_7.f12_1, it_7.g12_1);
+                      tmp_6 = jsRefused(it_7.d12_1, it_7.e12_1, it_7.f12_1, it_7.g12_1, it_7.h12_1);
                     } else {
                       if ($p instanceof PaymentException) {
                         var refused_8 = $p;
                         // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
-                        var it_8 = new JsRefusal(refused_8.h13_1.w1_1, 'PaymentRejection', null, null, refused_8.message);
-                        tmp_6 = jsRefused(it_8.c12_1, it_8.d12_1, it_8.e12_1, it_8.f12_1, it_8.g12_1);
+                        var it_8 = new JsRefusal(refused_8.i13_1.w1_1, 'PaymentRejection', null, null, refused_8.message);
+                        tmp_6 = jsRefused(it_8.d12_1, it_8.e12_1, it_8.f12_1, it_8.g12_1, it_8.h12_1);
                       } else {
                         if ($p instanceof ChannelException) {
                           var refused_9 = $p;
                           // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
                           var it_9 = new JsRefusal(refused_9.ll_1.w1_1, 'ChannelRejection', refused_9.ml_1, null, refused_9.message);
-                          tmp_6 = jsRefused(it_9.c12_1, it_9.d12_1, it_9.e12_1, it_9.f12_1, it_9.g12_1);
+                          tmp_6 = jsRefused(it_9.d12_1, it_9.e12_1, it_9.f12_1, it_9.g12_1, it_9.h12_1);
                         } else {
                           if ($p instanceof SettlementException) {
                             var refused_10 = $p;
                             // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
-                            var it_10 = new JsRefusal(refused_10.e13_1.w1_1, 'SettlementRejection', refused_10.f13_1, null, refused_10.message);
-                            tmp_6 = jsRefused(it_10.c12_1, it_10.d12_1, it_10.e12_1, it_10.f12_1, it_10.g12_1);
+                            var it_10 = new JsRefusal(refused_10.f13_1.w1_1, 'SettlementRejection', refused_10.g13_1, null, refused_10.message);
+                            tmp_6 = jsRefused(it_10.d12_1, it_10.e12_1, it_10.f12_1, it_10.g12_1, it_10.h12_1);
                           } else {
                             if ($p instanceof WireException) {
                               var refused_11 = $p;
                               // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
                               var it_11 = new JsRefusal(refused_11.ji_1.w1_1, 'WireRejection', null, null, refused_11.message);
-                              tmp_6 = jsRefused(it_11.c12_1, it_11.d12_1, it_11.e12_1, it_11.f12_1, it_11.g12_1);
+                              tmp_6 = jsRefused(it_11.d12_1, it_11.e12_1, it_11.f12_1, it_11.g12_1, it_11.h12_1);
                             } else {
                               if ($p instanceof JsonException) {
                                 var refused_12 = $p;
                                 // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
-                                var it_12 = new JsRefusal(refused_12.lx_1.w1_1, 'JsonRejection', null, null, refused_12.message);
-                                tmp_6 = jsRefused(it_12.c12_1, it_12.d12_1, it_12.e12_1, it_12.f12_1, it_12.g12_1);
+                                var it_12 = new JsRefusal(refused_12.mx_1.w1_1, 'JsonRejection', null, null, refused_12.message);
+                                tmp_6 = jsRefused(it_12.d12_1, it_12.e12_1, it_12.f12_1, it_12.g12_1, it_12.h12_1);
                               } else {
                                 throw $p;
                               }
@@ -8678,8 +8719,8 @@ function buildCommitment(envelope, orderIdHex, commitment, url) {
     if ($p instanceof JsCrossing) {
       var refused = $p;
       // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
-      var it = new JsRefusal(refused.z11_1, 'JsCrossing', refused.a12_1, null, refused.b12_1);
-      tmp_0 = jsRefused(it.c12_1, it.d12_1, it.e12_1, it.f12_1, it.g12_1);
+      var it = new JsRefusal(refused.a12_1, 'JsCrossing', refused.b12_1, null, refused.c12_1);
+      tmp_0 = jsRefused(it.d12_1, it.e12_1, it.f12_1, it.g12_1, it.h12_1);
     } else {
       if ($p instanceof ListingException) {
         var refused_0 = $p;
@@ -8687,80 +8728,80 @@ function buildCommitment(envelope, orderIdHex, commitment, url) {
         var tmp_1 = refused_0.cause;
         var tmp0_safe_receiver = tmp_1 instanceof TagException ? tmp_1 : null;
         var tmp1_safe_receiver = tmp0_safe_receiver == null ? null : tmp0_safe_receiver.yf_1;
-        var it_0 = new JsRefusal(refused_0.j13_1.w1_1, 'ListingRejection', refused_0.k13_1, tmp1_safe_receiver == null ? null : tmp1_safe_receiver.w1_1, refused_0.message);
-        tmp_0 = jsRefused(it_0.c12_1, it_0.d12_1, it_0.e12_1, it_0.f12_1, it_0.g12_1);
+        var it_0 = new JsRefusal(refused_0.k13_1.w1_1, 'ListingRejection', refused_0.l13_1, tmp1_safe_receiver == null ? null : tmp1_safe_receiver.w1_1, refused_0.message);
+        tmp_0 = jsRefused(it_0.d12_1, it_0.e12_1, it_0.f12_1, it_0.g12_1, it_0.h12_1);
       } else {
         if ($p instanceof BidException) {
           var refused_1 = $p;
           // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
           var it_1 = new JsRefusal(refused_1.wf_1.w1_1, 'BidRejection', refused_1.xf_1, null, refused_1.message);
-          tmp_0 = jsRefused(it_1.c12_1, it_1.d12_1, it_1.e12_1, it_1.f12_1, it_1.g12_1);
+          tmp_0 = jsRefused(it_1.d12_1, it_1.e12_1, it_1.f12_1, it_1.g12_1, it_1.h12_1);
         } else {
           if ($p instanceof OrderStateException) {
             var refused_2 = $p;
             // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
-            var it_2 = new JsRefusal(refused_2.i13_1.w1_1, 'OrderStateRejection', null, null, refused_2.message);
-            tmp_0 = jsRefused(it_2.c12_1, it_2.d12_1, it_2.e12_1, it_2.f12_1, it_2.g12_1);
+            var it_2 = new JsRefusal(refused_2.j13_1.w1_1, 'OrderStateRejection', null, null, refused_2.message);
+            tmp_0 = jsRefused(it_2.d12_1, it_2.e12_1, it_2.f12_1, it_2.g12_1, it_2.h12_1);
           } else {
             if ($p instanceof EnvelopeException) {
               var refused_3 = $p;
               // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
               var it_3 = new JsRefusal(refused_3.mw_1.w1_1, 'EnvelopeRejection', null, null, refused_3.message);
-              tmp_0 = jsRefused(it_3.c12_1, it_3.d12_1, it_3.e12_1, it_3.f12_1, it_3.g12_1);
+              tmp_0 = jsRefused(it_3.d12_1, it_3.e12_1, it_3.f12_1, it_3.g12_1, it_3.h12_1);
             } else {
               if ($p instanceof TagException) {
                 var refused_4 = $p;
                 // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
                 var it_4 = new JsRefusal(refused_4.yf_1.w1_1, 'TagRejection', null, refused_4.yf_1.w1_1, refused_4.message);
-                tmp_0 = jsRefused(it_4.c12_1, it_4.d12_1, it_4.e12_1, it_4.f12_1, it_4.g12_1);
+                tmp_0 = jsRefused(it_4.d12_1, it_4.e12_1, it_4.f12_1, it_4.g12_1, it_4.h12_1);
               } else {
                 if ($p instanceof MoneyException) {
                   var refused_5 = $p;
                   // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
                   var it_5 = new JsRefusal(refused_5.eq_1.w1_1, 'MoneyRejection', null, null, refused_5.message);
-                  tmp_0 = jsRefused(it_5.c12_1, it_5.d12_1, it_5.e12_1, it_5.f12_1, it_5.g12_1);
+                  tmp_0 = jsRefused(it_5.d12_1, it_5.e12_1, it_5.f12_1, it_5.g12_1, it_5.h12_1);
                 } else {
                   if ($p instanceof SeamException) {
                     var refused_6 = $p;
                     // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
                     var it_6 = new JsRefusal(refused_6.hk_1.w1_1, 'SeamRejection', null, null, refused_6.message);
-                    tmp_0 = jsRefused(it_6.c12_1, it_6.d12_1, it_6.e12_1, it_6.f12_1, it_6.g12_1);
+                    tmp_0 = jsRefused(it_6.d12_1, it_6.e12_1, it_6.f12_1, it_6.g12_1, it_6.h12_1);
                   } else {
                     if ($p instanceof DeliveryException) {
                       var refused_7 = $p;
                       // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
                       var it_7 = new JsRefusal(refused_7.gm_1.w1_1, 'DeliveryRejection', null, null, refused_7.message);
-                      tmp_0 = jsRefused(it_7.c12_1, it_7.d12_1, it_7.e12_1, it_7.f12_1, it_7.g12_1);
+                      tmp_0 = jsRefused(it_7.d12_1, it_7.e12_1, it_7.f12_1, it_7.g12_1, it_7.h12_1);
                     } else {
                       if ($p instanceof PaymentException) {
                         var refused_8 = $p;
                         // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
-                        var it_8 = new JsRefusal(refused_8.h13_1.w1_1, 'PaymentRejection', null, null, refused_8.message);
-                        tmp_0 = jsRefused(it_8.c12_1, it_8.d12_1, it_8.e12_1, it_8.f12_1, it_8.g12_1);
+                        var it_8 = new JsRefusal(refused_8.i13_1.w1_1, 'PaymentRejection', null, null, refused_8.message);
+                        tmp_0 = jsRefused(it_8.d12_1, it_8.e12_1, it_8.f12_1, it_8.g12_1, it_8.h12_1);
                       } else {
                         if ($p instanceof ChannelException) {
                           var refused_9 = $p;
                           // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
                           var it_9 = new JsRefusal(refused_9.ll_1.w1_1, 'ChannelRejection', refused_9.ml_1, null, refused_9.message);
-                          tmp_0 = jsRefused(it_9.c12_1, it_9.d12_1, it_9.e12_1, it_9.f12_1, it_9.g12_1);
+                          tmp_0 = jsRefused(it_9.d12_1, it_9.e12_1, it_9.f12_1, it_9.g12_1, it_9.h12_1);
                         } else {
                           if ($p instanceof SettlementException) {
                             var refused_10 = $p;
                             // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
-                            var it_10 = new JsRefusal(refused_10.e13_1.w1_1, 'SettlementRejection', refused_10.f13_1, null, refused_10.message);
-                            tmp_0 = jsRefused(it_10.c12_1, it_10.d12_1, it_10.e12_1, it_10.f12_1, it_10.g12_1);
+                            var it_10 = new JsRefusal(refused_10.f13_1.w1_1, 'SettlementRejection', refused_10.g13_1, null, refused_10.message);
+                            tmp_0 = jsRefused(it_10.d12_1, it_10.e12_1, it_10.f12_1, it_10.g12_1, it_10.h12_1);
                           } else {
                             if ($p instanceof WireException) {
                               var refused_11 = $p;
                               // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
                               var it_11 = new JsRefusal(refused_11.ji_1.w1_1, 'WireRejection', null, null, refused_11.message);
-                              tmp_0 = jsRefused(it_11.c12_1, it_11.d12_1, it_11.e12_1, it_11.f12_1, it_11.g12_1);
+                              tmp_0 = jsRefused(it_11.d12_1, it_11.e12_1, it_11.f12_1, it_11.g12_1, it_11.h12_1);
                             } else {
                               if ($p instanceof JsonException) {
                                 var refused_12 = $p;
                                 // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
-                                var it_12 = new JsRefusal(refused_12.lx_1.w1_1, 'JsonRejection', null, null, refused_12.message);
-                                tmp_0 = jsRefused(it_12.c12_1, it_12.d12_1, it_12.e12_1, it_12.f12_1, it_12.g12_1);
+                                var it_12 = new JsRefusal(refused_12.mx_1.w1_1, 'JsonRejection', null, null, refused_12.message);
+                                tmp_0 = jsRefused(it_12.d12_1, it_12.e12_1, it_12.f12_1, it_12.g12_1, it_12.h12_1);
                               } else {
                                 throw $p;
                               }
@@ -8793,8 +8834,8 @@ function buildRelease(envelope, orderIdHex, release, decryptionKeyHex, decryptio
     if ($p instanceof JsCrossing) {
       var refused = $p;
       // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
-      var it = new JsRefusal(refused.z11_1, 'JsCrossing', refused.a12_1, null, refused.b12_1);
-      tmp_0 = jsRefused(it.c12_1, it.d12_1, it.e12_1, it.f12_1, it.g12_1);
+      var it = new JsRefusal(refused.a12_1, 'JsCrossing', refused.b12_1, null, refused.c12_1);
+      tmp_0 = jsRefused(it.d12_1, it.e12_1, it.f12_1, it.g12_1, it.h12_1);
     } else {
       if ($p instanceof ListingException) {
         var refused_0 = $p;
@@ -8802,80 +8843,80 @@ function buildRelease(envelope, orderIdHex, release, decryptionKeyHex, decryptio
         var tmp_1 = refused_0.cause;
         var tmp0_safe_receiver = tmp_1 instanceof TagException ? tmp_1 : null;
         var tmp1_safe_receiver = tmp0_safe_receiver == null ? null : tmp0_safe_receiver.yf_1;
-        var it_0 = new JsRefusal(refused_0.j13_1.w1_1, 'ListingRejection', refused_0.k13_1, tmp1_safe_receiver == null ? null : tmp1_safe_receiver.w1_1, refused_0.message);
-        tmp_0 = jsRefused(it_0.c12_1, it_0.d12_1, it_0.e12_1, it_0.f12_1, it_0.g12_1);
+        var it_0 = new JsRefusal(refused_0.k13_1.w1_1, 'ListingRejection', refused_0.l13_1, tmp1_safe_receiver == null ? null : tmp1_safe_receiver.w1_1, refused_0.message);
+        tmp_0 = jsRefused(it_0.d12_1, it_0.e12_1, it_0.f12_1, it_0.g12_1, it_0.h12_1);
       } else {
         if ($p instanceof BidException) {
           var refused_1 = $p;
           // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
           var it_1 = new JsRefusal(refused_1.wf_1.w1_1, 'BidRejection', refused_1.xf_1, null, refused_1.message);
-          tmp_0 = jsRefused(it_1.c12_1, it_1.d12_1, it_1.e12_1, it_1.f12_1, it_1.g12_1);
+          tmp_0 = jsRefused(it_1.d12_1, it_1.e12_1, it_1.f12_1, it_1.g12_1, it_1.h12_1);
         } else {
           if ($p instanceof OrderStateException) {
             var refused_2 = $p;
             // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
-            var it_2 = new JsRefusal(refused_2.i13_1.w1_1, 'OrderStateRejection', null, null, refused_2.message);
-            tmp_0 = jsRefused(it_2.c12_1, it_2.d12_1, it_2.e12_1, it_2.f12_1, it_2.g12_1);
+            var it_2 = new JsRefusal(refused_2.j13_1.w1_1, 'OrderStateRejection', null, null, refused_2.message);
+            tmp_0 = jsRefused(it_2.d12_1, it_2.e12_1, it_2.f12_1, it_2.g12_1, it_2.h12_1);
           } else {
             if ($p instanceof EnvelopeException) {
               var refused_3 = $p;
               // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
               var it_3 = new JsRefusal(refused_3.mw_1.w1_1, 'EnvelopeRejection', null, null, refused_3.message);
-              tmp_0 = jsRefused(it_3.c12_1, it_3.d12_1, it_3.e12_1, it_3.f12_1, it_3.g12_1);
+              tmp_0 = jsRefused(it_3.d12_1, it_3.e12_1, it_3.f12_1, it_3.g12_1, it_3.h12_1);
             } else {
               if ($p instanceof TagException) {
                 var refused_4 = $p;
                 // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
                 var it_4 = new JsRefusal(refused_4.yf_1.w1_1, 'TagRejection', null, refused_4.yf_1.w1_1, refused_4.message);
-                tmp_0 = jsRefused(it_4.c12_1, it_4.d12_1, it_4.e12_1, it_4.f12_1, it_4.g12_1);
+                tmp_0 = jsRefused(it_4.d12_1, it_4.e12_1, it_4.f12_1, it_4.g12_1, it_4.h12_1);
               } else {
                 if ($p instanceof MoneyException) {
                   var refused_5 = $p;
                   // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
                   var it_5 = new JsRefusal(refused_5.eq_1.w1_1, 'MoneyRejection', null, null, refused_5.message);
-                  tmp_0 = jsRefused(it_5.c12_1, it_5.d12_1, it_5.e12_1, it_5.f12_1, it_5.g12_1);
+                  tmp_0 = jsRefused(it_5.d12_1, it_5.e12_1, it_5.f12_1, it_5.g12_1, it_5.h12_1);
                 } else {
                   if ($p instanceof SeamException) {
                     var refused_6 = $p;
                     // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
                     var it_6 = new JsRefusal(refused_6.hk_1.w1_1, 'SeamRejection', null, null, refused_6.message);
-                    tmp_0 = jsRefused(it_6.c12_1, it_6.d12_1, it_6.e12_1, it_6.f12_1, it_6.g12_1);
+                    tmp_0 = jsRefused(it_6.d12_1, it_6.e12_1, it_6.f12_1, it_6.g12_1, it_6.h12_1);
                   } else {
                     if ($p instanceof DeliveryException) {
                       var refused_7 = $p;
                       // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
                       var it_7 = new JsRefusal(refused_7.gm_1.w1_1, 'DeliveryRejection', null, null, refused_7.message);
-                      tmp_0 = jsRefused(it_7.c12_1, it_7.d12_1, it_7.e12_1, it_7.f12_1, it_7.g12_1);
+                      tmp_0 = jsRefused(it_7.d12_1, it_7.e12_1, it_7.f12_1, it_7.g12_1, it_7.h12_1);
                     } else {
                       if ($p instanceof PaymentException) {
                         var refused_8 = $p;
                         // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
-                        var it_8 = new JsRefusal(refused_8.h13_1.w1_1, 'PaymentRejection', null, null, refused_8.message);
-                        tmp_0 = jsRefused(it_8.c12_1, it_8.d12_1, it_8.e12_1, it_8.f12_1, it_8.g12_1);
+                        var it_8 = new JsRefusal(refused_8.i13_1.w1_1, 'PaymentRejection', null, null, refused_8.message);
+                        tmp_0 = jsRefused(it_8.d12_1, it_8.e12_1, it_8.f12_1, it_8.g12_1, it_8.h12_1);
                       } else {
                         if ($p instanceof ChannelException) {
                           var refused_9 = $p;
                           // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
                           var it_9 = new JsRefusal(refused_9.ll_1.w1_1, 'ChannelRejection', refused_9.ml_1, null, refused_9.message);
-                          tmp_0 = jsRefused(it_9.c12_1, it_9.d12_1, it_9.e12_1, it_9.f12_1, it_9.g12_1);
+                          tmp_0 = jsRefused(it_9.d12_1, it_9.e12_1, it_9.f12_1, it_9.g12_1, it_9.h12_1);
                         } else {
                           if ($p instanceof SettlementException) {
                             var refused_10 = $p;
                             // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
-                            var it_10 = new JsRefusal(refused_10.e13_1.w1_1, 'SettlementRejection', refused_10.f13_1, null, refused_10.message);
-                            tmp_0 = jsRefused(it_10.c12_1, it_10.d12_1, it_10.e12_1, it_10.f12_1, it_10.g12_1);
+                            var it_10 = new JsRefusal(refused_10.f13_1.w1_1, 'SettlementRejection', refused_10.g13_1, null, refused_10.message);
+                            tmp_0 = jsRefused(it_10.d12_1, it_10.e12_1, it_10.f12_1, it_10.g12_1, it_10.h12_1);
                           } else {
                             if ($p instanceof WireException) {
                               var refused_11 = $p;
                               // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
                               var it_11 = new JsRefusal(refused_11.ji_1.w1_1, 'WireRejection', null, null, refused_11.message);
-                              tmp_0 = jsRefused(it_11.c12_1, it_11.d12_1, it_11.e12_1, it_11.f12_1, it_11.g12_1);
+                              tmp_0 = jsRefused(it_11.d12_1, it_11.e12_1, it_11.f12_1, it_11.g12_1, it_11.h12_1);
                             } else {
                               if ($p instanceof JsonException) {
                                 var refused_12 = $p;
                                 // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
-                                var it_12 = new JsRefusal(refused_12.lx_1.w1_1, 'JsonRejection', null, null, refused_12.message);
-                                tmp_0 = jsRefused(it_12.c12_1, it_12.d12_1, it_12.e12_1, it_12.f12_1, it_12.g12_1);
+                                var it_12 = new JsRefusal(refused_12.mx_1.w1_1, 'JsonRejection', null, null, refused_12.message);
+                                tmp_0 = jsRefused(it_12.d12_1, it_12.e12_1, it_12.f12_1, it_12.g12_1, it_12.h12_1);
                               } else {
                                 throw $p;
                               }
@@ -8902,14 +8943,14 @@ function buildReleaseAfterPayment(envelope, commitmentRumor, settlement, decrypt
   var tmp;
   try {
     // Inline function 'dev.eryalabs.nenya.js.buildReleaseAfterPayment.<anonymous>' call
-    tmp = asJsBuildResult_0(PaymentWriter_getInstance().y13(asRumorEnvelope(envelope), Companion_getInstance_2().pm(asBoundRumor(commitmentRumor, 'kind:16 type=5 delivery commitment')), settlement.n13_1, decryptionKeyHex, decryptionNonceHex));
+    tmp = asJsBuildResult_0(PaymentWriter_getInstance().z13(asRumorEnvelope(envelope), Companion_getInstance_2().pm(asBoundRumor(commitmentRumor, 'kind:16 type=5 delivery commitment')), settlement.o13_1, decryptionKeyHex, decryptionNonceHex));
   } catch ($p) {
     var tmp_0;
     if ($p instanceof JsCrossing) {
       var refused = $p;
       // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
-      var it = new JsRefusal(refused.z11_1, 'JsCrossing', refused.a12_1, null, refused.b12_1);
-      tmp_0 = jsRefused(it.c12_1, it.d12_1, it.e12_1, it.f12_1, it.g12_1);
+      var it = new JsRefusal(refused.a12_1, 'JsCrossing', refused.b12_1, null, refused.c12_1);
+      tmp_0 = jsRefused(it.d12_1, it.e12_1, it.f12_1, it.g12_1, it.h12_1);
     } else {
       if ($p instanceof ListingException) {
         var refused_0 = $p;
@@ -8917,80 +8958,80 @@ function buildReleaseAfterPayment(envelope, commitmentRumor, settlement, decrypt
         var tmp_1 = refused_0.cause;
         var tmp0_safe_receiver = tmp_1 instanceof TagException ? tmp_1 : null;
         var tmp1_safe_receiver = tmp0_safe_receiver == null ? null : tmp0_safe_receiver.yf_1;
-        var it_0 = new JsRefusal(refused_0.j13_1.w1_1, 'ListingRejection', refused_0.k13_1, tmp1_safe_receiver == null ? null : tmp1_safe_receiver.w1_1, refused_0.message);
-        tmp_0 = jsRefused(it_0.c12_1, it_0.d12_1, it_0.e12_1, it_0.f12_1, it_0.g12_1);
+        var it_0 = new JsRefusal(refused_0.k13_1.w1_1, 'ListingRejection', refused_0.l13_1, tmp1_safe_receiver == null ? null : tmp1_safe_receiver.w1_1, refused_0.message);
+        tmp_0 = jsRefused(it_0.d12_1, it_0.e12_1, it_0.f12_1, it_0.g12_1, it_0.h12_1);
       } else {
         if ($p instanceof BidException) {
           var refused_1 = $p;
           // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
           var it_1 = new JsRefusal(refused_1.wf_1.w1_1, 'BidRejection', refused_1.xf_1, null, refused_1.message);
-          tmp_0 = jsRefused(it_1.c12_1, it_1.d12_1, it_1.e12_1, it_1.f12_1, it_1.g12_1);
+          tmp_0 = jsRefused(it_1.d12_1, it_1.e12_1, it_1.f12_1, it_1.g12_1, it_1.h12_1);
         } else {
           if ($p instanceof OrderStateException) {
             var refused_2 = $p;
             // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
-            var it_2 = new JsRefusal(refused_2.i13_1.w1_1, 'OrderStateRejection', null, null, refused_2.message);
-            tmp_0 = jsRefused(it_2.c12_1, it_2.d12_1, it_2.e12_1, it_2.f12_1, it_2.g12_1);
+            var it_2 = new JsRefusal(refused_2.j13_1.w1_1, 'OrderStateRejection', null, null, refused_2.message);
+            tmp_0 = jsRefused(it_2.d12_1, it_2.e12_1, it_2.f12_1, it_2.g12_1, it_2.h12_1);
           } else {
             if ($p instanceof EnvelopeException) {
               var refused_3 = $p;
               // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
               var it_3 = new JsRefusal(refused_3.mw_1.w1_1, 'EnvelopeRejection', null, null, refused_3.message);
-              tmp_0 = jsRefused(it_3.c12_1, it_3.d12_1, it_3.e12_1, it_3.f12_1, it_3.g12_1);
+              tmp_0 = jsRefused(it_3.d12_1, it_3.e12_1, it_3.f12_1, it_3.g12_1, it_3.h12_1);
             } else {
               if ($p instanceof TagException) {
                 var refused_4 = $p;
                 // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
                 var it_4 = new JsRefusal(refused_4.yf_1.w1_1, 'TagRejection', null, refused_4.yf_1.w1_1, refused_4.message);
-                tmp_0 = jsRefused(it_4.c12_1, it_4.d12_1, it_4.e12_1, it_4.f12_1, it_4.g12_1);
+                tmp_0 = jsRefused(it_4.d12_1, it_4.e12_1, it_4.f12_1, it_4.g12_1, it_4.h12_1);
               } else {
                 if ($p instanceof MoneyException) {
                   var refused_5 = $p;
                   // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
                   var it_5 = new JsRefusal(refused_5.eq_1.w1_1, 'MoneyRejection', null, null, refused_5.message);
-                  tmp_0 = jsRefused(it_5.c12_1, it_5.d12_1, it_5.e12_1, it_5.f12_1, it_5.g12_1);
+                  tmp_0 = jsRefused(it_5.d12_1, it_5.e12_1, it_5.f12_1, it_5.g12_1, it_5.h12_1);
                 } else {
                   if ($p instanceof SeamException) {
                     var refused_6 = $p;
                     // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
                     var it_6 = new JsRefusal(refused_6.hk_1.w1_1, 'SeamRejection', null, null, refused_6.message);
-                    tmp_0 = jsRefused(it_6.c12_1, it_6.d12_1, it_6.e12_1, it_6.f12_1, it_6.g12_1);
+                    tmp_0 = jsRefused(it_6.d12_1, it_6.e12_1, it_6.f12_1, it_6.g12_1, it_6.h12_1);
                   } else {
                     if ($p instanceof DeliveryException) {
                       var refused_7 = $p;
                       // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
                       var it_7 = new JsRefusal(refused_7.gm_1.w1_1, 'DeliveryRejection', null, null, refused_7.message);
-                      tmp_0 = jsRefused(it_7.c12_1, it_7.d12_1, it_7.e12_1, it_7.f12_1, it_7.g12_1);
+                      tmp_0 = jsRefused(it_7.d12_1, it_7.e12_1, it_7.f12_1, it_7.g12_1, it_7.h12_1);
                     } else {
                       if ($p instanceof PaymentException) {
                         var refused_8 = $p;
                         // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
-                        var it_8 = new JsRefusal(refused_8.h13_1.w1_1, 'PaymentRejection', null, null, refused_8.message);
-                        tmp_0 = jsRefused(it_8.c12_1, it_8.d12_1, it_8.e12_1, it_8.f12_1, it_8.g12_1);
+                        var it_8 = new JsRefusal(refused_8.i13_1.w1_1, 'PaymentRejection', null, null, refused_8.message);
+                        tmp_0 = jsRefused(it_8.d12_1, it_8.e12_1, it_8.f12_1, it_8.g12_1, it_8.h12_1);
                       } else {
                         if ($p instanceof ChannelException) {
                           var refused_9 = $p;
                           // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
                           var it_9 = new JsRefusal(refused_9.ll_1.w1_1, 'ChannelRejection', refused_9.ml_1, null, refused_9.message);
-                          tmp_0 = jsRefused(it_9.c12_1, it_9.d12_1, it_9.e12_1, it_9.f12_1, it_9.g12_1);
+                          tmp_0 = jsRefused(it_9.d12_1, it_9.e12_1, it_9.f12_1, it_9.g12_1, it_9.h12_1);
                         } else {
                           if ($p instanceof SettlementException) {
                             var refused_10 = $p;
                             // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
-                            var it_10 = new JsRefusal(refused_10.e13_1.w1_1, 'SettlementRejection', refused_10.f13_1, null, refused_10.message);
-                            tmp_0 = jsRefused(it_10.c12_1, it_10.d12_1, it_10.e12_1, it_10.f12_1, it_10.g12_1);
+                            var it_10 = new JsRefusal(refused_10.f13_1.w1_1, 'SettlementRejection', refused_10.g13_1, null, refused_10.message);
+                            tmp_0 = jsRefused(it_10.d12_1, it_10.e12_1, it_10.f12_1, it_10.g12_1, it_10.h12_1);
                           } else {
                             if ($p instanceof WireException) {
                               var refused_11 = $p;
                               // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
                               var it_11 = new JsRefusal(refused_11.ji_1.w1_1, 'WireRejection', null, null, refused_11.message);
-                              tmp_0 = jsRefused(it_11.c12_1, it_11.d12_1, it_11.e12_1, it_11.f12_1, it_11.g12_1);
+                              tmp_0 = jsRefused(it_11.d12_1, it_11.e12_1, it_11.f12_1, it_11.g12_1, it_11.h12_1);
                             } else {
                               if ($p instanceof JsonException) {
                                 var refused_12 = $p;
                                 // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
-                                var it_12 = new JsRefusal(refused_12.lx_1.w1_1, 'JsonRejection', null, null, refused_12.message);
-                                tmp_0 = jsRefused(it_12.c12_1, it_12.d12_1, it_12.e12_1, it_12.f12_1, it_12.g12_1);
+                                var it_12 = new JsRefusal(refused_12.mx_1.w1_1, 'JsonRejection', null, null, refused_12.message);
+                                tmp_0 = jsRefused(it_12.d12_1, it_12.e12_1, it_12.f12_1, it_12.g12_1, it_12.h12_1);
                               } else {
                                 throw $p;
                               }
@@ -9024,8 +9065,8 @@ function buildPrivateBid(envelope, itemCoordinate, terms, feeRecipient) {
     if ($p instanceof JsCrossing) {
       var refused = $p;
       // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
-      var it = new JsRefusal(refused.z11_1, 'JsCrossing', refused.a12_1, null, refused.b12_1);
-      tmp_0 = jsRefused(it.c12_1, it.d12_1, it.e12_1, it.f12_1, it.g12_1);
+      var it = new JsRefusal(refused.a12_1, 'JsCrossing', refused.b12_1, null, refused.c12_1);
+      tmp_0 = jsRefused(it.d12_1, it.e12_1, it.f12_1, it.g12_1, it.h12_1);
     } else {
       if ($p instanceof ListingException) {
         var refused_0 = $p;
@@ -9033,80 +9074,80 @@ function buildPrivateBid(envelope, itemCoordinate, terms, feeRecipient) {
         var tmp_1 = refused_0.cause;
         var tmp0_safe_receiver = tmp_1 instanceof TagException ? tmp_1 : null;
         var tmp1_safe_receiver = tmp0_safe_receiver == null ? null : tmp0_safe_receiver.yf_1;
-        var it_0 = new JsRefusal(refused_0.j13_1.w1_1, 'ListingRejection', refused_0.k13_1, tmp1_safe_receiver == null ? null : tmp1_safe_receiver.w1_1, refused_0.message);
-        tmp_0 = jsRefused(it_0.c12_1, it_0.d12_1, it_0.e12_1, it_0.f12_1, it_0.g12_1);
+        var it_0 = new JsRefusal(refused_0.k13_1.w1_1, 'ListingRejection', refused_0.l13_1, tmp1_safe_receiver == null ? null : tmp1_safe_receiver.w1_1, refused_0.message);
+        tmp_0 = jsRefused(it_0.d12_1, it_0.e12_1, it_0.f12_1, it_0.g12_1, it_0.h12_1);
       } else {
         if ($p instanceof BidException) {
           var refused_1 = $p;
           // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
           var it_1 = new JsRefusal(refused_1.wf_1.w1_1, 'BidRejection', refused_1.xf_1, null, refused_1.message);
-          tmp_0 = jsRefused(it_1.c12_1, it_1.d12_1, it_1.e12_1, it_1.f12_1, it_1.g12_1);
+          tmp_0 = jsRefused(it_1.d12_1, it_1.e12_1, it_1.f12_1, it_1.g12_1, it_1.h12_1);
         } else {
           if ($p instanceof OrderStateException) {
             var refused_2 = $p;
             // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
-            var it_2 = new JsRefusal(refused_2.i13_1.w1_1, 'OrderStateRejection', null, null, refused_2.message);
-            tmp_0 = jsRefused(it_2.c12_1, it_2.d12_1, it_2.e12_1, it_2.f12_1, it_2.g12_1);
+            var it_2 = new JsRefusal(refused_2.j13_1.w1_1, 'OrderStateRejection', null, null, refused_2.message);
+            tmp_0 = jsRefused(it_2.d12_1, it_2.e12_1, it_2.f12_1, it_2.g12_1, it_2.h12_1);
           } else {
             if ($p instanceof EnvelopeException) {
               var refused_3 = $p;
               // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
               var it_3 = new JsRefusal(refused_3.mw_1.w1_1, 'EnvelopeRejection', null, null, refused_3.message);
-              tmp_0 = jsRefused(it_3.c12_1, it_3.d12_1, it_3.e12_1, it_3.f12_1, it_3.g12_1);
+              tmp_0 = jsRefused(it_3.d12_1, it_3.e12_1, it_3.f12_1, it_3.g12_1, it_3.h12_1);
             } else {
               if ($p instanceof TagException) {
                 var refused_4 = $p;
                 // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
                 var it_4 = new JsRefusal(refused_4.yf_1.w1_1, 'TagRejection', null, refused_4.yf_1.w1_1, refused_4.message);
-                tmp_0 = jsRefused(it_4.c12_1, it_4.d12_1, it_4.e12_1, it_4.f12_1, it_4.g12_1);
+                tmp_0 = jsRefused(it_4.d12_1, it_4.e12_1, it_4.f12_1, it_4.g12_1, it_4.h12_1);
               } else {
                 if ($p instanceof MoneyException) {
                   var refused_5 = $p;
                   // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
                   var it_5 = new JsRefusal(refused_5.eq_1.w1_1, 'MoneyRejection', null, null, refused_5.message);
-                  tmp_0 = jsRefused(it_5.c12_1, it_5.d12_1, it_5.e12_1, it_5.f12_1, it_5.g12_1);
+                  tmp_0 = jsRefused(it_5.d12_1, it_5.e12_1, it_5.f12_1, it_5.g12_1, it_5.h12_1);
                 } else {
                   if ($p instanceof SeamException) {
                     var refused_6 = $p;
                     // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
                     var it_6 = new JsRefusal(refused_6.hk_1.w1_1, 'SeamRejection', null, null, refused_6.message);
-                    tmp_0 = jsRefused(it_6.c12_1, it_6.d12_1, it_6.e12_1, it_6.f12_1, it_6.g12_1);
+                    tmp_0 = jsRefused(it_6.d12_1, it_6.e12_1, it_6.f12_1, it_6.g12_1, it_6.h12_1);
                   } else {
                     if ($p instanceof DeliveryException) {
                       var refused_7 = $p;
                       // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
                       var it_7 = new JsRefusal(refused_7.gm_1.w1_1, 'DeliveryRejection', null, null, refused_7.message);
-                      tmp_0 = jsRefused(it_7.c12_1, it_7.d12_1, it_7.e12_1, it_7.f12_1, it_7.g12_1);
+                      tmp_0 = jsRefused(it_7.d12_1, it_7.e12_1, it_7.f12_1, it_7.g12_1, it_7.h12_1);
                     } else {
                       if ($p instanceof PaymentException) {
                         var refused_8 = $p;
                         // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
-                        var it_8 = new JsRefusal(refused_8.h13_1.w1_1, 'PaymentRejection', null, null, refused_8.message);
-                        tmp_0 = jsRefused(it_8.c12_1, it_8.d12_1, it_8.e12_1, it_8.f12_1, it_8.g12_1);
+                        var it_8 = new JsRefusal(refused_8.i13_1.w1_1, 'PaymentRejection', null, null, refused_8.message);
+                        tmp_0 = jsRefused(it_8.d12_1, it_8.e12_1, it_8.f12_1, it_8.g12_1, it_8.h12_1);
                       } else {
                         if ($p instanceof ChannelException) {
                           var refused_9 = $p;
                           // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
                           var it_9 = new JsRefusal(refused_9.ll_1.w1_1, 'ChannelRejection', refused_9.ml_1, null, refused_9.message);
-                          tmp_0 = jsRefused(it_9.c12_1, it_9.d12_1, it_9.e12_1, it_9.f12_1, it_9.g12_1);
+                          tmp_0 = jsRefused(it_9.d12_1, it_9.e12_1, it_9.f12_1, it_9.g12_1, it_9.h12_1);
                         } else {
                           if ($p instanceof SettlementException) {
                             var refused_10 = $p;
                             // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
-                            var it_10 = new JsRefusal(refused_10.e13_1.w1_1, 'SettlementRejection', refused_10.f13_1, null, refused_10.message);
-                            tmp_0 = jsRefused(it_10.c12_1, it_10.d12_1, it_10.e12_1, it_10.f12_1, it_10.g12_1);
+                            var it_10 = new JsRefusal(refused_10.f13_1.w1_1, 'SettlementRejection', refused_10.g13_1, null, refused_10.message);
+                            tmp_0 = jsRefused(it_10.d12_1, it_10.e12_1, it_10.f12_1, it_10.g12_1, it_10.h12_1);
                           } else {
                             if ($p instanceof WireException) {
                               var refused_11 = $p;
                               // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
                               var it_11 = new JsRefusal(refused_11.ji_1.w1_1, 'WireRejection', null, null, refused_11.message);
-                              tmp_0 = jsRefused(it_11.c12_1, it_11.d12_1, it_11.e12_1, it_11.f12_1, it_11.g12_1);
+                              tmp_0 = jsRefused(it_11.d12_1, it_11.e12_1, it_11.f12_1, it_11.g12_1, it_11.h12_1);
                             } else {
                               if ($p instanceof JsonException) {
                                 var refused_12 = $p;
                                 // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
-                                var it_12 = new JsRefusal(refused_12.lx_1.w1_1, 'JsonRejection', null, null, refused_12.message);
-                                tmp_0 = jsRefused(it_12.c12_1, it_12.d12_1, it_12.e12_1, it_12.f12_1, it_12.g12_1);
+                                var it_12 = new JsRefusal(refused_12.mx_1.w1_1, 'JsonRejection', null, null, refused_12.message);
+                                tmp_0 = jsRefused(it_12.d12_1, it_12.e12_1, it_12.f12_1, it_12.g12_1, it_12.h12_1);
                               } else {
                                 throw $p;
                               }
@@ -9129,7 +9170,7 @@ function buildPrivateBid(envelope, itemCoordinate, terms, feeRecipient) {
 }
 function buildPaymentRequest(envelope, orderIdHex, payeeToken, invoice, feeRecipient, mediumToken, terms) {
   feeRecipient = feeRecipient === VOID ? null : feeRecipient;
-  mediumToken = mediumToken === VOID ? ensureNotNull(PaymentMedium_LIGHTNING_getInstance().b14_1) : mediumToken;
+  mediumToken = mediumToken === VOID ? ensureNotNull(PaymentMedium_LIGHTNING_getInstance().c14_1) : mediumToken;
   terms = terms === VOID ? null : terms;
   // Inline function 'dev.eryalabs.nenya.js.jsBuild' call
   // Inline function 'dev.eryalabs.nenya.js.jsGuarded' call
@@ -9140,16 +9181,16 @@ function buildPaymentRequest(envelope, orderIdHex, payeeToken, invoice, feeRecip
     var tmp_1 = asRumorEnvelope(envelope);
     var tmp_2 = Companion_instance_29.gk(orderIdHex);
     var tmp_3 = crossedPayee(payeeToken);
-    var tmp_4 = Companion_getInstance_38().l14(invoice);
-    var tmp_5 = Companion_instance_37.m14(mediumToken);
-    tmp = asJsBuildResult_0(tmp_0.n14(tmp_1, tmp_2, tmp_3, tmp_4, feeRecipient, tmp_5, terms == null ? null : asOrderTerms(terms)));
+    var tmp_4 = Companion_getInstance_38().m14(invoice);
+    var tmp_5 = Companion_instance_37.n14(mediumToken);
+    tmp = asJsBuildResult_0(tmp_0.o14(tmp_1, tmp_2, tmp_3, tmp_4, feeRecipient, tmp_5, terms == null ? null : asOrderTerms(terms)));
   } catch ($p) {
     var tmp_6;
     if ($p instanceof JsCrossing) {
       var refused = $p;
       // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
-      var it = new JsRefusal(refused.z11_1, 'JsCrossing', refused.a12_1, null, refused.b12_1);
-      tmp_6 = jsRefused(it.c12_1, it.d12_1, it.e12_1, it.f12_1, it.g12_1);
+      var it = new JsRefusal(refused.a12_1, 'JsCrossing', refused.b12_1, null, refused.c12_1);
+      tmp_6 = jsRefused(it.d12_1, it.e12_1, it.f12_1, it.g12_1, it.h12_1);
     } else {
       if ($p instanceof ListingException) {
         var refused_0 = $p;
@@ -9157,80 +9198,80 @@ function buildPaymentRequest(envelope, orderIdHex, payeeToken, invoice, feeRecip
         var tmp_7 = refused_0.cause;
         var tmp0_safe_receiver = tmp_7 instanceof TagException ? tmp_7 : null;
         var tmp1_safe_receiver = tmp0_safe_receiver == null ? null : tmp0_safe_receiver.yf_1;
-        var it_0 = new JsRefusal(refused_0.j13_1.w1_1, 'ListingRejection', refused_0.k13_1, tmp1_safe_receiver == null ? null : tmp1_safe_receiver.w1_1, refused_0.message);
-        tmp_6 = jsRefused(it_0.c12_1, it_0.d12_1, it_0.e12_1, it_0.f12_1, it_0.g12_1);
+        var it_0 = new JsRefusal(refused_0.k13_1.w1_1, 'ListingRejection', refused_0.l13_1, tmp1_safe_receiver == null ? null : tmp1_safe_receiver.w1_1, refused_0.message);
+        tmp_6 = jsRefused(it_0.d12_1, it_0.e12_1, it_0.f12_1, it_0.g12_1, it_0.h12_1);
       } else {
         if ($p instanceof BidException) {
           var refused_1 = $p;
           // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
           var it_1 = new JsRefusal(refused_1.wf_1.w1_1, 'BidRejection', refused_1.xf_1, null, refused_1.message);
-          tmp_6 = jsRefused(it_1.c12_1, it_1.d12_1, it_1.e12_1, it_1.f12_1, it_1.g12_1);
+          tmp_6 = jsRefused(it_1.d12_1, it_1.e12_1, it_1.f12_1, it_1.g12_1, it_1.h12_1);
         } else {
           if ($p instanceof OrderStateException) {
             var refused_2 = $p;
             // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
-            var it_2 = new JsRefusal(refused_2.i13_1.w1_1, 'OrderStateRejection', null, null, refused_2.message);
-            tmp_6 = jsRefused(it_2.c12_1, it_2.d12_1, it_2.e12_1, it_2.f12_1, it_2.g12_1);
+            var it_2 = new JsRefusal(refused_2.j13_1.w1_1, 'OrderStateRejection', null, null, refused_2.message);
+            tmp_6 = jsRefused(it_2.d12_1, it_2.e12_1, it_2.f12_1, it_2.g12_1, it_2.h12_1);
           } else {
             if ($p instanceof EnvelopeException) {
               var refused_3 = $p;
               // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
               var it_3 = new JsRefusal(refused_3.mw_1.w1_1, 'EnvelopeRejection', null, null, refused_3.message);
-              tmp_6 = jsRefused(it_3.c12_1, it_3.d12_1, it_3.e12_1, it_3.f12_1, it_3.g12_1);
+              tmp_6 = jsRefused(it_3.d12_1, it_3.e12_1, it_3.f12_1, it_3.g12_1, it_3.h12_1);
             } else {
               if ($p instanceof TagException) {
                 var refused_4 = $p;
                 // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
                 var it_4 = new JsRefusal(refused_4.yf_1.w1_1, 'TagRejection', null, refused_4.yf_1.w1_1, refused_4.message);
-                tmp_6 = jsRefused(it_4.c12_1, it_4.d12_1, it_4.e12_1, it_4.f12_1, it_4.g12_1);
+                tmp_6 = jsRefused(it_4.d12_1, it_4.e12_1, it_4.f12_1, it_4.g12_1, it_4.h12_1);
               } else {
                 if ($p instanceof MoneyException) {
                   var refused_5 = $p;
                   // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
                   var it_5 = new JsRefusal(refused_5.eq_1.w1_1, 'MoneyRejection', null, null, refused_5.message);
-                  tmp_6 = jsRefused(it_5.c12_1, it_5.d12_1, it_5.e12_1, it_5.f12_1, it_5.g12_1);
+                  tmp_6 = jsRefused(it_5.d12_1, it_5.e12_1, it_5.f12_1, it_5.g12_1, it_5.h12_1);
                 } else {
                   if ($p instanceof SeamException) {
                     var refused_6 = $p;
                     // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
                     var it_6 = new JsRefusal(refused_6.hk_1.w1_1, 'SeamRejection', null, null, refused_6.message);
-                    tmp_6 = jsRefused(it_6.c12_1, it_6.d12_1, it_6.e12_1, it_6.f12_1, it_6.g12_1);
+                    tmp_6 = jsRefused(it_6.d12_1, it_6.e12_1, it_6.f12_1, it_6.g12_1, it_6.h12_1);
                   } else {
                     if ($p instanceof DeliveryException) {
                       var refused_7 = $p;
                       // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
                       var it_7 = new JsRefusal(refused_7.gm_1.w1_1, 'DeliveryRejection', null, null, refused_7.message);
-                      tmp_6 = jsRefused(it_7.c12_1, it_7.d12_1, it_7.e12_1, it_7.f12_1, it_7.g12_1);
+                      tmp_6 = jsRefused(it_7.d12_1, it_7.e12_1, it_7.f12_1, it_7.g12_1, it_7.h12_1);
                     } else {
                       if ($p instanceof PaymentException) {
                         var refused_8 = $p;
                         // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
-                        var it_8 = new JsRefusal(refused_8.h13_1.w1_1, 'PaymentRejection', null, null, refused_8.message);
-                        tmp_6 = jsRefused(it_8.c12_1, it_8.d12_1, it_8.e12_1, it_8.f12_1, it_8.g12_1);
+                        var it_8 = new JsRefusal(refused_8.i13_1.w1_1, 'PaymentRejection', null, null, refused_8.message);
+                        tmp_6 = jsRefused(it_8.d12_1, it_8.e12_1, it_8.f12_1, it_8.g12_1, it_8.h12_1);
                       } else {
                         if ($p instanceof ChannelException) {
                           var refused_9 = $p;
                           // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
                           var it_9 = new JsRefusal(refused_9.ll_1.w1_1, 'ChannelRejection', refused_9.ml_1, null, refused_9.message);
-                          tmp_6 = jsRefused(it_9.c12_1, it_9.d12_1, it_9.e12_1, it_9.f12_1, it_9.g12_1);
+                          tmp_6 = jsRefused(it_9.d12_1, it_9.e12_1, it_9.f12_1, it_9.g12_1, it_9.h12_1);
                         } else {
                           if ($p instanceof SettlementException) {
                             var refused_10 = $p;
                             // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
-                            var it_10 = new JsRefusal(refused_10.e13_1.w1_1, 'SettlementRejection', refused_10.f13_1, null, refused_10.message);
-                            tmp_6 = jsRefused(it_10.c12_1, it_10.d12_1, it_10.e12_1, it_10.f12_1, it_10.g12_1);
+                            var it_10 = new JsRefusal(refused_10.f13_1.w1_1, 'SettlementRejection', refused_10.g13_1, null, refused_10.message);
+                            tmp_6 = jsRefused(it_10.d12_1, it_10.e12_1, it_10.f12_1, it_10.g12_1, it_10.h12_1);
                           } else {
                             if ($p instanceof WireException) {
                               var refused_11 = $p;
                               // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
                               var it_11 = new JsRefusal(refused_11.ji_1.w1_1, 'WireRejection', null, null, refused_11.message);
-                              tmp_6 = jsRefused(it_11.c12_1, it_11.d12_1, it_11.e12_1, it_11.f12_1, it_11.g12_1);
+                              tmp_6 = jsRefused(it_11.d12_1, it_11.e12_1, it_11.f12_1, it_11.g12_1, it_11.h12_1);
                             } else {
                               if ($p instanceof JsonException) {
                                 var refused_12 = $p;
                                 // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
-                                var it_12 = new JsRefusal(refused_12.lx_1.w1_1, 'JsonRejection', null, null, refused_12.message);
-                                tmp_6 = jsRefused(it_12.c12_1, it_12.d12_1, it_12.e12_1, it_12.f12_1, it_12.g12_1);
+                                var it_12 = new JsRefusal(refused_12.mx_1.w1_1, 'JsonRejection', null, null, refused_12.message);
+                                tmp_6 = jsRefused(it_12.d12_1, it_12.e12_1, it_12.f12_1, it_12.g12_1, it_12.h12_1);
                               } else {
                                 throw $p;
                               }
@@ -9257,15 +9298,15 @@ function buildFeeRequestFromProposal(envelope, proposalRumor, invoice) {
   try {
     // Inline function 'dev.eryalabs.nenya.js.buildFeeRequestFromProposal.<anonymous>' call
     var proposal = Companion_getInstance_5().pm(asBoundRumor(proposalRumor, 'kind:16 type=1 order proposal'));
-    var build = asJsBuildResult_0(PaymentWriter_getInstance().o14(asRumorEnvelope(envelope), proposal, Companion_getInstance_38().l14(invoice)));
+    var build = asJsBuildResult_0(PaymentWriter_getInstance().p14(asRumorEnvelope(envelope), proposal, Companion_getInstance_38().m14(invoice)));
     tmp = new JsFeeRequest(build, build.ok ? proposal.up() : null);
   } catch ($p) {
     var tmp_0;
     if ($p instanceof JsCrossing) {
       var refused = $p;
       // Inline function 'dev.eryalabs.nenya.js.buildFeeRequestFromProposal.<anonymous>' call
-      var it = new JsRefusal(refused.z11_1, 'JsCrossing', refused.a12_1, null, refused.b12_1);
-      tmp_0 = new JsFeeRequest(jsRefused(it.c12_1, it.d12_1, it.e12_1, it.f12_1, it.g12_1), null);
+      var it = new JsRefusal(refused.a12_1, 'JsCrossing', refused.b12_1, null, refused.c12_1);
+      tmp_0 = new JsFeeRequest(jsRefused(it.d12_1, it.e12_1, it.f12_1, it.g12_1, it.h12_1), null);
     } else {
       if ($p instanceof ListingException) {
         var refused_0 = $p;
@@ -9273,80 +9314,80 @@ function buildFeeRequestFromProposal(envelope, proposalRumor, invoice) {
         var tmp_1 = refused_0.cause;
         var tmp0_safe_receiver = tmp_1 instanceof TagException ? tmp_1 : null;
         var tmp1_safe_receiver = tmp0_safe_receiver == null ? null : tmp0_safe_receiver.yf_1;
-        var it_0 = new JsRefusal(refused_0.j13_1.w1_1, 'ListingRejection', refused_0.k13_1, tmp1_safe_receiver == null ? null : tmp1_safe_receiver.w1_1, refused_0.message);
-        tmp_0 = new JsFeeRequest(jsRefused(it_0.c12_1, it_0.d12_1, it_0.e12_1, it_0.f12_1, it_0.g12_1), null);
+        var it_0 = new JsRefusal(refused_0.k13_1.w1_1, 'ListingRejection', refused_0.l13_1, tmp1_safe_receiver == null ? null : tmp1_safe_receiver.w1_1, refused_0.message);
+        tmp_0 = new JsFeeRequest(jsRefused(it_0.d12_1, it_0.e12_1, it_0.f12_1, it_0.g12_1, it_0.h12_1), null);
       } else {
         if ($p instanceof BidException) {
           var refused_1 = $p;
           // Inline function 'dev.eryalabs.nenya.js.buildFeeRequestFromProposal.<anonymous>' call
           var it_1 = new JsRefusal(refused_1.wf_1.w1_1, 'BidRejection', refused_1.xf_1, null, refused_1.message);
-          tmp_0 = new JsFeeRequest(jsRefused(it_1.c12_1, it_1.d12_1, it_1.e12_1, it_1.f12_1, it_1.g12_1), null);
+          tmp_0 = new JsFeeRequest(jsRefused(it_1.d12_1, it_1.e12_1, it_1.f12_1, it_1.g12_1, it_1.h12_1), null);
         } else {
           if ($p instanceof OrderStateException) {
             var refused_2 = $p;
             // Inline function 'dev.eryalabs.nenya.js.buildFeeRequestFromProposal.<anonymous>' call
-            var it_2 = new JsRefusal(refused_2.i13_1.w1_1, 'OrderStateRejection', null, null, refused_2.message);
-            tmp_0 = new JsFeeRequest(jsRefused(it_2.c12_1, it_2.d12_1, it_2.e12_1, it_2.f12_1, it_2.g12_1), null);
+            var it_2 = new JsRefusal(refused_2.j13_1.w1_1, 'OrderStateRejection', null, null, refused_2.message);
+            tmp_0 = new JsFeeRequest(jsRefused(it_2.d12_1, it_2.e12_1, it_2.f12_1, it_2.g12_1, it_2.h12_1), null);
           } else {
             if ($p instanceof EnvelopeException) {
               var refused_3 = $p;
               // Inline function 'dev.eryalabs.nenya.js.buildFeeRequestFromProposal.<anonymous>' call
               var it_3 = new JsRefusal(refused_3.mw_1.w1_1, 'EnvelopeRejection', null, null, refused_3.message);
-              tmp_0 = new JsFeeRequest(jsRefused(it_3.c12_1, it_3.d12_1, it_3.e12_1, it_3.f12_1, it_3.g12_1), null);
+              tmp_0 = new JsFeeRequest(jsRefused(it_3.d12_1, it_3.e12_1, it_3.f12_1, it_3.g12_1, it_3.h12_1), null);
             } else {
               if ($p instanceof TagException) {
                 var refused_4 = $p;
                 // Inline function 'dev.eryalabs.nenya.js.buildFeeRequestFromProposal.<anonymous>' call
                 var it_4 = new JsRefusal(refused_4.yf_1.w1_1, 'TagRejection', null, refused_4.yf_1.w1_1, refused_4.message);
-                tmp_0 = new JsFeeRequest(jsRefused(it_4.c12_1, it_4.d12_1, it_4.e12_1, it_4.f12_1, it_4.g12_1), null);
+                tmp_0 = new JsFeeRequest(jsRefused(it_4.d12_1, it_4.e12_1, it_4.f12_1, it_4.g12_1, it_4.h12_1), null);
               } else {
                 if ($p instanceof MoneyException) {
                   var refused_5 = $p;
                   // Inline function 'dev.eryalabs.nenya.js.buildFeeRequestFromProposal.<anonymous>' call
                   var it_5 = new JsRefusal(refused_5.eq_1.w1_1, 'MoneyRejection', null, null, refused_5.message);
-                  tmp_0 = new JsFeeRequest(jsRefused(it_5.c12_1, it_5.d12_1, it_5.e12_1, it_5.f12_1, it_5.g12_1), null);
+                  tmp_0 = new JsFeeRequest(jsRefused(it_5.d12_1, it_5.e12_1, it_5.f12_1, it_5.g12_1, it_5.h12_1), null);
                 } else {
                   if ($p instanceof SeamException) {
                     var refused_6 = $p;
                     // Inline function 'dev.eryalabs.nenya.js.buildFeeRequestFromProposal.<anonymous>' call
                     var it_6 = new JsRefusal(refused_6.hk_1.w1_1, 'SeamRejection', null, null, refused_6.message);
-                    tmp_0 = new JsFeeRequest(jsRefused(it_6.c12_1, it_6.d12_1, it_6.e12_1, it_6.f12_1, it_6.g12_1), null);
+                    tmp_0 = new JsFeeRequest(jsRefused(it_6.d12_1, it_6.e12_1, it_6.f12_1, it_6.g12_1, it_6.h12_1), null);
                   } else {
                     if ($p instanceof DeliveryException) {
                       var refused_7 = $p;
                       // Inline function 'dev.eryalabs.nenya.js.buildFeeRequestFromProposal.<anonymous>' call
                       var it_7 = new JsRefusal(refused_7.gm_1.w1_1, 'DeliveryRejection', null, null, refused_7.message);
-                      tmp_0 = new JsFeeRequest(jsRefused(it_7.c12_1, it_7.d12_1, it_7.e12_1, it_7.f12_1, it_7.g12_1), null);
+                      tmp_0 = new JsFeeRequest(jsRefused(it_7.d12_1, it_7.e12_1, it_7.f12_1, it_7.g12_1, it_7.h12_1), null);
                     } else {
                       if ($p instanceof PaymentException) {
                         var refused_8 = $p;
                         // Inline function 'dev.eryalabs.nenya.js.buildFeeRequestFromProposal.<anonymous>' call
-                        var it_8 = new JsRefusal(refused_8.h13_1.w1_1, 'PaymentRejection', null, null, refused_8.message);
-                        tmp_0 = new JsFeeRequest(jsRefused(it_8.c12_1, it_8.d12_1, it_8.e12_1, it_8.f12_1, it_8.g12_1), null);
+                        var it_8 = new JsRefusal(refused_8.i13_1.w1_1, 'PaymentRejection', null, null, refused_8.message);
+                        tmp_0 = new JsFeeRequest(jsRefused(it_8.d12_1, it_8.e12_1, it_8.f12_1, it_8.g12_1, it_8.h12_1), null);
                       } else {
                         if ($p instanceof ChannelException) {
                           var refused_9 = $p;
                           // Inline function 'dev.eryalabs.nenya.js.buildFeeRequestFromProposal.<anonymous>' call
                           var it_9 = new JsRefusal(refused_9.ll_1.w1_1, 'ChannelRejection', refused_9.ml_1, null, refused_9.message);
-                          tmp_0 = new JsFeeRequest(jsRefused(it_9.c12_1, it_9.d12_1, it_9.e12_1, it_9.f12_1, it_9.g12_1), null);
+                          tmp_0 = new JsFeeRequest(jsRefused(it_9.d12_1, it_9.e12_1, it_9.f12_1, it_9.g12_1, it_9.h12_1), null);
                         } else {
                           if ($p instanceof SettlementException) {
                             var refused_10 = $p;
                             // Inline function 'dev.eryalabs.nenya.js.buildFeeRequestFromProposal.<anonymous>' call
-                            var it_10 = new JsRefusal(refused_10.e13_1.w1_1, 'SettlementRejection', refused_10.f13_1, null, refused_10.message);
-                            tmp_0 = new JsFeeRequest(jsRefused(it_10.c12_1, it_10.d12_1, it_10.e12_1, it_10.f12_1, it_10.g12_1), null);
+                            var it_10 = new JsRefusal(refused_10.f13_1.w1_1, 'SettlementRejection', refused_10.g13_1, null, refused_10.message);
+                            tmp_0 = new JsFeeRequest(jsRefused(it_10.d12_1, it_10.e12_1, it_10.f12_1, it_10.g12_1, it_10.h12_1), null);
                           } else {
                             if ($p instanceof WireException) {
                               var refused_11 = $p;
                               // Inline function 'dev.eryalabs.nenya.js.buildFeeRequestFromProposal.<anonymous>' call
                               var it_11 = new JsRefusal(refused_11.ji_1.w1_1, 'WireRejection', null, null, refused_11.message);
-                              tmp_0 = new JsFeeRequest(jsRefused(it_11.c12_1, it_11.d12_1, it_11.e12_1, it_11.f12_1, it_11.g12_1), null);
+                              tmp_0 = new JsFeeRequest(jsRefused(it_11.d12_1, it_11.e12_1, it_11.f12_1, it_11.g12_1, it_11.h12_1), null);
                             } else {
                               if ($p instanceof JsonException) {
                                 var refused_12 = $p;
                                 // Inline function 'dev.eryalabs.nenya.js.buildFeeRequestFromProposal.<anonymous>' call
-                                var it_12 = new JsRefusal(refused_12.lx_1.w1_1, 'JsonRejection', null, null, refused_12.message);
-                                tmp_0 = new JsFeeRequest(jsRefused(it_12.c12_1, it_12.d12_1, it_12.e12_1, it_12.f12_1, it_12.g12_1), null);
+                                var it_12 = new JsRefusal(refused_12.mx_1.w1_1, 'JsonRejection', null, null, refused_12.message);
+                                tmp_0 = new JsFeeRequest(jsRefused(it_12.d12_1, it_12.e12_1, it_12.f12_1, it_12.g12_1, it_12.h12_1), null);
                               } else {
                                 throw $p;
                               }
@@ -9368,42 +9409,42 @@ function buildFeeRequestFromProposal(envelope, proposalRumor, invoice) {
   return tmp;
 }
 function JsFeeRequest(build, buyer) {
-  this.p14_1 = build;
-  this.q14_1 = buyer;
+  this.q14_1 = build;
+  this.r14_1 = buyer;
 }
 protoOf(JsFeeRequest).ff = function () {
-  return this.p14_1.kind;
+  return this.q14_1.kind;
 };
-protoOf(JsFeeRequest).b11 = function () {
-  return this.p14_1.ok;
+protoOf(JsFeeRequest).c11 = function () {
+  return this.q14_1.ok;
 };
 protoOf(JsFeeRequest).ce = function () {
-  return this.p14_1.event;
+  return this.q14_1.event;
 };
-protoOf(JsFeeRequest).r14 = function () {
-  return this.q14_1;
-};
-protoOf(JsFeeRequest).l11 = function () {
-  return this.p14_1.reason;
+protoOf(JsFeeRequest).s14 = function () {
+  return this.r14_1;
 };
 protoOf(JsFeeRequest).m11 = function () {
-  return this.p14_1.reasonVocabulary;
+  return this.q14_1.reason;
 };
 protoOf(JsFeeRequest).n11 = function () {
-  return this.p14_1.tag;
+  return this.q14_1.reasonVocabulary;
 };
 protoOf(JsFeeRequest).o11 = function () {
-  return this.p14_1.tagReason;
+  return this.q14_1.tag;
 };
-protoOf(JsFeeRequest).d11 = function () {
-  return this.p14_1.detail;
+protoOf(JsFeeRequest).p11 = function () {
+  return this.q14_1.tagReason;
+};
+protoOf(JsFeeRequest).e11 = function () {
+  return this.q14_1.detail;
 };
 protoOf(JsFeeRequest).toString = function () {
   return this.ok ? 'JsFeeRequest(built)' : 'JsFeeRequest(refused: ' + this.reason + ')';
 };
 function buildReceipt(envelope, orderIdHex, payeeToken, reference, proof, feeRecipient, mediumToken, terms) {
   feeRecipient = feeRecipient === VOID ? null : feeRecipient;
-  mediumToken = mediumToken === VOID ? ensureNotNull(PaymentMedium_LIGHTNING_getInstance().b14_1) : mediumToken;
+  mediumToken = mediumToken === VOID ? ensureNotNull(PaymentMedium_LIGHTNING_getInstance().c14_1) : mediumToken;
   terms = terms === VOID ? null : terms;
   // Inline function 'dev.eryalabs.nenya.js.jsBuild' call
   // Inline function 'dev.eryalabs.nenya.js.jsGuarded' call
@@ -9414,15 +9455,15 @@ function buildReceipt(envelope, orderIdHex, payeeToken, reference, proof, feeRec
     var tmp_1 = asRumorEnvelope(envelope);
     var tmp_2 = Companion_instance_29.gk(orderIdHex);
     var tmp_3 = crossedPayee(payeeToken);
-    var tmp_4 = Companion_instance_37.m14(mediumToken);
-    tmp = asJsBuildResult_0(tmp_0.s14(tmp_1, tmp_2, tmp_3, reference, proof, feeRecipient, tmp_4, terms == null ? null : asOrderTerms(terms)));
+    var tmp_4 = Companion_instance_37.n14(mediumToken);
+    tmp = asJsBuildResult_0(tmp_0.t14(tmp_1, tmp_2, tmp_3, reference, proof, feeRecipient, tmp_4, terms == null ? null : asOrderTerms(terms)));
   } catch ($p) {
     var tmp_5;
     if ($p instanceof JsCrossing) {
       var refused = $p;
       // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
-      var it = new JsRefusal(refused.z11_1, 'JsCrossing', refused.a12_1, null, refused.b12_1);
-      tmp_5 = jsRefused(it.c12_1, it.d12_1, it.e12_1, it.f12_1, it.g12_1);
+      var it = new JsRefusal(refused.a12_1, 'JsCrossing', refused.b12_1, null, refused.c12_1);
+      tmp_5 = jsRefused(it.d12_1, it.e12_1, it.f12_1, it.g12_1, it.h12_1);
     } else {
       if ($p instanceof ListingException) {
         var refused_0 = $p;
@@ -9430,80 +9471,80 @@ function buildReceipt(envelope, orderIdHex, payeeToken, reference, proof, feeRec
         var tmp_6 = refused_0.cause;
         var tmp0_safe_receiver = tmp_6 instanceof TagException ? tmp_6 : null;
         var tmp1_safe_receiver = tmp0_safe_receiver == null ? null : tmp0_safe_receiver.yf_1;
-        var it_0 = new JsRefusal(refused_0.j13_1.w1_1, 'ListingRejection', refused_0.k13_1, tmp1_safe_receiver == null ? null : tmp1_safe_receiver.w1_1, refused_0.message);
-        tmp_5 = jsRefused(it_0.c12_1, it_0.d12_1, it_0.e12_1, it_0.f12_1, it_0.g12_1);
+        var it_0 = new JsRefusal(refused_0.k13_1.w1_1, 'ListingRejection', refused_0.l13_1, tmp1_safe_receiver == null ? null : tmp1_safe_receiver.w1_1, refused_0.message);
+        tmp_5 = jsRefused(it_0.d12_1, it_0.e12_1, it_0.f12_1, it_0.g12_1, it_0.h12_1);
       } else {
         if ($p instanceof BidException) {
           var refused_1 = $p;
           // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
           var it_1 = new JsRefusal(refused_1.wf_1.w1_1, 'BidRejection', refused_1.xf_1, null, refused_1.message);
-          tmp_5 = jsRefused(it_1.c12_1, it_1.d12_1, it_1.e12_1, it_1.f12_1, it_1.g12_1);
+          tmp_5 = jsRefused(it_1.d12_1, it_1.e12_1, it_1.f12_1, it_1.g12_1, it_1.h12_1);
         } else {
           if ($p instanceof OrderStateException) {
             var refused_2 = $p;
             // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
-            var it_2 = new JsRefusal(refused_2.i13_1.w1_1, 'OrderStateRejection', null, null, refused_2.message);
-            tmp_5 = jsRefused(it_2.c12_1, it_2.d12_1, it_2.e12_1, it_2.f12_1, it_2.g12_1);
+            var it_2 = new JsRefusal(refused_2.j13_1.w1_1, 'OrderStateRejection', null, null, refused_2.message);
+            tmp_5 = jsRefused(it_2.d12_1, it_2.e12_1, it_2.f12_1, it_2.g12_1, it_2.h12_1);
           } else {
             if ($p instanceof EnvelopeException) {
               var refused_3 = $p;
               // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
               var it_3 = new JsRefusal(refused_3.mw_1.w1_1, 'EnvelopeRejection', null, null, refused_3.message);
-              tmp_5 = jsRefused(it_3.c12_1, it_3.d12_1, it_3.e12_1, it_3.f12_1, it_3.g12_1);
+              tmp_5 = jsRefused(it_3.d12_1, it_3.e12_1, it_3.f12_1, it_3.g12_1, it_3.h12_1);
             } else {
               if ($p instanceof TagException) {
                 var refused_4 = $p;
                 // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
                 var it_4 = new JsRefusal(refused_4.yf_1.w1_1, 'TagRejection', null, refused_4.yf_1.w1_1, refused_4.message);
-                tmp_5 = jsRefused(it_4.c12_1, it_4.d12_1, it_4.e12_1, it_4.f12_1, it_4.g12_1);
+                tmp_5 = jsRefused(it_4.d12_1, it_4.e12_1, it_4.f12_1, it_4.g12_1, it_4.h12_1);
               } else {
                 if ($p instanceof MoneyException) {
                   var refused_5 = $p;
                   // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
                   var it_5 = new JsRefusal(refused_5.eq_1.w1_1, 'MoneyRejection', null, null, refused_5.message);
-                  tmp_5 = jsRefused(it_5.c12_1, it_5.d12_1, it_5.e12_1, it_5.f12_1, it_5.g12_1);
+                  tmp_5 = jsRefused(it_5.d12_1, it_5.e12_1, it_5.f12_1, it_5.g12_1, it_5.h12_1);
                 } else {
                   if ($p instanceof SeamException) {
                     var refused_6 = $p;
                     // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
                     var it_6 = new JsRefusal(refused_6.hk_1.w1_1, 'SeamRejection', null, null, refused_6.message);
-                    tmp_5 = jsRefused(it_6.c12_1, it_6.d12_1, it_6.e12_1, it_6.f12_1, it_6.g12_1);
+                    tmp_5 = jsRefused(it_6.d12_1, it_6.e12_1, it_6.f12_1, it_6.g12_1, it_6.h12_1);
                   } else {
                     if ($p instanceof DeliveryException) {
                       var refused_7 = $p;
                       // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
                       var it_7 = new JsRefusal(refused_7.gm_1.w1_1, 'DeliveryRejection', null, null, refused_7.message);
-                      tmp_5 = jsRefused(it_7.c12_1, it_7.d12_1, it_7.e12_1, it_7.f12_1, it_7.g12_1);
+                      tmp_5 = jsRefused(it_7.d12_1, it_7.e12_1, it_7.f12_1, it_7.g12_1, it_7.h12_1);
                     } else {
                       if ($p instanceof PaymentException) {
                         var refused_8 = $p;
                         // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
-                        var it_8 = new JsRefusal(refused_8.h13_1.w1_1, 'PaymentRejection', null, null, refused_8.message);
-                        tmp_5 = jsRefused(it_8.c12_1, it_8.d12_1, it_8.e12_1, it_8.f12_1, it_8.g12_1);
+                        var it_8 = new JsRefusal(refused_8.i13_1.w1_1, 'PaymentRejection', null, null, refused_8.message);
+                        tmp_5 = jsRefused(it_8.d12_1, it_8.e12_1, it_8.f12_1, it_8.g12_1, it_8.h12_1);
                       } else {
                         if ($p instanceof ChannelException) {
                           var refused_9 = $p;
                           // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
                           var it_9 = new JsRefusal(refused_9.ll_1.w1_1, 'ChannelRejection', refused_9.ml_1, null, refused_9.message);
-                          tmp_5 = jsRefused(it_9.c12_1, it_9.d12_1, it_9.e12_1, it_9.f12_1, it_9.g12_1);
+                          tmp_5 = jsRefused(it_9.d12_1, it_9.e12_1, it_9.f12_1, it_9.g12_1, it_9.h12_1);
                         } else {
                           if ($p instanceof SettlementException) {
                             var refused_10 = $p;
                             // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
-                            var it_10 = new JsRefusal(refused_10.e13_1.w1_1, 'SettlementRejection', refused_10.f13_1, null, refused_10.message);
-                            tmp_5 = jsRefused(it_10.c12_1, it_10.d12_1, it_10.e12_1, it_10.f12_1, it_10.g12_1);
+                            var it_10 = new JsRefusal(refused_10.f13_1.w1_1, 'SettlementRejection', refused_10.g13_1, null, refused_10.message);
+                            tmp_5 = jsRefused(it_10.d12_1, it_10.e12_1, it_10.f12_1, it_10.g12_1, it_10.h12_1);
                           } else {
                             if ($p instanceof WireException) {
                               var refused_11 = $p;
                               // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
                               var it_11 = new JsRefusal(refused_11.ji_1.w1_1, 'WireRejection', null, null, refused_11.message);
-                              tmp_5 = jsRefused(it_11.c12_1, it_11.d12_1, it_11.e12_1, it_11.f12_1, it_11.g12_1);
+                              tmp_5 = jsRefused(it_11.d12_1, it_11.e12_1, it_11.f12_1, it_11.g12_1, it_11.h12_1);
                             } else {
                               if ($p instanceof JsonException) {
                                 var refused_12 = $p;
                                 // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
-                                var it_12 = new JsRefusal(refused_12.lx_1.w1_1, 'JsonRejection', null, null, refused_12.message);
-                                tmp_5 = jsRefused(it_12.c12_1, it_12.d12_1, it_12.e12_1, it_12.f12_1, it_12.g12_1);
+                                var it_12 = new JsRefusal(refused_12.mx_1.w1_1, 'JsonRejection', null, null, refused_12.message);
+                                tmp_5 = jsRefused(it_12.d12_1, it_12.e12_1, it_12.f12_1, it_12.g12_1, it_12.h12_1);
                               } else {
                                 throw $p;
                               }
@@ -9596,15 +9637,15 @@ function asListingOrderResult(_this__u8e3s4) {
 function asJsBuildResult_0(_this__u8e3s4) {
   var tmp;
   if (_this__u8e3s4 instanceof Built_6) {
-    tmp = jsBuilt(_this__u8e3s4.x14_1);
+    tmp = jsBuilt(_this__u8e3s4.y14_1);
   } else {
     if (_this__u8e3s4 instanceof Refused_16) {
       var tmp_0;
-      if (!(_this__u8e3s4.t14_1 == null)) {
-        tmp_0 = jsRefused(ensureNotNull(_this__u8e3s4.t14_1).w1_1, 'SettlementRejection', _this__u8e3s4.v14_1, null, _this__u8e3s4.w14_1);
+      if (!(_this__u8e3s4.u14_1 == null)) {
+        tmp_0 = jsRefused(ensureNotNull(_this__u8e3s4.u14_1).w1_1, 'SettlementRejection', _this__u8e3s4.w14_1, null, _this__u8e3s4.x14_1);
       } else {
-        var tmp1_safe_receiver = _this__u8e3s4.u14_1;
-        tmp_0 = jsRefused(tmp1_safe_receiver == null ? null : tmp1_safe_receiver.w1_1, 'ChannelRejection', _this__u8e3s4.v14_1, null, _this__u8e3s4.w14_1);
+        var tmp1_safe_receiver = _this__u8e3s4.v14_1;
+        tmp_0 = jsRefused(tmp1_safe_receiver == null ? null : tmp1_safe_receiver.w1_1, 'ChannelRejection', _this__u8e3s4.w14_1, null, _this__u8e3s4.x14_1);
       }
       tmp = tmp_0;
     } else {
@@ -9674,7 +9715,7 @@ function crossedPayee(token) {
     while (tmp0_iterator.h()) {
       var element = tmp0_iterator.i();
       // Inline function 'dev.eryalabs.nenya.js.crossedPayee.<anonymous>' call
-      if (element.d15_1 === token) {
+      if (element.e15_1 === token) {
         tmp$ret$1 = element;
         break $l$block;
       }
@@ -9684,7 +9725,7 @@ function crossedPayee(token) {
   var tmp0_elvis_lhs = tmp$ret$1;
   var tmp;
   if (tmp0_elvis_lhs == null) {
-    throw new JsCrossing('UNKNOWN_PAYEE_TOKEN', 'payee', '\xA78.6 prints exactly two `payee` tokens, `' + Payee_PROVIDER_getInstance().d15_1 + '` and `' + Payee_FEE_getInstance().d15_1 + '`; ' + "the token crossed is neither, and this boundary does not choose one on the caller's behalf");
+    throw new JsCrossing('UNKNOWN_PAYEE_TOKEN', 'payee', '\xA78.6 prints exactly two `payee` tokens, `' + Payee_PROVIDER_getInstance().e15_1 + '` and `' + Payee_FEE_getInstance().e15_1 + '`; ' + "the token crossed is neither, and this boundary does not choose one on the caller's behalf");
   } else {
     tmp = tmp0_elvis_lhs;
   }
@@ -9697,13 +9738,13 @@ function seal(rumor, recipientPubkey, sender, environment, recipientRelayHint) {
   var tmp;
   try {
     // Inline function 'dev.eryalabs.nenya.js.seal.<anonymous>' call
-    tmp = new JsSealResult(GiftWrap_getInstance().qz(rumor.e11_1, recipientPubkey, asSigner(sender), asEphemeralSigners(environment), asClock(environment), asRandomness(environment), asSecp(environment), recipientRelayHint), null);
+    tmp = new JsSealResult(GiftWrap_getInstance().rz(rumor.f11_1, recipientPubkey, asSigner(sender), asEphemeralSigners(environment), asClock(environment), asRandomness(environment), asSecp(environment), recipientRelayHint), null);
   } catch ($p) {
     var tmp_0;
     if ($p instanceof JsCrossing) {
       var refused = $p;
       // Inline function 'dev.eryalabs.nenya.js.seal.<anonymous>' call
-      var it = new JsRefusal(refused.z11_1, 'JsCrossing', refused.a12_1, null, refused.b12_1);
+      var it = new JsRefusal(refused.a12_1, 'JsCrossing', refused.b12_1, null, refused.c12_1);
       tmp_0 = new JsSealResult(null, it);
     } else {
       if ($p instanceof ListingException) {
@@ -9712,7 +9753,7 @@ function seal(rumor, recipientPubkey, sender, environment, recipientRelayHint) {
         var tmp_1 = refused_0.cause;
         var tmp0_safe_receiver = tmp_1 instanceof TagException ? tmp_1 : null;
         var tmp1_safe_receiver = tmp0_safe_receiver == null ? null : tmp0_safe_receiver.yf_1;
-        var it_0 = new JsRefusal(refused_0.j13_1.w1_1, 'ListingRejection', refused_0.k13_1, tmp1_safe_receiver == null ? null : tmp1_safe_receiver.w1_1, refused_0.message);
+        var it_0 = new JsRefusal(refused_0.k13_1.w1_1, 'ListingRejection', refused_0.l13_1, tmp1_safe_receiver == null ? null : tmp1_safe_receiver.w1_1, refused_0.message);
         tmp_0 = new JsSealResult(null, it_0);
       } else {
         if ($p instanceof BidException) {
@@ -9724,7 +9765,7 @@ function seal(rumor, recipientPubkey, sender, environment, recipientRelayHint) {
           if ($p instanceof OrderStateException) {
             var refused_2 = $p;
             // Inline function 'dev.eryalabs.nenya.js.seal.<anonymous>' call
-            var it_2 = new JsRefusal(refused_2.i13_1.w1_1, 'OrderStateRejection', null, null, refused_2.message);
+            var it_2 = new JsRefusal(refused_2.j13_1.w1_1, 'OrderStateRejection', null, null, refused_2.message);
             tmp_0 = new JsSealResult(null, it_2);
           } else {
             if ($p instanceof EnvelopeException) {
@@ -9760,7 +9801,7 @@ function seal(rumor, recipientPubkey, sender, environment, recipientRelayHint) {
                       if ($p instanceof PaymentException) {
                         var refused_8 = $p;
                         // Inline function 'dev.eryalabs.nenya.js.seal.<anonymous>' call
-                        var it_8 = new JsRefusal(refused_8.h13_1.w1_1, 'PaymentRejection', null, null, refused_8.message);
+                        var it_8 = new JsRefusal(refused_8.i13_1.w1_1, 'PaymentRejection', null, null, refused_8.message);
                         tmp_0 = new JsSealResult(null, it_8);
                       } else {
                         if ($p instanceof ChannelException) {
@@ -9772,7 +9813,7 @@ function seal(rumor, recipientPubkey, sender, environment, recipientRelayHint) {
                           if ($p instanceof SettlementException) {
                             var refused_10 = $p;
                             // Inline function 'dev.eryalabs.nenya.js.seal.<anonymous>' call
-                            var it_10 = new JsRefusal(refused_10.e13_1.w1_1, 'SettlementRejection', refused_10.f13_1, null, refused_10.message);
+                            var it_10 = new JsRefusal(refused_10.f13_1.w1_1, 'SettlementRejection', refused_10.g13_1, null, refused_10.message);
                             tmp_0 = new JsSealResult(null, it_10);
                           } else {
                             if ($p instanceof WireException) {
@@ -9784,7 +9825,7 @@ function seal(rumor, recipientPubkey, sender, environment, recipientRelayHint) {
                               if ($p instanceof JsonException) {
                                 var refused_12 = $p;
                                 // Inline function 'dev.eryalabs.nenya.js.seal.<anonymous>' call
-                                var it_12 = new JsRefusal(refused_12.lx_1.w1_1, 'JsonRejection', null, null, refused_12.message);
+                                var it_12 = new JsRefusal(refused_12.mx_1.w1_1, 'JsonRejection', null, null, refused_12.message);
                                 tmp_0 = new JsSealResult(null, it_12);
                               } else {
                                 throw $p;
@@ -9812,13 +9853,13 @@ function open(wrapJson, me, environment) {
   var tmp;
   try {
     // Inline function 'dev.eryalabs.nenya.js.open.<anonymous>' call
-    tmp = new JsOpenResult(GiftWrap_getInstance().b10(wrapJson, asSigner(me), asSecp(environment)), null);
+    tmp = new JsOpenResult(GiftWrap_getInstance().c10(wrapJson, asSigner(me), asSecp(environment)), null);
   } catch ($p) {
     var tmp_0;
     if ($p instanceof JsCrossing) {
       var refused = $p;
       // Inline function 'dev.eryalabs.nenya.js.open.<anonymous>' call
-      var it = new JsRefusal(refused.z11_1, 'JsCrossing', refused.a12_1, null, refused.b12_1);
+      var it = new JsRefusal(refused.a12_1, 'JsCrossing', refused.b12_1, null, refused.c12_1);
       tmp_0 = new JsOpenResult(null, it);
     } else {
       if ($p instanceof ListingException) {
@@ -9827,7 +9868,7 @@ function open(wrapJson, me, environment) {
         var tmp_1 = refused_0.cause;
         var tmp0_safe_receiver = tmp_1 instanceof TagException ? tmp_1 : null;
         var tmp1_safe_receiver = tmp0_safe_receiver == null ? null : tmp0_safe_receiver.yf_1;
-        var it_0 = new JsRefusal(refused_0.j13_1.w1_1, 'ListingRejection', refused_0.k13_1, tmp1_safe_receiver == null ? null : tmp1_safe_receiver.w1_1, refused_0.message);
+        var it_0 = new JsRefusal(refused_0.k13_1.w1_1, 'ListingRejection', refused_0.l13_1, tmp1_safe_receiver == null ? null : tmp1_safe_receiver.w1_1, refused_0.message);
         tmp_0 = new JsOpenResult(null, it_0);
       } else {
         if ($p instanceof BidException) {
@@ -9839,7 +9880,7 @@ function open(wrapJson, me, environment) {
           if ($p instanceof OrderStateException) {
             var refused_2 = $p;
             // Inline function 'dev.eryalabs.nenya.js.open.<anonymous>' call
-            var it_2 = new JsRefusal(refused_2.i13_1.w1_1, 'OrderStateRejection', null, null, refused_2.message);
+            var it_2 = new JsRefusal(refused_2.j13_1.w1_1, 'OrderStateRejection', null, null, refused_2.message);
             tmp_0 = new JsOpenResult(null, it_2);
           } else {
             if ($p instanceof EnvelopeException) {
@@ -9875,7 +9916,7 @@ function open(wrapJson, me, environment) {
                       if ($p instanceof PaymentException) {
                         var refused_8 = $p;
                         // Inline function 'dev.eryalabs.nenya.js.open.<anonymous>' call
-                        var it_8 = new JsRefusal(refused_8.h13_1.w1_1, 'PaymentRejection', null, null, refused_8.message);
+                        var it_8 = new JsRefusal(refused_8.i13_1.w1_1, 'PaymentRejection', null, null, refused_8.message);
                         tmp_0 = new JsOpenResult(null, it_8);
                       } else {
                         if ($p instanceof ChannelException) {
@@ -9887,7 +9928,7 @@ function open(wrapJson, me, environment) {
                           if ($p instanceof SettlementException) {
                             var refused_10 = $p;
                             // Inline function 'dev.eryalabs.nenya.js.open.<anonymous>' call
-                            var it_10 = new JsRefusal(refused_10.e13_1.w1_1, 'SettlementRejection', refused_10.f13_1, null, refused_10.message);
+                            var it_10 = new JsRefusal(refused_10.f13_1.w1_1, 'SettlementRejection', refused_10.g13_1, null, refused_10.message);
                             tmp_0 = new JsOpenResult(null, it_10);
                           } else {
                             if ($p instanceof WireException) {
@@ -9899,7 +9940,7 @@ function open(wrapJson, me, environment) {
                               if ($p instanceof JsonException) {
                                 var refused_12 = $p;
                                 // Inline function 'dev.eryalabs.nenya.js.open.<anonymous>' call
-                                var it_12 = new JsRefusal(refused_12.lx_1.w1_1, 'JsonRejection', null, null, refused_12.message);
+                                var it_12 = new JsRefusal(refused_12.mx_1.w1_1, 'JsonRejection', null, null, refused_12.message);
                                 tmp_0 = new JsOpenResult(null, it_12);
                               } else {
                                 throw $p;
@@ -9922,32 +9963,32 @@ function open(wrapJson, me, environment) {
   return tmp;
 }
 function JsOutgoingWrap(wrap) {
-  this.e15_1 = wrap;
+  this.f15_1 = wrap;
 }
-protoOf(JsOutgoingWrap).hz = function () {
-  return this.e15_1.hz();
-};
-protoOf(JsOutgoingWrap).f15 = function () {
-  return this.e15_1.re().dt();
-};
 protoOf(JsOutgoingWrap).iz = function () {
-  return this.e15_1.iz();
+  return this.f15_1.iz();
+};
+protoOf(JsOutgoingWrap).g15 = function () {
+  return this.f15_1.re().dt();
+};
+protoOf(JsOutgoingWrap).jz = function () {
+  return this.f15_1.jz();
 };
 protoOf(JsOutgoingWrap).toString = function () {
   return 'JsOutgoingWrap(redacted)';
 };
 function JsSealResult(sealed, refusal) {
-  this.g15_1 = sealed;
-  this.h15_1 = refusal;
+  this.h15_1 = sealed;
+  this.i15_1 = refusal;
 }
 protoOf(JsSealResult).ff = function () {
-  return !(this.g15_1 == null) ? 'sealed' : 'refused';
+  return !(this.h15_1 == null) ? 'sealed' : 'refused';
 };
-protoOf(JsSealResult).b11 = function () {
-  return !(this.g15_1 == null);
+protoOf(JsSealResult).c11 = function () {
+  return !(this.h15_1 == null);
 };
-protoOf(JsSealResult).mz = function () {
-  var tmp0_safe_receiver = this.g15_1;
+protoOf(JsSealResult).nz = function () {
+  var tmp0_safe_receiver = this.h15_1;
   var tmp;
   if (tmp0_safe_receiver == null) {
     tmp = null;
@@ -9955,12 +9996,12 @@ protoOf(JsSealResult).mz = function () {
     // Inline function 'kotlin.let' call
     // Inline function 'kotlin.contracts.contract' call
     // Inline function 'dev.eryalabs.nenya.js.JsSealResult.<get-toRecipient>.<anonymous>' call
-    tmp = new JsOutgoingWrap(tmp0_safe_receiver.mz());
+    tmp = new JsOutgoingWrap(tmp0_safe_receiver.nz());
   }
   return tmp;
 };
-protoOf(JsSealResult).nz = function () {
-  var tmp0_safe_receiver = this.g15_1;
+protoOf(JsSealResult).oz = function () {
+  var tmp0_safe_receiver = this.h15_1;
   var tmp;
   if (tmp0_safe_receiver == null) {
     tmp = null;
@@ -9968,12 +10009,12 @@ protoOf(JsSealResult).nz = function () {
     // Inline function 'kotlin.let' call
     // Inline function 'kotlin.contracts.contract' call
     // Inline function 'dev.eryalabs.nenya.js.JsSealResult.<get-toSelf>.<anonymous>' call
-    tmp = new JsOutgoingWrap(tmp0_safe_receiver.nz());
+    tmp = new JsOutgoingWrap(tmp0_safe_receiver.oz());
   }
   return tmp;
 };
 protoOf(JsSealResult).uk = function () {
-  var tmp0_safe_receiver = this.g15_1;
+  var tmp0_safe_receiver = this.h15_1;
   var tmp1_safe_receiver = tmp0_safe_receiver == null ? null : tmp0_safe_receiver.uk();
   var tmp;
   if (tmp1_safe_receiver == null) {
@@ -10009,56 +10050,56 @@ protoOf(JsSealResult).uk = function () {
   }
   return tmp_1;
 };
-protoOf(JsSealResult).l11 = function () {
-  var tmp0_safe_receiver = this.h15_1;
-  return tmp0_safe_receiver == null ? null : tmp0_safe_receiver.c12_1;
-};
 protoOf(JsSealResult).m11 = function () {
-  var tmp0_safe_receiver = this.h15_1;
+  var tmp0_safe_receiver = this.i15_1;
   return tmp0_safe_receiver == null ? null : tmp0_safe_receiver.d12_1;
 };
 protoOf(JsSealResult).n11 = function () {
-  var tmp0_safe_receiver = this.h15_1;
+  var tmp0_safe_receiver = this.i15_1;
   return tmp0_safe_receiver == null ? null : tmp0_safe_receiver.e12_1;
 };
-protoOf(JsSealResult).d11 = function () {
-  var tmp0_safe_receiver = this.h15_1;
-  return tmp0_safe_receiver == null ? null : tmp0_safe_receiver.g12_1;
+protoOf(JsSealResult).o11 = function () {
+  var tmp0_safe_receiver = this.i15_1;
+  return tmp0_safe_receiver == null ? null : tmp0_safe_receiver.f12_1;
+};
+protoOf(JsSealResult).e11 = function () {
+  var tmp0_safe_receiver = this.i15_1;
+  return tmp0_safe_receiver == null ? null : tmp0_safe_receiver.h12_1;
 };
 protoOf(JsSealResult).toString = function () {
   return this.ok ? 'JsSealResult(sealed)' : 'JsSealResult(refused: ' + this.reason + ')';
 };
 function JsRumor(rumor) {
-  this.i15_1 = rumor;
+  this.j15_1 = rumor;
 }
-protoOf(JsRumor).j15 = function () {
-  return this.i15_1;
+protoOf(JsRumor).k15 = function () {
+  return this.j15_1;
 };
 protoOf(JsRumor).pk = function () {
-  return this.i15_1.pk();
+  return this.j15_1.pk();
 };
-protoOf(JsRumor).f15 = function () {
-  return this.i15_1.re().dt();
+protoOf(JsRumor).g15 = function () {
+  return this.j15_1.re().dt();
 };
-protoOf(JsRumor).j11 = function () {
-  return JsDecimal_instance.k11(this.i15_1.sk());
+protoOf(JsRumor).k11 = function () {
+  return JsDecimal_instance.l11(this.j15_1.sk());
 };
 protoOf(JsRumor).tk = function () {
-  return this.i15_1.tk();
+  return this.j15_1.tk();
 };
 protoOf(JsRumor).ff = function () {
-  return this.i15_1.ff().w1_1;
+  return this.j15_1.ff().w1_1;
 };
-protoOf(JsRumor).k15 = function () {
-  return this.i15_1.ff().gj_1;
+protoOf(JsRumor).l15 = function () {
+  return this.j15_1.ff().gj_1;
 };
 protoOf(JsRumor).rk = function () {
-  return this.i15_1.rk().w1_1;
+  return this.j15_1.rk().w1_1;
 };
 protoOf(JsRumor).uk = function () {
   // Inline function 'kotlin.collections.toTypedArray' call
   // Inline function 'kotlin.collections.map' call
-  var this_0 = this.i15_1.uk();
+  var this_0 = this.j15_1.uk();
   // Inline function 'kotlin.collections.mapTo' call
   var destination = ArrayList_init_$Create$(collectionSizeOrDefault(this_0, 10));
   var tmp0_iterator = this_0.g();
@@ -10071,12 +10112,12 @@ protoOf(JsRumor).uk = function () {
   return copyToArray(destination);
 };
 protoOf(JsRumor).of = function () {
-  return this.i15_1.of();
+  return this.j15_1.of();
 };
 protoOf(JsRumor).yk = function () {
   // Inline function 'kotlin.collections.toTypedArray' call
   // Inline function 'kotlin.collections.map' call
-  var this_0 = this.i15_1.yk();
+  var this_0 = this.j15_1.yk();
   // Inline function 'kotlin.collections.mapTo' call
   var destination = ArrayList_init_$Create$(collectionSizeOrDefault(this_0, 10));
   var tmp0_iterator = this_0.g();
@@ -10101,38 +10142,38 @@ protoOf(JsRumor).yk = function () {
   return copyToArray(destination);
 };
 protoOf(JsRumor).qf = function () {
-  return asTagArray(this.i15_1.qf());
+  return asTagArray(this.j15_1.qf());
 };
-protoOf(JsRumor).l15 = function () {
-  var tmp = this.i15_1;
+protoOf(JsRumor).m15 = function () {
+  var tmp = this.j15_1;
   var tmp0_safe_receiver = isInterface(tmp, Bound) ? tmp : null;
   var tmp1_safe_receiver = tmp0_safe_receiver == null ? null : tmp0_safe_receiver.hl();
   return tmp1_safe_receiver == null ? null : tmp1_safe_receiver.w1_1;
 };
-protoOf(JsRumor).m15 = function () {
-  var tmp = this.i15_1;
+protoOf(JsRumor).n15 = function () {
+  var tmp = this.j15_1;
   var tmp0_safe_receiver = isInterface(tmp, Bound) ? tmp : null;
   var tmp1_safe_receiver = tmp0_safe_receiver == null ? null : tmp0_safe_receiver.il();
   return tmp1_safe_receiver == null ? null : tmp1_safe_receiver.dt();
 };
 protoOf(JsRumor).ce = function () {
-  return new JsWireEvent(this.i15_1.uf());
+  return new JsWireEvent(this.j15_1.uf());
 };
 protoOf(JsRumor).toString = function () {
   return 'JsRumor(kind=' + this.kind + ', attribution=' + this.attribution + ')';
 };
 function JsOpenResult(opened, refusal) {
-  this.n15_1 = opened;
-  this.o15_1 = refusal;
+  this.o15_1 = opened;
+  this.p15_1 = refusal;
 }
 protoOf(JsOpenResult).ff = function () {
-  return !(this.n15_1 == null) ? 'opened' : 'refused';
+  return !(this.o15_1 == null) ? 'opened' : 'refused';
 };
-protoOf(JsOpenResult).b11 = function () {
-  return !(this.n15_1 == null);
+protoOf(JsOpenResult).c11 = function () {
+  return !(this.o15_1 == null);
 };
-protoOf(JsOpenResult).vy = function () {
-  var tmp0_safe_receiver = this.n15_1;
+protoOf(JsOpenResult).wy = function () {
+  var tmp0_safe_receiver = this.o15_1;
   var tmp;
   if (tmp0_safe_receiver == null) {
     tmp = null;
@@ -10140,27 +10181,27 @@ protoOf(JsOpenResult).vy = function () {
     // Inline function 'kotlin.let' call
     // Inline function 'kotlin.contracts.contract' call
     // Inline function 'dev.eryalabs.nenya.js.JsOpenResult.<get-rumor>.<anonymous>' call
-    tmp = new JsRumor(tmp0_safe_receiver.vy());
+    tmp = new JsRumor(tmp0_safe_receiver.wy());
   }
   return tmp;
 };
-protoOf(JsOpenResult).wy = function () {
-  var tmp0_safe_receiver = this.n15_1;
-  var tmp1_safe_receiver = tmp0_safe_receiver == null ? null : tmp0_safe_receiver.wy();
-  return tmp1_safe_receiver == null ? null : tmp1_safe_receiver.w1_1;
-};
 protoOf(JsOpenResult).xy = function () {
-  var tmp0_safe_receiver = this.n15_1;
+  var tmp0_safe_receiver = this.o15_1;
   var tmp1_safe_receiver = tmp0_safe_receiver == null ? null : tmp0_safe_receiver.xy();
   return tmp1_safe_receiver == null ? null : tmp1_safe_receiver.w1_1;
 };
-protoOf(JsOpenResult).p15 = function () {
-  var tmp0_safe_receiver = this.n15_1;
+protoOf(JsOpenResult).yy = function () {
+  var tmp0_safe_receiver = this.o15_1;
   var tmp1_safe_receiver = tmp0_safe_receiver == null ? null : tmp0_safe_receiver.yy();
+  return tmp1_safe_receiver == null ? null : tmp1_safe_receiver.w1_1;
+};
+protoOf(JsOpenResult).q15 = function () {
+  var tmp0_safe_receiver = this.o15_1;
+  var tmp1_safe_receiver = tmp0_safe_receiver == null ? null : tmp0_safe_receiver.zy();
   return tmp1_safe_receiver == null ? null : tmp1_safe_receiver.dt();
 };
 protoOf(JsOpenResult).uk = function () {
-  var tmp0_safe_receiver = this.n15_1;
+  var tmp0_safe_receiver = this.o15_1;
   var tmp1_safe_receiver = tmp0_safe_receiver == null ? null : tmp0_safe_receiver.uk();
   var tmp;
   if (tmp1_safe_receiver == null) {
@@ -10196,27 +10237,27 @@ protoOf(JsOpenResult).uk = function () {
   }
   return tmp_1;
 };
-protoOf(JsOpenResult).l11 = function () {
-  var tmp0_safe_receiver = this.o15_1;
-  return tmp0_safe_receiver == null ? null : tmp0_safe_receiver.c12_1;
-};
 protoOf(JsOpenResult).m11 = function () {
-  var tmp0_safe_receiver = this.o15_1;
+  var tmp0_safe_receiver = this.p15_1;
   return tmp0_safe_receiver == null ? null : tmp0_safe_receiver.d12_1;
 };
 protoOf(JsOpenResult).n11 = function () {
-  var tmp0_safe_receiver = this.o15_1;
+  var tmp0_safe_receiver = this.p15_1;
   return tmp0_safe_receiver == null ? null : tmp0_safe_receiver.e12_1;
 };
-protoOf(JsOpenResult).d11 = function () {
-  var tmp0_safe_receiver = this.o15_1;
-  return tmp0_safe_receiver == null ? null : tmp0_safe_receiver.g12_1;
+protoOf(JsOpenResult).o11 = function () {
+  var tmp0_safe_receiver = this.p15_1;
+  return tmp0_safe_receiver == null ? null : tmp0_safe_receiver.f12_1;
+};
+protoOf(JsOpenResult).e11 = function () {
+  var tmp0_safe_receiver = this.p15_1;
+  return tmp0_safe_receiver == null ? null : tmp0_safe_receiver.h12_1;
 };
 protoOf(JsOpenResult).toString = function () {
   return this.ok ? 'JsOpenResult(opened)' : 'JsOpenResult(refused: ' + this.reason + ')';
 };
 function asBoundRumor(_this__u8e3s4, what) {
-  var tmp = _this__u8e3s4.i15_1;
+  var tmp = _this__u8e3s4.j15_1;
   var tmp0_elvis_lhs = isInterface(tmp, Bound) ? tmp : null;
   var tmp_0;
   if (tmp0_elvis_lhs == null) {
@@ -10230,8 +10271,8 @@ function decodeListing(eventJson) {
   var tmp;
   try {
     var read = EventJson_instance.hs(eventJson);
-    var checked = Companion_instance_55.q15(read.js_1, read.is_1);
-    tmp = new JsListingResult('listing', true, new JsListing(Companion_instance_16.r15(checked)), null, null, null, null, null);
+    var checked = Companion_instance_55.r15(read.js_1, read.is_1);
+    tmp = new JsListingResult('listing', true, new JsListing(Companion_instance_16.s15(checked)), null, null, null, null, null);
   } catch ($p) {
     var tmp_0;
     if ($p instanceof ListingException) {
@@ -10239,7 +10280,7 @@ function decodeListing(eventJson) {
       var tmp_1 = refused.cause;
       var tmp0_safe_receiver = tmp_1 instanceof TagException ? tmp_1 : null;
       var tmp1_safe_receiver = tmp0_safe_receiver == null ? null : tmp0_safe_receiver.yf_1;
-      tmp_0 = new JsListingResult('refused', false, null, refused.j13_1.w1_1, 'ListingRejection', refused.k13_1, tmp1_safe_receiver == null ? null : tmp1_safe_receiver.w1_1, refused.message);
+      tmp_0 = new JsListingResult('refused', false, null, refused.k13_1.w1_1, 'ListingRejection', refused.l13_1, tmp1_safe_receiver == null ? null : tmp1_safe_receiver.w1_1, refused.message);
     } else {
       if ($p instanceof WireException) {
         var refused_0 = $p;
@@ -10247,7 +10288,7 @@ function decodeListing(eventJson) {
       } else {
         if ($p instanceof JsonException) {
           var refused_1 = $p;
-          tmp_0 = new JsListingResult('refused', false, null, refused_1.lx_1.w1_1, 'JsonRejection', null, null, refused_1.message);
+          tmp_0 = new JsListingResult('refused', false, null, refused_1.mx_1.w1_1, 'JsonRejection', null, null, refused_1.message);
         } else {
           if ($p instanceof TagException) {
             var refused_2 = $p;
@@ -10266,7 +10307,7 @@ function decodeBid(eventJson) {
   var tmp;
   try {
     var read = EventJson_instance.hs(eventJson);
-    var checked = Companion_instance_55.q15(read.js_1, read.is_1);
+    var checked = Companion_instance_55.r15(read.js_1, read.is_1);
     tmp = new JsBidResult('bid', true, new JsBid(Companion_instance.se(checked)), null, null, null, null, null);
   } catch ($p) {
     var tmp_0;
@@ -10283,7 +10324,7 @@ function decodeBid(eventJson) {
       } else {
         if ($p instanceof JsonException) {
           var refused_1 = $p;
-          tmp_0 = new JsBidResult('refused', false, null, refused_1.lx_1.w1_1, 'JsonRejection', null, null, refused_1.message);
+          tmp_0 = new JsBidResult('refused', false, null, refused_1.mx_1.w1_1, 'JsonRejection', null, null, refused_1.message);
         } else {
           if ($p instanceof TagException) {
             var refused_2 = $p;
@@ -10331,8 +10372,8 @@ function buildBid(bid) {
     if ($p instanceof JsCrossing) {
       var refused = $p;
       // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
-      var it = new JsRefusal(refused.z11_1, 'JsCrossing', refused.a12_1, null, refused.b12_1);
-      tmp_1 = jsRefused(it.c12_1, it.d12_1, it.e12_1, it.f12_1, it.g12_1);
+      var it = new JsRefusal(refused.a12_1, 'JsCrossing', refused.b12_1, null, refused.c12_1);
+      tmp_1 = jsRefused(it.d12_1, it.e12_1, it.f12_1, it.g12_1, it.h12_1);
     } else {
       if ($p instanceof ListingException) {
         var refused_0 = $p;
@@ -10340,80 +10381,80 @@ function buildBid(bid) {
         var tmp_2 = refused_0.cause;
         var tmp0_safe_receiver_0 = tmp_2 instanceof TagException ? tmp_2 : null;
         var tmp1_safe_receiver = tmp0_safe_receiver_0 == null ? null : tmp0_safe_receiver_0.yf_1;
-        var it_0 = new JsRefusal(refused_0.j13_1.w1_1, 'ListingRejection', refused_0.k13_1, tmp1_safe_receiver == null ? null : tmp1_safe_receiver.w1_1, refused_0.message);
-        tmp_1 = jsRefused(it_0.c12_1, it_0.d12_1, it_0.e12_1, it_0.f12_1, it_0.g12_1);
+        var it_0 = new JsRefusal(refused_0.k13_1.w1_1, 'ListingRejection', refused_0.l13_1, tmp1_safe_receiver == null ? null : tmp1_safe_receiver.w1_1, refused_0.message);
+        tmp_1 = jsRefused(it_0.d12_1, it_0.e12_1, it_0.f12_1, it_0.g12_1, it_0.h12_1);
       } else {
         if ($p instanceof BidException) {
           var refused_1 = $p;
           // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
           var it_1 = new JsRefusal(refused_1.wf_1.w1_1, 'BidRejection', refused_1.xf_1, null, refused_1.message);
-          tmp_1 = jsRefused(it_1.c12_1, it_1.d12_1, it_1.e12_1, it_1.f12_1, it_1.g12_1);
+          tmp_1 = jsRefused(it_1.d12_1, it_1.e12_1, it_1.f12_1, it_1.g12_1, it_1.h12_1);
         } else {
           if ($p instanceof OrderStateException) {
             var refused_2 = $p;
             // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
-            var it_2 = new JsRefusal(refused_2.i13_1.w1_1, 'OrderStateRejection', null, null, refused_2.message);
-            tmp_1 = jsRefused(it_2.c12_1, it_2.d12_1, it_2.e12_1, it_2.f12_1, it_2.g12_1);
+            var it_2 = new JsRefusal(refused_2.j13_1.w1_1, 'OrderStateRejection', null, null, refused_2.message);
+            tmp_1 = jsRefused(it_2.d12_1, it_2.e12_1, it_2.f12_1, it_2.g12_1, it_2.h12_1);
           } else {
             if ($p instanceof EnvelopeException) {
               var refused_3 = $p;
               // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
               var it_3 = new JsRefusal(refused_3.mw_1.w1_1, 'EnvelopeRejection', null, null, refused_3.message);
-              tmp_1 = jsRefused(it_3.c12_1, it_3.d12_1, it_3.e12_1, it_3.f12_1, it_3.g12_1);
+              tmp_1 = jsRefused(it_3.d12_1, it_3.e12_1, it_3.f12_1, it_3.g12_1, it_3.h12_1);
             } else {
               if ($p instanceof TagException) {
                 var refused_4 = $p;
                 // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
                 var it_4 = new JsRefusal(refused_4.yf_1.w1_1, 'TagRejection', null, refused_4.yf_1.w1_1, refused_4.message);
-                tmp_1 = jsRefused(it_4.c12_1, it_4.d12_1, it_4.e12_1, it_4.f12_1, it_4.g12_1);
+                tmp_1 = jsRefused(it_4.d12_1, it_4.e12_1, it_4.f12_1, it_4.g12_1, it_4.h12_1);
               } else {
                 if ($p instanceof MoneyException) {
                   var refused_5 = $p;
                   // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
                   var it_5 = new JsRefusal(refused_5.eq_1.w1_1, 'MoneyRejection', null, null, refused_5.message);
-                  tmp_1 = jsRefused(it_5.c12_1, it_5.d12_1, it_5.e12_1, it_5.f12_1, it_5.g12_1);
+                  tmp_1 = jsRefused(it_5.d12_1, it_5.e12_1, it_5.f12_1, it_5.g12_1, it_5.h12_1);
                 } else {
                   if ($p instanceof SeamException) {
                     var refused_6 = $p;
                     // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
                     var it_6 = new JsRefusal(refused_6.hk_1.w1_1, 'SeamRejection', null, null, refused_6.message);
-                    tmp_1 = jsRefused(it_6.c12_1, it_6.d12_1, it_6.e12_1, it_6.f12_1, it_6.g12_1);
+                    tmp_1 = jsRefused(it_6.d12_1, it_6.e12_1, it_6.f12_1, it_6.g12_1, it_6.h12_1);
                   } else {
                     if ($p instanceof DeliveryException) {
                       var refused_7 = $p;
                       // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
                       var it_7 = new JsRefusal(refused_7.gm_1.w1_1, 'DeliveryRejection', null, null, refused_7.message);
-                      tmp_1 = jsRefused(it_7.c12_1, it_7.d12_1, it_7.e12_1, it_7.f12_1, it_7.g12_1);
+                      tmp_1 = jsRefused(it_7.d12_1, it_7.e12_1, it_7.f12_1, it_7.g12_1, it_7.h12_1);
                     } else {
                       if ($p instanceof PaymentException) {
                         var refused_8 = $p;
                         // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
-                        var it_8 = new JsRefusal(refused_8.h13_1.w1_1, 'PaymentRejection', null, null, refused_8.message);
-                        tmp_1 = jsRefused(it_8.c12_1, it_8.d12_1, it_8.e12_1, it_8.f12_1, it_8.g12_1);
+                        var it_8 = new JsRefusal(refused_8.i13_1.w1_1, 'PaymentRejection', null, null, refused_8.message);
+                        tmp_1 = jsRefused(it_8.d12_1, it_8.e12_1, it_8.f12_1, it_8.g12_1, it_8.h12_1);
                       } else {
                         if ($p instanceof ChannelException) {
                           var refused_9 = $p;
                           // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
                           var it_9 = new JsRefusal(refused_9.ll_1.w1_1, 'ChannelRejection', refused_9.ml_1, null, refused_9.message);
-                          tmp_1 = jsRefused(it_9.c12_1, it_9.d12_1, it_9.e12_1, it_9.f12_1, it_9.g12_1);
+                          tmp_1 = jsRefused(it_9.d12_1, it_9.e12_1, it_9.f12_1, it_9.g12_1, it_9.h12_1);
                         } else {
                           if ($p instanceof SettlementException) {
                             var refused_10 = $p;
                             // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
-                            var it_10 = new JsRefusal(refused_10.e13_1.w1_1, 'SettlementRejection', refused_10.f13_1, null, refused_10.message);
-                            tmp_1 = jsRefused(it_10.c12_1, it_10.d12_1, it_10.e12_1, it_10.f12_1, it_10.g12_1);
+                            var it_10 = new JsRefusal(refused_10.f13_1.w1_1, 'SettlementRejection', refused_10.g13_1, null, refused_10.message);
+                            tmp_1 = jsRefused(it_10.d12_1, it_10.e12_1, it_10.f12_1, it_10.g12_1, it_10.h12_1);
                           } else {
                             if ($p instanceof WireException) {
                               var refused_11 = $p;
                               // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
                               var it_11 = new JsRefusal(refused_11.ji_1.w1_1, 'WireRejection', null, null, refused_11.message);
-                              tmp_1 = jsRefused(it_11.c12_1, it_11.d12_1, it_11.e12_1, it_11.f12_1, it_11.g12_1);
+                              tmp_1 = jsRefused(it_11.d12_1, it_11.e12_1, it_11.f12_1, it_11.g12_1, it_11.h12_1);
                             } else {
                               if ($p instanceof JsonException) {
                                 var refused_12 = $p;
                                 // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
-                                var it_12 = new JsRefusal(refused_12.lx_1.w1_1, 'JsonRejection', null, null, refused_12.message);
-                                tmp_1 = jsRefused(it_12.c12_1, it_12.d12_1, it_12.e12_1, it_12.f12_1, it_12.g12_1);
+                                var it_12 = new JsRefusal(refused_12.mx_1.w1_1, 'JsonRejection', null, null, refused_12.message);
+                                tmp_1 = jsRefused(it_12.d12_1, it_12.e12_1, it_12.f12_1, it_12.g12_1, it_12.h12_1);
                               } else {
                                 throw $p;
                               }
@@ -10435,17 +10476,17 @@ function buildBid(bid) {
   return tmp;
 }
 function listingActivity(listing, environment) {
-  return listing.l13_1.rf(asClock(environment)).w1_1;
+  return listing.m13_1.rf(asClock(environment)).w1_1;
 }
 function bidActivity(bid, environment) {
-  return bid.m13_1.rf(asClock(environment)).w1_1;
+  return bid.n13_1.rf(asClock(environment)).w1_1;
 }
 function checkDeadlines(listing, bid, environment) {
   var tmp = Companion_instance_0;
-  return new JsDeadlineCheck(tmp.qi(listing.l13_1, bid == null ? null : bid.m13_1, asClock(environment)));
+  return new JsDeadlineCheck(tmp.qi(listing.m13_1, bid == null ? null : bid.n13_1, asClock(environment)));
 }
 function matchesBoard(listing, query) {
-  return (new BoardQuery(toSet_0(query.kinds), toSet_0(query.topics), query.mimeType, query.directedTo)).y15(listing.l13_1);
+  return (new BoardQuery(toSet_0(query.kinds), toSet_0(query.topics), query.mimeType, query.directedTo)).z15(listing.m13_1);
 }
 function buildListing(listing, kind) {
   // Inline function 'dev.eryalabs.nenya.js.jsBuild' call
@@ -10454,14 +10495,14 @@ function buildListing(listing, kind) {
   try {
     // Inline function 'dev.eryalabs.nenya.js.buildListing.<anonymous>' call
     var authored = asAuthoredListing(listing, kind);
-    tmp = asJsBuildResult_1(kind === 30404 ? ListingWriter_getInstance().d16(authored) : kind === 30402 ? ListingWriter_getInstance().c16(authored) : ListingWriter_getInstance().b16(authored));
+    tmp = asJsBuildResult_1(kind === 30404 ? ListingWriter_getInstance().e16(authored) : kind === 30402 ? ListingWriter_getInstance().d16(authored) : ListingWriter_getInstance().c16(authored));
   } catch ($p) {
     var tmp_0;
     if ($p instanceof JsCrossing) {
       var refused = $p;
       // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
-      var it = new JsRefusal(refused.z11_1, 'JsCrossing', refused.a12_1, null, refused.b12_1);
-      tmp_0 = jsRefused(it.c12_1, it.d12_1, it.e12_1, it.f12_1, it.g12_1);
+      var it = new JsRefusal(refused.a12_1, 'JsCrossing', refused.b12_1, null, refused.c12_1);
+      tmp_0 = jsRefused(it.d12_1, it.e12_1, it.f12_1, it.g12_1, it.h12_1);
     } else {
       if ($p instanceof ListingException) {
         var refused_0 = $p;
@@ -10469,80 +10510,80 @@ function buildListing(listing, kind) {
         var tmp_1 = refused_0.cause;
         var tmp0_safe_receiver = tmp_1 instanceof TagException ? tmp_1 : null;
         var tmp1_safe_receiver = tmp0_safe_receiver == null ? null : tmp0_safe_receiver.yf_1;
-        var it_0 = new JsRefusal(refused_0.j13_1.w1_1, 'ListingRejection', refused_0.k13_1, tmp1_safe_receiver == null ? null : tmp1_safe_receiver.w1_1, refused_0.message);
-        tmp_0 = jsRefused(it_0.c12_1, it_0.d12_1, it_0.e12_1, it_0.f12_1, it_0.g12_1);
+        var it_0 = new JsRefusal(refused_0.k13_1.w1_1, 'ListingRejection', refused_0.l13_1, tmp1_safe_receiver == null ? null : tmp1_safe_receiver.w1_1, refused_0.message);
+        tmp_0 = jsRefused(it_0.d12_1, it_0.e12_1, it_0.f12_1, it_0.g12_1, it_0.h12_1);
       } else {
         if ($p instanceof BidException) {
           var refused_1 = $p;
           // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
           var it_1 = new JsRefusal(refused_1.wf_1.w1_1, 'BidRejection', refused_1.xf_1, null, refused_1.message);
-          tmp_0 = jsRefused(it_1.c12_1, it_1.d12_1, it_1.e12_1, it_1.f12_1, it_1.g12_1);
+          tmp_0 = jsRefused(it_1.d12_1, it_1.e12_1, it_1.f12_1, it_1.g12_1, it_1.h12_1);
         } else {
           if ($p instanceof OrderStateException) {
             var refused_2 = $p;
             // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
-            var it_2 = new JsRefusal(refused_2.i13_1.w1_1, 'OrderStateRejection', null, null, refused_2.message);
-            tmp_0 = jsRefused(it_2.c12_1, it_2.d12_1, it_2.e12_1, it_2.f12_1, it_2.g12_1);
+            var it_2 = new JsRefusal(refused_2.j13_1.w1_1, 'OrderStateRejection', null, null, refused_2.message);
+            tmp_0 = jsRefused(it_2.d12_1, it_2.e12_1, it_2.f12_1, it_2.g12_1, it_2.h12_1);
           } else {
             if ($p instanceof EnvelopeException) {
               var refused_3 = $p;
               // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
               var it_3 = new JsRefusal(refused_3.mw_1.w1_1, 'EnvelopeRejection', null, null, refused_3.message);
-              tmp_0 = jsRefused(it_3.c12_1, it_3.d12_1, it_3.e12_1, it_3.f12_1, it_3.g12_1);
+              tmp_0 = jsRefused(it_3.d12_1, it_3.e12_1, it_3.f12_1, it_3.g12_1, it_3.h12_1);
             } else {
               if ($p instanceof TagException) {
                 var refused_4 = $p;
                 // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
                 var it_4 = new JsRefusal(refused_4.yf_1.w1_1, 'TagRejection', null, refused_4.yf_1.w1_1, refused_4.message);
-                tmp_0 = jsRefused(it_4.c12_1, it_4.d12_1, it_4.e12_1, it_4.f12_1, it_4.g12_1);
+                tmp_0 = jsRefused(it_4.d12_1, it_4.e12_1, it_4.f12_1, it_4.g12_1, it_4.h12_1);
               } else {
                 if ($p instanceof MoneyException) {
                   var refused_5 = $p;
                   // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
                   var it_5 = new JsRefusal(refused_5.eq_1.w1_1, 'MoneyRejection', null, null, refused_5.message);
-                  tmp_0 = jsRefused(it_5.c12_1, it_5.d12_1, it_5.e12_1, it_5.f12_1, it_5.g12_1);
+                  tmp_0 = jsRefused(it_5.d12_1, it_5.e12_1, it_5.f12_1, it_5.g12_1, it_5.h12_1);
                 } else {
                   if ($p instanceof SeamException) {
                     var refused_6 = $p;
                     // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
                     var it_6 = new JsRefusal(refused_6.hk_1.w1_1, 'SeamRejection', null, null, refused_6.message);
-                    tmp_0 = jsRefused(it_6.c12_1, it_6.d12_1, it_6.e12_1, it_6.f12_1, it_6.g12_1);
+                    tmp_0 = jsRefused(it_6.d12_1, it_6.e12_1, it_6.f12_1, it_6.g12_1, it_6.h12_1);
                   } else {
                     if ($p instanceof DeliveryException) {
                       var refused_7 = $p;
                       // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
                       var it_7 = new JsRefusal(refused_7.gm_1.w1_1, 'DeliveryRejection', null, null, refused_7.message);
-                      tmp_0 = jsRefused(it_7.c12_1, it_7.d12_1, it_7.e12_1, it_7.f12_1, it_7.g12_1);
+                      tmp_0 = jsRefused(it_7.d12_1, it_7.e12_1, it_7.f12_1, it_7.g12_1, it_7.h12_1);
                     } else {
                       if ($p instanceof PaymentException) {
                         var refused_8 = $p;
                         // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
-                        var it_8 = new JsRefusal(refused_8.h13_1.w1_1, 'PaymentRejection', null, null, refused_8.message);
-                        tmp_0 = jsRefused(it_8.c12_1, it_8.d12_1, it_8.e12_1, it_8.f12_1, it_8.g12_1);
+                        var it_8 = new JsRefusal(refused_8.i13_1.w1_1, 'PaymentRejection', null, null, refused_8.message);
+                        tmp_0 = jsRefused(it_8.d12_1, it_8.e12_1, it_8.f12_1, it_8.g12_1, it_8.h12_1);
                       } else {
                         if ($p instanceof ChannelException) {
                           var refused_9 = $p;
                           // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
                           var it_9 = new JsRefusal(refused_9.ll_1.w1_1, 'ChannelRejection', refused_9.ml_1, null, refused_9.message);
-                          tmp_0 = jsRefused(it_9.c12_1, it_9.d12_1, it_9.e12_1, it_9.f12_1, it_9.g12_1);
+                          tmp_0 = jsRefused(it_9.d12_1, it_9.e12_1, it_9.f12_1, it_9.g12_1, it_9.h12_1);
                         } else {
                           if ($p instanceof SettlementException) {
                             var refused_10 = $p;
                             // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
-                            var it_10 = new JsRefusal(refused_10.e13_1.w1_1, 'SettlementRejection', refused_10.f13_1, null, refused_10.message);
-                            tmp_0 = jsRefused(it_10.c12_1, it_10.d12_1, it_10.e12_1, it_10.f12_1, it_10.g12_1);
+                            var it_10 = new JsRefusal(refused_10.f13_1.w1_1, 'SettlementRejection', refused_10.g13_1, null, refused_10.message);
+                            tmp_0 = jsRefused(it_10.d12_1, it_10.e12_1, it_10.f12_1, it_10.g12_1, it_10.h12_1);
                           } else {
                             if ($p instanceof WireException) {
                               var refused_11 = $p;
                               // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
                               var it_11 = new JsRefusal(refused_11.ji_1.w1_1, 'WireRejection', null, null, refused_11.message);
-                              tmp_0 = jsRefused(it_11.c12_1, it_11.d12_1, it_11.e12_1, it_11.f12_1, it_11.g12_1);
+                              tmp_0 = jsRefused(it_11.d12_1, it_11.e12_1, it_11.f12_1, it_11.g12_1, it_11.h12_1);
                             } else {
                               if ($p instanceof JsonException) {
                                 var refused_12 = $p;
                                 // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
-                                var it_12 = new JsRefusal(refused_12.lx_1.w1_1, 'JsonRejection', null, null, refused_12.message);
-                                tmp_0 = jsRefused(it_12.c12_1, it_12.d12_1, it_12.e12_1, it_12.f12_1, it_12.g12_1);
+                                var it_12 = new JsRefusal(refused_12.mx_1.w1_1, 'JsonRejection', null, null, refused_12.message);
+                                tmp_0 = jsRefused(it_12.d12_1, it_12.e12_1, it_12.f12_1, it_12.g12_1, it_12.h12_1);
                               } else {
                                 throw $p;
                               }
@@ -10566,11 +10607,11 @@ function buildListing(listing, kind) {
 function asJsBuildResult_1(_this__u8e3s4) {
   var tmp;
   if (_this__u8e3s4 instanceof Built_2) {
-    tmp = jsBuilt(_this__u8e3s4.i16_1);
+    tmp = jsBuilt(_this__u8e3s4.j16_1);
   } else {
     if (_this__u8e3s4 instanceof Refused_3) {
-      var tmp1_safe_receiver = _this__u8e3s4.g16_1;
-      tmp = jsRefused(_this__u8e3s4.e16_1.w1_1, 'ListingRejection', _this__u8e3s4.f16_1, tmp1_safe_receiver == null ? null : tmp1_safe_receiver.w1_1, _this__u8e3s4.h16_1);
+      var tmp1_safe_receiver = _this__u8e3s4.h16_1;
+      tmp = jsRefused(_this__u8e3s4.f16_1.w1_1, 'ListingRejection', _this__u8e3s4.g16_1, tmp1_safe_receiver == null ? null : tmp1_safe_receiver.w1_1, _this__u8e3s4.i16_1);
     } else {
       noWhenBranchMatchedException();
     }
@@ -10624,7 +10665,7 @@ function asAuthoredListing(_this__u8e3s4, kind) {
     // Inline function 'kotlin.let' call
     // Inline function 'kotlin.contracts.contract' call
     // Inline function 'dev.eryalabs.nenya.js.asAuthoredListing.<anonymous>' call
-    tmp_2 = ListingStatusCodec_getInstance().m16(tmp0_safe_receiver, kind);
+    tmp_2 = ListingStatusCodec_getInstance().n16(tmp0_safe_receiver, kind);
   }
   var tmp_3 = tmp_2;
   var tmp_4 = toList_0(_this__u8e3s4.topics);
@@ -10699,69 +10740,69 @@ function asPubkeyRef(_this__u8e3s4) {
   return tmp;
 }
 function JsListing(listing) {
-  this.l13_1 = listing;
+  this.m13_1 = listing;
 }
-protoOf(JsListing).n16 = function () {
-  return this.l13_1;
+protoOf(JsListing).o16 = function () {
+  return this.m13_1;
 };
-protoOf(JsListing).f15 = function () {
-  return this.l13_1.ri_1.dt();
+protoOf(JsListing).g15 = function () {
+  return this.m13_1.ri_1.dt();
 };
-protoOf(JsListing).t12 = function () {
-  return this.l13_1.si_1;
+protoOf(JsListing).u12 = function () {
+  return this.m13_1.si_1;
 };
-protoOf(JsListing).j11 = function () {
-  return JsDecimal_instance.k11(this.l13_1.ti_1);
+protoOf(JsListing).k11 = function () {
+  return JsDecimal_instance.l11(this.m13_1.ti_1);
 };
 protoOf(JsListing).tk = function () {
-  return this.l13_1.ui_1;
+  return this.m13_1.ui_1;
 };
 protoOf(JsListing).ff = function () {
-  return this.l13_1.ff();
-};
-protoOf(JsListing).o16 = function () {
-  return this.l13_1.o16();
+  return this.m13_1.ff();
 };
 protoOf(JsListing).p16 = function () {
-  return this.l13_1.wi_1.ph();
+  return this.m13_1.p16();
 };
 protoOf(JsListing).q16 = function () {
-  return this.l13_1.xi_1;
-};
-protoOf(JsListing).v12 = function () {
-  return JsDecimal_instance.k11(_Msat___get_millisatoshis__impl__rjbnyg(this.l13_1.yi_1));
-};
-protoOf(JsListing).n12 = function () {
-  return this.l13_1.zi_1.w1_1;
-};
-protoOf(JsListing).pi = function () {
-  return this.l13_1.aj_1.w1_1;
+  return this.m13_1.wi_1.ph();
 };
 protoOf(JsListing).r16 = function () {
-  return this.l13_1.r16();
+  return this.m13_1.xi_1;
+};
+protoOf(JsListing).w12 = function () {
+  return JsDecimal_instance.l11(_Msat___get_millisatoshis__impl__rjbnyg(this.m13_1.yi_1));
+};
+protoOf(JsListing).o12 = function () {
+  return this.m13_1.zi_1.w1_1;
+};
+protoOf(JsListing).pi = function () {
+  return this.m13_1.aj_1.w1_1;
 };
 protoOf(JsListing).s16 = function () {
-  return this.l13_1.s16();
+  return this.m13_1.s16();
 };
 protoOf(JsListing).t16 = function () {
-  return JsDecimal_instance.p11(this.l13_1.u16());
+  return this.m13_1.t16();
+};
+protoOf(JsListing).u16 = function () {
+  return JsDecimal_instance.q11(this.m13_1.v16());
 };
 protoOf(JsListing).pf = function () {
   // Inline function 'kotlin.collections.toTypedArray' call
-  var this_0 = this.l13_1.pf();
+  var this_0 = this.m13_1.pf();
   return copyToArray(this_0);
 };
-protoOf(JsListing).b13 = function () {
-  return this.l13_1.b13();
+protoOf(JsListing).c13 = function () {
+  return this.m13_1.c13();
 };
-protoOf(JsListing).v16 = function () {
+protoOf(JsListing).w16 = function () {
   var tmp = 0;
-  var tmp_0 = this.l13_1.v16().j();
+  var tmp_0 = this.m13_1.w16().j();
   // Inline function 'kotlin.arrayOfNulls' call
   var tmp_1 = fillArrayVal(Array(tmp_0), null);
   while (tmp < tmp_0) {
     var tmp_2 = tmp;
-    var image = this.l13_1.v16().k(tmp_2);
+    var image = this.m13_1.w16().k(tmp_2);
     var tmp_3;
     if (image.vh_1 == null) {
       // Inline function 'kotlin.arrayOf' call
@@ -10779,23 +10820,23 @@ protoOf(JsListing).v16 = function () {
   }
   return tmp_1;
 };
-protoOf(JsListing).x12 = function () {
-  return JsDecimal_instance.p11(this.l13_1.if());
+protoOf(JsListing).y12 = function () {
+  return JsDecimal_instance.q11(this.m13_1.if());
 };
 protoOf(JsListing).nf = function () {
-  return this.l13_1.nf();
+  return this.m13_1.nf();
 };
 protoOf(JsListing).of = function () {
-  return this.l13_1.of();
+  return this.m13_1.of();
 };
-protoOf(JsListing).w16 = function () {
+protoOf(JsListing).x16 = function () {
   var tmp = 0;
-  var tmp_0 = this.l13_1.w16().j();
+  var tmp_0 = this.m13_1.x16().j();
   // Inline function 'kotlin.arrayOfNulls' call
   var tmp_1 = fillArrayVal(Array(tmp_0), null);
   while (tmp < tmp_0) {
     var tmp_2 = tmp;
-    var ref = this.l13_1.w16().k(tmp_2);
+    var ref = this.m13_1.x16().k(tmp_2);
     var tmp_3;
     if (ref.fi_1 == null) {
       // Inline function 'kotlin.arrayOf' call
@@ -10813,11 +10854,11 @@ protoOf(JsListing).w16 = function () {
   }
   return tmp_1;
 };
-protoOf(JsListing).w12 = function () {
-  var fee = this.l13_1.lf();
+protoOf(JsListing).x12 = function () {
+  var fee = this.m13_1.lf();
   var tmp;
   if (fee instanceof Stated) {
-    tmp = fee.x16_1;
+    tmp = fee.y16_1;
   } else {
     if (equals(fee, Absent_instance)) {
       tmp = null;
@@ -10827,77 +10868,77 @@ protoOf(JsListing).w12 = function () {
   }
   return tmp;
 };
-protoOf(JsListing).y16 = function () {
-  return this.l13_1.lf().z16();
+protoOf(JsListing).z16 = function () {
+  return this.m13_1.lf().a17();
 };
 protoOf(JsListing).mf = function () {
-  return this.l13_1.mf();
+  return this.m13_1.mf();
 };
-protoOf(JsListing).a17 = function () {
-  return this.l13_1.a17();
+protoOf(JsListing).b17 = function () {
+  return this.m13_1.b17();
 };
-protoOf(JsListing).y12 = function () {
-  return JsDecimal_instance.p11(this.l13_1.kf());
+protoOf(JsListing).z12 = function () {
+  return JsDecimal_instance.q11(this.m13_1.kf());
 };
 protoOf(JsListing).qf = function () {
-  return asTagArray(this.l13_1.qf());
+  return asTagArray(this.m13_1.qf());
 };
 protoOf(JsListing).toString = function () {
   return 'JsListing(kind=' + this.kind + ')';
 };
 function JsBid(bid) {
-  this.m13_1 = bid;
+  this.n13_1 = bid;
 }
-protoOf(JsBid).b17 = function () {
-  return this.m13_1;
-};
-protoOf(JsBid).f15 = function () {
-  return this.m13_1.we_1.dt();
-};
 protoOf(JsBid).c17 = function () {
-  return this.m13_1.xe_1;
+  return this.n13_1;
 };
-protoOf(JsBid).j11 = function () {
-  return JsDecimal_instance.k11(this.m13_1.ye_1);
-};
-protoOf(JsBid).tk = function () {
-  return this.m13_1.ze_1;
-};
-protoOf(JsBid).ff = function () {
-  return this.m13_1.ff();
+protoOf(JsBid).g15 = function () {
+  return this.n13_1.we_1.dt();
 };
 protoOf(JsBid).d17 = function () {
-  return this.m13_1.bf_1.ph();
+  return this.n13_1.xe_1;
 };
-protoOf(JsBid).gf = function () {
-  return this.m13_1.gf();
+protoOf(JsBid).k11 = function () {
+  return JsDecimal_instance.l11(this.n13_1.ye_1);
 };
-protoOf(JsBid).hf = function () {
-  return this.m13_1.hf();
+protoOf(JsBid).tk = function () {
+  return this.n13_1.ze_1;
 };
-protoOf(JsBid).v12 = function () {
-  return JsDecimal_instance.k11(_Msat___get_millisatoshis__impl__rjbnyg(this.m13_1.cf_1));
+protoOf(JsBid).ff = function () {
+  return this.n13_1.ff();
 };
 protoOf(JsBid).e17 = function () {
-  return this.m13_1.df_1;
+  return this.n13_1.bf_1.ph();
 };
-protoOf(JsBid).f17 = function () {
-  return this.m13_1.ef_1;
+protoOf(JsBid).gf = function () {
+  return this.n13_1.gf();
 };
-protoOf(JsBid).x12 = function () {
-  return JsDecimal_instance.p11(this.m13_1.if());
-};
-protoOf(JsBid).jf = function () {
-  return this.m13_1.jf();
-};
-protoOf(JsBid).y12 = function () {
-  return JsDecimal_instance.p11(this.m13_1.kf());
+protoOf(JsBid).hf = function () {
+  return this.n13_1.hf();
 };
 protoOf(JsBid).w12 = function () {
-  var fee = this.m13_1.lf();
+  return JsDecimal_instance.l11(_Msat___get_millisatoshis__impl__rjbnyg(this.n13_1.cf_1));
+};
+protoOf(JsBid).f17 = function () {
+  return this.n13_1.df_1;
+};
+protoOf(JsBid).g17 = function () {
+  return this.n13_1.ef_1;
+};
+protoOf(JsBid).y12 = function () {
+  return JsDecimal_instance.q11(this.n13_1.if());
+};
+protoOf(JsBid).jf = function () {
+  return this.n13_1.jf();
+};
+protoOf(JsBid).z12 = function () {
+  return JsDecimal_instance.q11(this.n13_1.kf());
+};
+protoOf(JsBid).x12 = function () {
+  var fee = this.n13_1.lf();
   var tmp;
   if (fee instanceof Stated) {
-    tmp = fee.x16_1;
+    tmp = fee.y16_1;
   } else {
     if (equals(fee, Absent_instance)) {
       tmp = null;
@@ -10907,35 +10948,35 @@ protoOf(JsBid).w12 = function () {
   }
   return tmp;
 };
-protoOf(JsBid).y16 = function () {
-  return this.m13_1.lf().z16();
+protoOf(JsBid).z16 = function () {
+  return this.n13_1.lf().a17();
 };
 protoOf(JsBid).mf = function () {
-  return this.m13_1.mf();
+  return this.n13_1.mf();
 };
 protoOf(JsBid).nf = function () {
-  return this.m13_1.nf();
+  return this.n13_1.nf();
 };
 protoOf(JsBid).of = function () {
-  return this.m13_1.of();
+  return this.n13_1.of();
 };
 protoOf(JsBid).pf = function () {
   // Inline function 'kotlin.collections.toTypedArray' call
-  var this_0 = this.m13_1.pf();
+  var this_0 = this.n13_1.pf();
   return copyToArray(this_0);
 };
 protoOf(JsBid).qf = function () {
-  return asTagArray(this.m13_1.qf());
+  return asTagArray(this.n13_1.qf());
 };
 protoOf(JsBid).toString = function () {
   return 'JsBid(kind=' + this.kind + ')';
 };
 function JsDeadlineCheck(answer) {
-  this.g17_1 = answer;
+  this.h17_1 = answer;
 }
 protoOf(JsDeadlineCheck).ff = function () {
   var tmp;
-  var tmp_0 = this.g17_1;
+  var tmp_0 = this.h17_1;
   if (tmp_0 instanceof Permitted) {
     tmp = 'permitted';
   } else {
@@ -10943,18 +10984,18 @@ protoOf(JsDeadlineCheck).ff = function () {
   }
   return tmp;
 };
-protoOf(JsDeadlineCheck).h17 = function () {
-  var tmp = this.g17_1;
+protoOf(JsDeadlineCheck).i17 = function () {
+  var tmp = this.h17_1;
   return tmp instanceof Permitted;
 };
 protoOf(JsDeadlineCheck).pi = function () {
-  var tmp = this.g17_1;
+  var tmp = this.h17_1;
   var tmp0_safe_receiver = tmp instanceof Refused_0 ? tmp : null;
   var tmp1_safe_receiver = tmp0_safe_receiver == null ? null : tmp0_safe_receiver.pi();
   return tmp1_safe_receiver == null ? null : tmp1_safe_receiver.w1_1;
 };
-protoOf(JsDeadlineCheck).l11 = function () {
-  var tmp = this.g17_1;
+protoOf(JsDeadlineCheck).m11 = function () {
+  var tmp = this.h17_1;
   var tmp0_safe_receiver = tmp instanceof Refused_0 ? tmp : null;
   var tmp1_safe_receiver = tmp0_safe_receiver == null ? null : tmp0_safe_receiver.oi_1;
   return tmp1_safe_receiver == null ? null : tmp1_safe_receiver.w1_1;
@@ -10990,16 +11031,16 @@ function JsBoardQuery(kinds, topics, mimeType, directedTo) {
   this.mimeType = mimeType;
   this.directedTo = directedTo;
 }
-protoOf(JsBoardQuery).i17 = function () {
+protoOf(JsBoardQuery).j17 = function () {
   return this.kinds;
 };
 protoOf(JsBoardQuery).pf = function () {
   return this.topics;
 };
-protoOf(JsBoardQuery).b13 = function () {
+protoOf(JsBoardQuery).c13 = function () {
   return this.mimeType;
 };
-protoOf(JsBoardQuery).j17 = function () {
+protoOf(JsBoardQuery).k17 = function () {
   return this.directedTo;
 };
 protoOf(JsBoardQuery).toString = function () {
@@ -11018,25 +11059,25 @@ function JsListingResult(kind, ok, listing, reason, reasonVocabulary, tag, tagRe
 protoOf(JsListingResult).ff = function () {
   return this.kind;
 };
-protoOf(JsListingResult).b11 = function () {
+protoOf(JsListingResult).c11 = function () {
   return this.ok;
 };
-protoOf(JsListingResult).k17 = function () {
+protoOf(JsListingResult).l17 = function () {
   return this.listing;
 };
-protoOf(JsListingResult).l11 = function () {
+protoOf(JsListingResult).m11 = function () {
   return this.reason;
 };
-protoOf(JsListingResult).m11 = function () {
+protoOf(JsListingResult).n11 = function () {
   return this.reasonVocabulary;
 };
-protoOf(JsListingResult).n11 = function () {
+protoOf(JsListingResult).o11 = function () {
   return this.tag;
 };
-protoOf(JsListingResult).o11 = function () {
+protoOf(JsListingResult).p11 = function () {
   return this.tagReason;
 };
-protoOf(JsListingResult).d11 = function () {
+protoOf(JsListingResult).e11 = function () {
   return this.detail;
 };
 protoOf(JsListingResult).toString = function () {
@@ -11055,25 +11096,25 @@ function JsBidResult(kind, ok, bid, reason, reasonVocabulary, tag, tagReason, de
 protoOf(JsBidResult).ff = function () {
   return this.kind;
 };
-protoOf(JsBidResult).b11 = function () {
+protoOf(JsBidResult).c11 = function () {
   return this.ok;
 };
-protoOf(JsBidResult).l17 = function () {
+protoOf(JsBidResult).m17 = function () {
   return this.bid;
 };
-protoOf(JsBidResult).l11 = function () {
+protoOf(JsBidResult).m11 = function () {
   return this.reason;
 };
-protoOf(JsBidResult).m11 = function () {
+protoOf(JsBidResult).n11 = function () {
   return this.reasonVocabulary;
 };
-protoOf(JsBidResult).n11 = function () {
+protoOf(JsBidResult).o11 = function () {
   return this.tag;
 };
-protoOf(JsBidResult).o11 = function () {
+protoOf(JsBidResult).p11 = function () {
   return this.tagReason;
 };
-protoOf(JsBidResult).d11 = function () {
+protoOf(JsBidResult).e11 = function () {
   return this.detail;
 };
 protoOf(JsBidResult).toString = function () {
@@ -11146,43 +11187,43 @@ function JsAuthoredListing(authorPubkey, createdAtSeconds, dValue, title, priceM
   this.deliverBySeconds = deliverBySeconds;
   this.extraTags = extraTags;
 }
-protoOf(JsAuthoredListing).t12 = function () {
+protoOf(JsAuthoredListing).u12 = function () {
   return this.authorPubkey;
 };
-protoOf(JsAuthoredListing).j11 = function () {
+protoOf(JsAuthoredListing).k11 = function () {
   return this.createdAtSeconds;
 };
-protoOf(JsAuthoredListing).o16 = function () {
+protoOf(JsAuthoredListing).p16 = function () {
   return this.dValue;
 };
-protoOf(JsAuthoredListing).q16 = function () {
+protoOf(JsAuthoredListing).r16 = function () {
   return this.title;
 };
-protoOf(JsAuthoredListing).v12 = function () {
+protoOf(JsAuthoredListing).w12 = function () {
   return this.priceMsat;
 };
 protoOf(JsAuthoredListing).tk = function () {
   return this.content;
 };
-protoOf(JsAuthoredListing).s16 = function () {
+protoOf(JsAuthoredListing).t16 = function () {
   return this.summary;
 };
-protoOf(JsAuthoredListing).t16 = function () {
+protoOf(JsAuthoredListing).u16 = function () {
   return this.publishedAtSeconds;
 };
-protoOf(JsAuthoredListing).r16 = function () {
+protoOf(JsAuthoredListing).s16 = function () {
   return this.statusToken;
 };
-protoOf(JsAuthoredListing).b13 = function () {
+protoOf(JsAuthoredListing).c13 = function () {
   return this.mimeType;
 };
 protoOf(JsAuthoredListing).pf = function () {
   return this.topics;
 };
-protoOf(JsAuthoredListing).v16 = function () {
+protoOf(JsAuthoredListing).w16 = function () {
   return this.images;
 };
-protoOf(JsAuthoredListing).x12 = function () {
+protoOf(JsAuthoredListing).y12 = function () {
   return this.expirationSeconds;
 };
 protoOf(JsAuthoredListing).nf = function () {
@@ -11191,22 +11232,22 @@ protoOf(JsAuthoredListing).nf = function () {
 protoOf(JsAuthoredListing).of = function () {
   return this.nenyaVersion;
 };
-protoOf(JsAuthoredListing).w16 = function () {
+protoOf(JsAuthoredListing).x16 = function () {
   return this.pubkeyRefs;
 };
-protoOf(JsAuthoredListing).w12 = function () {
+protoOf(JsAuthoredListing).x12 = function () {
   return this.feeBasisPoints;
 };
 protoOf(JsAuthoredListing).mf = function () {
   return this.feeRecipient;
 };
-protoOf(JsAuthoredListing).a17 = function () {
+protoOf(JsAuthoredListing).b17 = function () {
   return this.license;
 };
-protoOf(JsAuthoredListing).y12 = function () {
+protoOf(JsAuthoredListing).z12 = function () {
   return this.deliverBySeconds;
 };
-protoOf(JsAuthoredListing).u12 = function () {
+protoOf(JsAuthoredListing).v12 = function () {
   return this.extraTags;
 };
 protoOf(JsAuthoredListing).toString = function () {
@@ -11277,37 +11318,37 @@ function JsAuthoredBid(bidderPubkey, createdAtSeconds, listingCoordinate, priceM
   this.license = license;
   this.extraTags = extraTags;
 }
-protoOf(JsAuthoredBid).c17 = function () {
+protoOf(JsAuthoredBid).d17 = function () {
   return this.bidderPubkey;
 };
-protoOf(JsAuthoredBid).j11 = function () {
+protoOf(JsAuthoredBid).k11 = function () {
   return this.createdAtSeconds;
 };
-protoOf(JsAuthoredBid).d17 = function () {
+protoOf(JsAuthoredBid).e17 = function () {
   return this.listingCoordinate;
 };
-protoOf(JsAuthoredBid).v12 = function () {
+protoOf(JsAuthoredBid).w12 = function () {
   return this.priceMsat;
 };
 protoOf(JsAuthoredBid).tk = function () {
   return this.content;
 };
-protoOf(JsAuthoredBid).e17 = function () {
+protoOf(JsAuthoredBid).f17 = function () {
   return this.rootRelayHint;
 };
-protoOf(JsAuthoredBid).f17 = function () {
+protoOf(JsAuthoredBid).g17 = function () {
   return this.parentRelayHint;
 };
-protoOf(JsAuthoredBid).w12 = function () {
+protoOf(JsAuthoredBid).x12 = function () {
   return this.feeBasisPoints;
 };
 protoOf(JsAuthoredBid).mf = function () {
   return this.feeRecipient;
 };
-protoOf(JsAuthoredBid).y12 = function () {
+protoOf(JsAuthoredBid).z12 = function () {
   return this.deliverBySeconds;
 };
-protoOf(JsAuthoredBid).x12 = function () {
+protoOf(JsAuthoredBid).y12 = function () {
   return this.expirationSeconds;
 };
 protoOf(JsAuthoredBid).pf = function () {
@@ -11319,31 +11360,31 @@ protoOf(JsAuthoredBid).of = function () {
 protoOf(JsAuthoredBid).nf = function () {
   return this.alt;
 };
-protoOf(JsAuthoredBid).o16 = function () {
+protoOf(JsAuthoredBid).p16 = function () {
   return this.dValue;
 };
-protoOf(JsAuthoredBid).q16 = function () {
+protoOf(JsAuthoredBid).r16 = function () {
   return this.title;
 };
-protoOf(JsAuthoredBid).s16 = function () {
+protoOf(JsAuthoredBid).t16 = function () {
   return this.summary;
 };
-protoOf(JsAuthoredBid).t16 = function () {
+protoOf(JsAuthoredBid).u16 = function () {
   return this.publishedAtSeconds;
 };
-protoOf(JsAuthoredBid).n12 = function () {
+protoOf(JsAuthoredBid).o12 = function () {
   return this.status;
 };
-protoOf(JsAuthoredBid).b13 = function () {
+protoOf(JsAuthoredBid).c13 = function () {
   return this.mimeType;
 };
-protoOf(JsAuthoredBid).v16 = function () {
+protoOf(JsAuthoredBid).w16 = function () {
   return this.images;
 };
-protoOf(JsAuthoredBid).a17 = function () {
+protoOf(JsAuthoredBid).b17 = function () {
   return this.license;
 };
-protoOf(JsAuthoredBid).u12 = function () {
+protoOf(JsAuthoredBid).v12 = function () {
   return this.extraTags;
 };
 protoOf(JsAuthoredBid).toString = function () {
@@ -11360,7 +11401,7 @@ function decodeProposal(rumor) {
     if ($p instanceof JsCrossing) {
       var refused = $p;
       // Inline function 'dev.eryalabs.nenya.js.decodeProposal.<anonymous>' call
-      var it = new JsRefusal(refused.z11_1, 'JsCrossing', refused.a12_1, null, refused.b12_1);
+      var it = new JsRefusal(refused.a12_1, 'JsCrossing', refused.b12_1, null, refused.c12_1);
       tmp_0 = new JsProposalResult(null, it);
     } else {
       if ($p instanceof ListingException) {
@@ -11369,7 +11410,7 @@ function decodeProposal(rumor) {
         var tmp_1 = refused_0.cause;
         var tmp0_safe_receiver = tmp_1 instanceof TagException ? tmp_1 : null;
         var tmp1_safe_receiver = tmp0_safe_receiver == null ? null : tmp0_safe_receiver.yf_1;
-        var it_0 = new JsRefusal(refused_0.j13_1.w1_1, 'ListingRejection', refused_0.k13_1, tmp1_safe_receiver == null ? null : tmp1_safe_receiver.w1_1, refused_0.message);
+        var it_0 = new JsRefusal(refused_0.k13_1.w1_1, 'ListingRejection', refused_0.l13_1, tmp1_safe_receiver == null ? null : tmp1_safe_receiver.w1_1, refused_0.message);
         tmp_0 = new JsProposalResult(null, it_0);
       } else {
         if ($p instanceof BidException) {
@@ -11381,7 +11422,7 @@ function decodeProposal(rumor) {
           if ($p instanceof OrderStateException) {
             var refused_2 = $p;
             // Inline function 'dev.eryalabs.nenya.js.decodeProposal.<anonymous>' call
-            var it_2 = new JsRefusal(refused_2.i13_1.w1_1, 'OrderStateRejection', null, null, refused_2.message);
+            var it_2 = new JsRefusal(refused_2.j13_1.w1_1, 'OrderStateRejection', null, null, refused_2.message);
             tmp_0 = new JsProposalResult(null, it_2);
           } else {
             if ($p instanceof EnvelopeException) {
@@ -11417,7 +11458,7 @@ function decodeProposal(rumor) {
                       if ($p instanceof PaymentException) {
                         var refused_8 = $p;
                         // Inline function 'dev.eryalabs.nenya.js.decodeProposal.<anonymous>' call
-                        var it_8 = new JsRefusal(refused_8.h13_1.w1_1, 'PaymentRejection', null, null, refused_8.message);
+                        var it_8 = new JsRefusal(refused_8.i13_1.w1_1, 'PaymentRejection', null, null, refused_8.message);
                         tmp_0 = new JsProposalResult(null, it_8);
                       } else {
                         if ($p instanceof ChannelException) {
@@ -11429,7 +11470,7 @@ function decodeProposal(rumor) {
                           if ($p instanceof SettlementException) {
                             var refused_10 = $p;
                             // Inline function 'dev.eryalabs.nenya.js.decodeProposal.<anonymous>' call
-                            var it_10 = new JsRefusal(refused_10.e13_1.w1_1, 'SettlementRejection', refused_10.f13_1, null, refused_10.message);
+                            var it_10 = new JsRefusal(refused_10.f13_1.w1_1, 'SettlementRejection', refused_10.g13_1, null, refused_10.message);
                             tmp_0 = new JsProposalResult(null, it_10);
                           } else {
                             if ($p instanceof WireException) {
@@ -11441,7 +11482,7 @@ function decodeProposal(rumor) {
                               if ($p instanceof JsonException) {
                                 var refused_12 = $p;
                                 // Inline function 'dev.eryalabs.nenya.js.decodeProposal.<anonymous>' call
-                                var it_12 = new JsRefusal(refused_12.lx_1.w1_1, 'JsonRejection', null, null, refused_12.message);
+                                var it_12 = new JsRefusal(refused_12.mx_1.w1_1, 'JsonRejection', null, null, refused_12.message);
                                 tmp_0 = new JsProposalResult(null, it_12);
                               } else {
                                 throw $p;
@@ -11474,7 +11515,7 @@ function decodeCommitment(rumor) {
     if ($p instanceof JsCrossing) {
       var refused = $p;
       // Inline function 'dev.eryalabs.nenya.js.decodeCommitment.<anonymous>' call
-      var it = new JsRefusal(refused.z11_1, 'JsCrossing', refused.a12_1, null, refused.b12_1);
+      var it = new JsRefusal(refused.a12_1, 'JsCrossing', refused.b12_1, null, refused.c12_1);
       tmp_0 = new JsCommitmentResult(null, it);
     } else {
       if ($p instanceof ListingException) {
@@ -11483,7 +11524,7 @@ function decodeCommitment(rumor) {
         var tmp_1 = refused_0.cause;
         var tmp0_safe_receiver = tmp_1 instanceof TagException ? tmp_1 : null;
         var tmp1_safe_receiver = tmp0_safe_receiver == null ? null : tmp0_safe_receiver.yf_1;
-        var it_0 = new JsRefusal(refused_0.j13_1.w1_1, 'ListingRejection', refused_0.k13_1, tmp1_safe_receiver == null ? null : tmp1_safe_receiver.w1_1, refused_0.message);
+        var it_0 = new JsRefusal(refused_0.k13_1.w1_1, 'ListingRejection', refused_0.l13_1, tmp1_safe_receiver == null ? null : tmp1_safe_receiver.w1_1, refused_0.message);
         tmp_0 = new JsCommitmentResult(null, it_0);
       } else {
         if ($p instanceof BidException) {
@@ -11495,7 +11536,7 @@ function decodeCommitment(rumor) {
           if ($p instanceof OrderStateException) {
             var refused_2 = $p;
             // Inline function 'dev.eryalabs.nenya.js.decodeCommitment.<anonymous>' call
-            var it_2 = new JsRefusal(refused_2.i13_1.w1_1, 'OrderStateRejection', null, null, refused_2.message);
+            var it_2 = new JsRefusal(refused_2.j13_1.w1_1, 'OrderStateRejection', null, null, refused_2.message);
             tmp_0 = new JsCommitmentResult(null, it_2);
           } else {
             if ($p instanceof EnvelopeException) {
@@ -11531,7 +11572,7 @@ function decodeCommitment(rumor) {
                       if ($p instanceof PaymentException) {
                         var refused_8 = $p;
                         // Inline function 'dev.eryalabs.nenya.js.decodeCommitment.<anonymous>' call
-                        var it_8 = new JsRefusal(refused_8.h13_1.w1_1, 'PaymentRejection', null, null, refused_8.message);
+                        var it_8 = new JsRefusal(refused_8.i13_1.w1_1, 'PaymentRejection', null, null, refused_8.message);
                         tmp_0 = new JsCommitmentResult(null, it_8);
                       } else {
                         if ($p instanceof ChannelException) {
@@ -11543,7 +11584,7 @@ function decodeCommitment(rumor) {
                           if ($p instanceof SettlementException) {
                             var refused_10 = $p;
                             // Inline function 'dev.eryalabs.nenya.js.decodeCommitment.<anonymous>' call
-                            var it_10 = new JsRefusal(refused_10.e13_1.w1_1, 'SettlementRejection', refused_10.f13_1, null, refused_10.message);
+                            var it_10 = new JsRefusal(refused_10.f13_1.w1_1, 'SettlementRejection', refused_10.g13_1, null, refused_10.message);
                             tmp_0 = new JsCommitmentResult(null, it_10);
                           } else {
                             if ($p instanceof WireException) {
@@ -11555,7 +11596,7 @@ function decodeCommitment(rumor) {
                               if ($p instanceof JsonException) {
                                 var refused_12 = $p;
                                 // Inline function 'dev.eryalabs.nenya.js.decodeCommitment.<anonymous>' call
-                                var it_12 = new JsRefusal(refused_12.lx_1.w1_1, 'JsonRejection', null, null, refused_12.message);
+                                var it_12 = new JsRefusal(refused_12.mx_1.w1_1, 'JsonRejection', null, null, refused_12.message);
                                 tmp_0 = new JsCommitmentResult(null, it_12);
                               } else {
                                 throw $p;
@@ -11588,7 +11629,7 @@ function decodeRelease(rumor) {
     if ($p instanceof JsCrossing) {
       var refused = $p;
       // Inline function 'dev.eryalabs.nenya.js.decodeRelease.<anonymous>' call
-      var it = new JsRefusal(refused.z11_1, 'JsCrossing', refused.a12_1, null, refused.b12_1);
+      var it = new JsRefusal(refused.a12_1, 'JsCrossing', refused.b12_1, null, refused.c12_1);
       tmp_0 = new JsReleaseResult(null, it);
     } else {
       if ($p instanceof ListingException) {
@@ -11597,7 +11638,7 @@ function decodeRelease(rumor) {
         var tmp_1 = refused_0.cause;
         var tmp0_safe_receiver = tmp_1 instanceof TagException ? tmp_1 : null;
         var tmp1_safe_receiver = tmp0_safe_receiver == null ? null : tmp0_safe_receiver.yf_1;
-        var it_0 = new JsRefusal(refused_0.j13_1.w1_1, 'ListingRejection', refused_0.k13_1, tmp1_safe_receiver == null ? null : tmp1_safe_receiver.w1_1, refused_0.message);
+        var it_0 = new JsRefusal(refused_0.k13_1.w1_1, 'ListingRejection', refused_0.l13_1, tmp1_safe_receiver == null ? null : tmp1_safe_receiver.w1_1, refused_0.message);
         tmp_0 = new JsReleaseResult(null, it_0);
       } else {
         if ($p instanceof BidException) {
@@ -11609,7 +11650,7 @@ function decodeRelease(rumor) {
           if ($p instanceof OrderStateException) {
             var refused_2 = $p;
             // Inline function 'dev.eryalabs.nenya.js.decodeRelease.<anonymous>' call
-            var it_2 = new JsRefusal(refused_2.i13_1.w1_1, 'OrderStateRejection', null, null, refused_2.message);
+            var it_2 = new JsRefusal(refused_2.j13_1.w1_1, 'OrderStateRejection', null, null, refused_2.message);
             tmp_0 = new JsReleaseResult(null, it_2);
           } else {
             if ($p instanceof EnvelopeException) {
@@ -11645,7 +11686,7 @@ function decodeRelease(rumor) {
                       if ($p instanceof PaymentException) {
                         var refused_8 = $p;
                         // Inline function 'dev.eryalabs.nenya.js.decodeRelease.<anonymous>' call
-                        var it_8 = new JsRefusal(refused_8.h13_1.w1_1, 'PaymentRejection', null, null, refused_8.message);
+                        var it_8 = new JsRefusal(refused_8.i13_1.w1_1, 'PaymentRejection', null, null, refused_8.message);
                         tmp_0 = new JsReleaseResult(null, it_8);
                       } else {
                         if ($p instanceof ChannelException) {
@@ -11657,7 +11698,7 @@ function decodeRelease(rumor) {
                           if ($p instanceof SettlementException) {
                             var refused_10 = $p;
                             // Inline function 'dev.eryalabs.nenya.js.decodeRelease.<anonymous>' call
-                            var it_10 = new JsRefusal(refused_10.e13_1.w1_1, 'SettlementRejection', refused_10.f13_1, null, refused_10.message);
+                            var it_10 = new JsRefusal(refused_10.f13_1.w1_1, 'SettlementRejection', refused_10.g13_1, null, refused_10.message);
                             tmp_0 = new JsReleaseResult(null, it_10);
                           } else {
                             if ($p instanceof WireException) {
@@ -11669,7 +11710,7 @@ function decodeRelease(rumor) {
                               if ($p instanceof JsonException) {
                                 var refused_12 = $p;
                                 // Inline function 'dev.eryalabs.nenya.js.decodeRelease.<anonymous>' call
-                                var it_12 = new JsRefusal(refused_12.lx_1.w1_1, 'JsonRejection', null, null, refused_12.message);
+                                var it_12 = new JsRefusal(refused_12.mx_1.w1_1, 'JsonRejection', null, null, refused_12.message);
                                 tmp_0 = new JsReleaseResult(null, it_12);
                               } else {
                                 throw $p;
@@ -11702,7 +11743,7 @@ function decodeStatusUpdate(rumor) {
     if ($p instanceof JsCrossing) {
       var refused = $p;
       // Inline function 'dev.eryalabs.nenya.js.decodeStatusUpdate.<anonymous>' call
-      var it = new JsRefusal(refused.z11_1, 'JsCrossing', refused.a12_1, null, refused.b12_1);
+      var it = new JsRefusal(refused.a12_1, 'JsCrossing', refused.b12_1, null, refused.c12_1);
       tmp_0 = new JsStatusUpdateResult(null, it);
     } else {
       if ($p instanceof ListingException) {
@@ -11711,7 +11752,7 @@ function decodeStatusUpdate(rumor) {
         var tmp_1 = refused_0.cause;
         var tmp0_safe_receiver = tmp_1 instanceof TagException ? tmp_1 : null;
         var tmp1_safe_receiver = tmp0_safe_receiver == null ? null : tmp0_safe_receiver.yf_1;
-        var it_0 = new JsRefusal(refused_0.j13_1.w1_1, 'ListingRejection', refused_0.k13_1, tmp1_safe_receiver == null ? null : tmp1_safe_receiver.w1_1, refused_0.message);
+        var it_0 = new JsRefusal(refused_0.k13_1.w1_1, 'ListingRejection', refused_0.l13_1, tmp1_safe_receiver == null ? null : tmp1_safe_receiver.w1_1, refused_0.message);
         tmp_0 = new JsStatusUpdateResult(null, it_0);
       } else {
         if ($p instanceof BidException) {
@@ -11723,7 +11764,7 @@ function decodeStatusUpdate(rumor) {
           if ($p instanceof OrderStateException) {
             var refused_2 = $p;
             // Inline function 'dev.eryalabs.nenya.js.decodeStatusUpdate.<anonymous>' call
-            var it_2 = new JsRefusal(refused_2.i13_1.w1_1, 'OrderStateRejection', null, null, refused_2.message);
+            var it_2 = new JsRefusal(refused_2.j13_1.w1_1, 'OrderStateRejection', null, null, refused_2.message);
             tmp_0 = new JsStatusUpdateResult(null, it_2);
           } else {
             if ($p instanceof EnvelopeException) {
@@ -11759,7 +11800,7 @@ function decodeStatusUpdate(rumor) {
                       if ($p instanceof PaymentException) {
                         var refused_8 = $p;
                         // Inline function 'dev.eryalabs.nenya.js.decodeStatusUpdate.<anonymous>' call
-                        var it_8 = new JsRefusal(refused_8.h13_1.w1_1, 'PaymentRejection', null, null, refused_8.message);
+                        var it_8 = new JsRefusal(refused_8.i13_1.w1_1, 'PaymentRejection', null, null, refused_8.message);
                         tmp_0 = new JsStatusUpdateResult(null, it_8);
                       } else {
                         if ($p instanceof ChannelException) {
@@ -11771,7 +11812,7 @@ function decodeStatusUpdate(rumor) {
                           if ($p instanceof SettlementException) {
                             var refused_10 = $p;
                             // Inline function 'dev.eryalabs.nenya.js.decodeStatusUpdate.<anonymous>' call
-                            var it_10 = new JsRefusal(refused_10.e13_1.w1_1, 'SettlementRejection', refused_10.f13_1, null, refused_10.message);
+                            var it_10 = new JsRefusal(refused_10.f13_1.w1_1, 'SettlementRejection', refused_10.g13_1, null, refused_10.message);
                             tmp_0 = new JsStatusUpdateResult(null, it_10);
                           } else {
                             if ($p instanceof WireException) {
@@ -11783,7 +11824,7 @@ function decodeStatusUpdate(rumor) {
                               if ($p instanceof JsonException) {
                                 var refused_12 = $p;
                                 // Inline function 'dev.eryalabs.nenya.js.decodeStatusUpdate.<anonymous>' call
-                                var it_12 = new JsRefusal(refused_12.lx_1.w1_1, 'JsonRejection', null, null, refused_12.message);
+                                var it_12 = new JsRefusal(refused_12.mx_1.w1_1, 'JsonRejection', null, null, refused_12.message);
                                 tmp_0 = new JsStatusUpdateResult(null, it_12);
                               } else {
                                 throw $p;
@@ -11816,7 +11857,7 @@ function decodePrivateBid(rumor) {
     if ($p instanceof JsCrossing) {
       var refused = $p;
       // Inline function 'dev.eryalabs.nenya.js.decodePrivateBid.<anonymous>' call
-      var it = new JsRefusal(refused.z11_1, 'JsCrossing', refused.a12_1, null, refused.b12_1);
+      var it = new JsRefusal(refused.a12_1, 'JsCrossing', refused.b12_1, null, refused.c12_1);
       tmp_0 = new JsPrivateBidResult(null, it);
     } else {
       if ($p instanceof ListingException) {
@@ -11825,7 +11866,7 @@ function decodePrivateBid(rumor) {
         var tmp_1 = refused_0.cause;
         var tmp0_safe_receiver = tmp_1 instanceof TagException ? tmp_1 : null;
         var tmp1_safe_receiver = tmp0_safe_receiver == null ? null : tmp0_safe_receiver.yf_1;
-        var it_0 = new JsRefusal(refused_0.j13_1.w1_1, 'ListingRejection', refused_0.k13_1, tmp1_safe_receiver == null ? null : tmp1_safe_receiver.w1_1, refused_0.message);
+        var it_0 = new JsRefusal(refused_0.k13_1.w1_1, 'ListingRejection', refused_0.l13_1, tmp1_safe_receiver == null ? null : tmp1_safe_receiver.w1_1, refused_0.message);
         tmp_0 = new JsPrivateBidResult(null, it_0);
       } else {
         if ($p instanceof BidException) {
@@ -11837,7 +11878,7 @@ function decodePrivateBid(rumor) {
           if ($p instanceof OrderStateException) {
             var refused_2 = $p;
             // Inline function 'dev.eryalabs.nenya.js.decodePrivateBid.<anonymous>' call
-            var it_2 = new JsRefusal(refused_2.i13_1.w1_1, 'OrderStateRejection', null, null, refused_2.message);
+            var it_2 = new JsRefusal(refused_2.j13_1.w1_1, 'OrderStateRejection', null, null, refused_2.message);
             tmp_0 = new JsPrivateBidResult(null, it_2);
           } else {
             if ($p instanceof EnvelopeException) {
@@ -11873,7 +11914,7 @@ function decodePrivateBid(rumor) {
                       if ($p instanceof PaymentException) {
                         var refused_8 = $p;
                         // Inline function 'dev.eryalabs.nenya.js.decodePrivateBid.<anonymous>' call
-                        var it_8 = new JsRefusal(refused_8.h13_1.w1_1, 'PaymentRejection', null, null, refused_8.message);
+                        var it_8 = new JsRefusal(refused_8.i13_1.w1_1, 'PaymentRejection', null, null, refused_8.message);
                         tmp_0 = new JsPrivateBidResult(null, it_8);
                       } else {
                         if ($p instanceof ChannelException) {
@@ -11885,7 +11926,7 @@ function decodePrivateBid(rumor) {
                           if ($p instanceof SettlementException) {
                             var refused_10 = $p;
                             // Inline function 'dev.eryalabs.nenya.js.decodePrivateBid.<anonymous>' call
-                            var it_10 = new JsRefusal(refused_10.e13_1.w1_1, 'SettlementRejection', refused_10.f13_1, null, refused_10.message);
+                            var it_10 = new JsRefusal(refused_10.f13_1.w1_1, 'SettlementRejection', refused_10.g13_1, null, refused_10.message);
                             tmp_0 = new JsPrivateBidResult(null, it_10);
                           } else {
                             if ($p instanceof WireException) {
@@ -11897,7 +11938,7 @@ function decodePrivateBid(rumor) {
                               if ($p instanceof JsonException) {
                                 var refused_12 = $p;
                                 // Inline function 'dev.eryalabs.nenya.js.decodePrivateBid.<anonymous>' call
-                                var it_12 = new JsRefusal(refused_12.lx_1.w1_1, 'JsonRejection', null, null, refused_12.message);
+                                var it_12 = new JsRefusal(refused_12.mx_1.w1_1, 'JsonRejection', null, null, refused_12.message);
                                 tmp_0 = new JsPrivateBidResult(null, it_12);
                               } else {
                                 throw $p;
@@ -11920,40 +11961,40 @@ function decodePrivateBid(rumor) {
   return tmp;
 }
 function JsOrderProposal(proposal) {
-  this.m17_1 = proposal;
+  this.n17_1 = proposal;
 }
 protoOf(JsOrderProposal).up = function () {
-  return this.m17_1.up();
+  return this.n17_1.up();
 };
-protoOf(JsOrderProposal).f15 = function () {
-  return this.m17_1.re().dt();
+protoOf(JsOrderProposal).g15 = function () {
+  return this.n17_1.re().dt();
 };
-protoOf(JsOrderProposal).j11 = function () {
-  return JsDecimal_instance.k11(this.m17_1.sk());
+protoOf(JsOrderProposal).k11 = function () {
+  return JsDecimal_instance.l11(this.n17_1.sk());
 };
-protoOf(JsOrderProposal).m15 = function () {
-  return this.m17_1.un_1.dt();
-};
-protoOf(JsOrderProposal).n17 = function () {
-  return this.m17_1.vn_1.rp_1.ph();
+protoOf(JsOrderProposal).n15 = function () {
+  return this.n17_1.un_1.dt();
 };
 protoOf(JsOrderProposal).o17 = function () {
-  return this.m17_1.vn_1.sp_1;
-};
-protoOf(JsOrderProposal).v12 = function () {
-  return JsDecimal_instance.k11(_Msat___get_millisatoshis__impl__rjbnyg(this.m17_1.wn_1.do_1.yn_1));
+  return this.n17_1.vn_1.rp_1.ph();
 };
 protoOf(JsOrderProposal).p17 = function () {
-  return JsDecimal_instance.k11(_Msat___get_millisatoshis__impl__rjbnyg(this.m17_1.wn_1.do_1.ao_1));
-};
-protoOf(JsOrderProposal).q17 = function () {
-  return JsDecimal_instance.k11(_Msat___get_millisatoshis__impl__rjbnyg(this.m17_1.wn_1.do_1.bo_1));
+  return this.n17_1.vn_1.sp_1;
 };
 protoOf(JsOrderProposal).w12 = function () {
-  var fee = this.m17_1.wn_1.do_1.zn_1;
+  return JsDecimal_instance.l11(_Msat___get_millisatoshis__impl__rjbnyg(this.n17_1.wn_1.do_1.yn_1));
+};
+protoOf(JsOrderProposal).q17 = function () {
+  return JsDecimal_instance.l11(_Msat___get_millisatoshis__impl__rjbnyg(this.n17_1.wn_1.do_1.ao_1));
+};
+protoOf(JsOrderProposal).r17 = function () {
+  return JsDecimal_instance.l11(_Msat___get_millisatoshis__impl__rjbnyg(this.n17_1.wn_1.do_1.bo_1));
+};
+protoOf(JsOrderProposal).x12 = function () {
+  var fee = this.n17_1.wn_1.do_1.zn_1;
   var tmp;
   if (fee instanceof Stated) {
-    tmp = fee.x16_1;
+    tmp = fee.y16_1;
   } else {
     if (equals(fee, Absent_instance)) {
       tmp = null;
@@ -11963,31 +12004,31 @@ protoOf(JsOrderProposal).w12 = function () {
   }
   return tmp;
 };
-protoOf(JsOrderProposal).y16 = function () {
-  return this.m17_1.wn_1.do_1.zn_1.z16();
+protoOf(JsOrderProposal).z16 = function () {
+  return this.n17_1.wn_1.do_1.zn_1.a17();
 };
-protoOf(JsOrderProposal).r17 = function () {
-  return this.m17_1.wn_1.do_1.co_1;
+protoOf(JsOrderProposal).s17 = function () {
+  return this.n17_1.wn_1.do_1.co_1;
 };
 protoOf(JsOrderProposal).mf = function () {
-  return this.m17_1.mf();
+  return this.n17_1.mf();
 };
 protoOf(JsOrderProposal).feeRecipientIsProvider = function (providerPubkey) {
-  return this.m17_1.zq(providerPubkey);
-};
-protoOf(JsOrderProposal).x12 = function () {
-  return JsDecimal_instance.p11(this.m17_1.wn_1.eo_1);
+  return this.n17_1.zq(providerPubkey);
 };
 protoOf(JsOrderProposal).y12 = function () {
-  return JsDecimal_instance.p11(this.m17_1.wn_1.fo_1);
+  return JsDecimal_instance.q11(this.n17_1.wn_1.eo_1);
+};
+protoOf(JsOrderProposal).z12 = function () {
+  return JsDecimal_instance.q11(this.n17_1.wn_1.fo_1);
 };
 protoOf(JsOrderProposal).go = function () {
-  return new JsOrderTerms(JsDecimal_instance.k11(_Msat___get_millisatoshis__impl__rjbnyg(this.m17_1.wn_1.do_1.yn_1)), this.feeBasisPoints, this.expirationSeconds, this.deliverBySeconds);
+  return new JsOrderTerms(JsDecimal_instance.l11(_Msat___get_millisatoshis__impl__rjbnyg(this.n17_1.wn_1.do_1.yn_1)), this.feeBasisPoints, this.expirationSeconds, this.deliverBySeconds);
 };
 protoOf(JsOrderProposal).yk = function () {
   // Inline function 'kotlin.collections.toTypedArray' call
   // Inline function 'kotlin.collections.map' call
-  var this_0 = this.m17_1.yk();
+  var this_0 = this.n17_1.yk();
   // Inline function 'kotlin.collections.mapTo' call
   var destination = ArrayList_init_$Create$(collectionSizeOrDefault(this_0, 10));
   var tmp0_iterator = this_0.g();
@@ -12012,23 +12053,23 @@ protoOf(JsOrderProposal).yk = function () {
   return copyToArray(destination);
 };
 protoOf(JsOrderProposal).ce = function () {
-  return new JsWireEvent(this.m17_1.uf());
+  return new JsWireEvent(this.n17_1.uf());
 };
 protoOf(JsOrderProposal).toString = function () {
   return 'JsOrderProposal(redacted)';
 };
 function JsProposalResult(decoded, refusal) {
-  this.s17_1 = decoded;
-  this.t17_1 = refusal;
+  this.t17_1 = decoded;
+  this.u17_1 = refusal;
 }
 protoOf(JsProposalResult).ff = function () {
-  return !(this.s17_1 == null) ? 'proposal' : 'refused';
+  return !(this.t17_1 == null) ? 'proposal' : 'refused';
 };
-protoOf(JsProposalResult).b11 = function () {
-  return !(this.s17_1 == null);
+protoOf(JsProposalResult).c11 = function () {
+  return !(this.t17_1 == null);
 };
-protoOf(JsProposalResult).u17 = function () {
-  var tmp0_safe_receiver = this.s17_1;
+protoOf(JsProposalResult).v17 = function () {
+  var tmp0_safe_receiver = this.t17_1;
   var tmp;
   if (tmp0_safe_receiver == null) {
     tmp = null;
@@ -12040,57 +12081,57 @@ protoOf(JsProposalResult).u17 = function () {
   }
   return tmp;
 };
-protoOf(JsProposalResult).l11 = function () {
-  var tmp0_safe_receiver = this.t17_1;
-  return tmp0_safe_receiver == null ? null : tmp0_safe_receiver.c12_1;
-};
 protoOf(JsProposalResult).m11 = function () {
-  var tmp0_safe_receiver = this.t17_1;
+  var tmp0_safe_receiver = this.u17_1;
   return tmp0_safe_receiver == null ? null : tmp0_safe_receiver.d12_1;
 };
 protoOf(JsProposalResult).n11 = function () {
-  var tmp0_safe_receiver = this.t17_1;
+  var tmp0_safe_receiver = this.u17_1;
   return tmp0_safe_receiver == null ? null : tmp0_safe_receiver.e12_1;
 };
-protoOf(JsProposalResult).d11 = function () {
-  var tmp0_safe_receiver = this.t17_1;
-  return tmp0_safe_receiver == null ? null : tmp0_safe_receiver.g12_1;
+protoOf(JsProposalResult).o11 = function () {
+  var tmp0_safe_receiver = this.u17_1;
+  return tmp0_safe_receiver == null ? null : tmp0_safe_receiver.f12_1;
+};
+protoOf(JsProposalResult).e11 = function () {
+  var tmp0_safe_receiver = this.u17_1;
+  return tmp0_safe_receiver == null ? null : tmp0_safe_receiver.h12_1;
 };
 protoOf(JsProposalResult).toString = function () {
   return this.ok ? 'JsProposalResult(proposal)' : 'JsProposalResult(refused: ' + this.reason + ')';
 };
 function JsPrivateBid(bid) {
-  this.v17_1 = bid;
+  this.w17_1 = bid;
 }
 protoOf(JsPrivateBid).qr = function () {
-  return this.v17_1.qr();
+  return this.w17_1.qr();
 };
-protoOf(JsPrivateBid).f15 = function () {
-  return this.v17_1.re().dt();
+protoOf(JsPrivateBid).g15 = function () {
+  return this.w17_1.re().dt();
 };
-protoOf(JsPrivateBid).j11 = function () {
-  return JsDecimal_instance.k11(this.v17_1.sk());
-};
-protoOf(JsPrivateBid).n17 = function () {
-  return this.v17_1.or_1.rp_1.ph();
+protoOf(JsPrivateBid).k11 = function () {
+  return JsDecimal_instance.l11(this.w17_1.sk());
 };
 protoOf(JsPrivateBid).o17 = function () {
-  return this.v17_1.or_1.sp_1;
-};
-protoOf(JsPrivateBid).v12 = function () {
-  return JsDecimal_instance.k11(_Msat___get_millisatoshis__impl__rjbnyg(this.v17_1.rr()));
+  return this.w17_1.or_1.rp_1.ph();
 };
 protoOf(JsPrivateBid).p17 = function () {
-  return JsDecimal_instance.k11(_Msat___get_millisatoshis__impl__rjbnyg(this.v17_1.pr_1.ao_1));
-};
-protoOf(JsPrivateBid).q17 = function () {
-  return JsDecimal_instance.k11(_Msat___get_millisatoshis__impl__rjbnyg(this.v17_1.pr_1.bo_1));
+  return this.w17_1.or_1.sp_1;
 };
 protoOf(JsPrivateBid).w12 = function () {
-  var fee = this.v17_1.lf();
+  return JsDecimal_instance.l11(_Msat___get_millisatoshis__impl__rjbnyg(this.w17_1.rr()));
+};
+protoOf(JsPrivateBid).q17 = function () {
+  return JsDecimal_instance.l11(_Msat___get_millisatoshis__impl__rjbnyg(this.w17_1.pr_1.ao_1));
+};
+protoOf(JsPrivateBid).r17 = function () {
+  return JsDecimal_instance.l11(_Msat___get_millisatoshis__impl__rjbnyg(this.w17_1.pr_1.bo_1));
+};
+protoOf(JsPrivateBid).x12 = function () {
+  var fee = this.w17_1.lf();
   var tmp;
   if (fee instanceof Stated) {
-    tmp = fee.x16_1;
+    tmp = fee.y16_1;
   } else {
     if (equals(fee, Absent_instance)) {
       tmp = null;
@@ -12100,25 +12141,25 @@ protoOf(JsPrivateBid).w12 = function () {
   }
   return tmp;
 };
-protoOf(JsPrivateBid).y16 = function () {
-  return this.v17_1.lf().z16();
+protoOf(JsPrivateBid).z16 = function () {
+  return this.w17_1.lf().a17();
 };
-protoOf(JsPrivateBid).r17 = function () {
-  return this.v17_1.pr_1.co_1;
+protoOf(JsPrivateBid).s17 = function () {
+  return this.w17_1.pr_1.co_1;
 };
 protoOf(JsPrivateBid).mf = function () {
-  return this.v17_1.mf();
-};
-protoOf(JsPrivateBid).x12 = function () {
-  return JsDecimal_instance.p11(this.v17_1.if());
+  return this.w17_1.mf();
 };
 protoOf(JsPrivateBid).y12 = function () {
-  return JsDecimal_instance.p11(this.v17_1.kf());
+  return JsDecimal_instance.q11(this.w17_1.if());
+};
+protoOf(JsPrivateBid).z12 = function () {
+  return JsDecimal_instance.q11(this.w17_1.kf());
 };
 protoOf(JsPrivateBid).yk = function () {
   // Inline function 'kotlin.collections.toTypedArray' call
   // Inline function 'kotlin.collections.map' call
-  var this_0 = this.v17_1.yk();
+  var this_0 = this.w17_1.yk();
   // Inline function 'kotlin.collections.mapTo' call
   var destination = ArrayList_init_$Create$(collectionSizeOrDefault(this_0, 10));
   var tmp0_iterator = this_0.g();
@@ -12143,23 +12184,23 @@ protoOf(JsPrivateBid).yk = function () {
   return copyToArray(destination);
 };
 protoOf(JsPrivateBid).ce = function () {
-  return new JsWireEvent(this.v17_1.uf());
+  return new JsWireEvent(this.w17_1.uf());
 };
 protoOf(JsPrivateBid).toString = function () {
   return 'JsPrivateBid(redacted)';
 };
 function JsPrivateBidResult(decoded, refusal) {
-  this.w17_1 = decoded;
-  this.x17_1 = refusal;
+  this.x17_1 = decoded;
+  this.y17_1 = refusal;
 }
 protoOf(JsPrivateBidResult).ff = function () {
-  return !(this.w17_1 == null) ? 'private_bid' : 'refused';
+  return !(this.x17_1 == null) ? 'private_bid' : 'refused';
 };
-protoOf(JsPrivateBidResult).b11 = function () {
-  return !(this.w17_1 == null);
+protoOf(JsPrivateBidResult).c11 = function () {
+  return !(this.x17_1 == null);
 };
-protoOf(JsPrivateBidResult).y17 = function () {
-  var tmp0_safe_receiver = this.w17_1;
+protoOf(JsPrivateBidResult).z17 = function () {
+  var tmp0_safe_receiver = this.x17_1;
   var tmp;
   if (tmp0_safe_receiver == null) {
     tmp = null;
@@ -12171,64 +12212,64 @@ protoOf(JsPrivateBidResult).y17 = function () {
   }
   return tmp;
 };
-protoOf(JsPrivateBidResult).l11 = function () {
-  var tmp0_safe_receiver = this.x17_1;
-  return tmp0_safe_receiver == null ? null : tmp0_safe_receiver.c12_1;
-};
 protoOf(JsPrivateBidResult).m11 = function () {
-  var tmp0_safe_receiver = this.x17_1;
+  var tmp0_safe_receiver = this.y17_1;
   return tmp0_safe_receiver == null ? null : tmp0_safe_receiver.d12_1;
 };
 protoOf(JsPrivateBidResult).n11 = function () {
-  var tmp0_safe_receiver = this.x17_1;
+  var tmp0_safe_receiver = this.y17_1;
   return tmp0_safe_receiver == null ? null : tmp0_safe_receiver.e12_1;
 };
-protoOf(JsPrivateBidResult).d11 = function () {
-  var tmp0_safe_receiver = this.x17_1;
-  return tmp0_safe_receiver == null ? null : tmp0_safe_receiver.g12_1;
+protoOf(JsPrivateBidResult).o11 = function () {
+  var tmp0_safe_receiver = this.y17_1;
+  return tmp0_safe_receiver == null ? null : tmp0_safe_receiver.f12_1;
+};
+protoOf(JsPrivateBidResult).e11 = function () {
+  var tmp0_safe_receiver = this.y17_1;
+  return tmp0_safe_receiver == null ? null : tmp0_safe_receiver.h12_1;
 };
 protoOf(JsPrivateBidResult).toString = function () {
   return this.ok ? 'JsPrivateBidResult(private_bid)' : 'JsPrivateBidResult(refused: ' + this.reason + ')';
 };
 function JsCommitmentMessage(message) {
-  this.z17_1 = message;
+  this.a18_1 = message;
 }
 protoOf(JsCommitmentMessage).zm = function () {
-  return this.z17_1.zm();
+  return this.a18_1.zm();
 };
-protoOf(JsCommitmentMessage).f15 = function () {
-  return this.z17_1.re().dt();
+protoOf(JsCommitmentMessage).g15 = function () {
+  return this.a18_1.re().dt();
 };
-protoOf(JsCommitmentMessage).j11 = function () {
-  return JsDecimal_instance.k11(this.z17_1.sk());
+protoOf(JsCommitmentMessage).k11 = function () {
+  return JsDecimal_instance.l11(this.a18_1.sk());
 };
-protoOf(JsCommitmentMessage).m15 = function () {
-  return this.z17_1.vm_1.dt();
+protoOf(JsCommitmentMessage).n15 = function () {
+  return this.a18_1.vm_1.dt();
 };
-protoOf(JsCommitmentMessage).a18 = function () {
-  return this.z17_1.xm_1;
+protoOf(JsCommitmentMessage).b18 = function () {
+  return this.a18_1.xm_1;
 };
 protoOf(JsCommitmentMessage).xv = function () {
-  return new JsCommitment(this.z17_1.wm_1.vt_1.dt(), this.z17_1.wm_1.wt_1.dt(), this.z17_1.wm_1.xt_1, JsDecimal_instance.k11(this.z17_1.wm_1.yt_1));
+  return new JsCommitment(this.a18_1.wm_1.vt_1.dt(), this.a18_1.wm_1.wt_1.dt(), this.a18_1.wm_1.xt_1, JsDecimal_instance.l11(this.a18_1.wm_1.yt_1));
 };
 protoOf(JsCommitmentMessage).ce = function () {
-  return new JsWireEvent(this.z17_1.uf());
+  return new JsWireEvent(this.a18_1.uf());
 };
 protoOf(JsCommitmentMessage).toString = function () {
   return 'JsCommitmentMessage(redacted)';
 };
 function JsCommitmentResult(decoded, refusal) {
-  this.b18_1 = decoded;
-  this.c18_1 = refusal;
+  this.c18_1 = decoded;
+  this.d18_1 = refusal;
 }
 protoOf(JsCommitmentResult).ff = function () {
-  return !(this.b18_1 == null) ? 'commitment' : 'refused';
+  return !(this.c18_1 == null) ? 'commitment' : 'refused';
 };
-protoOf(JsCommitmentResult).b11 = function () {
-  return !(this.b18_1 == null);
+protoOf(JsCommitmentResult).c11 = function () {
+  return !(this.c18_1 == null);
 };
 protoOf(JsCommitmentResult).xv = function () {
-  var tmp0_safe_receiver = this.b18_1;
+  var tmp0_safe_receiver = this.c18_1;
   var tmp;
   if (tmp0_safe_receiver == null) {
     tmp = null;
@@ -12240,61 +12281,61 @@ protoOf(JsCommitmentResult).xv = function () {
   }
   return tmp;
 };
-protoOf(JsCommitmentResult).l11 = function () {
-  var tmp0_safe_receiver = this.c18_1;
-  return tmp0_safe_receiver == null ? null : tmp0_safe_receiver.c12_1;
-};
 protoOf(JsCommitmentResult).m11 = function () {
-  var tmp0_safe_receiver = this.c18_1;
+  var tmp0_safe_receiver = this.d18_1;
   return tmp0_safe_receiver == null ? null : tmp0_safe_receiver.d12_1;
 };
 protoOf(JsCommitmentResult).n11 = function () {
-  var tmp0_safe_receiver = this.c18_1;
+  var tmp0_safe_receiver = this.d18_1;
   return tmp0_safe_receiver == null ? null : tmp0_safe_receiver.e12_1;
 };
-protoOf(JsCommitmentResult).d11 = function () {
-  var tmp0_safe_receiver = this.c18_1;
-  return tmp0_safe_receiver == null ? null : tmp0_safe_receiver.g12_1;
+protoOf(JsCommitmentResult).o11 = function () {
+  var tmp0_safe_receiver = this.d18_1;
+  return tmp0_safe_receiver == null ? null : tmp0_safe_receiver.f12_1;
+};
+protoOf(JsCommitmentResult).e11 = function () {
+  var tmp0_safe_receiver = this.d18_1;
+  return tmp0_safe_receiver == null ? null : tmp0_safe_receiver.h12_1;
 };
 protoOf(JsCommitmentResult).toString = function () {
   return this.ok ? 'JsCommitmentResult(commitment)' : 'JsCommitmentResult(refused: ' + this.reason + ')';
 };
 function JsReleaseMessage(message) {
-  this.d18_1 = message;
+  this.e18_1 = message;
 }
 protoOf(JsReleaseMessage).zm = function () {
-  return this.d18_1.zm();
+  return this.e18_1.zm();
 };
-protoOf(JsReleaseMessage).f15 = function () {
-  return this.d18_1.re().dt();
+protoOf(JsReleaseMessage).g15 = function () {
+  return this.e18_1.re().dt();
 };
-protoOf(JsReleaseMessage).j11 = function () {
-  return JsDecimal_instance.k11(this.d18_1.sk());
+protoOf(JsReleaseMessage).k11 = function () {
+  return JsDecimal_instance.l11(this.e18_1.sk());
 };
-protoOf(JsReleaseMessage).m15 = function () {
-  return this.d18_1.hn_1.dt();
+protoOf(JsReleaseMessage).n15 = function () {
+  return this.e18_1.hn_1.dt();
 };
-protoOf(JsReleaseMessage).e18 = function () {
-  return new JsRelease(this.d18_1.in_1.zt_1.dt(), this.d18_1.in_1.au_1.dt(), this.d18_1.in_1.bu_1, JsDecimal_instance.k11(this.d18_1.in_1.cu_1));
+protoOf(JsReleaseMessage).f18 = function () {
+  return new JsRelease(this.e18_1.in_1.zt_1.dt(), this.e18_1.in_1.au_1.dt(), this.e18_1.in_1.bu_1, JsDecimal_instance.l11(this.e18_1.in_1.cu_1));
 };
 protoOf(JsReleaseMessage).ce = function () {
-  return new JsWireEvent(this.d18_1.uf());
+  return new JsWireEvent(this.e18_1.uf());
 };
 protoOf(JsReleaseMessage).toString = function () {
   return 'JsReleaseMessage(redacted)';
 };
 function JsReleaseResult(decoded, refusal) {
-  this.f18_1 = decoded;
-  this.g18_1 = refusal;
+  this.g18_1 = decoded;
+  this.h18_1 = refusal;
 }
 protoOf(JsReleaseResult).ff = function () {
-  return !(this.f18_1 == null) ? 'release' : 'refused';
+  return !(this.g18_1 == null) ? 'release' : 'refused';
 };
-protoOf(JsReleaseResult).b11 = function () {
-  return !(this.f18_1 == null);
+protoOf(JsReleaseResult).c11 = function () {
+  return !(this.g18_1 == null);
 };
-protoOf(JsReleaseResult).e18 = function () {
-  var tmp0_safe_receiver = this.f18_1;
+protoOf(JsReleaseResult).f18 = function () {
+  var tmp0_safe_receiver = this.g18_1;
   var tmp;
   if (tmp0_safe_receiver == null) {
     tmp = null;
@@ -12306,64 +12347,64 @@ protoOf(JsReleaseResult).e18 = function () {
   }
   return tmp;
 };
-protoOf(JsReleaseResult).l11 = function () {
-  var tmp0_safe_receiver = this.g18_1;
-  return tmp0_safe_receiver == null ? null : tmp0_safe_receiver.c12_1;
-};
 protoOf(JsReleaseResult).m11 = function () {
-  var tmp0_safe_receiver = this.g18_1;
+  var tmp0_safe_receiver = this.h18_1;
   return tmp0_safe_receiver == null ? null : tmp0_safe_receiver.d12_1;
 };
 protoOf(JsReleaseResult).n11 = function () {
-  var tmp0_safe_receiver = this.g18_1;
+  var tmp0_safe_receiver = this.h18_1;
   return tmp0_safe_receiver == null ? null : tmp0_safe_receiver.e12_1;
 };
-protoOf(JsReleaseResult).d11 = function () {
-  var tmp0_safe_receiver = this.g18_1;
-  return tmp0_safe_receiver == null ? null : tmp0_safe_receiver.g12_1;
+protoOf(JsReleaseResult).o11 = function () {
+  var tmp0_safe_receiver = this.h18_1;
+  return tmp0_safe_receiver == null ? null : tmp0_safe_receiver.f12_1;
+};
+protoOf(JsReleaseResult).e11 = function () {
+  var tmp0_safe_receiver = this.h18_1;
+  return tmp0_safe_receiver == null ? null : tmp0_safe_receiver.h12_1;
 };
 protoOf(JsReleaseResult).toString = function () {
   return this.ok ? 'JsReleaseResult(release)' : 'JsReleaseResult(refused: ' + this.reason + ')';
 };
 function JsStatusUpdate(message) {
-  this.h18_1 = message;
+  this.i18_1 = message;
 }
 protoOf(JsStatusUpdate).zm = function () {
-  return this.h18_1.zm();
+  return this.i18_1.zm();
 };
-protoOf(JsStatusUpdate).f15 = function () {
-  return this.h18_1.re().dt();
+protoOf(JsStatusUpdate).g15 = function () {
+  return this.i18_1.re().dt();
 };
-protoOf(JsStatusUpdate).j11 = function () {
-  return JsDecimal_instance.k11(this.h18_1.sk());
+protoOf(JsStatusUpdate).k11 = function () {
+  return JsDecimal_instance.l11(this.i18_1.sk());
 };
-protoOf(JsStatusUpdate).m15 = function () {
-  return this.h18_1.dr_1.dt();
+protoOf(JsStatusUpdate).n15 = function () {
+  return this.i18_1.dr_1.dt();
 };
-protoOf(JsStatusUpdate).n12 = function () {
-  return this.h18_1.er_1.w1_1;
+protoOf(JsStatusUpdate).o12 = function () {
+  return this.i18_1.er_1.w1_1;
 };
-protoOf(JsStatusUpdate).r16 = function () {
-  return this.h18_1.er_1.nn_1;
+protoOf(JsStatusUpdate).s16 = function () {
+  return this.i18_1.er_1.nn_1;
 };
 protoOf(JsStatusUpdate).ce = function () {
-  return new JsWireEvent(this.h18_1.uf());
+  return new JsWireEvent(this.i18_1.uf());
 };
 protoOf(JsStatusUpdate).toString = function () {
   return 'JsStatusUpdate(status=' + this.status + ')';
 };
 function JsStatusUpdateResult(decoded, refusal) {
-  this.i18_1 = decoded;
-  this.j18_1 = refusal;
+  this.j18_1 = decoded;
+  this.k18_1 = refusal;
 }
 protoOf(JsStatusUpdateResult).ff = function () {
-  return !(this.i18_1 == null) ? 'status_update' : 'refused';
+  return !(this.j18_1 == null) ? 'status_update' : 'refused';
 };
-protoOf(JsStatusUpdateResult).b11 = function () {
-  return !(this.i18_1 == null);
+protoOf(JsStatusUpdateResult).c11 = function () {
+  return !(this.j18_1 == null);
 };
-protoOf(JsStatusUpdateResult).k18 = function () {
-  var tmp0_safe_receiver = this.i18_1;
+protoOf(JsStatusUpdateResult).l18 = function () {
+  var tmp0_safe_receiver = this.j18_1;
   var tmp;
   if (tmp0_safe_receiver == null) {
     tmp = null;
@@ -12375,21 +12416,21 @@ protoOf(JsStatusUpdateResult).k18 = function () {
   }
   return tmp;
 };
-protoOf(JsStatusUpdateResult).l11 = function () {
-  var tmp0_safe_receiver = this.j18_1;
-  return tmp0_safe_receiver == null ? null : tmp0_safe_receiver.c12_1;
-};
 protoOf(JsStatusUpdateResult).m11 = function () {
-  var tmp0_safe_receiver = this.j18_1;
+  var tmp0_safe_receiver = this.k18_1;
   return tmp0_safe_receiver == null ? null : tmp0_safe_receiver.d12_1;
 };
 protoOf(JsStatusUpdateResult).n11 = function () {
-  var tmp0_safe_receiver = this.j18_1;
+  var tmp0_safe_receiver = this.k18_1;
   return tmp0_safe_receiver == null ? null : tmp0_safe_receiver.e12_1;
 };
-protoOf(JsStatusUpdateResult).d11 = function () {
-  var tmp0_safe_receiver = this.j18_1;
-  return tmp0_safe_receiver == null ? null : tmp0_safe_receiver.g12_1;
+protoOf(JsStatusUpdateResult).o11 = function () {
+  var tmp0_safe_receiver = this.k18_1;
+  return tmp0_safe_receiver == null ? null : tmp0_safe_receiver.f12_1;
+};
+protoOf(JsStatusUpdateResult).e11 = function () {
+  var tmp0_safe_receiver = this.k18_1;
+  return tmp0_safe_receiver == null ? null : tmp0_safe_receiver.h12_1;
 };
 protoOf(JsStatusUpdateResult).toString = function () {
   return this.ok ? 'JsStatusUpdateResult(status_update)' : 'JsStatusUpdateResult(refused: ' + this.reason + ')';
@@ -12400,13 +12441,13 @@ function openOrder(machine, orderIdHex, terms, createdAtSeconds) {
   var tmp;
   try {
     // Inline function 'dev.eryalabs.nenya.js.openOrder.<anonymous>' call
-    tmp = new JsOrderResult(asOrderMachine(machine).o18(Proposal_init_$Create$(Companion_instance_29.gk(orderIdHex), asOrderTerms(terms), crossedSecondsOrNull('created_at', createdAtSeconds))), null);
+    tmp = new JsOrderResult(asOrderMachine(machine).p18(Proposal_init_$Create$(Companion_instance_29.gk(orderIdHex), asOrderTerms(terms), crossedSecondsOrNull('created_at', createdAtSeconds))), null);
   } catch ($p) {
     var tmp_0;
     if ($p instanceof JsCrossing) {
       var refused = $p;
       // Inline function 'dev.eryalabs.nenya.js.openOrder.<anonymous>' call
-      var it = new JsRefusal(refused.z11_1, 'JsCrossing', refused.a12_1, null, refused.b12_1);
+      var it = new JsRefusal(refused.a12_1, 'JsCrossing', refused.b12_1, null, refused.c12_1);
       tmp_0 = new JsOrderResult(null, it);
     } else {
       if ($p instanceof ListingException) {
@@ -12415,7 +12456,7 @@ function openOrder(machine, orderIdHex, terms, createdAtSeconds) {
         var tmp_1 = refused_0.cause;
         var tmp0_safe_receiver = tmp_1 instanceof TagException ? tmp_1 : null;
         var tmp1_safe_receiver = tmp0_safe_receiver == null ? null : tmp0_safe_receiver.yf_1;
-        var it_0 = new JsRefusal(refused_0.j13_1.w1_1, 'ListingRejection', refused_0.k13_1, tmp1_safe_receiver == null ? null : tmp1_safe_receiver.w1_1, refused_0.message);
+        var it_0 = new JsRefusal(refused_0.k13_1.w1_1, 'ListingRejection', refused_0.l13_1, tmp1_safe_receiver == null ? null : tmp1_safe_receiver.w1_1, refused_0.message);
         tmp_0 = new JsOrderResult(null, it_0);
       } else {
         if ($p instanceof BidException) {
@@ -12427,7 +12468,7 @@ function openOrder(machine, orderIdHex, terms, createdAtSeconds) {
           if ($p instanceof OrderStateException) {
             var refused_2 = $p;
             // Inline function 'dev.eryalabs.nenya.js.openOrder.<anonymous>' call
-            var it_2 = new JsRefusal(refused_2.i13_1.w1_1, 'OrderStateRejection', null, null, refused_2.message);
+            var it_2 = new JsRefusal(refused_2.j13_1.w1_1, 'OrderStateRejection', null, null, refused_2.message);
             tmp_0 = new JsOrderResult(null, it_2);
           } else {
             if ($p instanceof EnvelopeException) {
@@ -12463,7 +12504,7 @@ function openOrder(machine, orderIdHex, terms, createdAtSeconds) {
                       if ($p instanceof PaymentException) {
                         var refused_8 = $p;
                         // Inline function 'dev.eryalabs.nenya.js.openOrder.<anonymous>' call
-                        var it_8 = new JsRefusal(refused_8.h13_1.w1_1, 'PaymentRejection', null, null, refused_8.message);
+                        var it_8 = new JsRefusal(refused_8.i13_1.w1_1, 'PaymentRejection', null, null, refused_8.message);
                         tmp_0 = new JsOrderResult(null, it_8);
                       } else {
                         if ($p instanceof ChannelException) {
@@ -12475,7 +12516,7 @@ function openOrder(machine, orderIdHex, terms, createdAtSeconds) {
                           if ($p instanceof SettlementException) {
                             var refused_10 = $p;
                             // Inline function 'dev.eryalabs.nenya.js.openOrder.<anonymous>' call
-                            var it_10 = new JsRefusal(refused_10.e13_1.w1_1, 'SettlementRejection', refused_10.f13_1, null, refused_10.message);
+                            var it_10 = new JsRefusal(refused_10.f13_1.w1_1, 'SettlementRejection', refused_10.g13_1, null, refused_10.message);
                             tmp_0 = new JsOrderResult(null, it_10);
                           } else {
                             if ($p instanceof WireException) {
@@ -12487,7 +12528,7 @@ function openOrder(machine, orderIdHex, terms, createdAtSeconds) {
                               if ($p instanceof JsonException) {
                                 var refused_12 = $p;
                                 // Inline function 'dev.eryalabs.nenya.js.openOrder.<anonymous>' call
-                                var it_12 = new JsRefusal(refused_12.lx_1.w1_1, 'JsonRejection', null, null, refused_12.message);
+                                var it_12 = new JsRefusal(refused_12.mx_1.w1_1, 'JsonRejection', null, null, refused_12.message);
                                 tmp_0 = new JsOrderResult(null, it_12);
                               } else {
                                 throw $p;
@@ -12516,13 +12557,13 @@ function openOrderFromProposal(machine, proposalRumor) {
     // Inline function 'dev.eryalabs.nenya.js.openOrderFromProposal.<anonymous>' call
     var opener = asOrderMachine(machine);
     var proposal = Companion_getInstance_5().pm(asBoundRumor(proposalRumor, 'kind:16 type=1 order proposal'));
-    tmp = new JsOrderResult(opener.o18(proposal.ar()), null);
+    tmp = new JsOrderResult(opener.p18(proposal.ar()), null);
   } catch ($p) {
     var tmp_0;
     if ($p instanceof JsCrossing) {
       var refused = $p;
       // Inline function 'dev.eryalabs.nenya.js.openOrderFromProposal.<anonymous>' call
-      var it = new JsRefusal(refused.z11_1, 'JsCrossing', refused.a12_1, null, refused.b12_1);
+      var it = new JsRefusal(refused.a12_1, 'JsCrossing', refused.b12_1, null, refused.c12_1);
       tmp_0 = new JsOrderResult(null, it);
     } else {
       if ($p instanceof ListingException) {
@@ -12531,7 +12572,7 @@ function openOrderFromProposal(machine, proposalRumor) {
         var tmp_1 = refused_0.cause;
         var tmp0_safe_receiver = tmp_1 instanceof TagException ? tmp_1 : null;
         var tmp1_safe_receiver = tmp0_safe_receiver == null ? null : tmp0_safe_receiver.yf_1;
-        var it_0 = new JsRefusal(refused_0.j13_1.w1_1, 'ListingRejection', refused_0.k13_1, tmp1_safe_receiver == null ? null : tmp1_safe_receiver.w1_1, refused_0.message);
+        var it_0 = new JsRefusal(refused_0.k13_1.w1_1, 'ListingRejection', refused_0.l13_1, tmp1_safe_receiver == null ? null : tmp1_safe_receiver.w1_1, refused_0.message);
         tmp_0 = new JsOrderResult(null, it_0);
       } else {
         if ($p instanceof BidException) {
@@ -12543,7 +12584,7 @@ function openOrderFromProposal(machine, proposalRumor) {
           if ($p instanceof OrderStateException) {
             var refused_2 = $p;
             // Inline function 'dev.eryalabs.nenya.js.openOrderFromProposal.<anonymous>' call
-            var it_2 = new JsRefusal(refused_2.i13_1.w1_1, 'OrderStateRejection', null, null, refused_2.message);
+            var it_2 = new JsRefusal(refused_2.j13_1.w1_1, 'OrderStateRejection', null, null, refused_2.message);
             tmp_0 = new JsOrderResult(null, it_2);
           } else {
             if ($p instanceof EnvelopeException) {
@@ -12579,7 +12620,7 @@ function openOrderFromProposal(machine, proposalRumor) {
                       if ($p instanceof PaymentException) {
                         var refused_8 = $p;
                         // Inline function 'dev.eryalabs.nenya.js.openOrderFromProposal.<anonymous>' call
-                        var it_8 = new JsRefusal(refused_8.h13_1.w1_1, 'PaymentRejection', null, null, refused_8.message);
+                        var it_8 = new JsRefusal(refused_8.i13_1.w1_1, 'PaymentRejection', null, null, refused_8.message);
                         tmp_0 = new JsOrderResult(null, it_8);
                       } else {
                         if ($p instanceof ChannelException) {
@@ -12591,7 +12632,7 @@ function openOrderFromProposal(machine, proposalRumor) {
                           if ($p instanceof SettlementException) {
                             var refused_10 = $p;
                             // Inline function 'dev.eryalabs.nenya.js.openOrderFromProposal.<anonymous>' call
-                            var it_10 = new JsRefusal(refused_10.e13_1.w1_1, 'SettlementRejection', refused_10.f13_1, null, refused_10.message);
+                            var it_10 = new JsRefusal(refused_10.f13_1.w1_1, 'SettlementRejection', refused_10.g13_1, null, refused_10.message);
                             tmp_0 = new JsOrderResult(null, it_10);
                           } else {
                             if ($p instanceof WireException) {
@@ -12603,7 +12644,7 @@ function openOrderFromProposal(machine, proposalRumor) {
                               if ($p instanceof JsonException) {
                                 var refused_12 = $p;
                                 // Inline function 'dev.eryalabs.nenya.js.openOrderFromProposal.<anonymous>' call
-                                var it_12 = new JsRefusal(refused_12.lx_1.w1_1, 'JsonRejection', null, null, refused_12.message);
+                                var it_12 = new JsRefusal(refused_12.mx_1.w1_1, 'JsonRejection', null, null, refused_12.message);
                                 tmp_0 = new JsOrderResult(null, it_12);
                               } else {
                                 throw $p;
@@ -12630,13 +12671,13 @@ function stepOrder(machine, order, event) {
   var tmp;
   try {
     // Inline function 'dev.eryalabs.nenya.js.stepOrder.<anonymous>' call
-    tmp = new JsOrderOutcome(asOrderMachine(machine).q18(order.p18_1, asOrderEvent(event)), null);
+    tmp = new JsOrderOutcome(asOrderMachine(machine).r18(order.q18_1, asOrderEvent(event)), null);
   } catch ($p) {
     var tmp_0;
     if ($p instanceof JsCrossing) {
       var refused = $p;
       // Inline function 'dev.eryalabs.nenya.js.stepOrder.<anonymous>' call
-      var it = new JsRefusal(refused.z11_1, 'JsCrossing', refused.a12_1, null, refused.b12_1);
+      var it = new JsRefusal(refused.a12_1, 'JsCrossing', refused.b12_1, null, refused.c12_1);
       tmp_0 = new JsOrderOutcome(null, it, event.type === 'delivery_verified' ? deliveryFailure(it) : null);
     } else {
       if ($p instanceof ListingException) {
@@ -12645,7 +12686,7 @@ function stepOrder(machine, order, event) {
         var tmp_1 = refused_0.cause;
         var tmp0_safe_receiver = tmp_1 instanceof TagException ? tmp_1 : null;
         var tmp1_safe_receiver = tmp0_safe_receiver == null ? null : tmp0_safe_receiver.yf_1;
-        var it_0 = new JsRefusal(refused_0.j13_1.w1_1, 'ListingRejection', refused_0.k13_1, tmp1_safe_receiver == null ? null : tmp1_safe_receiver.w1_1, refused_0.message);
+        var it_0 = new JsRefusal(refused_0.k13_1.w1_1, 'ListingRejection', refused_0.l13_1, tmp1_safe_receiver == null ? null : tmp1_safe_receiver.w1_1, refused_0.message);
         tmp_0 = new JsOrderOutcome(null, it_0, event.type === 'delivery_verified' ? deliveryFailure(it_0) : null);
       } else {
         if ($p instanceof BidException) {
@@ -12657,7 +12698,7 @@ function stepOrder(machine, order, event) {
           if ($p instanceof OrderStateException) {
             var refused_2 = $p;
             // Inline function 'dev.eryalabs.nenya.js.stepOrder.<anonymous>' call
-            var it_2 = new JsRefusal(refused_2.i13_1.w1_1, 'OrderStateRejection', null, null, refused_2.message);
+            var it_2 = new JsRefusal(refused_2.j13_1.w1_1, 'OrderStateRejection', null, null, refused_2.message);
             tmp_0 = new JsOrderOutcome(null, it_2, event.type === 'delivery_verified' ? deliveryFailure(it_2) : null);
           } else {
             if ($p instanceof EnvelopeException) {
@@ -12693,7 +12734,7 @@ function stepOrder(machine, order, event) {
                       if ($p instanceof PaymentException) {
                         var refused_8 = $p;
                         // Inline function 'dev.eryalabs.nenya.js.stepOrder.<anonymous>' call
-                        var it_8 = new JsRefusal(refused_8.h13_1.w1_1, 'PaymentRejection', null, null, refused_8.message);
+                        var it_8 = new JsRefusal(refused_8.i13_1.w1_1, 'PaymentRejection', null, null, refused_8.message);
                         tmp_0 = new JsOrderOutcome(null, it_8, event.type === 'delivery_verified' ? deliveryFailure(it_8) : null);
                       } else {
                         if ($p instanceof ChannelException) {
@@ -12705,7 +12746,7 @@ function stepOrder(machine, order, event) {
                           if ($p instanceof SettlementException) {
                             var refused_10 = $p;
                             // Inline function 'dev.eryalabs.nenya.js.stepOrder.<anonymous>' call
-                            var it_10 = new JsRefusal(refused_10.e13_1.w1_1, 'SettlementRejection', refused_10.f13_1, null, refused_10.message);
+                            var it_10 = new JsRefusal(refused_10.f13_1.w1_1, 'SettlementRejection', refused_10.g13_1, null, refused_10.message);
                             tmp_0 = new JsOrderOutcome(null, it_10, event.type === 'delivery_verified' ? deliveryFailure(it_10) : null);
                           } else {
                             if ($p instanceof WireException) {
@@ -12717,8 +12758,122 @@ function stepOrder(machine, order, event) {
                               if ($p instanceof JsonException) {
                                 var refused_12 = $p;
                                 // Inline function 'dev.eryalabs.nenya.js.stepOrder.<anonymous>' call
-                                var it_12 = new JsRefusal(refused_12.lx_1.w1_1, 'JsonRejection', null, null, refused_12.message);
+                                var it_12 = new JsRefusal(refused_12.mx_1.w1_1, 'JsonRejection', null, null, refused_12.message);
                                 tmp_0 = new JsOrderOutcome(null, it_12, event.type === 'delivery_verified' ? deliveryFailure(it_12) : null);
+                              } else {
+                                throw $p;
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+    tmp = tmp_0;
+  }
+  return tmp;
+}
+function recordFeeReceipt(order, settlement) {
+  // Inline function 'dev.eryalabs.nenya.js.jsGuarded' call
+  var tmp;
+  try {
+    // Inline function 'dev.eryalabs.nenya.js.recordFeeReceipt.<anonymous>' call
+    tmp = new JsOrderOutcome((new OrderMachine()).s18(order.q18_1, crossedPaymentEvidence(settlement, 'recordFeeReceipt.settlement')), null);
+  } catch ($p) {
+    var tmp_0;
+    if ($p instanceof JsCrossing) {
+      var refused = $p;
+      // Inline function 'dev.eryalabs.nenya.js.recordFeeReceipt.<anonymous>' call
+      var it = new JsRefusal(refused.a12_1, 'JsCrossing', refused.b12_1, null, refused.c12_1);
+      tmp_0 = new JsOrderOutcome(null, it);
+    } else {
+      if ($p instanceof ListingException) {
+        var refused_0 = $p;
+        // Inline function 'dev.eryalabs.nenya.js.recordFeeReceipt.<anonymous>' call
+        var tmp_1 = refused_0.cause;
+        var tmp0_safe_receiver = tmp_1 instanceof TagException ? tmp_1 : null;
+        var tmp1_safe_receiver = tmp0_safe_receiver == null ? null : tmp0_safe_receiver.yf_1;
+        var it_0 = new JsRefusal(refused_0.k13_1.w1_1, 'ListingRejection', refused_0.l13_1, tmp1_safe_receiver == null ? null : tmp1_safe_receiver.w1_1, refused_0.message);
+        tmp_0 = new JsOrderOutcome(null, it_0);
+      } else {
+        if ($p instanceof BidException) {
+          var refused_1 = $p;
+          // Inline function 'dev.eryalabs.nenya.js.recordFeeReceipt.<anonymous>' call
+          var it_1 = new JsRefusal(refused_1.wf_1.w1_1, 'BidRejection', refused_1.xf_1, null, refused_1.message);
+          tmp_0 = new JsOrderOutcome(null, it_1);
+        } else {
+          if ($p instanceof OrderStateException) {
+            var refused_2 = $p;
+            // Inline function 'dev.eryalabs.nenya.js.recordFeeReceipt.<anonymous>' call
+            var it_2 = new JsRefusal(refused_2.j13_1.w1_1, 'OrderStateRejection', null, null, refused_2.message);
+            tmp_0 = new JsOrderOutcome(null, it_2);
+          } else {
+            if ($p instanceof EnvelopeException) {
+              var refused_3 = $p;
+              // Inline function 'dev.eryalabs.nenya.js.recordFeeReceipt.<anonymous>' call
+              var it_3 = new JsRefusal(refused_3.mw_1.w1_1, 'EnvelopeRejection', null, null, refused_3.message);
+              tmp_0 = new JsOrderOutcome(null, it_3);
+            } else {
+              if ($p instanceof TagException) {
+                var refused_4 = $p;
+                // Inline function 'dev.eryalabs.nenya.js.recordFeeReceipt.<anonymous>' call
+                var it_4 = new JsRefusal(refused_4.yf_1.w1_1, 'TagRejection', null, refused_4.yf_1.w1_1, refused_4.message);
+                tmp_0 = new JsOrderOutcome(null, it_4);
+              } else {
+                if ($p instanceof MoneyException) {
+                  var refused_5 = $p;
+                  // Inline function 'dev.eryalabs.nenya.js.recordFeeReceipt.<anonymous>' call
+                  var it_5 = new JsRefusal(refused_5.eq_1.w1_1, 'MoneyRejection', null, null, refused_5.message);
+                  tmp_0 = new JsOrderOutcome(null, it_5);
+                } else {
+                  if ($p instanceof SeamException) {
+                    var refused_6 = $p;
+                    // Inline function 'dev.eryalabs.nenya.js.recordFeeReceipt.<anonymous>' call
+                    var it_6 = new JsRefusal(refused_6.hk_1.w1_1, 'SeamRejection', null, null, refused_6.message);
+                    tmp_0 = new JsOrderOutcome(null, it_6);
+                  } else {
+                    if ($p instanceof DeliveryException) {
+                      var refused_7 = $p;
+                      // Inline function 'dev.eryalabs.nenya.js.recordFeeReceipt.<anonymous>' call
+                      var it_7 = new JsRefusal(refused_7.gm_1.w1_1, 'DeliveryRejection', null, null, refused_7.message);
+                      tmp_0 = new JsOrderOutcome(null, it_7);
+                    } else {
+                      if ($p instanceof PaymentException) {
+                        var refused_8 = $p;
+                        // Inline function 'dev.eryalabs.nenya.js.recordFeeReceipt.<anonymous>' call
+                        var it_8 = new JsRefusal(refused_8.i13_1.w1_1, 'PaymentRejection', null, null, refused_8.message);
+                        tmp_0 = new JsOrderOutcome(null, it_8);
+                      } else {
+                        if ($p instanceof ChannelException) {
+                          var refused_9 = $p;
+                          // Inline function 'dev.eryalabs.nenya.js.recordFeeReceipt.<anonymous>' call
+                          var it_9 = new JsRefusal(refused_9.ll_1.w1_1, 'ChannelRejection', refused_9.ml_1, null, refused_9.message);
+                          tmp_0 = new JsOrderOutcome(null, it_9);
+                        } else {
+                          if ($p instanceof SettlementException) {
+                            var refused_10 = $p;
+                            // Inline function 'dev.eryalabs.nenya.js.recordFeeReceipt.<anonymous>' call
+                            var it_10 = new JsRefusal(refused_10.f13_1.w1_1, 'SettlementRejection', refused_10.g13_1, null, refused_10.message);
+                            tmp_0 = new JsOrderOutcome(null, it_10);
+                          } else {
+                            if ($p instanceof WireException) {
+                              var refused_11 = $p;
+                              // Inline function 'dev.eryalabs.nenya.js.recordFeeReceipt.<anonymous>' call
+                              var it_11 = new JsRefusal(refused_11.ji_1.w1_1, 'WireRejection', null, null, refused_11.message);
+                              tmp_0 = new JsOrderOutcome(null, it_11);
+                            } else {
+                              if ($p instanceof JsonException) {
+                                var refused_12 = $p;
+                                // Inline function 'dev.eryalabs.nenya.js.recordFeeReceipt.<anonymous>' call
+                                var it_12 = new JsRefusal(refused_12.mx_1.w1_1, 'JsonRejection', null, null, refused_12.message);
+                                tmp_0 = new JsOrderOutcome(null, it_12);
                               } else {
                                 throw $p;
                               }
@@ -12747,7 +12902,7 @@ function stepOrderWithStatusUpdate(machine, order, proposalRumor, statusRumor, p
     var stepper = asOrderMachine(machine);
     var proposal = Companion_getInstance_5().pm(asBoundRumor(proposalRumor, 'kind:16 type=1 order proposal'));
     var update = Companion_instance_6.pm(asBoundRumor(statusRumor, 'kind:16 type=3 status update'));
-    OrderBinding_instance.sn(order.p18_1, proposal, providerPubkey, [update.dr_1]);
+    OrderBinding_instance.sn(order.q18_1, proposal, providerPubkey, [update.dr_1]);
     var tmp_0;
     if (update.er_1.equals(OrderState_ACCEPTED_getInstance())) {
       tmp_0 = new AcceptanceReceived(crossedAcceptance_0(proposalRumor, statusRumor, providerPubkey, 'stepOrderWithStatusUpdate.statusRumor'), update.sk());
@@ -12756,13 +12911,13 @@ function stepOrderWithStatusUpdate(machine, order, proposalRumor, statusRumor, p
       tmp_0 = new StatusUpdate(update.er_1, from, VOID, update.sk());
     }
     var event = tmp_0;
-    tmp = new JsOrderOutcome(stepper.q18(order.p18_1, event), null);
+    tmp = new JsOrderOutcome(stepper.r18(order.q18_1, event), null);
   } catch ($p) {
     var tmp_1;
     if ($p instanceof JsCrossing) {
       var refused = $p;
       // Inline function 'dev.eryalabs.nenya.js.stepOrderWithStatusUpdate.<anonymous>' call
-      var it = new JsRefusal(refused.z11_1, 'JsCrossing', refused.a12_1, null, refused.b12_1);
+      var it = new JsRefusal(refused.a12_1, 'JsCrossing', refused.b12_1, null, refused.c12_1);
       tmp_1 = new JsOrderOutcome(null, it);
     } else {
       if ($p instanceof ListingException) {
@@ -12771,7 +12926,7 @@ function stepOrderWithStatusUpdate(machine, order, proposalRumor, statusRumor, p
         var tmp_2 = refused_0.cause;
         var tmp0_safe_receiver = tmp_2 instanceof TagException ? tmp_2 : null;
         var tmp1_safe_receiver = tmp0_safe_receiver == null ? null : tmp0_safe_receiver.yf_1;
-        var it_0 = new JsRefusal(refused_0.j13_1.w1_1, 'ListingRejection', refused_0.k13_1, tmp1_safe_receiver == null ? null : tmp1_safe_receiver.w1_1, refused_0.message);
+        var it_0 = new JsRefusal(refused_0.k13_1.w1_1, 'ListingRejection', refused_0.l13_1, tmp1_safe_receiver == null ? null : tmp1_safe_receiver.w1_1, refused_0.message);
         tmp_1 = new JsOrderOutcome(null, it_0);
       } else {
         if ($p instanceof BidException) {
@@ -12783,7 +12938,7 @@ function stepOrderWithStatusUpdate(machine, order, proposalRumor, statusRumor, p
           if ($p instanceof OrderStateException) {
             var refused_2 = $p;
             // Inline function 'dev.eryalabs.nenya.js.stepOrderWithStatusUpdate.<anonymous>' call
-            var it_2 = new JsRefusal(refused_2.i13_1.w1_1, 'OrderStateRejection', null, null, refused_2.message);
+            var it_2 = new JsRefusal(refused_2.j13_1.w1_1, 'OrderStateRejection', null, null, refused_2.message);
             tmp_1 = new JsOrderOutcome(null, it_2);
           } else {
             if ($p instanceof EnvelopeException) {
@@ -12819,7 +12974,7 @@ function stepOrderWithStatusUpdate(machine, order, proposalRumor, statusRumor, p
                       if ($p instanceof PaymentException) {
                         var refused_8 = $p;
                         // Inline function 'dev.eryalabs.nenya.js.stepOrderWithStatusUpdate.<anonymous>' call
-                        var it_8 = new JsRefusal(refused_8.h13_1.w1_1, 'PaymentRejection', null, null, refused_8.message);
+                        var it_8 = new JsRefusal(refused_8.i13_1.w1_1, 'PaymentRejection', null, null, refused_8.message);
                         tmp_1 = new JsOrderOutcome(null, it_8);
                       } else {
                         if ($p instanceof ChannelException) {
@@ -12831,7 +12986,7 @@ function stepOrderWithStatusUpdate(machine, order, proposalRumor, statusRumor, p
                           if ($p instanceof SettlementException) {
                             var refused_10 = $p;
                             // Inline function 'dev.eryalabs.nenya.js.stepOrderWithStatusUpdate.<anonymous>' call
-                            var it_10 = new JsRefusal(refused_10.e13_1.w1_1, 'SettlementRejection', refused_10.f13_1, null, refused_10.message);
+                            var it_10 = new JsRefusal(refused_10.f13_1.w1_1, 'SettlementRejection', refused_10.g13_1, null, refused_10.message);
                             tmp_1 = new JsOrderOutcome(null, it_10);
                           } else {
                             if ($p instanceof WireException) {
@@ -12843,7 +12998,7 @@ function stepOrderWithStatusUpdate(machine, order, proposalRumor, statusRumor, p
                               if ($p instanceof JsonException) {
                                 var refused_12 = $p;
                                 // Inline function 'dev.eryalabs.nenya.js.stepOrderWithStatusUpdate.<anonymous>' call
-                                var it_12 = new JsRefusal(refused_12.lx_1.w1_1, 'JsonRejection', null, null, refused_12.message);
+                                var it_12 = new JsRefusal(refused_12.mx_1.w1_1, 'JsonRejection', null, null, refused_12.message);
                                 tmp_1 = new JsOrderOutcome(null, it_12);
                               } else {
                                 throw $p;
@@ -12873,15 +13028,15 @@ function stepOrderWithCommitment(machine, order, proposalRumor, commitmentRumor,
     var stepper = asOrderMachine(machine);
     var proposal = Companion_getInstance_5().pm(asBoundRumor(proposalRumor, 'kind:16 type=1 order proposal'));
     var commitment = Companion_getInstance_2().pm(asBoundRumor(commitmentRumor, 'kind:16 type=5 delivery commitment'));
-    OrderBinding_instance.sn(order.p18_1, proposal, providerPubkey, [commitment.vm_1]);
+    OrderBinding_instance.sn(order.q18_1, proposal, providerPubkey, [commitment.vm_1]);
     var from = OrderBinding_instance.xp(proposal, commitment.zm(), providerPubkey, null);
-    tmp = new JsOrderOutcome(stepper.q18(order.p18_1, commitment.an(from)), null);
+    tmp = new JsOrderOutcome(stepper.r18(order.q18_1, commitment.an(from)), null);
   } catch ($p) {
     var tmp_0;
     if ($p instanceof JsCrossing) {
       var refused = $p;
       // Inline function 'dev.eryalabs.nenya.js.stepOrderWithCommitment.<anonymous>' call
-      var it = new JsRefusal(refused.z11_1, 'JsCrossing', refused.a12_1, null, refused.b12_1);
+      var it = new JsRefusal(refused.a12_1, 'JsCrossing', refused.b12_1, null, refused.c12_1);
       tmp_0 = new JsOrderOutcome(null, it);
     } else {
       if ($p instanceof ListingException) {
@@ -12890,7 +13045,7 @@ function stepOrderWithCommitment(machine, order, proposalRumor, commitmentRumor,
         var tmp_1 = refused_0.cause;
         var tmp0_safe_receiver = tmp_1 instanceof TagException ? tmp_1 : null;
         var tmp1_safe_receiver = tmp0_safe_receiver == null ? null : tmp0_safe_receiver.yf_1;
-        var it_0 = new JsRefusal(refused_0.j13_1.w1_1, 'ListingRejection', refused_0.k13_1, tmp1_safe_receiver == null ? null : tmp1_safe_receiver.w1_1, refused_0.message);
+        var it_0 = new JsRefusal(refused_0.k13_1.w1_1, 'ListingRejection', refused_0.l13_1, tmp1_safe_receiver == null ? null : tmp1_safe_receiver.w1_1, refused_0.message);
         tmp_0 = new JsOrderOutcome(null, it_0);
       } else {
         if ($p instanceof BidException) {
@@ -12902,7 +13057,7 @@ function stepOrderWithCommitment(machine, order, proposalRumor, commitmentRumor,
           if ($p instanceof OrderStateException) {
             var refused_2 = $p;
             // Inline function 'dev.eryalabs.nenya.js.stepOrderWithCommitment.<anonymous>' call
-            var it_2 = new JsRefusal(refused_2.i13_1.w1_1, 'OrderStateRejection', null, null, refused_2.message);
+            var it_2 = new JsRefusal(refused_2.j13_1.w1_1, 'OrderStateRejection', null, null, refused_2.message);
             tmp_0 = new JsOrderOutcome(null, it_2);
           } else {
             if ($p instanceof EnvelopeException) {
@@ -12938,7 +13093,7 @@ function stepOrderWithCommitment(machine, order, proposalRumor, commitmentRumor,
                       if ($p instanceof PaymentException) {
                         var refused_8 = $p;
                         // Inline function 'dev.eryalabs.nenya.js.stepOrderWithCommitment.<anonymous>' call
-                        var it_8 = new JsRefusal(refused_8.h13_1.w1_1, 'PaymentRejection', null, null, refused_8.message);
+                        var it_8 = new JsRefusal(refused_8.i13_1.w1_1, 'PaymentRejection', null, null, refused_8.message);
                         tmp_0 = new JsOrderOutcome(null, it_8);
                       } else {
                         if ($p instanceof ChannelException) {
@@ -12950,7 +13105,7 @@ function stepOrderWithCommitment(machine, order, proposalRumor, commitmentRumor,
                           if ($p instanceof SettlementException) {
                             var refused_10 = $p;
                             // Inline function 'dev.eryalabs.nenya.js.stepOrderWithCommitment.<anonymous>' call
-                            var it_10 = new JsRefusal(refused_10.e13_1.w1_1, 'SettlementRejection', refused_10.f13_1, null, refused_10.message);
+                            var it_10 = new JsRefusal(refused_10.f13_1.w1_1, 'SettlementRejection', refused_10.g13_1, null, refused_10.message);
                             tmp_0 = new JsOrderOutcome(null, it_10);
                           } else {
                             if ($p instanceof WireException) {
@@ -12962,7 +13117,7 @@ function stepOrderWithCommitment(machine, order, proposalRumor, commitmentRumor,
                               if ($p instanceof JsonException) {
                                 var refused_12 = $p;
                                 // Inline function 'dev.eryalabs.nenya.js.stepOrderWithCommitment.<anonymous>' call
-                                var it_12 = new JsRefusal(refused_12.lx_1.w1_1, 'JsonRejection', null, null, refused_12.message);
+                                var it_12 = new JsRefusal(refused_12.mx_1.w1_1, 'JsonRejection', null, null, refused_12.message);
                                 tmp_0 = new JsOrderOutcome(null, it_12);
                               } else {
                                 throw $p;
@@ -12992,15 +13147,15 @@ function stepOrderWithRelease(machine, order, proposalRumor, releaseRumor, provi
     var stepper = asOrderMachine(machine);
     var proposal = Companion_getInstance_5().pm(asBoundRumor(proposalRumor, 'kind:16 type=1 order proposal'));
     var release = Companion_getInstance_3().pm(asBoundRumor(releaseRumor, 'kind:15 deliverable release'));
-    OrderBinding_instance.sn(order.p18_1, proposal, providerPubkey, []);
+    OrderBinding_instance.sn(order.q18_1, proposal, providerPubkey, []);
     var from = OrderBinding_instance.xp(proposal, release.zm(), providerPubkey, null);
-    tmp = new JsOrderOutcome(stepper.q18(order.p18_1, release.kn(order.p18_1, from)), null);
+    tmp = new JsOrderOutcome(stepper.r18(order.q18_1, release.kn(order.q18_1, from)), null);
   } catch ($p) {
     var tmp_0;
     if ($p instanceof JsCrossing) {
       var refused = $p;
       // Inline function 'dev.eryalabs.nenya.js.stepOrderWithRelease.<anonymous>' call
-      var it = new JsRefusal(refused.z11_1, 'JsCrossing', refused.a12_1, null, refused.b12_1);
+      var it = new JsRefusal(refused.a12_1, 'JsCrossing', refused.b12_1, null, refused.c12_1);
       tmp_0 = new JsOrderOutcome(null, it);
     } else {
       if ($p instanceof ListingException) {
@@ -13009,7 +13164,7 @@ function stepOrderWithRelease(machine, order, proposalRumor, releaseRumor, provi
         var tmp_1 = refused_0.cause;
         var tmp0_safe_receiver = tmp_1 instanceof TagException ? tmp_1 : null;
         var tmp1_safe_receiver = tmp0_safe_receiver == null ? null : tmp0_safe_receiver.yf_1;
-        var it_0 = new JsRefusal(refused_0.j13_1.w1_1, 'ListingRejection', refused_0.k13_1, tmp1_safe_receiver == null ? null : tmp1_safe_receiver.w1_1, refused_0.message);
+        var it_0 = new JsRefusal(refused_0.k13_1.w1_1, 'ListingRejection', refused_0.l13_1, tmp1_safe_receiver == null ? null : tmp1_safe_receiver.w1_1, refused_0.message);
         tmp_0 = new JsOrderOutcome(null, it_0);
       } else {
         if ($p instanceof BidException) {
@@ -13021,7 +13176,7 @@ function stepOrderWithRelease(machine, order, proposalRumor, releaseRumor, provi
           if ($p instanceof OrderStateException) {
             var refused_2 = $p;
             // Inline function 'dev.eryalabs.nenya.js.stepOrderWithRelease.<anonymous>' call
-            var it_2 = new JsRefusal(refused_2.i13_1.w1_1, 'OrderStateRejection', null, null, refused_2.message);
+            var it_2 = new JsRefusal(refused_2.j13_1.w1_1, 'OrderStateRejection', null, null, refused_2.message);
             tmp_0 = new JsOrderOutcome(null, it_2);
           } else {
             if ($p instanceof EnvelopeException) {
@@ -13057,7 +13212,7 @@ function stepOrderWithRelease(machine, order, proposalRumor, releaseRumor, provi
                       if ($p instanceof PaymentException) {
                         var refused_8 = $p;
                         // Inline function 'dev.eryalabs.nenya.js.stepOrderWithRelease.<anonymous>' call
-                        var it_8 = new JsRefusal(refused_8.h13_1.w1_1, 'PaymentRejection', null, null, refused_8.message);
+                        var it_8 = new JsRefusal(refused_8.i13_1.w1_1, 'PaymentRejection', null, null, refused_8.message);
                         tmp_0 = new JsOrderOutcome(null, it_8);
                       } else {
                         if ($p instanceof ChannelException) {
@@ -13069,7 +13224,7 @@ function stepOrderWithRelease(machine, order, proposalRumor, releaseRumor, provi
                           if ($p instanceof SettlementException) {
                             var refused_10 = $p;
                             // Inline function 'dev.eryalabs.nenya.js.stepOrderWithRelease.<anonymous>' call
-                            var it_10 = new JsRefusal(refused_10.e13_1.w1_1, 'SettlementRejection', refused_10.f13_1, null, refused_10.message);
+                            var it_10 = new JsRefusal(refused_10.f13_1.w1_1, 'SettlementRejection', refused_10.g13_1, null, refused_10.message);
                             tmp_0 = new JsOrderOutcome(null, it_10);
                           } else {
                             if ($p instanceof WireException) {
@@ -13081,7 +13236,7 @@ function stepOrderWithRelease(machine, order, proposalRumor, releaseRumor, provi
                               if ($p instanceof JsonException) {
                                 var refused_12 = $p;
                                 // Inline function 'dev.eryalabs.nenya.js.stepOrderWithRelease.<anonymous>' call
-                                var it_12 = new JsRefusal(refused_12.lx_1.w1_1, 'JsonRejection', null, null, refused_12.message);
+                                var it_12 = new JsRefusal(refused_12.mx_1.w1_1, 'JsonRejection', null, null, refused_12.message);
                                 tmp_0 = new JsOrderOutcome(null, it_12);
                               } else {
                                 throw $p;
@@ -13119,7 +13274,7 @@ function verifyServedBytes(commitment, servedBytesHex, maxServedBytes) {
     if ($p instanceof JsCrossing) {
       var refused = $p;
       // Inline function 'dev.eryalabs.nenya.js.verifyServedBytes.<anonymous>' call
-      var it = new JsRefusal(refused.z11_1, 'JsCrossing', refused.a12_1, null, refused.b12_1);
+      var it = new JsRefusal(refused.a12_1, 'JsCrossing', refused.b12_1, null, refused.c12_1);
       tmp_3 = new JsServedBytesResult(null, it);
     } else {
       if ($p instanceof ListingException) {
@@ -13128,7 +13283,7 @@ function verifyServedBytes(commitment, servedBytesHex, maxServedBytes) {
         var tmp_4 = refused_0.cause;
         var tmp0_safe_receiver = tmp_4 instanceof TagException ? tmp_4 : null;
         var tmp1_safe_receiver = tmp0_safe_receiver == null ? null : tmp0_safe_receiver.yf_1;
-        var it_0 = new JsRefusal(refused_0.j13_1.w1_1, 'ListingRejection', refused_0.k13_1, tmp1_safe_receiver == null ? null : tmp1_safe_receiver.w1_1, refused_0.message);
+        var it_0 = new JsRefusal(refused_0.k13_1.w1_1, 'ListingRejection', refused_0.l13_1, tmp1_safe_receiver == null ? null : tmp1_safe_receiver.w1_1, refused_0.message);
         tmp_3 = new JsServedBytesResult(null, it_0);
       } else {
         if ($p instanceof BidException) {
@@ -13140,7 +13295,7 @@ function verifyServedBytes(commitment, servedBytesHex, maxServedBytes) {
           if ($p instanceof OrderStateException) {
             var refused_2 = $p;
             // Inline function 'dev.eryalabs.nenya.js.verifyServedBytes.<anonymous>' call
-            var it_2 = new JsRefusal(refused_2.i13_1.w1_1, 'OrderStateRejection', null, null, refused_2.message);
+            var it_2 = new JsRefusal(refused_2.j13_1.w1_1, 'OrderStateRejection', null, null, refused_2.message);
             tmp_3 = new JsServedBytesResult(null, it_2);
           } else {
             if ($p instanceof EnvelopeException) {
@@ -13176,7 +13331,7 @@ function verifyServedBytes(commitment, servedBytesHex, maxServedBytes) {
                       if ($p instanceof PaymentException) {
                         var refused_8 = $p;
                         // Inline function 'dev.eryalabs.nenya.js.verifyServedBytes.<anonymous>' call
-                        var it_8 = new JsRefusal(refused_8.h13_1.w1_1, 'PaymentRejection', null, null, refused_8.message);
+                        var it_8 = new JsRefusal(refused_8.i13_1.w1_1, 'PaymentRejection', null, null, refused_8.message);
                         tmp_3 = new JsServedBytesResult(null, it_8);
                       } else {
                         if ($p instanceof ChannelException) {
@@ -13188,7 +13343,7 @@ function verifyServedBytes(commitment, servedBytesHex, maxServedBytes) {
                           if ($p instanceof SettlementException) {
                             var refused_10 = $p;
                             // Inline function 'dev.eryalabs.nenya.js.verifyServedBytes.<anonymous>' call
-                            var it_10 = new JsRefusal(refused_10.e13_1.w1_1, 'SettlementRejection', refused_10.f13_1, null, refused_10.message);
+                            var it_10 = new JsRefusal(refused_10.f13_1.w1_1, 'SettlementRejection', refused_10.g13_1, null, refused_10.message);
                             tmp_3 = new JsServedBytesResult(null, it_10);
                           } else {
                             if ($p instanceof WireException) {
@@ -13200,7 +13355,7 @@ function verifyServedBytes(commitment, servedBytesHex, maxServedBytes) {
                               if ($p instanceof JsonException) {
                                 var refused_12 = $p;
                                 // Inline function 'dev.eryalabs.nenya.js.verifyServedBytes.<anonymous>' call
-                                var it_12 = new JsRefusal(refused_12.lx_1.w1_1, 'JsonRejection', null, null, refused_12.message);
+                                var it_12 = new JsRefusal(refused_12.mx_1.w1_1, 'JsonRejection', null, null, refused_12.message);
                                 tmp_3 = new JsServedBytesResult(null, it_12);
                               } else {
                                 throw $p;
@@ -13233,7 +13388,7 @@ function checkAcceptance(proposalRumor, statusRumor, providerPubkey) {
     if ($p instanceof JsCrossing) {
       var refused = $p;
       // Inline function 'dev.eryalabs.nenya.js.checkAcceptance.<anonymous>' call
-      var it = new JsRefusal(refused.z11_1, 'JsCrossing', refused.a12_1, null, refused.b12_1);
+      var it = new JsRefusal(refused.a12_1, 'JsCrossing', refused.b12_1, null, refused.c12_1);
       tmp_0 = new JsAcceptanceCheck(null, it);
     } else {
       if ($p instanceof ListingException) {
@@ -13242,7 +13397,7 @@ function checkAcceptance(proposalRumor, statusRumor, providerPubkey) {
         var tmp_1 = refused_0.cause;
         var tmp0_safe_receiver = tmp_1 instanceof TagException ? tmp_1 : null;
         var tmp1_safe_receiver = tmp0_safe_receiver == null ? null : tmp0_safe_receiver.yf_1;
-        var it_0 = new JsRefusal(refused_0.j13_1.w1_1, 'ListingRejection', refused_0.k13_1, tmp1_safe_receiver == null ? null : tmp1_safe_receiver.w1_1, refused_0.message);
+        var it_0 = new JsRefusal(refused_0.k13_1.w1_1, 'ListingRejection', refused_0.l13_1, tmp1_safe_receiver == null ? null : tmp1_safe_receiver.w1_1, refused_0.message);
         tmp_0 = new JsAcceptanceCheck(null, it_0);
       } else {
         if ($p instanceof BidException) {
@@ -13254,7 +13409,7 @@ function checkAcceptance(proposalRumor, statusRumor, providerPubkey) {
           if ($p instanceof OrderStateException) {
             var refused_2 = $p;
             // Inline function 'dev.eryalabs.nenya.js.checkAcceptance.<anonymous>' call
-            var it_2 = new JsRefusal(refused_2.i13_1.w1_1, 'OrderStateRejection', null, null, refused_2.message);
+            var it_2 = new JsRefusal(refused_2.j13_1.w1_1, 'OrderStateRejection', null, null, refused_2.message);
             tmp_0 = new JsAcceptanceCheck(null, it_2);
           } else {
             if ($p instanceof EnvelopeException) {
@@ -13290,7 +13445,7 @@ function checkAcceptance(proposalRumor, statusRumor, providerPubkey) {
                       if ($p instanceof PaymentException) {
                         var refused_8 = $p;
                         // Inline function 'dev.eryalabs.nenya.js.checkAcceptance.<anonymous>' call
-                        var it_8 = new JsRefusal(refused_8.h13_1.w1_1, 'PaymentRejection', null, null, refused_8.message);
+                        var it_8 = new JsRefusal(refused_8.i13_1.w1_1, 'PaymentRejection', null, null, refused_8.message);
                         tmp_0 = new JsAcceptanceCheck(null, it_8);
                       } else {
                         if ($p instanceof ChannelException) {
@@ -13302,7 +13457,7 @@ function checkAcceptance(proposalRumor, statusRumor, providerPubkey) {
                           if ($p instanceof SettlementException) {
                             var refused_10 = $p;
                             // Inline function 'dev.eryalabs.nenya.js.checkAcceptance.<anonymous>' call
-                            var it_10 = new JsRefusal(refused_10.e13_1.w1_1, 'SettlementRejection', refused_10.f13_1, null, refused_10.message);
+                            var it_10 = new JsRefusal(refused_10.f13_1.w1_1, 'SettlementRejection', refused_10.g13_1, null, refused_10.message);
                             tmp_0 = new JsAcceptanceCheck(null, it_10);
                           } else {
                             if ($p instanceof WireException) {
@@ -13314,7 +13469,7 @@ function checkAcceptance(proposalRumor, statusRumor, providerPubkey) {
                               if ($p instanceof JsonException) {
                                 var refused_12 = $p;
                                 // Inline function 'dev.eryalabs.nenya.js.checkAcceptance.<anonymous>' call
-                                var it_12 = new JsRefusal(refused_12.lx_1.w1_1, 'JsonRejection', null, null, refused_12.message);
+                                var it_12 = new JsRefusal(refused_12.mx_1.w1_1, 'JsonRejection', null, null, refused_12.message);
                                 tmp_0 = new JsAcceptanceCheck(null, it_12);
                               } else {
                                 throw $p;
@@ -13348,7 +13503,7 @@ function partyOf(proposalRumor, providerPubkey, senderPubkey) {
     if ($p instanceof JsCrossing) {
       var refused = $p;
       // Inline function 'dev.eryalabs.nenya.js.partyOf.<anonymous>' call
-      var it = new JsRefusal(refused.z11_1, 'JsCrossing', refused.a12_1, null, refused.b12_1);
+      var it = new JsRefusal(refused.a12_1, 'JsCrossing', refused.b12_1, null, refused.c12_1);
       tmp_0 = new JsPartyResult(null, it);
     } else {
       if ($p instanceof ListingException) {
@@ -13357,7 +13512,7 @@ function partyOf(proposalRumor, providerPubkey, senderPubkey) {
         var tmp_1 = refused_0.cause;
         var tmp0_safe_receiver = tmp_1 instanceof TagException ? tmp_1 : null;
         var tmp1_safe_receiver = tmp0_safe_receiver == null ? null : tmp0_safe_receiver.yf_1;
-        var it_0 = new JsRefusal(refused_0.j13_1.w1_1, 'ListingRejection', refused_0.k13_1, tmp1_safe_receiver == null ? null : tmp1_safe_receiver.w1_1, refused_0.message);
+        var it_0 = new JsRefusal(refused_0.k13_1.w1_1, 'ListingRejection', refused_0.l13_1, tmp1_safe_receiver == null ? null : tmp1_safe_receiver.w1_1, refused_0.message);
         tmp_0 = new JsPartyResult(null, it_0);
       } else {
         if ($p instanceof BidException) {
@@ -13369,7 +13524,7 @@ function partyOf(proposalRumor, providerPubkey, senderPubkey) {
           if ($p instanceof OrderStateException) {
             var refused_2 = $p;
             // Inline function 'dev.eryalabs.nenya.js.partyOf.<anonymous>' call
-            var it_2 = new JsRefusal(refused_2.i13_1.w1_1, 'OrderStateRejection', null, null, refused_2.message);
+            var it_2 = new JsRefusal(refused_2.j13_1.w1_1, 'OrderStateRejection', null, null, refused_2.message);
             tmp_0 = new JsPartyResult(null, it_2);
           } else {
             if ($p instanceof EnvelopeException) {
@@ -13405,7 +13560,7 @@ function partyOf(proposalRumor, providerPubkey, senderPubkey) {
                       if ($p instanceof PaymentException) {
                         var refused_8 = $p;
                         // Inline function 'dev.eryalabs.nenya.js.partyOf.<anonymous>' call
-                        var it_8 = new JsRefusal(refused_8.h13_1.w1_1, 'PaymentRejection', null, null, refused_8.message);
+                        var it_8 = new JsRefusal(refused_8.i13_1.w1_1, 'PaymentRejection', null, null, refused_8.message);
                         tmp_0 = new JsPartyResult(null, it_8);
                       } else {
                         if ($p instanceof ChannelException) {
@@ -13417,7 +13572,7 @@ function partyOf(proposalRumor, providerPubkey, senderPubkey) {
                           if ($p instanceof SettlementException) {
                             var refused_10 = $p;
                             // Inline function 'dev.eryalabs.nenya.js.partyOf.<anonymous>' call
-                            var it_10 = new JsRefusal(refused_10.e13_1.w1_1, 'SettlementRejection', refused_10.f13_1, null, refused_10.message);
+                            var it_10 = new JsRefusal(refused_10.f13_1.w1_1, 'SettlementRejection', refused_10.g13_1, null, refused_10.message);
                             tmp_0 = new JsPartyResult(null, it_10);
                           } else {
                             if ($p instanceof WireException) {
@@ -13429,7 +13584,7 @@ function partyOf(proposalRumor, providerPubkey, senderPubkey) {
                               if ($p instanceof JsonException) {
                                 var refused_12 = $p;
                                 // Inline function 'dev.eryalabs.nenya.js.partyOf.<anonymous>' call
-                                var it_12 = new JsRefusal(refused_12.lx_1.w1_1, 'JsonRejection', null, null, refused_12.message);
+                                var it_12 = new JsRefusal(refused_12.mx_1.w1_1, 'JsonRejection', null, null, refused_12.message);
                                 tmp_0 = new JsPartyResult(null, it_12);
                               } else {
                                 throw $p;
@@ -13457,13 +13612,13 @@ function proposalForFeeRecipient(order, proposalRumor, providerPubkey) {
   try {
     // Inline function 'dev.eryalabs.nenya.js.proposalForFeeRecipient.<anonymous>' call
     var proposal = Companion_getInstance_5().pm(asBoundRumor(proposalRumor, 'kind:16 type=1 order proposal'));
-    tmp = new JsFeeRecipientCopy(Companion_instance_4.rn(order.p18_1, proposal, providerPubkey), null);
+    tmp = new JsFeeRecipientCopy(Companion_instance_4.rn(order.q18_1, proposal, providerPubkey), null);
   } catch ($p) {
     var tmp_0;
     if ($p instanceof JsCrossing) {
       var refused = $p;
       // Inline function 'dev.eryalabs.nenya.js.proposalForFeeRecipient.<anonymous>' call
-      var it = new JsRefusal(refused.z11_1, 'JsCrossing', refused.a12_1, null, refused.b12_1);
+      var it = new JsRefusal(refused.a12_1, 'JsCrossing', refused.b12_1, null, refused.c12_1);
       tmp_0 = new JsFeeRecipientCopy(null, it);
     } else {
       if ($p instanceof ListingException) {
@@ -13472,7 +13627,7 @@ function proposalForFeeRecipient(order, proposalRumor, providerPubkey) {
         var tmp_1 = refused_0.cause;
         var tmp0_safe_receiver = tmp_1 instanceof TagException ? tmp_1 : null;
         var tmp1_safe_receiver = tmp0_safe_receiver == null ? null : tmp0_safe_receiver.yf_1;
-        var it_0 = new JsRefusal(refused_0.j13_1.w1_1, 'ListingRejection', refused_0.k13_1, tmp1_safe_receiver == null ? null : tmp1_safe_receiver.w1_1, refused_0.message);
+        var it_0 = new JsRefusal(refused_0.k13_1.w1_1, 'ListingRejection', refused_0.l13_1, tmp1_safe_receiver == null ? null : tmp1_safe_receiver.w1_1, refused_0.message);
         tmp_0 = new JsFeeRecipientCopy(null, it_0);
       } else {
         if ($p instanceof BidException) {
@@ -13484,7 +13639,7 @@ function proposalForFeeRecipient(order, proposalRumor, providerPubkey) {
           if ($p instanceof OrderStateException) {
             var refused_2 = $p;
             // Inline function 'dev.eryalabs.nenya.js.proposalForFeeRecipient.<anonymous>' call
-            var it_2 = new JsRefusal(refused_2.i13_1.w1_1, 'OrderStateRejection', null, null, refused_2.message);
+            var it_2 = new JsRefusal(refused_2.j13_1.w1_1, 'OrderStateRejection', null, null, refused_2.message);
             tmp_0 = new JsFeeRecipientCopy(null, it_2);
           } else {
             if ($p instanceof EnvelopeException) {
@@ -13520,7 +13675,7 @@ function proposalForFeeRecipient(order, proposalRumor, providerPubkey) {
                       if ($p instanceof PaymentException) {
                         var refused_8 = $p;
                         // Inline function 'dev.eryalabs.nenya.js.proposalForFeeRecipient.<anonymous>' call
-                        var it_8 = new JsRefusal(refused_8.h13_1.w1_1, 'PaymentRejection', null, null, refused_8.message);
+                        var it_8 = new JsRefusal(refused_8.i13_1.w1_1, 'PaymentRejection', null, null, refused_8.message);
                         tmp_0 = new JsFeeRecipientCopy(null, it_8);
                       } else {
                         if ($p instanceof ChannelException) {
@@ -13532,7 +13687,7 @@ function proposalForFeeRecipient(order, proposalRumor, providerPubkey) {
                           if ($p instanceof SettlementException) {
                             var refused_10 = $p;
                             // Inline function 'dev.eryalabs.nenya.js.proposalForFeeRecipient.<anonymous>' call
-                            var it_10 = new JsRefusal(refused_10.e13_1.w1_1, 'SettlementRejection', refused_10.f13_1, null, refused_10.message);
+                            var it_10 = new JsRefusal(refused_10.f13_1.w1_1, 'SettlementRejection', refused_10.g13_1, null, refused_10.message);
                             tmp_0 = new JsFeeRecipientCopy(null, it_10);
                           } else {
                             if ($p instanceof WireException) {
@@ -13544,7 +13699,7 @@ function proposalForFeeRecipient(order, proposalRumor, providerPubkey) {
                               if ($p instanceof JsonException) {
                                 var refused_12 = $p;
                                 // Inline function 'dev.eryalabs.nenya.js.proposalForFeeRecipient.<anonymous>' call
-                                var it_12 = new JsRefusal(refused_12.lx_1.w1_1, 'JsonRejection', null, null, refused_12.message);
+                                var it_12 = new JsRefusal(refused_12.mx_1.w1_1, 'JsonRejection', null, null, refused_12.message);
                                 tmp_0 = new JsFeeRecipientCopy(null, it_12);
                               } else {
                                 throw $p;
@@ -13567,11 +13722,11 @@ function proposalForFeeRecipient(order, proposalRumor, providerPubkey) {
   return tmp;
 }
 function JsAcceptanceCheck(answer, refusal) {
-  this.r18_1 = answer;
-  this.s18_1 = refusal;
+  this.t18_1 = answer;
+  this.u18_1 = refusal;
 }
 protoOf(JsAcceptanceCheck).ff = function () {
-  var tmp0_subject = this.r18_1;
+  var tmp0_subject = this.t18_1;
   var tmp;
   if (tmp0_subject instanceof Accepted) {
     tmp = 'accepted';
@@ -13592,23 +13747,23 @@ protoOf(JsAcceptanceCheck).ff = function () {
   }
   return tmp;
 };
-protoOf(JsAcceptanceCheck).t18 = function () {
-  var tmp = this.r18_1;
+protoOf(JsAcceptanceCheck).v18 = function () {
+  var tmp = this.t18_1;
   return tmp instanceof Accepted;
 };
-protoOf(JsAcceptanceCheck).m15 = function () {
-  var tmp = this.r18_1;
+protoOf(JsAcceptanceCheck).n15 = function () {
+  var tmp = this.t18_1;
   var tmp0_safe_receiver = tmp instanceof Accepted ? tmp : null;
   var tmp1_safe_receiver = tmp0_safe_receiver == null ? null : tmp0_safe_receiver.ir_1;
   return tmp1_safe_receiver == null ? null : tmp1_safe_receiver.dt();
 };
 protoOf(JsAcceptanceCheck).vp = function () {
-  var tmp = this.r18_1;
+  var tmp = this.t18_1;
   var tmp0_safe_receiver = tmp instanceof Accepted ? tmp : null;
   return tmp0_safe_receiver == null ? null : tmp0_safe_receiver.kr_1;
 };
 protoOf(JsAcceptanceCheck).go = function () {
-  var tmp = this.r18_1;
+  var tmp = this.t18_1;
   var tmp0_safe_receiver = tmp instanceof Accepted ? tmp : null;
   var tmp1_safe_receiver = tmp0_safe_receiver == null ? null : tmp0_safe_receiver.jr_1;
   var tmp_0;
@@ -13618,11 +13773,11 @@ protoOf(JsAcceptanceCheck).go = function () {
     // Inline function 'kotlin.let' call
     // Inline function 'kotlin.contracts.contract' call
     // Inline function 'dev.eryalabs.nenya.js.JsAcceptanceCheck.<get-terms>.<anonymous>' call
-    var tmp_1 = JsDecimal_instance.k11(_Msat___get_millisatoshis__impl__rjbnyg(tmp1_safe_receiver.do_1.yn_1));
+    var tmp_1 = JsDecimal_instance.l11(_Msat___get_millisatoshis__impl__rjbnyg(tmp1_safe_receiver.do_1.yn_1));
     var fee = tmp1_safe_receiver.do_1.zn_1;
     var tmp_2;
     if (fee instanceof Stated) {
-      tmp_2 = fee.x16_1;
+      tmp_2 = fee.y16_1;
     } else {
       if (equals(fee, Absent_instance)) {
         tmp_2 = null;
@@ -13630,12 +13785,12 @@ protoOf(JsAcceptanceCheck).go = function () {
         noWhenBranchMatchedException();
       }
     }
-    tmp_0 = new JsOrderTerms(tmp_1, tmp_2, JsDecimal_instance.p11(tmp1_safe_receiver.eo_1), JsDecimal_instance.p11(tmp1_safe_receiver.fo_1));
+    tmp_0 = new JsOrderTerms(tmp_1, tmp_2, JsDecimal_instance.q11(tmp1_safe_receiver.eo_1), JsDecimal_instance.q11(tmp1_safe_receiver.fo_1));
   }
   return tmp_0;
 };
-protoOf(JsAcceptanceCheck).u18 = function () {
-  var tmp = this.r18_1;
+protoOf(JsAcceptanceCheck).w18 = function () {
+  var tmp = this.t18_1;
   var tmp0_safe_receiver = tmp instanceof CounterProposal ? tmp : null;
   var tmp1_safe_receiver = tmp0_safe_receiver == null ? null : tmp0_safe_receiver.lr_1;
   var tmp_0;
@@ -13655,39 +13810,39 @@ protoOf(JsAcceptanceCheck).u18 = function () {
   }
   return tmp_1;
 };
-protoOf(JsAcceptanceCheck).v18 = function () {
-  var tmp = this.r18_1;
+protoOf(JsAcceptanceCheck).x18 = function () {
+  var tmp = this.t18_1;
   var tmp0_safe_receiver = tmp instanceof NotAnAcceptance ? tmp : null;
   var tmp1_safe_receiver = tmp0_safe_receiver == null ? null : tmp0_safe_receiver.mr_1;
   return tmp1_safe_receiver == null ? null : tmp1_safe_receiver.w1_1;
 };
-protoOf(JsAcceptanceCheck).w18 = function () {
-  var tmp = this.r18_1;
+protoOf(JsAcceptanceCheck).y18 = function () {
+  var tmp = this.t18_1;
   var tmp0_safe_receiver = tmp instanceof NotAnAcceptance ? tmp : null;
   var tmp1_safe_receiver = tmp0_safe_receiver == null ? null : tmp0_safe_receiver.mr_1;
   return tmp1_safe_receiver == null ? null : tmp1_safe_receiver.nn_1;
 };
-protoOf(JsAcceptanceCheck).l11 = function () {
-  var tmp0_safe_receiver = this.s18_1;
-  return tmp0_safe_receiver == null ? null : tmp0_safe_receiver.c12_1;
-};
 protoOf(JsAcceptanceCheck).m11 = function () {
-  var tmp0_safe_receiver = this.s18_1;
+  var tmp0_safe_receiver = this.u18_1;
   return tmp0_safe_receiver == null ? null : tmp0_safe_receiver.d12_1;
 };
 protoOf(JsAcceptanceCheck).n11 = function () {
-  var tmp0_safe_receiver = this.s18_1;
+  var tmp0_safe_receiver = this.u18_1;
   return tmp0_safe_receiver == null ? null : tmp0_safe_receiver.e12_1;
 };
-protoOf(JsAcceptanceCheck).d11 = function () {
-  var tmp0_safe_receiver = this.s18_1;
-  return tmp0_safe_receiver == null ? null : tmp0_safe_receiver.g12_1;
+protoOf(JsAcceptanceCheck).o11 = function () {
+  var tmp0_safe_receiver = this.u18_1;
+  return tmp0_safe_receiver == null ? null : tmp0_safe_receiver.f12_1;
+};
+protoOf(JsAcceptanceCheck).e11 = function () {
+  var tmp0_safe_receiver = this.u18_1;
+  return tmp0_safe_receiver == null ? null : tmp0_safe_receiver.h12_1;
 };
 protoOf(JsAcceptanceCheck).toString = function () {
-  var tmp0_subject = this.r18_1;
+  var tmp0_subject = this.t18_1;
   var tmp;
   if (tmp0_subject instanceof CounterProposal) {
-    tmp = 'JsAcceptanceCheck(counter_proposal: ' + toString(this.r18_1.lr_1) + ')';
+    tmp = 'JsAcceptanceCheck(counter_proposal: ' + toString(this.t18_1.lr_1) + ')';
   } else {
     if (tmp0_subject == null) {
       tmp = 'JsAcceptanceCheck(refused: ' + this.reason + ')';
@@ -13698,34 +13853,34 @@ protoOf(JsAcceptanceCheck).toString = function () {
   return tmp;
 };
 function JsPartyResult(answer, refusal) {
-  this.x18_1 = answer;
-  this.y18_1 = refusal;
+  this.z18_1 = answer;
+  this.a19_1 = refusal;
 }
 protoOf(JsPartyResult).ff = function () {
-  return !(this.y18_1 == null) ? 'refused' : !(this.x18_1 == null) ? 'party' : 'not_a_party';
+  return !(this.a19_1 == null) ? 'refused' : !(this.z18_1 == null) ? 'party' : 'not_a_party';
 };
-protoOf(JsPartyResult).b11 = function () {
-  return this.y18_1 == null;
+protoOf(JsPartyResult).c11 = function () {
+  return this.a19_1 == null;
 };
-protoOf(JsPartyResult).z18 = function () {
-  var tmp0_safe_receiver = this.x18_1;
+protoOf(JsPartyResult).b19 = function () {
+  var tmp0_safe_receiver = this.z18_1;
   return tmp0_safe_receiver == null ? null : tmp0_safe_receiver.w1_1;
 };
-protoOf(JsPartyResult).l11 = function () {
-  var tmp0_safe_receiver = this.y18_1;
-  return tmp0_safe_receiver == null ? null : tmp0_safe_receiver.c12_1;
-};
 protoOf(JsPartyResult).m11 = function () {
-  var tmp0_safe_receiver = this.y18_1;
+  var tmp0_safe_receiver = this.a19_1;
   return tmp0_safe_receiver == null ? null : tmp0_safe_receiver.d12_1;
 };
 protoOf(JsPartyResult).n11 = function () {
-  var tmp0_safe_receiver = this.y18_1;
+  var tmp0_safe_receiver = this.a19_1;
   return tmp0_safe_receiver == null ? null : tmp0_safe_receiver.e12_1;
 };
-protoOf(JsPartyResult).d11 = function () {
-  var tmp0_safe_receiver = this.y18_1;
-  return tmp0_safe_receiver == null ? null : tmp0_safe_receiver.g12_1;
+protoOf(JsPartyResult).o11 = function () {
+  var tmp0_safe_receiver = this.a19_1;
+  return tmp0_safe_receiver == null ? null : tmp0_safe_receiver.f12_1;
+};
+protoOf(JsPartyResult).e11 = function () {
+  var tmp0_safe_receiver = this.a19_1;
+  return tmp0_safe_receiver == null ? null : tmp0_safe_receiver.h12_1;
 };
 protoOf(JsPartyResult).toString = function () {
   var tmp;
@@ -13738,21 +13893,21 @@ protoOf(JsPartyResult).toString = function () {
   return tmp;
 };
 function JsFeeRecipientCopy(copy, refusal) {
-  this.a19_1 = copy;
-  this.b19_1 = refusal;
+  this.c19_1 = copy;
+  this.d19_1 = refusal;
 }
 protoOf(JsFeeRecipientCopy).ff = function () {
-  return !(this.a19_1 == null) ? 'built' : 'refused';
+  return !(this.c19_1 == null) ? 'built' : 'refused';
 };
-protoOf(JsFeeRecipientCopy).b11 = function () {
-  return !(this.a19_1 == null);
+protoOf(JsFeeRecipientCopy).c11 = function () {
+  return !(this.c19_1 == null);
 };
-protoOf(JsFeeRecipientCopy).c19 = function () {
-  var tmp0_safe_receiver = this.a19_1;
+protoOf(JsFeeRecipientCopy).e19 = function () {
+  var tmp0_safe_receiver = this.c19_1;
   return tmp0_safe_receiver == null ? null : tmp0_safe_receiver.ho_1;
 };
 protoOf(JsFeeRecipientCopy).ce = function () {
-  var tmp0_safe_receiver = this.a19_1;
+  var tmp0_safe_receiver = this.c19_1;
   var tmp;
   if (tmp0_safe_receiver == null) {
     tmp = null;
@@ -13764,63 +13919,63 @@ protoOf(JsFeeRecipientCopy).ce = function () {
   }
   return tmp;
 };
-protoOf(JsFeeRecipientCopy).l11 = function () {
-  var tmp0_safe_receiver = this.b19_1;
-  return tmp0_safe_receiver == null ? null : tmp0_safe_receiver.c12_1;
-};
 protoOf(JsFeeRecipientCopy).m11 = function () {
-  var tmp0_safe_receiver = this.b19_1;
+  var tmp0_safe_receiver = this.d19_1;
   return tmp0_safe_receiver == null ? null : tmp0_safe_receiver.d12_1;
 };
 protoOf(JsFeeRecipientCopy).n11 = function () {
-  var tmp0_safe_receiver = this.b19_1;
+  var tmp0_safe_receiver = this.d19_1;
   return tmp0_safe_receiver == null ? null : tmp0_safe_receiver.e12_1;
 };
-protoOf(JsFeeRecipientCopy).d11 = function () {
-  var tmp0_safe_receiver = this.b19_1;
-  return tmp0_safe_receiver == null ? null : tmp0_safe_receiver.g12_1;
+protoOf(JsFeeRecipientCopy).o11 = function () {
+  var tmp0_safe_receiver = this.d19_1;
+  return tmp0_safe_receiver == null ? null : tmp0_safe_receiver.f12_1;
+};
+protoOf(JsFeeRecipientCopy).e11 = function () {
+  var tmp0_safe_receiver = this.d19_1;
+  return tmp0_safe_receiver == null ? null : tmp0_safe_receiver.h12_1;
 };
 protoOf(JsFeeRecipientCopy).toString = function () {
   return this.ok ? 'JsFeeRecipientCopy(built)' : 'JsFeeRecipientCopy(refused: ' + this.reason + ')';
 };
 function JsServedBytesResult(verified, refusal) {
-  this.d19_1 = verified;
-  this.e19_1 = refusal;
+  this.f19_1 = verified;
+  this.g19_1 = refusal;
 }
 protoOf(JsServedBytesResult).ff = function () {
-  return !(this.d19_1 == null) ? 'verified' : 'refused';
+  return !(this.f19_1 == null) ? 'verified' : 'refused';
 };
-protoOf(JsServedBytesResult).b11 = function () {
-  return !(this.d19_1 == null);
+protoOf(JsServedBytesResult).c11 = function () {
+  return !(this.f19_1 == null);
 };
 protoOf(JsServedBytesResult).yv = function () {
   var tmp = JsDecimal_instance;
-  var tmp0_safe_receiver = this.d19_1;
-  return tmp.p11(tmp0_safe_receiver == null ? null : tmp0_safe_receiver.yv());
+  var tmp0_safe_receiver = this.f19_1;
+  return tmp.q11(tmp0_safe_receiver == null ? null : tmp0_safe_receiver.yv());
 };
 protoOf(JsServedBytesResult).zv = function () {
   var tmp = JsDecimal_instance;
-  var tmp0_safe_receiver = this.d19_1;
-  return tmp.p11(tmp0_safe_receiver == null ? null : tmp0_safe_receiver.zv());
-};
-protoOf(JsServedBytesResult).l11 = function () {
-  var tmp0_safe_receiver = this.e19_1;
-  return tmp0_safe_receiver == null ? null : tmp0_safe_receiver.c12_1;
+  var tmp0_safe_receiver = this.f19_1;
+  return tmp.q11(tmp0_safe_receiver == null ? null : tmp0_safe_receiver.zv());
 };
 protoOf(JsServedBytesResult).m11 = function () {
-  var tmp0_safe_receiver = this.e19_1;
+  var tmp0_safe_receiver = this.g19_1;
   return tmp0_safe_receiver == null ? null : tmp0_safe_receiver.d12_1;
 };
 protoOf(JsServedBytesResult).n11 = function () {
-  var tmp0_safe_receiver = this.e19_1;
+  var tmp0_safe_receiver = this.g19_1;
   return tmp0_safe_receiver == null ? null : tmp0_safe_receiver.e12_1;
 };
-protoOf(JsServedBytesResult).d11 = function () {
-  var tmp0_safe_receiver = this.e19_1;
-  return tmp0_safe_receiver == null ? null : tmp0_safe_receiver.g12_1;
+protoOf(JsServedBytesResult).o11 = function () {
+  var tmp0_safe_receiver = this.g19_1;
+  return tmp0_safe_receiver == null ? null : tmp0_safe_receiver.f12_1;
 };
-protoOf(JsServedBytesResult).f19 = function () {
-  var tmp0_safe_receiver = this.e19_1;
+protoOf(JsServedBytesResult).e11 = function () {
+  var tmp0_safe_receiver = this.g19_1;
+  return tmp0_safe_receiver == null ? null : tmp0_safe_receiver.h12_1;
+};
+protoOf(JsServedBytesResult).h19 = function () {
+  var tmp0_safe_receiver = this.g19_1;
   var tmp1_safe_receiver = tmp0_safe_receiver == null ? null : deliveryFailure(tmp0_safe_receiver);
   return tmp1_safe_receiver == null ? null : tmp1_safe_receiver.w1_1;
 };
@@ -13835,53 +13990,53 @@ function JsOrderMachine(environment, releaseTimeoutSeconds, verificationTimeoutS
   this.releaseTimeoutSeconds = releaseTimeoutSeconds;
   this.verificationTimeoutSeconds = verificationTimeoutSeconds;
 }
-protoOf(JsOrderMachine).g19 = function () {
+protoOf(JsOrderMachine).i19 = function () {
   return this.environment;
 };
-protoOf(JsOrderMachine).h19 = function () {
+protoOf(JsOrderMachine).j19 = function () {
   return this.releaseTimeoutSeconds;
 };
-protoOf(JsOrderMachine).i19 = function () {
+protoOf(JsOrderMachine).k19 = function () {
   return this.verificationTimeoutSeconds;
 };
 protoOf(JsOrderMachine).toString = function () {
   return 'JsOrderMachine(redacted)';
 };
 function JsOrder(order) {
-  this.p18_1 = order;
+  this.q18_1 = order;
 }
-protoOf(JsOrder).j19 = function () {
-  return this.p18_1;
+protoOf(JsOrder).l19 = function () {
+  return this.q18_1;
 };
-protoOf(JsOrder).f15 = function () {
-  return this.p18_1.re().dt();
+protoOf(JsOrder).g15 = function () {
+  return this.q18_1.re().dt();
 };
 protoOf(JsOrder).pn = function () {
-  return this.p18_1.pn().w1_1;
-};
-protoOf(JsOrder).k19 = function () {
-  return this.p18_1.pn().nn_1;
-};
-protoOf(JsOrder).l19 = function () {
-  return this.p18_1.pn().on_1;
+  return this.q18_1.pn().w1_1;
 };
 protoOf(JsOrder).m19 = function () {
-  return this.p18_1.pn().n19();
+  return this.q18_1.pn().nn_1;
 };
-protoOf(JsOrder).v12 = function () {
-  return JsDecimal_instance.k11(_Msat___get_millisatoshis__impl__rjbnyg(this.p18_1.go().do_1.yn_1));
+protoOf(JsOrder).n19 = function () {
+  return this.q18_1.pn().on_1;
 };
-protoOf(JsOrder).p17 = function () {
-  return JsDecimal_instance.k11(_Msat___get_millisatoshis__impl__rjbnyg(this.p18_1.go().do_1.ao_1));
-};
-protoOf(JsOrder).q17 = function () {
-  return JsDecimal_instance.k11(_Msat___get_millisatoshis__impl__rjbnyg(this.p18_1.go().do_1.bo_1));
+protoOf(JsOrder).o19 = function () {
+  return this.q18_1.pn().p19();
 };
 protoOf(JsOrder).w12 = function () {
-  var fee = this.p18_1.go().do_1.zn_1;
+  return JsDecimal_instance.l11(_Msat___get_millisatoshis__impl__rjbnyg(this.q18_1.go().do_1.yn_1));
+};
+protoOf(JsOrder).q17 = function () {
+  return JsDecimal_instance.l11(_Msat___get_millisatoshis__impl__rjbnyg(this.q18_1.go().do_1.ao_1));
+};
+protoOf(JsOrder).r17 = function () {
+  return JsDecimal_instance.l11(_Msat___get_millisatoshis__impl__rjbnyg(this.q18_1.go().do_1.bo_1));
+};
+protoOf(JsOrder).x12 = function () {
+  var fee = this.q18_1.go().do_1.zn_1;
   var tmp;
   if (fee instanceof Stated) {
-    tmp = fee.x16_1;
+    tmp = fee.y16_1;
   } else {
     if (equals(fee, Absent_instance)) {
       tmp = null;
@@ -13891,26 +14046,32 @@ protoOf(JsOrder).w12 = function () {
   }
   return tmp;
 };
-protoOf(JsOrder).y16 = function () {
-  return this.p18_1.go().do_1.zn_1.z16();
+protoOf(JsOrder).z16 = function () {
+  return this.q18_1.go().do_1.zn_1.a17();
 };
-protoOf(JsOrder).r17 = function () {
-  return this.p18_1.go().do_1.co_1;
+protoOf(JsOrder).s17 = function () {
+  return this.q18_1.go().do_1.co_1;
 };
-protoOf(JsOrder).x12 = function () {
-  return JsDecimal_instance.p11(this.p18_1.go().eo_1);
+protoOf(JsOrder).q19 = function () {
+  return this.q18_1.q19();
+};
+protoOf(JsOrder).r19 = function () {
+  return this.q18_1.r19();
 };
 protoOf(JsOrder).y12 = function () {
-  return JsDecimal_instance.p11(this.p18_1.go().fo_1);
+  return JsDecimal_instance.q11(this.q18_1.go().eo_1);
+};
+protoOf(JsOrder).z12 = function () {
+  return JsDecimal_instance.q11(this.q18_1.go().fo_1);
 };
 protoOf(JsOrder).vp = function () {
-  return this.p18_1.vp();
+  return this.q18_1.vp();
 };
-protoOf(JsOrder).o19 = function () {
-  return this.p18_1.o19();
+protoOf(JsOrder).s19 = function () {
+  return this.q18_1.s19();
 };
 protoOf(JsOrder).xv = function () {
-  var tmp0_safe_receiver = this.p18_1.xv();
+  var tmp0_safe_receiver = this.q18_1.xv();
   var tmp;
   if (tmp0_safe_receiver == null) {
     tmp = null;
@@ -13918,24 +14079,24 @@ protoOf(JsOrder).xv = function () {
     // Inline function 'kotlin.let' call
     // Inline function 'kotlin.contracts.contract' call
     // Inline function 'dev.eryalabs.nenya.js.JsOrder.<get-commitment>.<anonymous>' call
-    tmp = new JsCommitment(tmp0_safe_receiver.vt_1.dt(), tmp0_safe_receiver.wt_1.dt(), tmp0_safe_receiver.xt_1, JsDecimal_instance.k11(tmp0_safe_receiver.yt_1));
+    tmp = new JsCommitment(tmp0_safe_receiver.vt_1.dt(), tmp0_safe_receiver.wt_1.dt(), tmp0_safe_receiver.xt_1, JsDecimal_instance.l11(tmp0_safe_receiver.yt_1));
   }
   return tmp;
 };
-protoOf(JsOrder).p19 = function () {
-  return JsDecimal_instance.p11(this.p18_1.q19());
-};
-protoOf(JsOrder).r19 = function () {
-  return JsDecimal_instance.p11(this.p18_1.s19());
-};
 protoOf(JsOrder).t19 = function () {
-  var tmp0_safe_receiver = this.p18_1.t19();
+  return JsDecimal_instance.q11(this.q18_1.u19());
+};
+protoOf(JsOrder).v19 = function () {
+  return JsDecimal_instance.q11(this.q18_1.w19());
+};
+protoOf(JsOrder).x19 = function () {
+  var tmp0_safe_receiver = this.q18_1.x19();
   return tmp0_safe_receiver == null ? null : tmp0_safe_receiver.w1_1;
 };
-protoOf(JsOrder).u19 = function () {
+protoOf(JsOrder).y19 = function () {
   // Inline function 'kotlin.collections.toTypedArray' call
   // Inline function 'kotlin.collections.map' call
-  var this_0 = this.p18_1.u19();
+  var this_0 = this.q18_1.y19();
   // Inline function 'kotlin.collections.mapTo' call
   var destination = ArrayList_init_$Create$(collectionSizeOrDefault(this_0, 10));
   var tmp0_iterator = this_0.g();
@@ -13947,10 +14108,10 @@ protoOf(JsOrder).u19 = function () {
   }
   return copyToArray(destination);
 };
-protoOf(JsOrder).v19 = function () {
+protoOf(JsOrder).z19 = function () {
   // Inline function 'kotlin.collections.toTypedArray' call
   // Inline function 'kotlin.collections.map' call
-  var this_0 = this.p18_1.v19();
+  var this_0 = this.q18_1.z19();
   // Inline function 'kotlin.collections.mapTo' call
   var destination = ArrayList_init_$Create$(collectionSizeOrDefault(this_0, 10));
   var tmp0_iterator = this_0.g();
@@ -13962,10 +14123,10 @@ protoOf(JsOrder).v19 = function () {
   }
   return copyToArray(destination);
 };
-protoOf(JsOrder).w19 = function () {
+protoOf(JsOrder).a1a = function () {
   // Inline function 'kotlin.collections.toTypedArray' call
   // Inline function 'kotlin.collections.map' call
-  var this_0 = this.p18_1.w19();
+  var this_0 = this.q18_1.a1a();
   // Inline function 'kotlin.collections.mapTo' call
   var destination = ArrayList_init_$Create$(collectionSizeOrDefault(this_0, 10));
   var tmp0_iterator = this_0.g();
@@ -13977,10 +14138,10 @@ protoOf(JsOrder).w19 = function () {
   }
   return copyToArray(destination);
 };
-protoOf(JsOrder).x19 = function () {
+protoOf(JsOrder).b1a = function () {
   // Inline function 'kotlin.collections.toTypedArray' call
   // Inline function 'kotlin.collections.map' call
-  var this_0 = this.p18_1.x19();
+  var this_0 = this.q18_1.b1a();
   // Inline function 'kotlin.collections.mapTo' call
   var destination = ArrayList_init_$Create$(collectionSizeOrDefault(this_0, 10));
   var tmp0_iterator = this_0.g();
@@ -13996,17 +14157,17 @@ protoOf(JsOrder).toString = function () {
   return 'JsOrder(state=' + this.state + ')';
 };
 function JsOrderResult(opened, refusal) {
-  this.y19_1 = opened;
-  this.z19_1 = refusal;
+  this.c1a_1 = opened;
+  this.d1a_1 = refusal;
 }
 protoOf(JsOrderResult).ff = function () {
-  return !(this.y19_1 == null) ? 'order' : 'refused';
+  return !(this.c1a_1 == null) ? 'order' : 'refused';
 };
-protoOf(JsOrderResult).b11 = function () {
-  return !(this.y19_1 == null);
+protoOf(JsOrderResult).c11 = function () {
+  return !(this.c1a_1 == null);
 };
 protoOf(JsOrderResult).il = function () {
-  var tmp0_safe_receiver = this.y19_1;
+  var tmp0_safe_receiver = this.c1a_1;
   var tmp;
   if (tmp0_safe_receiver == null) {
     tmp = null;
@@ -14018,34 +14179,34 @@ protoOf(JsOrderResult).il = function () {
   }
   return tmp;
 };
-protoOf(JsOrderResult).l11 = function () {
-  var tmp0_safe_receiver = this.z19_1;
-  return tmp0_safe_receiver == null ? null : tmp0_safe_receiver.c12_1;
-};
 protoOf(JsOrderResult).m11 = function () {
-  var tmp0_safe_receiver = this.z19_1;
+  var tmp0_safe_receiver = this.d1a_1;
   return tmp0_safe_receiver == null ? null : tmp0_safe_receiver.d12_1;
 };
 protoOf(JsOrderResult).n11 = function () {
-  var tmp0_safe_receiver = this.z19_1;
+  var tmp0_safe_receiver = this.d1a_1;
   return tmp0_safe_receiver == null ? null : tmp0_safe_receiver.e12_1;
 };
-protoOf(JsOrderResult).d11 = function () {
-  var tmp0_safe_receiver = this.z19_1;
-  return tmp0_safe_receiver == null ? null : tmp0_safe_receiver.g12_1;
+protoOf(JsOrderResult).o11 = function () {
+  var tmp0_safe_receiver = this.d1a_1;
+  return tmp0_safe_receiver == null ? null : tmp0_safe_receiver.f12_1;
+};
+protoOf(JsOrderResult).e11 = function () {
+  var tmp0_safe_receiver = this.d1a_1;
+  return tmp0_safe_receiver == null ? null : tmp0_safe_receiver.h12_1;
 };
 protoOf(JsOrderResult).toString = function () {
   return this.ok ? 'JsOrderResult(order)' : 'JsOrderResult(refused: ' + this.reason + ')';
 };
 function JsOrderOutcome(outcome, refusal, failure) {
   failure = failure === VOID ? null : failure;
-  this.a1a_1 = outcome;
-  this.b1a_1 = refusal;
-  this.c1a_1 = failure;
+  this.e1a_1 = outcome;
+  this.f1a_1 = refusal;
+  this.g1a_1 = failure;
 }
 protoOf(JsOrderOutcome).ff = function () {
   var tmp;
-  var tmp_0 = this.a1a_1;
+  var tmp_0 = this.e1a_1;
   if (!(tmp_0 == null) ? isInterface(tmp_0, Advanced) : false) {
     tmp = 'advanced';
   } else {
@@ -14053,12 +14214,12 @@ protoOf(JsOrderOutcome).ff = function () {
   }
   return tmp;
 };
-protoOf(JsOrderOutcome).b11 = function () {
-  var tmp = this.a1a_1;
+protoOf(JsOrderOutcome).c11 = function () {
+  var tmp = this.e1a_1;
   return !(tmp == null) ? isInterface(tmp, Advanced) : false;
 };
 protoOf(JsOrderOutcome).il = function () {
-  var tmp0_safe_receiver = this.a1a_1;
+  var tmp0_safe_receiver = this.e1a_1;
   var tmp;
   if (tmp0_safe_receiver == null) {
     tmp = null;
@@ -14070,58 +14231,58 @@ protoOf(JsOrderOutcome).il = function () {
   }
   return tmp;
 };
-protoOf(JsOrderOutcome).l11 = function () {
-  var tmp = this.a1a_1;
+protoOf(JsOrderOutcome).m11 = function () {
+  var tmp = this.e1a_1;
   var tmp0_safe_receiver = (!(tmp == null) ? isInterface(tmp, Refused_4) : false) ? tmp : null;
-  var tmp1_safe_receiver = tmp0_safe_receiver == null ? null : tmp0_safe_receiver.l11();
+  var tmp1_safe_receiver = tmp0_safe_receiver == null ? null : tmp0_safe_receiver.m11();
   var tmp2_elvis_lhs = tmp1_safe_receiver == null ? null : tmp1_safe_receiver.w1_1;
   var tmp_0;
   if (tmp2_elvis_lhs == null) {
-    var tmp3_safe_receiver = this.b1a_1;
-    tmp_0 = tmp3_safe_receiver == null ? null : tmp3_safe_receiver.c12_1;
+    var tmp3_safe_receiver = this.f1a_1;
+    tmp_0 = tmp3_safe_receiver == null ? null : tmp3_safe_receiver.d12_1;
   } else {
     tmp_0 = tmp2_elvis_lhs;
   }
   return tmp_0;
 };
-protoOf(JsOrderOutcome).m11 = function () {
+protoOf(JsOrderOutcome).n11 = function () {
   var tmp;
-  var tmp_0 = this.a1a_1;
+  var tmp_0 = this.e1a_1;
   if (!(tmp_0 == null) ? isInterface(tmp_0, Refused_4) : false) {
     tmp = 'TransitionRejection';
   } else {
-    var tmp0_safe_receiver = this.b1a_1;
-    tmp = tmp0_safe_receiver == null ? null : tmp0_safe_receiver.d12_1;
-  }
-  return tmp;
-};
-protoOf(JsOrderOutcome).n11 = function () {
-  var tmp;
-  if (!(this.a1a_1 == null)) {
-    tmp = null;
-  } else {
-    var tmp0_safe_receiver = this.b1a_1;
+    var tmp0_safe_receiver = this.f1a_1;
     tmp = tmp0_safe_receiver == null ? null : tmp0_safe_receiver.e12_1;
   }
   return tmp;
 };
-protoOf(JsOrderOutcome).d11 = function () {
-  var tmp = this.a1a_1;
+protoOf(JsOrderOutcome).o11 = function () {
+  var tmp;
+  if (!(this.e1a_1 == null)) {
+    tmp = null;
+  } else {
+    var tmp0_safe_receiver = this.f1a_1;
+    tmp = tmp0_safe_receiver == null ? null : tmp0_safe_receiver.f12_1;
+  }
+  return tmp;
+};
+protoOf(JsOrderOutcome).e11 = function () {
+  var tmp = this.e1a_1;
   var tmp0_safe_receiver = (!(tmp == null) ? isInterface(tmp, Refused_4) : false) ? tmp : null;
-  var tmp1_elvis_lhs = tmp0_safe_receiver == null ? null : tmp0_safe_receiver.d11();
+  var tmp1_elvis_lhs = tmp0_safe_receiver == null ? null : tmp0_safe_receiver.e11();
   var tmp_0;
   if (tmp1_elvis_lhs == null) {
-    var tmp2_safe_receiver = this.b1a_1;
-    tmp_0 = tmp2_safe_receiver == null ? null : tmp2_safe_receiver.g12_1;
+    var tmp2_safe_receiver = this.f1a_1;
+    tmp_0 = tmp2_safe_receiver == null ? null : tmp2_safe_receiver.h12_1;
   } else {
     tmp_0 = tmp1_elvis_lhs;
   }
   return tmp_0;
 };
-protoOf(JsOrderOutcome).d1a = function () {
-  var tmp = this.a1a_1;
+protoOf(JsOrderOutcome).h1a = function () {
+  var tmp = this.e1a_1;
   var tmp0_safe_receiver = (!(tmp == null) ? isInterface(tmp, ChecksNotPerformed) : false) ? tmp : null;
-  var tmp1_safe_receiver = tmp0_safe_receiver == null ? null : tmp0_safe_receiver.e1a();
+  var tmp1_safe_receiver = tmp0_safe_receiver == null ? null : tmp0_safe_receiver.i1a();
   var tmp_0;
   if (tmp1_safe_receiver == null) {
     tmp_0 = null;
@@ -14156,8 +14317,8 @@ protoOf(JsOrderOutcome).d1a = function () {
   }
   return tmp_2;
 };
-protoOf(JsOrderOutcome).f19 = function () {
-  var tmp0_safe_receiver = this.c1a_1;
+protoOf(JsOrderOutcome).h19 = function () {
+  var tmp0_safe_receiver = this.g1a_1;
   return tmp0_safe_receiver == null ? null : tmp0_safe_receiver.w1_1;
 };
 protoOf(JsOrderOutcome).toString = function () {
@@ -14215,52 +14376,52 @@ function JsOrderEvent(type, createdAtSeconds, orderIdHex, terms, statusToken, fr
 protoOf(JsOrderEvent).hl = function () {
   return this.type;
 };
-protoOf(JsOrderEvent).j11 = function () {
+protoOf(JsOrderEvent).k11 = function () {
   return this.createdAtSeconds;
 };
-protoOf(JsOrderEvent).m15 = function () {
+protoOf(JsOrderEvent).n15 = function () {
   return this.orderIdHex;
 };
 protoOf(JsOrderEvent).go = function () {
   return this.terms;
 };
-protoOf(JsOrderEvent).r16 = function () {
+protoOf(JsOrderEvent).s16 = function () {
   return this.statusToken;
 };
-protoOf(JsOrderEvent).f1a = function () {
+protoOf(JsOrderEvent).j1a = function () {
   return this.fromParty;
 };
 protoOf(JsOrderEvent).xv = function () {
   return this.commitment;
 };
-protoOf(JsOrderEvent).e18 = function () {
+protoOf(JsOrderEvent).f18 = function () {
   return this.release;
 };
-protoOf(JsOrderEvent).g1a = function () {
+protoOf(JsOrderEvent).k1a = function () {
   return this.proposalRumor;
 };
-protoOf(JsOrderEvent).h1a = function () {
+protoOf(JsOrderEvent).l1a = function () {
   return this.acceptanceRumor;
 };
-protoOf(JsOrderEvent).i1a = function () {
+protoOf(JsOrderEvent).m1a = function () {
   return this.providerPubkey;
 };
-protoOf(JsOrderEvent).j1a = function () {
+protoOf(JsOrderEvent).n1a = function () {
   return this.requests;
 };
-protoOf(JsOrderEvent).k1a = function () {
+protoOf(JsOrderEvent).o1a = function () {
   return this.settlements;
 };
-protoOf(JsOrderEvent).l1a = function () {
+protoOf(JsOrderEvent).p1a = function () {
   return this.servedBytesHex;
 };
-protoOf(JsOrderEvent).m1a = function () {
+protoOf(JsOrderEvent).q1a = function () {
   return this.plaintextBytesHex;
 };
 protoOf(JsOrderEvent).zv = function () {
   return this.maxServedBytes;
 };
-protoOf(JsOrderEvent).f19 = function () {
+protoOf(JsOrderEvent).h19 = function () {
   return this.deliveryFailure;
 };
 protoOf(JsOrderEvent).toString = function () {
@@ -14306,7 +14467,7 @@ function asOrderEvent(_this__u8e3s4) {
         var item = this_0[inductionVariable];
         inductionVariable = inductionVariable + 1 | 0;
         // Inline function 'dev.eryalabs.nenya.js.asOrderEvent.<anonymous>' call
-        var tmp$ret$0 = item.n1a_1;
+        var tmp$ret$0 = item.r1a_1;
         destination.e(tmp$ret$0);
       }
 
@@ -14401,7 +14562,7 @@ function acceptanceAnswer(proposalRumor, statusRumor, providerPubkey) {
 }
 function deliveryFailure(_this__u8e3s4) {
   var tmp;
-  if (!(_this__u8e3s4.d12_1 === 'DeliveryRejection')) {
+  if (!(_this__u8e3s4.e12_1 === 'DeliveryRejection')) {
     tmp = null;
   } else {
     var tmp$ret$1;
@@ -14411,7 +14572,7 @@ function deliveryFailure(_this__u8e3s4) {
       while (tmp0_iterator.h()) {
         var element = tmp0_iterator.i();
         // Inline function 'dev.eryalabs.nenya.js.deliveryFailure.<anonymous>' call
-        if (element.w1_1 === _this__u8e3s4.c12_1) {
+        if (element.w1_1 === _this__u8e3s4.d12_1) {
           tmp$ret$1 = element;
           break $l$block;
         }
@@ -14426,18 +14587,19 @@ function deliveryFailure(_this__u8e3s4) {
       // Inline function 'kotlin.let' call
       // Inline function 'kotlin.contracts.contract' call
       // Inline function 'dev.eryalabs.nenya.js.deliveryFailure.<anonymous>' call
-      tmp_0 = Companion_instance_20.o1a(tmp0_safe_receiver);
+      tmp_0 = Companion_instance_20.s1a(tmp0_safe_receiver);
     }
     tmp = tmp_0;
   }
   return tmp;
 }
-function crossedPaymentEvidence(crossed) {
-  var tmp = crossed.n13_1;
+function crossedPaymentEvidence(crossed, field) {
+  field = field === VOID ? 'receipts_verified.settlements' : field;
+  var tmp = crossed.o13_1;
   var tmp0_elvis_lhs = isInterface(tmp, Evidenced) ? tmp : null;
   var tmp_0;
   if (tmp0_elvis_lhs == null) {
-    throw new JsCrossing('UNCONSTRUCTIBLE_VALUE', 'receipts_verified.settlements', '\xA711.2\'s `awaiting_payment \u2192 paid` row takes \xA79.2 evidence, and \xA79.4 says a receipt on a rail NENYA-1 v1 defines no verification rule for MUST be treated as unverified \u2014 so an unverified settlement is not a value that row can be offered; it is reported here rather than dropped, because dropping it would turn "this rail has no rule" into "this receipt was never offered"');
+    throw new JsCrossing('UNCONSTRUCTIBLE_VALUE', field, 'a receipt moves an order, or is recorded on one, only as \xA79.2 evidence, and \xA79.4 says a receipt on a rail NENYA-1 v1 defines no verification rule for MUST be treated as unverified \u2014 so an unverified settlement is not a value an order can be offered; it is reported here rather than dropped, because dropping it would turn "this rail has no rule" into "this receipt was never offered"');
   } else {
     tmp_0 = tmp0_elvis_lhs;
   }
@@ -14461,7 +14623,7 @@ function crossedField(field, value) {
   return tmp;
 }
 function crossedBytes(field, text) {
-  var tmp0_elvis_lhs = JsHex_instance.r11(crossedField(field, text));
+  var tmp0_elvis_lhs = JsHex_instance.s11(crossedField(field, text));
   var tmp;
   if (tmp0_elvis_lhs == null) {
     throw new JsCrossing('UNCONSTRUCTIBLE_VALUE', field, "this boundary carries a byte string as \xA74.3's own lowercase hex, an even number of " + ('characters from `0`-`9` and `a`-`f`; the value crossed for `' + field + '` is not that form'));
@@ -14482,13 +14644,13 @@ function verifySignedEvent(eventJson, environment) {
   var tmp;
   try {
     // Inline function 'dev.eryalabs.nenya.js.verifySignedEvent.<anonymous>' call
-    tmp = new JsSignedEventResult(SignedEvent_instance.p1a(eventJson, asSecp(environment)), null);
+    tmp = new JsSignedEventResult(SignedEvent_instance.t1a(eventJson, asSecp(environment)), null);
   } catch ($p) {
     var tmp_0;
     if ($p instanceof JsCrossing) {
       var refused = $p;
       // Inline function 'dev.eryalabs.nenya.js.verifySignedEvent.<anonymous>' call
-      var it = new JsRefusal(refused.z11_1, 'JsCrossing', refused.a12_1, null, refused.b12_1);
+      var it = new JsRefusal(refused.a12_1, 'JsCrossing', refused.b12_1, null, refused.c12_1);
       tmp_0 = new JsSignedEventResult(null, it);
     } else {
       if ($p instanceof ListingException) {
@@ -14497,7 +14659,7 @@ function verifySignedEvent(eventJson, environment) {
         var tmp_1 = refused_0.cause;
         var tmp0_safe_receiver = tmp_1 instanceof TagException ? tmp_1 : null;
         var tmp1_safe_receiver = tmp0_safe_receiver == null ? null : tmp0_safe_receiver.yf_1;
-        var it_0 = new JsRefusal(refused_0.j13_1.w1_1, 'ListingRejection', refused_0.k13_1, tmp1_safe_receiver == null ? null : tmp1_safe_receiver.w1_1, refused_0.message);
+        var it_0 = new JsRefusal(refused_0.k13_1.w1_1, 'ListingRejection', refused_0.l13_1, tmp1_safe_receiver == null ? null : tmp1_safe_receiver.w1_1, refused_0.message);
         tmp_0 = new JsSignedEventResult(null, it_0);
       } else {
         if ($p instanceof BidException) {
@@ -14509,7 +14671,7 @@ function verifySignedEvent(eventJson, environment) {
           if ($p instanceof OrderStateException) {
             var refused_2 = $p;
             // Inline function 'dev.eryalabs.nenya.js.verifySignedEvent.<anonymous>' call
-            var it_2 = new JsRefusal(refused_2.i13_1.w1_1, 'OrderStateRejection', null, null, refused_2.message);
+            var it_2 = new JsRefusal(refused_2.j13_1.w1_1, 'OrderStateRejection', null, null, refused_2.message);
             tmp_0 = new JsSignedEventResult(null, it_2);
           } else {
             if ($p instanceof EnvelopeException) {
@@ -14545,7 +14707,7 @@ function verifySignedEvent(eventJson, environment) {
                       if ($p instanceof PaymentException) {
                         var refused_8 = $p;
                         // Inline function 'dev.eryalabs.nenya.js.verifySignedEvent.<anonymous>' call
-                        var it_8 = new JsRefusal(refused_8.h13_1.w1_1, 'PaymentRejection', null, null, refused_8.message);
+                        var it_8 = new JsRefusal(refused_8.i13_1.w1_1, 'PaymentRejection', null, null, refused_8.message);
                         tmp_0 = new JsSignedEventResult(null, it_8);
                       } else {
                         if ($p instanceof ChannelException) {
@@ -14557,7 +14719,7 @@ function verifySignedEvent(eventJson, environment) {
                           if ($p instanceof SettlementException) {
                             var refused_10 = $p;
                             // Inline function 'dev.eryalabs.nenya.js.verifySignedEvent.<anonymous>' call
-                            var it_10 = new JsRefusal(refused_10.e13_1.w1_1, 'SettlementRejection', refused_10.f13_1, null, refused_10.message);
+                            var it_10 = new JsRefusal(refused_10.f13_1.w1_1, 'SettlementRejection', refused_10.g13_1, null, refused_10.message);
                             tmp_0 = new JsSignedEventResult(null, it_10);
                           } else {
                             if ($p instanceof WireException) {
@@ -14569,7 +14731,7 @@ function verifySignedEvent(eventJson, environment) {
                               if ($p instanceof JsonException) {
                                 var refused_12 = $p;
                                 // Inline function 'dev.eryalabs.nenya.js.verifySignedEvent.<anonymous>' call
-                                var it_12 = new JsRefusal(refused_12.lx_1.w1_1, 'JsonRejection', null, null, refused_12.message);
+                                var it_12 = new JsRefusal(refused_12.mx_1.w1_1, 'JsonRejection', null, null, refused_12.message);
                                 tmp_0 = new JsSignedEventResult(null, it_12);
                               } else {
                                 throw $p;
@@ -14597,14 +14759,14 @@ function buildBillStatement(providerPubkey, invoice, buyerReviewKey, buyerSalt, 
   var tmp;
   try {
     // Inline function 'dev.eryalabs.nenya.js.buildBillStatement.<anonymous>' call
-    tmp = asStatementBuildResult(ReviewStatements_getInstance().a1b(providerPubkey, Companion_getInstance_36().u1a(Companion_getInstance_38().l14(invoice)).v1a(), buyerReviewKey, buyerSalt, buyerPubkey));
+    tmp = asStatementBuildResult(ReviewStatements_getInstance().e1b(providerPubkey, Companion_getInstance_36().y1a(Companion_getInstance_38().m14(invoice)).z1a(), buyerReviewKey, buyerSalt, buyerPubkey));
   } catch ($p) {
     var tmp_0;
     if ($p instanceof JsCrossing) {
       var refused = $p;
       // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
-      var it = new JsRefusal(refused.z11_1, 'JsCrossing', refused.a12_1, null, refused.b12_1);
-      tmp_0 = jsRefused(it.c12_1, it.d12_1, it.e12_1, it.f12_1, it.g12_1);
+      var it = new JsRefusal(refused.a12_1, 'JsCrossing', refused.b12_1, null, refused.c12_1);
+      tmp_0 = jsRefused(it.d12_1, it.e12_1, it.f12_1, it.g12_1, it.h12_1);
     } else {
       if ($p instanceof ListingException) {
         var refused_0 = $p;
@@ -14612,80 +14774,80 @@ function buildBillStatement(providerPubkey, invoice, buyerReviewKey, buyerSalt, 
         var tmp_1 = refused_0.cause;
         var tmp0_safe_receiver = tmp_1 instanceof TagException ? tmp_1 : null;
         var tmp1_safe_receiver = tmp0_safe_receiver == null ? null : tmp0_safe_receiver.yf_1;
-        var it_0 = new JsRefusal(refused_0.j13_1.w1_1, 'ListingRejection', refused_0.k13_1, tmp1_safe_receiver == null ? null : tmp1_safe_receiver.w1_1, refused_0.message);
-        tmp_0 = jsRefused(it_0.c12_1, it_0.d12_1, it_0.e12_1, it_0.f12_1, it_0.g12_1);
+        var it_0 = new JsRefusal(refused_0.k13_1.w1_1, 'ListingRejection', refused_0.l13_1, tmp1_safe_receiver == null ? null : tmp1_safe_receiver.w1_1, refused_0.message);
+        tmp_0 = jsRefused(it_0.d12_1, it_0.e12_1, it_0.f12_1, it_0.g12_1, it_0.h12_1);
       } else {
         if ($p instanceof BidException) {
           var refused_1 = $p;
           // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
           var it_1 = new JsRefusal(refused_1.wf_1.w1_1, 'BidRejection', refused_1.xf_1, null, refused_1.message);
-          tmp_0 = jsRefused(it_1.c12_1, it_1.d12_1, it_1.e12_1, it_1.f12_1, it_1.g12_1);
+          tmp_0 = jsRefused(it_1.d12_1, it_1.e12_1, it_1.f12_1, it_1.g12_1, it_1.h12_1);
         } else {
           if ($p instanceof OrderStateException) {
             var refused_2 = $p;
             // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
-            var it_2 = new JsRefusal(refused_2.i13_1.w1_1, 'OrderStateRejection', null, null, refused_2.message);
-            tmp_0 = jsRefused(it_2.c12_1, it_2.d12_1, it_2.e12_1, it_2.f12_1, it_2.g12_1);
+            var it_2 = new JsRefusal(refused_2.j13_1.w1_1, 'OrderStateRejection', null, null, refused_2.message);
+            tmp_0 = jsRefused(it_2.d12_1, it_2.e12_1, it_2.f12_1, it_2.g12_1, it_2.h12_1);
           } else {
             if ($p instanceof EnvelopeException) {
               var refused_3 = $p;
               // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
               var it_3 = new JsRefusal(refused_3.mw_1.w1_1, 'EnvelopeRejection', null, null, refused_3.message);
-              tmp_0 = jsRefused(it_3.c12_1, it_3.d12_1, it_3.e12_1, it_3.f12_1, it_3.g12_1);
+              tmp_0 = jsRefused(it_3.d12_1, it_3.e12_1, it_3.f12_1, it_3.g12_1, it_3.h12_1);
             } else {
               if ($p instanceof TagException) {
                 var refused_4 = $p;
                 // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
                 var it_4 = new JsRefusal(refused_4.yf_1.w1_1, 'TagRejection', null, refused_4.yf_1.w1_1, refused_4.message);
-                tmp_0 = jsRefused(it_4.c12_1, it_4.d12_1, it_4.e12_1, it_4.f12_1, it_4.g12_1);
+                tmp_0 = jsRefused(it_4.d12_1, it_4.e12_1, it_4.f12_1, it_4.g12_1, it_4.h12_1);
               } else {
                 if ($p instanceof MoneyException) {
                   var refused_5 = $p;
                   // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
                   var it_5 = new JsRefusal(refused_5.eq_1.w1_1, 'MoneyRejection', null, null, refused_5.message);
-                  tmp_0 = jsRefused(it_5.c12_1, it_5.d12_1, it_5.e12_1, it_5.f12_1, it_5.g12_1);
+                  tmp_0 = jsRefused(it_5.d12_1, it_5.e12_1, it_5.f12_1, it_5.g12_1, it_5.h12_1);
                 } else {
                   if ($p instanceof SeamException) {
                     var refused_6 = $p;
                     // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
                     var it_6 = new JsRefusal(refused_6.hk_1.w1_1, 'SeamRejection', null, null, refused_6.message);
-                    tmp_0 = jsRefused(it_6.c12_1, it_6.d12_1, it_6.e12_1, it_6.f12_1, it_6.g12_1);
+                    tmp_0 = jsRefused(it_6.d12_1, it_6.e12_1, it_6.f12_1, it_6.g12_1, it_6.h12_1);
                   } else {
                     if ($p instanceof DeliveryException) {
                       var refused_7 = $p;
                       // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
                       var it_7 = new JsRefusal(refused_7.gm_1.w1_1, 'DeliveryRejection', null, null, refused_7.message);
-                      tmp_0 = jsRefused(it_7.c12_1, it_7.d12_1, it_7.e12_1, it_7.f12_1, it_7.g12_1);
+                      tmp_0 = jsRefused(it_7.d12_1, it_7.e12_1, it_7.f12_1, it_7.g12_1, it_7.h12_1);
                     } else {
                       if ($p instanceof PaymentException) {
                         var refused_8 = $p;
                         // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
-                        var it_8 = new JsRefusal(refused_8.h13_1.w1_1, 'PaymentRejection', null, null, refused_8.message);
-                        tmp_0 = jsRefused(it_8.c12_1, it_8.d12_1, it_8.e12_1, it_8.f12_1, it_8.g12_1);
+                        var it_8 = new JsRefusal(refused_8.i13_1.w1_1, 'PaymentRejection', null, null, refused_8.message);
+                        tmp_0 = jsRefused(it_8.d12_1, it_8.e12_1, it_8.f12_1, it_8.g12_1, it_8.h12_1);
                       } else {
                         if ($p instanceof ChannelException) {
                           var refused_9 = $p;
                           // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
                           var it_9 = new JsRefusal(refused_9.ll_1.w1_1, 'ChannelRejection', refused_9.ml_1, null, refused_9.message);
-                          tmp_0 = jsRefused(it_9.c12_1, it_9.d12_1, it_9.e12_1, it_9.f12_1, it_9.g12_1);
+                          tmp_0 = jsRefused(it_9.d12_1, it_9.e12_1, it_9.f12_1, it_9.g12_1, it_9.h12_1);
                         } else {
                           if ($p instanceof SettlementException) {
                             var refused_10 = $p;
                             // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
-                            var it_10 = new JsRefusal(refused_10.e13_1.w1_1, 'SettlementRejection', refused_10.f13_1, null, refused_10.message);
-                            tmp_0 = jsRefused(it_10.c12_1, it_10.d12_1, it_10.e12_1, it_10.f12_1, it_10.g12_1);
+                            var it_10 = new JsRefusal(refused_10.f13_1.w1_1, 'SettlementRejection', refused_10.g13_1, null, refused_10.message);
+                            tmp_0 = jsRefused(it_10.d12_1, it_10.e12_1, it_10.f12_1, it_10.g12_1, it_10.h12_1);
                           } else {
                             if ($p instanceof WireException) {
                               var refused_11 = $p;
                               // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
                               var it_11 = new JsRefusal(refused_11.ji_1.w1_1, 'WireRejection', null, null, refused_11.message);
-                              tmp_0 = jsRefused(it_11.c12_1, it_11.d12_1, it_11.e12_1, it_11.f12_1, it_11.g12_1);
+                              tmp_0 = jsRefused(it_11.d12_1, it_11.e12_1, it_11.f12_1, it_11.g12_1, it_11.h12_1);
                             } else {
                               if ($p instanceof JsonException) {
                                 var refused_12 = $p;
                                 // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
-                                var it_12 = new JsRefusal(refused_12.lx_1.w1_1, 'JsonRejection', null, null, refused_12.message);
-                                tmp_0 = jsRefused(it_12.c12_1, it_12.d12_1, it_12.e12_1, it_12.f12_1, it_12.g12_1);
+                                var it_12 = new JsRefusal(refused_12.mx_1.w1_1, 'JsonRejection', null, null, refused_12.message);
+                                tmp_0 = jsRefused(it_12.d12_1, it_12.e12_1, it_12.f12_1, it_12.g12_1, it_12.h12_1);
                               } else {
                                 throw $p;
                               }
@@ -14712,14 +14874,14 @@ function buildOrderStatement(buyerPubkey, providerReviewKey, providerSalt, provi
   var tmp;
   try {
     // Inline function 'dev.eryalabs.nenya.js.buildOrderStatement.<anonymous>' call
-    tmp = asStatementBuildResult(ReviewStatements_getInstance().b1b(buyerPubkey, providerReviewKey, providerSalt, providerPubkey));
+    tmp = asStatementBuildResult(ReviewStatements_getInstance().f1b(buyerPubkey, providerReviewKey, providerSalt, providerPubkey));
   } catch ($p) {
     var tmp_0;
     if ($p instanceof JsCrossing) {
       var refused = $p;
       // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
-      var it = new JsRefusal(refused.z11_1, 'JsCrossing', refused.a12_1, null, refused.b12_1);
-      tmp_0 = jsRefused(it.c12_1, it.d12_1, it.e12_1, it.f12_1, it.g12_1);
+      var it = new JsRefusal(refused.a12_1, 'JsCrossing', refused.b12_1, null, refused.c12_1);
+      tmp_0 = jsRefused(it.d12_1, it.e12_1, it.f12_1, it.g12_1, it.h12_1);
     } else {
       if ($p instanceof ListingException) {
         var refused_0 = $p;
@@ -14727,80 +14889,80 @@ function buildOrderStatement(buyerPubkey, providerReviewKey, providerSalt, provi
         var tmp_1 = refused_0.cause;
         var tmp0_safe_receiver = tmp_1 instanceof TagException ? tmp_1 : null;
         var tmp1_safe_receiver = tmp0_safe_receiver == null ? null : tmp0_safe_receiver.yf_1;
-        var it_0 = new JsRefusal(refused_0.j13_1.w1_1, 'ListingRejection', refused_0.k13_1, tmp1_safe_receiver == null ? null : tmp1_safe_receiver.w1_1, refused_0.message);
-        tmp_0 = jsRefused(it_0.c12_1, it_0.d12_1, it_0.e12_1, it_0.f12_1, it_0.g12_1);
+        var it_0 = new JsRefusal(refused_0.k13_1.w1_1, 'ListingRejection', refused_0.l13_1, tmp1_safe_receiver == null ? null : tmp1_safe_receiver.w1_1, refused_0.message);
+        tmp_0 = jsRefused(it_0.d12_1, it_0.e12_1, it_0.f12_1, it_0.g12_1, it_0.h12_1);
       } else {
         if ($p instanceof BidException) {
           var refused_1 = $p;
           // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
           var it_1 = new JsRefusal(refused_1.wf_1.w1_1, 'BidRejection', refused_1.xf_1, null, refused_1.message);
-          tmp_0 = jsRefused(it_1.c12_1, it_1.d12_1, it_1.e12_1, it_1.f12_1, it_1.g12_1);
+          tmp_0 = jsRefused(it_1.d12_1, it_1.e12_1, it_1.f12_1, it_1.g12_1, it_1.h12_1);
         } else {
           if ($p instanceof OrderStateException) {
             var refused_2 = $p;
             // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
-            var it_2 = new JsRefusal(refused_2.i13_1.w1_1, 'OrderStateRejection', null, null, refused_2.message);
-            tmp_0 = jsRefused(it_2.c12_1, it_2.d12_1, it_2.e12_1, it_2.f12_1, it_2.g12_1);
+            var it_2 = new JsRefusal(refused_2.j13_1.w1_1, 'OrderStateRejection', null, null, refused_2.message);
+            tmp_0 = jsRefused(it_2.d12_1, it_2.e12_1, it_2.f12_1, it_2.g12_1, it_2.h12_1);
           } else {
             if ($p instanceof EnvelopeException) {
               var refused_3 = $p;
               // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
               var it_3 = new JsRefusal(refused_3.mw_1.w1_1, 'EnvelopeRejection', null, null, refused_3.message);
-              tmp_0 = jsRefused(it_3.c12_1, it_3.d12_1, it_3.e12_1, it_3.f12_1, it_3.g12_1);
+              tmp_0 = jsRefused(it_3.d12_1, it_3.e12_1, it_3.f12_1, it_3.g12_1, it_3.h12_1);
             } else {
               if ($p instanceof TagException) {
                 var refused_4 = $p;
                 // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
                 var it_4 = new JsRefusal(refused_4.yf_1.w1_1, 'TagRejection', null, refused_4.yf_1.w1_1, refused_4.message);
-                tmp_0 = jsRefused(it_4.c12_1, it_4.d12_1, it_4.e12_1, it_4.f12_1, it_4.g12_1);
+                tmp_0 = jsRefused(it_4.d12_1, it_4.e12_1, it_4.f12_1, it_4.g12_1, it_4.h12_1);
               } else {
                 if ($p instanceof MoneyException) {
                   var refused_5 = $p;
                   // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
                   var it_5 = new JsRefusal(refused_5.eq_1.w1_1, 'MoneyRejection', null, null, refused_5.message);
-                  tmp_0 = jsRefused(it_5.c12_1, it_5.d12_1, it_5.e12_1, it_5.f12_1, it_5.g12_1);
+                  tmp_0 = jsRefused(it_5.d12_1, it_5.e12_1, it_5.f12_1, it_5.g12_1, it_5.h12_1);
                 } else {
                   if ($p instanceof SeamException) {
                     var refused_6 = $p;
                     // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
                     var it_6 = new JsRefusal(refused_6.hk_1.w1_1, 'SeamRejection', null, null, refused_6.message);
-                    tmp_0 = jsRefused(it_6.c12_1, it_6.d12_1, it_6.e12_1, it_6.f12_1, it_6.g12_1);
+                    tmp_0 = jsRefused(it_6.d12_1, it_6.e12_1, it_6.f12_1, it_6.g12_1, it_6.h12_1);
                   } else {
                     if ($p instanceof DeliveryException) {
                       var refused_7 = $p;
                       // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
                       var it_7 = new JsRefusal(refused_7.gm_1.w1_1, 'DeliveryRejection', null, null, refused_7.message);
-                      tmp_0 = jsRefused(it_7.c12_1, it_7.d12_1, it_7.e12_1, it_7.f12_1, it_7.g12_1);
+                      tmp_0 = jsRefused(it_7.d12_1, it_7.e12_1, it_7.f12_1, it_7.g12_1, it_7.h12_1);
                     } else {
                       if ($p instanceof PaymentException) {
                         var refused_8 = $p;
                         // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
-                        var it_8 = new JsRefusal(refused_8.h13_1.w1_1, 'PaymentRejection', null, null, refused_8.message);
-                        tmp_0 = jsRefused(it_8.c12_1, it_8.d12_1, it_8.e12_1, it_8.f12_1, it_8.g12_1);
+                        var it_8 = new JsRefusal(refused_8.i13_1.w1_1, 'PaymentRejection', null, null, refused_8.message);
+                        tmp_0 = jsRefused(it_8.d12_1, it_8.e12_1, it_8.f12_1, it_8.g12_1, it_8.h12_1);
                       } else {
                         if ($p instanceof ChannelException) {
                           var refused_9 = $p;
                           // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
                           var it_9 = new JsRefusal(refused_9.ll_1.w1_1, 'ChannelRejection', refused_9.ml_1, null, refused_9.message);
-                          tmp_0 = jsRefused(it_9.c12_1, it_9.d12_1, it_9.e12_1, it_9.f12_1, it_9.g12_1);
+                          tmp_0 = jsRefused(it_9.d12_1, it_9.e12_1, it_9.f12_1, it_9.g12_1, it_9.h12_1);
                         } else {
                           if ($p instanceof SettlementException) {
                             var refused_10 = $p;
                             // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
-                            var it_10 = new JsRefusal(refused_10.e13_1.w1_1, 'SettlementRejection', refused_10.f13_1, null, refused_10.message);
-                            tmp_0 = jsRefused(it_10.c12_1, it_10.d12_1, it_10.e12_1, it_10.f12_1, it_10.g12_1);
+                            var it_10 = new JsRefusal(refused_10.f13_1.w1_1, 'SettlementRejection', refused_10.g13_1, null, refused_10.message);
+                            tmp_0 = jsRefused(it_10.d12_1, it_10.e12_1, it_10.f12_1, it_10.g12_1, it_10.h12_1);
                           } else {
                             if ($p instanceof WireException) {
                               var refused_11 = $p;
                               // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
                               var it_11 = new JsRefusal(refused_11.ji_1.w1_1, 'WireRejection', null, null, refused_11.message);
-                              tmp_0 = jsRefused(it_11.c12_1, it_11.d12_1, it_11.e12_1, it_11.f12_1, it_11.g12_1);
+                              tmp_0 = jsRefused(it_11.d12_1, it_11.e12_1, it_11.f12_1, it_11.g12_1, it_11.h12_1);
                             } else {
                               if ($p instanceof JsonException) {
                                 var refused_12 = $p;
                                 // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
-                                var it_12 = new JsRefusal(refused_12.lx_1.w1_1, 'JsonRejection', null, null, refused_12.message);
-                                tmp_0 = jsRefused(it_12.c12_1, it_12.d12_1, it_12.e12_1, it_12.f12_1, it_12.g12_1);
+                                var it_12 = new JsRefusal(refused_12.mx_1.w1_1, 'JsonRejection', null, null, refused_12.message);
+                                tmp_0 = jsRefused(it_12.d12_1, it_12.e12_1, it_12.f12_1, it_12.g12_1, it_12.h12_1);
                               } else {
                                 throw $p;
                               }
@@ -14827,13 +14989,13 @@ function checkStatement(statementJson, environment) {
   var tmp;
   try {
     // Inline function 'dev.eryalabs.nenya.js.checkStatement.<anonymous>' call
-    tmp = new JsStatementCheckResult(ReviewStatements_getInstance().c1b(statementJson, asSecp(environment)), null);
+    tmp = new JsStatementCheckResult(ReviewStatements_getInstance().g1b(statementJson, asSecp(environment)), null);
   } catch ($p) {
     var tmp_0;
     if ($p instanceof JsCrossing) {
       var refused = $p;
       // Inline function 'dev.eryalabs.nenya.js.checkStatement.<anonymous>' call
-      var it = new JsRefusal(refused.z11_1, 'JsCrossing', refused.a12_1, null, refused.b12_1);
+      var it = new JsRefusal(refused.a12_1, 'JsCrossing', refused.b12_1, null, refused.c12_1);
       tmp_0 = new JsStatementCheckResult(null, it);
     } else {
       if ($p instanceof ListingException) {
@@ -14842,7 +15004,7 @@ function checkStatement(statementJson, environment) {
         var tmp_1 = refused_0.cause;
         var tmp0_safe_receiver = tmp_1 instanceof TagException ? tmp_1 : null;
         var tmp1_safe_receiver = tmp0_safe_receiver == null ? null : tmp0_safe_receiver.yf_1;
-        var it_0 = new JsRefusal(refused_0.j13_1.w1_1, 'ListingRejection', refused_0.k13_1, tmp1_safe_receiver == null ? null : tmp1_safe_receiver.w1_1, refused_0.message);
+        var it_0 = new JsRefusal(refused_0.k13_1.w1_1, 'ListingRejection', refused_0.l13_1, tmp1_safe_receiver == null ? null : tmp1_safe_receiver.w1_1, refused_0.message);
         tmp_0 = new JsStatementCheckResult(null, it_0);
       } else {
         if ($p instanceof BidException) {
@@ -14854,7 +15016,7 @@ function checkStatement(statementJson, environment) {
           if ($p instanceof OrderStateException) {
             var refused_2 = $p;
             // Inline function 'dev.eryalabs.nenya.js.checkStatement.<anonymous>' call
-            var it_2 = new JsRefusal(refused_2.i13_1.w1_1, 'OrderStateRejection', null, null, refused_2.message);
+            var it_2 = new JsRefusal(refused_2.j13_1.w1_1, 'OrderStateRejection', null, null, refused_2.message);
             tmp_0 = new JsStatementCheckResult(null, it_2);
           } else {
             if ($p instanceof EnvelopeException) {
@@ -14890,7 +15052,7 @@ function checkStatement(statementJson, environment) {
                       if ($p instanceof PaymentException) {
                         var refused_8 = $p;
                         // Inline function 'dev.eryalabs.nenya.js.checkStatement.<anonymous>' call
-                        var it_8 = new JsRefusal(refused_8.h13_1.w1_1, 'PaymentRejection', null, null, refused_8.message);
+                        var it_8 = new JsRefusal(refused_8.i13_1.w1_1, 'PaymentRejection', null, null, refused_8.message);
                         tmp_0 = new JsStatementCheckResult(null, it_8);
                       } else {
                         if ($p instanceof ChannelException) {
@@ -14902,7 +15064,7 @@ function checkStatement(statementJson, environment) {
                           if ($p instanceof SettlementException) {
                             var refused_10 = $p;
                             // Inline function 'dev.eryalabs.nenya.js.checkStatement.<anonymous>' call
-                            var it_10 = new JsRefusal(refused_10.e13_1.w1_1, 'SettlementRejection', refused_10.f13_1, null, refused_10.message);
+                            var it_10 = new JsRefusal(refused_10.f13_1.w1_1, 'SettlementRejection', refused_10.g13_1, null, refused_10.message);
                             tmp_0 = new JsStatementCheckResult(null, it_10);
                           } else {
                             if ($p instanceof WireException) {
@@ -14914,7 +15076,7 @@ function checkStatement(statementJson, environment) {
                               if ($p instanceof JsonException) {
                                 var refused_12 = $p;
                                 // Inline function 'dev.eryalabs.nenya.js.checkStatement.<anonymous>' call
-                                var it_12 = new JsRefusal(refused_12.lx_1.w1_1, 'JsonRejection', null, null, refused_12.message);
+                                var it_12 = new JsRefusal(refused_12.mx_1.w1_1, 'JsonRejection', null, null, refused_12.message);
                                 tmp_0 = new JsStatementCheckResult(null, it_12);
                               } else {
                                 throw $p;
@@ -14948,8 +15110,8 @@ function buildReviewStatementMessage(envelope, orderIdHex, reviewKey, reviewKeyB
     if ($p instanceof JsCrossing) {
       var refused = $p;
       // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
-      var it = new JsRefusal(refused.z11_1, 'JsCrossing', refused.a12_1, null, refused.b12_1);
-      tmp_0 = jsRefused(it.c12_1, it.d12_1, it.e12_1, it.f12_1, it.g12_1);
+      var it = new JsRefusal(refused.a12_1, 'JsCrossing', refused.b12_1, null, refused.c12_1);
+      tmp_0 = jsRefused(it.d12_1, it.e12_1, it.f12_1, it.g12_1, it.h12_1);
     } else {
       if ($p instanceof ListingException) {
         var refused_0 = $p;
@@ -14957,80 +15119,80 @@ function buildReviewStatementMessage(envelope, orderIdHex, reviewKey, reviewKeyB
         var tmp_1 = refused_0.cause;
         var tmp0_safe_receiver = tmp_1 instanceof TagException ? tmp_1 : null;
         var tmp1_safe_receiver = tmp0_safe_receiver == null ? null : tmp0_safe_receiver.yf_1;
-        var it_0 = new JsRefusal(refused_0.j13_1.w1_1, 'ListingRejection', refused_0.k13_1, tmp1_safe_receiver == null ? null : tmp1_safe_receiver.w1_1, refused_0.message);
-        tmp_0 = jsRefused(it_0.c12_1, it_0.d12_1, it_0.e12_1, it_0.f12_1, it_0.g12_1);
+        var it_0 = new JsRefusal(refused_0.k13_1.w1_1, 'ListingRejection', refused_0.l13_1, tmp1_safe_receiver == null ? null : tmp1_safe_receiver.w1_1, refused_0.message);
+        tmp_0 = jsRefused(it_0.d12_1, it_0.e12_1, it_0.f12_1, it_0.g12_1, it_0.h12_1);
       } else {
         if ($p instanceof BidException) {
           var refused_1 = $p;
           // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
           var it_1 = new JsRefusal(refused_1.wf_1.w1_1, 'BidRejection', refused_1.xf_1, null, refused_1.message);
-          tmp_0 = jsRefused(it_1.c12_1, it_1.d12_1, it_1.e12_1, it_1.f12_1, it_1.g12_1);
+          tmp_0 = jsRefused(it_1.d12_1, it_1.e12_1, it_1.f12_1, it_1.g12_1, it_1.h12_1);
         } else {
           if ($p instanceof OrderStateException) {
             var refused_2 = $p;
             // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
-            var it_2 = new JsRefusal(refused_2.i13_1.w1_1, 'OrderStateRejection', null, null, refused_2.message);
-            tmp_0 = jsRefused(it_2.c12_1, it_2.d12_1, it_2.e12_1, it_2.f12_1, it_2.g12_1);
+            var it_2 = new JsRefusal(refused_2.j13_1.w1_1, 'OrderStateRejection', null, null, refused_2.message);
+            tmp_0 = jsRefused(it_2.d12_1, it_2.e12_1, it_2.f12_1, it_2.g12_1, it_2.h12_1);
           } else {
             if ($p instanceof EnvelopeException) {
               var refused_3 = $p;
               // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
               var it_3 = new JsRefusal(refused_3.mw_1.w1_1, 'EnvelopeRejection', null, null, refused_3.message);
-              tmp_0 = jsRefused(it_3.c12_1, it_3.d12_1, it_3.e12_1, it_3.f12_1, it_3.g12_1);
+              tmp_0 = jsRefused(it_3.d12_1, it_3.e12_1, it_3.f12_1, it_3.g12_1, it_3.h12_1);
             } else {
               if ($p instanceof TagException) {
                 var refused_4 = $p;
                 // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
                 var it_4 = new JsRefusal(refused_4.yf_1.w1_1, 'TagRejection', null, refused_4.yf_1.w1_1, refused_4.message);
-                tmp_0 = jsRefused(it_4.c12_1, it_4.d12_1, it_4.e12_1, it_4.f12_1, it_4.g12_1);
+                tmp_0 = jsRefused(it_4.d12_1, it_4.e12_1, it_4.f12_1, it_4.g12_1, it_4.h12_1);
               } else {
                 if ($p instanceof MoneyException) {
                   var refused_5 = $p;
                   // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
                   var it_5 = new JsRefusal(refused_5.eq_1.w1_1, 'MoneyRejection', null, null, refused_5.message);
-                  tmp_0 = jsRefused(it_5.c12_1, it_5.d12_1, it_5.e12_1, it_5.f12_1, it_5.g12_1);
+                  tmp_0 = jsRefused(it_5.d12_1, it_5.e12_1, it_5.f12_1, it_5.g12_1, it_5.h12_1);
                 } else {
                   if ($p instanceof SeamException) {
                     var refused_6 = $p;
                     // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
                     var it_6 = new JsRefusal(refused_6.hk_1.w1_1, 'SeamRejection', null, null, refused_6.message);
-                    tmp_0 = jsRefused(it_6.c12_1, it_6.d12_1, it_6.e12_1, it_6.f12_1, it_6.g12_1);
+                    tmp_0 = jsRefused(it_6.d12_1, it_6.e12_1, it_6.f12_1, it_6.g12_1, it_6.h12_1);
                   } else {
                     if ($p instanceof DeliveryException) {
                       var refused_7 = $p;
                       // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
                       var it_7 = new JsRefusal(refused_7.gm_1.w1_1, 'DeliveryRejection', null, null, refused_7.message);
-                      tmp_0 = jsRefused(it_7.c12_1, it_7.d12_1, it_7.e12_1, it_7.f12_1, it_7.g12_1);
+                      tmp_0 = jsRefused(it_7.d12_1, it_7.e12_1, it_7.f12_1, it_7.g12_1, it_7.h12_1);
                     } else {
                       if ($p instanceof PaymentException) {
                         var refused_8 = $p;
                         // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
-                        var it_8 = new JsRefusal(refused_8.h13_1.w1_1, 'PaymentRejection', null, null, refused_8.message);
-                        tmp_0 = jsRefused(it_8.c12_1, it_8.d12_1, it_8.e12_1, it_8.f12_1, it_8.g12_1);
+                        var it_8 = new JsRefusal(refused_8.i13_1.w1_1, 'PaymentRejection', null, null, refused_8.message);
+                        tmp_0 = jsRefused(it_8.d12_1, it_8.e12_1, it_8.f12_1, it_8.g12_1, it_8.h12_1);
                       } else {
                         if ($p instanceof ChannelException) {
                           var refused_9 = $p;
                           // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
                           var it_9 = new JsRefusal(refused_9.ll_1.w1_1, 'ChannelRejection', refused_9.ml_1, null, refused_9.message);
-                          tmp_0 = jsRefused(it_9.c12_1, it_9.d12_1, it_9.e12_1, it_9.f12_1, it_9.g12_1);
+                          tmp_0 = jsRefused(it_9.d12_1, it_9.e12_1, it_9.f12_1, it_9.g12_1, it_9.h12_1);
                         } else {
                           if ($p instanceof SettlementException) {
                             var refused_10 = $p;
                             // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
-                            var it_10 = new JsRefusal(refused_10.e13_1.w1_1, 'SettlementRejection', refused_10.f13_1, null, refused_10.message);
-                            tmp_0 = jsRefused(it_10.c12_1, it_10.d12_1, it_10.e12_1, it_10.f12_1, it_10.g12_1);
+                            var it_10 = new JsRefusal(refused_10.f13_1.w1_1, 'SettlementRejection', refused_10.g13_1, null, refused_10.message);
+                            tmp_0 = jsRefused(it_10.d12_1, it_10.e12_1, it_10.f12_1, it_10.g12_1, it_10.h12_1);
                           } else {
                             if ($p instanceof WireException) {
                               var refused_11 = $p;
                               // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
                               var it_11 = new JsRefusal(refused_11.ji_1.w1_1, 'WireRejection', null, null, refused_11.message);
-                              tmp_0 = jsRefused(it_11.c12_1, it_11.d12_1, it_11.e12_1, it_11.f12_1, it_11.g12_1);
+                              tmp_0 = jsRefused(it_11.d12_1, it_11.e12_1, it_11.f12_1, it_11.g12_1, it_11.h12_1);
                             } else {
                               if ($p instanceof JsonException) {
                                 var refused_12 = $p;
                                 // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
-                                var it_12 = new JsRefusal(refused_12.lx_1.w1_1, 'JsonRejection', null, null, refused_12.message);
-                                tmp_0 = jsRefused(it_12.c12_1, it_12.d12_1, it_12.e12_1, it_12.f12_1, it_12.g12_1);
+                                var it_12 = new JsRefusal(refused_12.mx_1.w1_1, 'JsonRejection', null, null, refused_12.message);
+                                tmp_0 = jsRefused(it_12.d12_1, it_12.e12_1, it_12.f12_1, it_12.g12_1, it_12.h12_1);
                               } else {
                                 throw $p;
                               }
@@ -15062,7 +15224,7 @@ function decodeReviewStatementMessage(rumor) {
     if ($p instanceof JsCrossing) {
       var refused = $p;
       // Inline function 'dev.eryalabs.nenya.js.decodeReviewStatementMessage.<anonymous>' call
-      var it = new JsRefusal(refused.z11_1, 'JsCrossing', refused.a12_1, null, refused.b12_1);
+      var it = new JsRefusal(refused.a12_1, 'JsCrossing', refused.b12_1, null, refused.c12_1);
       tmp_0 = new JsReviewStatementMessageResult(null, it);
     } else {
       if ($p instanceof ListingException) {
@@ -15071,7 +15233,7 @@ function decodeReviewStatementMessage(rumor) {
         var tmp_1 = refused_0.cause;
         var tmp0_safe_receiver = tmp_1 instanceof TagException ? tmp_1 : null;
         var tmp1_safe_receiver = tmp0_safe_receiver == null ? null : tmp0_safe_receiver.yf_1;
-        var it_0 = new JsRefusal(refused_0.j13_1.w1_1, 'ListingRejection', refused_0.k13_1, tmp1_safe_receiver == null ? null : tmp1_safe_receiver.w1_1, refused_0.message);
+        var it_0 = new JsRefusal(refused_0.k13_1.w1_1, 'ListingRejection', refused_0.l13_1, tmp1_safe_receiver == null ? null : tmp1_safe_receiver.w1_1, refused_0.message);
         tmp_0 = new JsReviewStatementMessageResult(null, it_0);
       } else {
         if ($p instanceof BidException) {
@@ -15083,7 +15245,7 @@ function decodeReviewStatementMessage(rumor) {
           if ($p instanceof OrderStateException) {
             var refused_2 = $p;
             // Inline function 'dev.eryalabs.nenya.js.decodeReviewStatementMessage.<anonymous>' call
-            var it_2 = new JsRefusal(refused_2.i13_1.w1_1, 'OrderStateRejection', null, null, refused_2.message);
+            var it_2 = new JsRefusal(refused_2.j13_1.w1_1, 'OrderStateRejection', null, null, refused_2.message);
             tmp_0 = new JsReviewStatementMessageResult(null, it_2);
           } else {
             if ($p instanceof EnvelopeException) {
@@ -15119,7 +15281,7 @@ function decodeReviewStatementMessage(rumor) {
                       if ($p instanceof PaymentException) {
                         var refused_8 = $p;
                         // Inline function 'dev.eryalabs.nenya.js.decodeReviewStatementMessage.<anonymous>' call
-                        var it_8 = new JsRefusal(refused_8.h13_1.w1_1, 'PaymentRejection', null, null, refused_8.message);
+                        var it_8 = new JsRefusal(refused_8.i13_1.w1_1, 'PaymentRejection', null, null, refused_8.message);
                         tmp_0 = new JsReviewStatementMessageResult(null, it_8);
                       } else {
                         if ($p instanceof ChannelException) {
@@ -15131,7 +15293,7 @@ function decodeReviewStatementMessage(rumor) {
                           if ($p instanceof SettlementException) {
                             var refused_10 = $p;
                             // Inline function 'dev.eryalabs.nenya.js.decodeReviewStatementMessage.<anonymous>' call
-                            var it_10 = new JsRefusal(refused_10.e13_1.w1_1, 'SettlementRejection', refused_10.f13_1, null, refused_10.message);
+                            var it_10 = new JsRefusal(refused_10.f13_1.w1_1, 'SettlementRejection', refused_10.g13_1, null, refused_10.message);
                             tmp_0 = new JsReviewStatementMessageResult(null, it_10);
                           } else {
                             if ($p instanceof WireException) {
@@ -15143,7 +15305,7 @@ function decodeReviewStatementMessage(rumor) {
                               if ($p instanceof JsonException) {
                                 var refused_12 = $p;
                                 // Inline function 'dev.eryalabs.nenya.js.decodeReviewStatementMessage.<anonymous>' call
-                                var it_12 = new JsRefusal(refused_12.lx_1.w1_1, 'JsonRejection', null, null, refused_12.message);
+                                var it_12 = new JsRefusal(refused_12.mx_1.w1_1, 'JsonRejection', null, null, refused_12.message);
                                 tmp_0 = new JsReviewStatementMessageResult(null, it_12);
                               } else {
                                 throw $p;
@@ -15171,13 +15333,13 @@ function checkReviewStatementMessage(rumor, proposalRumor, ownPubkey, ownReviewK
   var tmp;
   try {
     // Inline function 'dev.eryalabs.nenya.js.checkReviewStatementMessage.<anonymous>' call
-    tmp = new JsReviewStatementCheck(ReviewChecks_instance.f1b(Companion_instance_8.pm(asBoundRumor(rumor, 'kind:16 type=7 review statement')), Companion_getInstance_5().pm(asBoundRumor(proposalRumor, 'kind:16 type=1 order proposal')), ownPubkey, ownReviewKey, ownSalt, asSecp(environment)), null);
+    tmp = new JsReviewStatementCheck(ReviewChecks_instance.j1b(Companion_instance_8.pm(asBoundRumor(rumor, 'kind:16 type=7 review statement')), Companion_getInstance_5().pm(asBoundRumor(proposalRumor, 'kind:16 type=1 order proposal')), ownPubkey, ownReviewKey, ownSalt, asSecp(environment)), null);
   } catch ($p) {
     var tmp_0;
     if ($p instanceof JsCrossing) {
       var refused = $p;
       // Inline function 'dev.eryalabs.nenya.js.checkReviewStatementMessage.<anonymous>' call
-      var it = new JsRefusal(refused.z11_1, 'JsCrossing', refused.a12_1, null, refused.b12_1);
+      var it = new JsRefusal(refused.a12_1, 'JsCrossing', refused.b12_1, null, refused.c12_1);
       tmp_0 = new JsReviewStatementCheck(null, it);
     } else {
       if ($p instanceof ListingException) {
@@ -15186,7 +15348,7 @@ function checkReviewStatementMessage(rumor, proposalRumor, ownPubkey, ownReviewK
         var tmp_1 = refused_0.cause;
         var tmp0_safe_receiver = tmp_1 instanceof TagException ? tmp_1 : null;
         var tmp1_safe_receiver = tmp0_safe_receiver == null ? null : tmp0_safe_receiver.yf_1;
-        var it_0 = new JsRefusal(refused_0.j13_1.w1_1, 'ListingRejection', refused_0.k13_1, tmp1_safe_receiver == null ? null : tmp1_safe_receiver.w1_1, refused_0.message);
+        var it_0 = new JsRefusal(refused_0.k13_1.w1_1, 'ListingRejection', refused_0.l13_1, tmp1_safe_receiver == null ? null : tmp1_safe_receiver.w1_1, refused_0.message);
         tmp_0 = new JsReviewStatementCheck(null, it_0);
       } else {
         if ($p instanceof BidException) {
@@ -15198,7 +15360,7 @@ function checkReviewStatementMessage(rumor, proposalRumor, ownPubkey, ownReviewK
           if ($p instanceof OrderStateException) {
             var refused_2 = $p;
             // Inline function 'dev.eryalabs.nenya.js.checkReviewStatementMessage.<anonymous>' call
-            var it_2 = new JsRefusal(refused_2.i13_1.w1_1, 'OrderStateRejection', null, null, refused_2.message);
+            var it_2 = new JsRefusal(refused_2.j13_1.w1_1, 'OrderStateRejection', null, null, refused_2.message);
             tmp_0 = new JsReviewStatementCheck(null, it_2);
           } else {
             if ($p instanceof EnvelopeException) {
@@ -15234,7 +15396,7 @@ function checkReviewStatementMessage(rumor, proposalRumor, ownPubkey, ownReviewK
                       if ($p instanceof PaymentException) {
                         var refused_8 = $p;
                         // Inline function 'dev.eryalabs.nenya.js.checkReviewStatementMessage.<anonymous>' call
-                        var it_8 = new JsRefusal(refused_8.h13_1.w1_1, 'PaymentRejection', null, null, refused_8.message);
+                        var it_8 = new JsRefusal(refused_8.i13_1.w1_1, 'PaymentRejection', null, null, refused_8.message);
                         tmp_0 = new JsReviewStatementCheck(null, it_8);
                       } else {
                         if ($p instanceof ChannelException) {
@@ -15246,7 +15408,7 @@ function checkReviewStatementMessage(rumor, proposalRumor, ownPubkey, ownReviewK
                           if ($p instanceof SettlementException) {
                             var refused_10 = $p;
                             // Inline function 'dev.eryalabs.nenya.js.checkReviewStatementMessage.<anonymous>' call
-                            var it_10 = new JsRefusal(refused_10.e13_1.w1_1, 'SettlementRejection', refused_10.f13_1, null, refused_10.message);
+                            var it_10 = new JsRefusal(refused_10.f13_1.w1_1, 'SettlementRejection', refused_10.g13_1, null, refused_10.message);
                             tmp_0 = new JsReviewStatementCheck(null, it_10);
                           } else {
                             if ($p instanceof WireException) {
@@ -15258,7 +15420,7 @@ function checkReviewStatementMessage(rumor, proposalRumor, ownPubkey, ownReviewK
                               if ($p instanceof JsonException) {
                                 var refused_12 = $p;
                                 // Inline function 'dev.eryalabs.nenya.js.checkReviewStatementMessage.<anonymous>' call
-                                var it_12 = new JsRefusal(refused_12.lx_1.w1_1, 'JsonRejection', null, null, refused_12.message);
+                                var it_12 = new JsRefusal(refused_12.mx_1.w1_1, 'JsonRejection', null, null, refused_12.message);
                                 tmp_0 = new JsReviewStatementCheck(null, it_12);
                               } else {
                                 throw $p;
@@ -15288,13 +15450,13 @@ function checkBillStatement(request, proposalRumor, acceptanceRumor, providerPub
     // Inline function 'dev.eryalabs.nenya.js.checkBillStatement.<anonymous>' call
     var acceptance = crossedAcceptance_0(proposalRumor, acceptanceRumor, providerPubkey, 'checkBillStatement.acceptanceRumor');
     var proposal = Companion_getInstance_5().pm(asBoundRumor(proposalRumor, 'kind:16 type=1 order proposal'));
-    tmp = new JsBillStatementCheck(ReviewChecks_instance.h1b(Companion_instance_42.g1b(asBoundRumor(request, 'kind:16 type=2 payment request'), acceptance.jr_1.do_1), providerPubkey, proposal.up(), ownReviewKey, ownSalt, asSecp(environment)), null);
+    tmp = new JsBillStatementCheck(ReviewChecks_instance.l1b(Companion_instance_42.k1b(asBoundRumor(request, 'kind:16 type=2 payment request'), acceptance.jr_1.do_1), providerPubkey, proposal.up(), ownReviewKey, ownSalt, asSecp(environment)), null);
   } catch ($p) {
     var tmp_0;
     if ($p instanceof JsCrossing) {
       var refused = $p;
       // Inline function 'dev.eryalabs.nenya.js.checkBillStatement.<anonymous>' call
-      var it = new JsRefusal(refused.z11_1, 'JsCrossing', refused.a12_1, null, refused.b12_1);
+      var it = new JsRefusal(refused.a12_1, 'JsCrossing', refused.b12_1, null, refused.c12_1);
       tmp_0 = new JsBillStatementCheck(null, it);
     } else {
       if ($p instanceof ListingException) {
@@ -15303,7 +15465,7 @@ function checkBillStatement(request, proposalRumor, acceptanceRumor, providerPub
         var tmp_1 = refused_0.cause;
         var tmp0_safe_receiver = tmp_1 instanceof TagException ? tmp_1 : null;
         var tmp1_safe_receiver = tmp0_safe_receiver == null ? null : tmp0_safe_receiver.yf_1;
-        var it_0 = new JsRefusal(refused_0.j13_1.w1_1, 'ListingRejection', refused_0.k13_1, tmp1_safe_receiver == null ? null : tmp1_safe_receiver.w1_1, refused_0.message);
+        var it_0 = new JsRefusal(refused_0.k13_1.w1_1, 'ListingRejection', refused_0.l13_1, tmp1_safe_receiver == null ? null : tmp1_safe_receiver.w1_1, refused_0.message);
         tmp_0 = new JsBillStatementCheck(null, it_0);
       } else {
         if ($p instanceof BidException) {
@@ -15315,7 +15477,7 @@ function checkBillStatement(request, proposalRumor, acceptanceRumor, providerPub
           if ($p instanceof OrderStateException) {
             var refused_2 = $p;
             // Inline function 'dev.eryalabs.nenya.js.checkBillStatement.<anonymous>' call
-            var it_2 = new JsRefusal(refused_2.i13_1.w1_1, 'OrderStateRejection', null, null, refused_2.message);
+            var it_2 = new JsRefusal(refused_2.j13_1.w1_1, 'OrderStateRejection', null, null, refused_2.message);
             tmp_0 = new JsBillStatementCheck(null, it_2);
           } else {
             if ($p instanceof EnvelopeException) {
@@ -15351,7 +15513,7 @@ function checkBillStatement(request, proposalRumor, acceptanceRumor, providerPub
                       if ($p instanceof PaymentException) {
                         var refused_8 = $p;
                         // Inline function 'dev.eryalabs.nenya.js.checkBillStatement.<anonymous>' call
-                        var it_8 = new JsRefusal(refused_8.h13_1.w1_1, 'PaymentRejection', null, null, refused_8.message);
+                        var it_8 = new JsRefusal(refused_8.i13_1.w1_1, 'PaymentRejection', null, null, refused_8.message);
                         tmp_0 = new JsBillStatementCheck(null, it_8);
                       } else {
                         if ($p instanceof ChannelException) {
@@ -15363,7 +15525,7 @@ function checkBillStatement(request, proposalRumor, acceptanceRumor, providerPub
                           if ($p instanceof SettlementException) {
                             var refused_10 = $p;
                             // Inline function 'dev.eryalabs.nenya.js.checkBillStatement.<anonymous>' call
-                            var it_10 = new JsRefusal(refused_10.e13_1.w1_1, 'SettlementRejection', refused_10.f13_1, null, refused_10.message);
+                            var it_10 = new JsRefusal(refused_10.f13_1.w1_1, 'SettlementRejection', refused_10.g13_1, null, refused_10.message);
                             tmp_0 = new JsBillStatementCheck(null, it_10);
                           } else {
                             if ($p instanceof WireException) {
@@ -15375,7 +15537,7 @@ function checkBillStatement(request, proposalRumor, acceptanceRumor, providerPub
                               if ($p instanceof JsonException) {
                                 var refused_12 = $p;
                                 // Inline function 'dev.eryalabs.nenya.js.checkBillStatement.<anonymous>' call
-                                var it_12 = new JsRefusal(refused_12.lx_1.w1_1, 'JsonRejection', null, null, refused_12.message);
+                                var it_12 = new JsRefusal(refused_12.mx_1.w1_1, 'JsonRejection', null, null, refused_12.message);
                                 tmp_0 = new JsBillStatementCheck(null, it_12);
                               } else {
                                 throw $p;
@@ -15405,20 +15567,20 @@ function readReviewKeyTags(rumor, providerPubkey, buyerPubkey) {
     var bound = asBoundRumor(rumor, 'kind:16 type=3 acceptance or type=7 review statement');
     var tmp_0;
     if (equals(bound.hl(), OrderMessageKind_REVIEW_STATEMENT_getInstance())) {
-      tmp_0 = ReviewChecks_instance.j1b(Companion_instance_8.pm(bound), providerPubkey, buyerPubkey);
+      tmp_0 = ReviewChecks_instance.n1b(Companion_instance_8.pm(bound), providerPubkey, buyerPubkey);
     } else {
-      tmp_0 = ReviewChecks_instance.i1b(Companion_instance_6.pm(bound), providerPubkey, buyerPubkey);
+      tmp_0 = ReviewChecks_instance.m1b(Companion_instance_6.pm(bound), providerPubkey, buyerPubkey);
     }
     var keys = tmp_0;
     var tmp_1;
     if (keys instanceof Carried) {
-      tmp_1 = new JsReviewKeyTags('carried', keys.m1b_1, keys.o1b_1, keys.n1b_1, null);
+      tmp_1 = new JsReviewKeyTags('carried', keys.q1b_1, keys.s1b_1, keys.r1b_1, null);
     } else {
       if (keys instanceof Absent_1) {
         tmp_1 = new JsReviewKeyTags('absent', null, null, null, null);
       } else {
         if (keys instanceof Refused_8) {
-          tmp_1 = refusedKeyTags(new JsRefusal(keys.k1b_1.w1_1, 'ReviewRejection', null, null, keys.l1b_1));
+          tmp_1 = refusedKeyTags(new JsRefusal(keys.o1b_1.w1_1, 'ReviewRejection', null, null, keys.p1b_1));
         } else {
           noWhenBranchMatchedException();
         }
@@ -15430,7 +15592,7 @@ function readReviewKeyTags(rumor, providerPubkey, buyerPubkey) {
     if ($p instanceof JsCrossing) {
       var refused = $p;
       // Inline function 'dev.eryalabs.nenya.js.readReviewKeyTags.<anonymous>' call
-      var it = new JsRefusal(refused.z11_1, 'JsCrossing', refused.a12_1, null, refused.b12_1);
+      var it = new JsRefusal(refused.a12_1, 'JsCrossing', refused.b12_1, null, refused.c12_1);
       tmp_2 = refusedKeyTags(it);
     } else {
       if ($p instanceof ListingException) {
@@ -15439,7 +15601,7 @@ function readReviewKeyTags(rumor, providerPubkey, buyerPubkey) {
         var tmp_3 = refused_0.cause;
         var tmp0_safe_receiver = tmp_3 instanceof TagException ? tmp_3 : null;
         var tmp1_safe_receiver = tmp0_safe_receiver == null ? null : tmp0_safe_receiver.yf_1;
-        var it_0 = new JsRefusal(refused_0.j13_1.w1_1, 'ListingRejection', refused_0.k13_1, tmp1_safe_receiver == null ? null : tmp1_safe_receiver.w1_1, refused_0.message);
+        var it_0 = new JsRefusal(refused_0.k13_1.w1_1, 'ListingRejection', refused_0.l13_1, tmp1_safe_receiver == null ? null : tmp1_safe_receiver.w1_1, refused_0.message);
         tmp_2 = refusedKeyTags(it_0);
       } else {
         if ($p instanceof BidException) {
@@ -15451,7 +15613,7 @@ function readReviewKeyTags(rumor, providerPubkey, buyerPubkey) {
           if ($p instanceof OrderStateException) {
             var refused_2 = $p;
             // Inline function 'dev.eryalabs.nenya.js.readReviewKeyTags.<anonymous>' call
-            var it_2 = new JsRefusal(refused_2.i13_1.w1_1, 'OrderStateRejection', null, null, refused_2.message);
+            var it_2 = new JsRefusal(refused_2.j13_1.w1_1, 'OrderStateRejection', null, null, refused_2.message);
             tmp_2 = refusedKeyTags(it_2);
           } else {
             if ($p instanceof EnvelopeException) {
@@ -15487,7 +15649,7 @@ function readReviewKeyTags(rumor, providerPubkey, buyerPubkey) {
                       if ($p instanceof PaymentException) {
                         var refused_8 = $p;
                         // Inline function 'dev.eryalabs.nenya.js.readReviewKeyTags.<anonymous>' call
-                        var it_8 = new JsRefusal(refused_8.h13_1.w1_1, 'PaymentRejection', null, null, refused_8.message);
+                        var it_8 = new JsRefusal(refused_8.i13_1.w1_1, 'PaymentRejection', null, null, refused_8.message);
                         tmp_2 = refusedKeyTags(it_8);
                       } else {
                         if ($p instanceof ChannelException) {
@@ -15499,7 +15661,7 @@ function readReviewKeyTags(rumor, providerPubkey, buyerPubkey) {
                           if ($p instanceof SettlementException) {
                             var refused_10 = $p;
                             // Inline function 'dev.eryalabs.nenya.js.readReviewKeyTags.<anonymous>' call
-                            var it_10 = new JsRefusal(refused_10.e13_1.w1_1, 'SettlementRejection', refused_10.f13_1, null, refused_10.message);
+                            var it_10 = new JsRefusal(refused_10.f13_1.w1_1, 'SettlementRejection', refused_10.g13_1, null, refused_10.message);
                             tmp_2 = refusedKeyTags(it_10);
                           } else {
                             if ($p instanceof WireException) {
@@ -15511,7 +15673,7 @@ function readReviewKeyTags(rumor, providerPubkey, buyerPubkey) {
                               if ($p instanceof JsonException) {
                                 var refused_12 = $p;
                                 // Inline function 'dev.eryalabs.nenya.js.readReviewKeyTags.<anonymous>' call
-                                var it_12 = new JsRefusal(refused_12.lx_1.w1_1, 'JsonRejection', null, null, refused_12.message);
+                                var it_12 = new JsRefusal(refused_12.mx_1.w1_1, 'JsonRejection', null, null, refused_12.message);
                                 tmp_2 = refusedKeyTags(it_12);
                               } else {
                                 throw $p;
@@ -15538,13 +15700,13 @@ function reviewKeyTags(reviewKey, backup, salt, providerPubkey, buyerPubkey) {
   var tmp;
   try {
     // Inline function 'dev.eryalabs.nenya.js.reviewKeyTags.<anonymous>' call
-    tmp = new JsReviewRows(ReviewRows_instance.p1b(reviewKey, backup, salt, providerPubkey, buyerPubkey), null);
+    tmp = new JsReviewRows(ReviewRows_instance.t1b(reviewKey, backup, salt, providerPubkey, buyerPubkey), null);
   } catch ($p) {
     var tmp_0;
     if ($p instanceof JsCrossing) {
       var refused = $p;
       // Inline function 'dev.eryalabs.nenya.js.reviewKeyTags.<anonymous>' call
-      var it = new JsRefusal(refused.z11_1, 'JsCrossing', refused.a12_1, null, refused.b12_1);
+      var it = new JsRefusal(refused.a12_1, 'JsCrossing', refused.b12_1, null, refused.c12_1);
       tmp_0 = new JsReviewRows(null, it);
     } else {
       if ($p instanceof ListingException) {
@@ -15553,7 +15715,7 @@ function reviewKeyTags(reviewKey, backup, salt, providerPubkey, buyerPubkey) {
         var tmp_1 = refused_0.cause;
         var tmp0_safe_receiver = tmp_1 instanceof TagException ? tmp_1 : null;
         var tmp1_safe_receiver = tmp0_safe_receiver == null ? null : tmp0_safe_receiver.yf_1;
-        var it_0 = new JsRefusal(refused_0.j13_1.w1_1, 'ListingRejection', refused_0.k13_1, tmp1_safe_receiver == null ? null : tmp1_safe_receiver.w1_1, refused_0.message);
+        var it_0 = new JsRefusal(refused_0.k13_1.w1_1, 'ListingRejection', refused_0.l13_1, tmp1_safe_receiver == null ? null : tmp1_safe_receiver.w1_1, refused_0.message);
         tmp_0 = new JsReviewRows(null, it_0);
       } else {
         if ($p instanceof BidException) {
@@ -15565,7 +15727,7 @@ function reviewKeyTags(reviewKey, backup, salt, providerPubkey, buyerPubkey) {
           if ($p instanceof OrderStateException) {
             var refused_2 = $p;
             // Inline function 'dev.eryalabs.nenya.js.reviewKeyTags.<anonymous>' call
-            var it_2 = new JsRefusal(refused_2.i13_1.w1_1, 'OrderStateRejection', null, null, refused_2.message);
+            var it_2 = new JsRefusal(refused_2.j13_1.w1_1, 'OrderStateRejection', null, null, refused_2.message);
             tmp_0 = new JsReviewRows(null, it_2);
           } else {
             if ($p instanceof EnvelopeException) {
@@ -15601,7 +15763,7 @@ function reviewKeyTags(reviewKey, backup, salt, providerPubkey, buyerPubkey) {
                       if ($p instanceof PaymentException) {
                         var refused_8 = $p;
                         // Inline function 'dev.eryalabs.nenya.js.reviewKeyTags.<anonymous>' call
-                        var it_8 = new JsRefusal(refused_8.h13_1.w1_1, 'PaymentRejection', null, null, refused_8.message);
+                        var it_8 = new JsRefusal(refused_8.i13_1.w1_1, 'PaymentRejection', null, null, refused_8.message);
                         tmp_0 = new JsReviewRows(null, it_8);
                       } else {
                         if ($p instanceof ChannelException) {
@@ -15613,7 +15775,7 @@ function reviewKeyTags(reviewKey, backup, salt, providerPubkey, buyerPubkey) {
                           if ($p instanceof SettlementException) {
                             var refused_10 = $p;
                             // Inline function 'dev.eryalabs.nenya.js.reviewKeyTags.<anonymous>' call
-                            var it_10 = new JsRefusal(refused_10.e13_1.w1_1, 'SettlementRejection', refused_10.f13_1, null, refused_10.message);
+                            var it_10 = new JsRefusal(refused_10.f13_1.w1_1, 'SettlementRejection', refused_10.g13_1, null, refused_10.message);
                             tmp_0 = new JsReviewRows(null, it_10);
                           } else {
                             if ($p instanceof WireException) {
@@ -15625,7 +15787,7 @@ function reviewKeyTags(reviewKey, backup, salt, providerPubkey, buyerPubkey) {
                               if ($p instanceof JsonException) {
                                 var refused_12 = $p;
                                 // Inline function 'dev.eryalabs.nenya.js.reviewKeyTags.<anonymous>' call
-                                var it_12 = new JsRefusal(refused_12.lx_1.w1_1, 'JsonRejection', null, null, refused_12.message);
+                                var it_12 = new JsRefusal(refused_12.mx_1.w1_1, 'JsonRejection', null, null, refused_12.message);
                                 tmp_0 = new JsReviewRows(null, it_12);
                               } else {
                                 throw $p;
@@ -15652,13 +15814,13 @@ function reviewStatementTag(statement) {
   var tmp;
   try {
     // Inline function 'dev.eryalabs.nenya.js.reviewStatementTag.<anonymous>' call
-    tmp = new JsReviewRows(ReviewRows_instance.r1b(statement.q1b_1), null);
+    tmp = new JsReviewRows(ReviewRows_instance.v1b(statement.u1b_1), null);
   } catch ($p) {
     var tmp_0;
     if ($p instanceof JsCrossing) {
       var refused = $p;
       // Inline function 'dev.eryalabs.nenya.js.reviewStatementTag.<anonymous>' call
-      var it = new JsRefusal(refused.z11_1, 'JsCrossing', refused.a12_1, null, refused.b12_1);
+      var it = new JsRefusal(refused.a12_1, 'JsCrossing', refused.b12_1, null, refused.c12_1);
       tmp_0 = new JsReviewRows(null, it);
     } else {
       if ($p instanceof ListingException) {
@@ -15667,7 +15829,7 @@ function reviewStatementTag(statement) {
         var tmp_1 = refused_0.cause;
         var tmp0_safe_receiver = tmp_1 instanceof TagException ? tmp_1 : null;
         var tmp1_safe_receiver = tmp0_safe_receiver == null ? null : tmp0_safe_receiver.yf_1;
-        var it_0 = new JsRefusal(refused_0.j13_1.w1_1, 'ListingRejection', refused_0.k13_1, tmp1_safe_receiver == null ? null : tmp1_safe_receiver.w1_1, refused_0.message);
+        var it_0 = new JsRefusal(refused_0.k13_1.w1_1, 'ListingRejection', refused_0.l13_1, tmp1_safe_receiver == null ? null : tmp1_safe_receiver.w1_1, refused_0.message);
         tmp_0 = new JsReviewRows(null, it_0);
       } else {
         if ($p instanceof BidException) {
@@ -15679,7 +15841,7 @@ function reviewStatementTag(statement) {
           if ($p instanceof OrderStateException) {
             var refused_2 = $p;
             // Inline function 'dev.eryalabs.nenya.js.reviewStatementTag.<anonymous>' call
-            var it_2 = new JsRefusal(refused_2.i13_1.w1_1, 'OrderStateRejection', null, null, refused_2.message);
+            var it_2 = new JsRefusal(refused_2.j13_1.w1_1, 'OrderStateRejection', null, null, refused_2.message);
             tmp_0 = new JsReviewRows(null, it_2);
           } else {
             if ($p instanceof EnvelopeException) {
@@ -15715,7 +15877,7 @@ function reviewStatementTag(statement) {
                       if ($p instanceof PaymentException) {
                         var refused_8 = $p;
                         // Inline function 'dev.eryalabs.nenya.js.reviewStatementTag.<anonymous>' call
-                        var it_8 = new JsRefusal(refused_8.h13_1.w1_1, 'PaymentRejection', null, null, refused_8.message);
+                        var it_8 = new JsRefusal(refused_8.i13_1.w1_1, 'PaymentRejection', null, null, refused_8.message);
                         tmp_0 = new JsReviewRows(null, it_8);
                       } else {
                         if ($p instanceof ChannelException) {
@@ -15727,7 +15889,7 @@ function reviewStatementTag(statement) {
                           if ($p instanceof SettlementException) {
                             var refused_10 = $p;
                             // Inline function 'dev.eryalabs.nenya.js.reviewStatementTag.<anonymous>' call
-                            var it_10 = new JsRefusal(refused_10.e13_1.w1_1, 'SettlementRejection', refused_10.f13_1, null, refused_10.message);
+                            var it_10 = new JsRefusal(refused_10.f13_1.w1_1, 'SettlementRejection', refused_10.g13_1, null, refused_10.message);
                             tmp_0 = new JsReviewRows(null, it_10);
                           } else {
                             if ($p instanceof WireException) {
@@ -15739,7 +15901,7 @@ function reviewStatementTag(statement) {
                               if ($p instanceof JsonException) {
                                 var refused_12 = $p;
                                 // Inline function 'dev.eryalabs.nenya.js.reviewStatementTag.<anonymous>' call
-                                var it_12 = new JsRefusal(refused_12.lx_1.w1_1, 'JsonRejection', null, null, refused_12.message);
+                                var it_12 = new JsRefusal(refused_12.mx_1.w1_1, 'JsonRejection', null, null, refused_12.message);
                                 tmp_0 = new JsReviewRows(null, it_12);
                               } else {
                                 throw $p;
@@ -15795,7 +15957,7 @@ function buildReview(statement, modeToken, stars, content, nowSeconds, previousS
     var tmp_3;
     switch (crossedConstant('review mode', modeToken, tmp_2, buildReview$lambda).x1_1) {
       case 1:
-        tmp_3 = ReviewWriter_getInstance().x1b(statement.q1b_1, stars, content, now, previous, preimage, toList_0(forbidden));
+        tmp_3 = ReviewWriter_getInstance().b1c(statement.u1b_1, stars, content, now, previous, preimage, toList_0(forbidden));
         break;
       case 0:
         var tmp_4 = ReviewWriter_getInstance();
@@ -15814,7 +15976,7 @@ function buildReview(statement, modeToken, stars, content, nowSeconds, previousS
           tmp_7 = salt;
         }
 
-        tmp_3 = tmp_4.y1b(statement.q1b_1, tmp_6, tmp_7, stars, content, now, previous, preimage, toList_0(forbidden));
+        tmp_3 = tmp_4.c1c(statement.u1b_1, tmp_6, tmp_7, stars, content, now, previous, preimage, toList_0(forbidden));
         break;
       default:
         noWhenBranchMatchedException();
@@ -15826,8 +15988,8 @@ function buildReview(statement, modeToken, stars, content, nowSeconds, previousS
     if ($p instanceof JsCrossing) {
       var refused = $p;
       // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
-      var it = new JsRefusal(refused.z11_1, 'JsCrossing', refused.a12_1, null, refused.b12_1);
-      tmp_8 = jsRefused(it.c12_1, it.d12_1, it.e12_1, it.f12_1, it.g12_1);
+      var it = new JsRefusal(refused.a12_1, 'JsCrossing', refused.b12_1, null, refused.c12_1);
+      tmp_8 = jsRefused(it.d12_1, it.e12_1, it.f12_1, it.g12_1, it.h12_1);
     } else {
       if ($p instanceof ListingException) {
         var refused_0 = $p;
@@ -15835,80 +15997,80 @@ function buildReview(statement, modeToken, stars, content, nowSeconds, previousS
         var tmp_9 = refused_0.cause;
         var tmp0_safe_receiver = tmp_9 instanceof TagException ? tmp_9 : null;
         var tmp1_safe_receiver = tmp0_safe_receiver == null ? null : tmp0_safe_receiver.yf_1;
-        var it_0 = new JsRefusal(refused_0.j13_1.w1_1, 'ListingRejection', refused_0.k13_1, tmp1_safe_receiver == null ? null : tmp1_safe_receiver.w1_1, refused_0.message);
-        tmp_8 = jsRefused(it_0.c12_1, it_0.d12_1, it_0.e12_1, it_0.f12_1, it_0.g12_1);
+        var it_0 = new JsRefusal(refused_0.k13_1.w1_1, 'ListingRejection', refused_0.l13_1, tmp1_safe_receiver == null ? null : tmp1_safe_receiver.w1_1, refused_0.message);
+        tmp_8 = jsRefused(it_0.d12_1, it_0.e12_1, it_0.f12_1, it_0.g12_1, it_0.h12_1);
       } else {
         if ($p instanceof BidException) {
           var refused_1 = $p;
           // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
           var it_1 = new JsRefusal(refused_1.wf_1.w1_1, 'BidRejection', refused_1.xf_1, null, refused_1.message);
-          tmp_8 = jsRefused(it_1.c12_1, it_1.d12_1, it_1.e12_1, it_1.f12_1, it_1.g12_1);
+          tmp_8 = jsRefused(it_1.d12_1, it_1.e12_1, it_1.f12_1, it_1.g12_1, it_1.h12_1);
         } else {
           if ($p instanceof OrderStateException) {
             var refused_2 = $p;
             // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
-            var it_2 = new JsRefusal(refused_2.i13_1.w1_1, 'OrderStateRejection', null, null, refused_2.message);
-            tmp_8 = jsRefused(it_2.c12_1, it_2.d12_1, it_2.e12_1, it_2.f12_1, it_2.g12_1);
+            var it_2 = new JsRefusal(refused_2.j13_1.w1_1, 'OrderStateRejection', null, null, refused_2.message);
+            tmp_8 = jsRefused(it_2.d12_1, it_2.e12_1, it_2.f12_1, it_2.g12_1, it_2.h12_1);
           } else {
             if ($p instanceof EnvelopeException) {
               var refused_3 = $p;
               // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
               var it_3 = new JsRefusal(refused_3.mw_1.w1_1, 'EnvelopeRejection', null, null, refused_3.message);
-              tmp_8 = jsRefused(it_3.c12_1, it_3.d12_1, it_3.e12_1, it_3.f12_1, it_3.g12_1);
+              tmp_8 = jsRefused(it_3.d12_1, it_3.e12_1, it_3.f12_1, it_3.g12_1, it_3.h12_1);
             } else {
               if ($p instanceof TagException) {
                 var refused_4 = $p;
                 // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
                 var it_4 = new JsRefusal(refused_4.yf_1.w1_1, 'TagRejection', null, refused_4.yf_1.w1_1, refused_4.message);
-                tmp_8 = jsRefused(it_4.c12_1, it_4.d12_1, it_4.e12_1, it_4.f12_1, it_4.g12_1);
+                tmp_8 = jsRefused(it_4.d12_1, it_4.e12_1, it_4.f12_1, it_4.g12_1, it_4.h12_1);
               } else {
                 if ($p instanceof MoneyException) {
                   var refused_5 = $p;
                   // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
                   var it_5 = new JsRefusal(refused_5.eq_1.w1_1, 'MoneyRejection', null, null, refused_5.message);
-                  tmp_8 = jsRefused(it_5.c12_1, it_5.d12_1, it_5.e12_1, it_5.f12_1, it_5.g12_1);
+                  tmp_8 = jsRefused(it_5.d12_1, it_5.e12_1, it_5.f12_1, it_5.g12_1, it_5.h12_1);
                 } else {
                   if ($p instanceof SeamException) {
                     var refused_6 = $p;
                     // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
                     var it_6 = new JsRefusal(refused_6.hk_1.w1_1, 'SeamRejection', null, null, refused_6.message);
-                    tmp_8 = jsRefused(it_6.c12_1, it_6.d12_1, it_6.e12_1, it_6.f12_1, it_6.g12_1);
+                    tmp_8 = jsRefused(it_6.d12_1, it_6.e12_1, it_6.f12_1, it_6.g12_1, it_6.h12_1);
                   } else {
                     if ($p instanceof DeliveryException) {
                       var refused_7 = $p;
                       // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
                       var it_7 = new JsRefusal(refused_7.gm_1.w1_1, 'DeliveryRejection', null, null, refused_7.message);
-                      tmp_8 = jsRefused(it_7.c12_1, it_7.d12_1, it_7.e12_1, it_7.f12_1, it_7.g12_1);
+                      tmp_8 = jsRefused(it_7.d12_1, it_7.e12_1, it_7.f12_1, it_7.g12_1, it_7.h12_1);
                     } else {
                       if ($p instanceof PaymentException) {
                         var refused_8 = $p;
                         // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
-                        var it_8 = new JsRefusal(refused_8.h13_1.w1_1, 'PaymentRejection', null, null, refused_8.message);
-                        tmp_8 = jsRefused(it_8.c12_1, it_8.d12_1, it_8.e12_1, it_8.f12_1, it_8.g12_1);
+                        var it_8 = new JsRefusal(refused_8.i13_1.w1_1, 'PaymentRejection', null, null, refused_8.message);
+                        tmp_8 = jsRefused(it_8.d12_1, it_8.e12_1, it_8.f12_1, it_8.g12_1, it_8.h12_1);
                       } else {
                         if ($p instanceof ChannelException) {
                           var refused_9 = $p;
                           // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
                           var it_9 = new JsRefusal(refused_9.ll_1.w1_1, 'ChannelRejection', refused_9.ml_1, null, refused_9.message);
-                          tmp_8 = jsRefused(it_9.c12_1, it_9.d12_1, it_9.e12_1, it_9.f12_1, it_9.g12_1);
+                          tmp_8 = jsRefused(it_9.d12_1, it_9.e12_1, it_9.f12_1, it_9.g12_1, it_9.h12_1);
                         } else {
                           if ($p instanceof SettlementException) {
                             var refused_10 = $p;
                             // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
-                            var it_10 = new JsRefusal(refused_10.e13_1.w1_1, 'SettlementRejection', refused_10.f13_1, null, refused_10.message);
-                            tmp_8 = jsRefused(it_10.c12_1, it_10.d12_1, it_10.e12_1, it_10.f12_1, it_10.g12_1);
+                            var it_10 = new JsRefusal(refused_10.f13_1.w1_1, 'SettlementRejection', refused_10.g13_1, null, refused_10.message);
+                            tmp_8 = jsRefused(it_10.d12_1, it_10.e12_1, it_10.f12_1, it_10.g12_1, it_10.h12_1);
                           } else {
                             if ($p instanceof WireException) {
                               var refused_11 = $p;
                               // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
                               var it_11 = new JsRefusal(refused_11.ji_1.w1_1, 'WireRejection', null, null, refused_11.message);
-                              tmp_8 = jsRefused(it_11.c12_1, it_11.d12_1, it_11.e12_1, it_11.f12_1, it_11.g12_1);
+                              tmp_8 = jsRefused(it_11.d12_1, it_11.e12_1, it_11.f12_1, it_11.g12_1, it_11.h12_1);
                             } else {
                               if ($p instanceof JsonException) {
                                 var refused_12 = $p;
                                 // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
-                                var it_12 = new JsRefusal(refused_12.lx_1.w1_1, 'JsonRejection', null, null, refused_12.message);
-                                tmp_8 = jsRefused(it_12.c12_1, it_12.d12_1, it_12.e12_1, it_12.f12_1, it_12.g12_1);
+                                var it_12 = new JsRefusal(refused_12.mx_1.w1_1, 'JsonRejection', null, null, refused_12.message);
+                                tmp_8 = jsRefused(it_12.d12_1, it_12.e12_1, it_12.f12_1, it_12.g12_1, it_12.h12_1);
                               } else {
                                 throw $p;
                               }
@@ -15935,14 +16097,14 @@ function buildReviewWithdrawal(subjectPubkey, authorPubkey, nowSeconds, previous
   var tmp;
   try {
     // Inline function 'dev.eryalabs.nenya.js.buildReviewWithdrawal.<anonymous>' call
-    tmp = asReviewBuildResult(ReviewWriter_getInstance().z1b(subjectPubkey, authorPubkey, crossedSeconds('now', nowSeconds), crossedSecondsOrNull('previous', previousSeconds)));
+    tmp = asReviewBuildResult(ReviewWriter_getInstance().d1c(subjectPubkey, authorPubkey, crossedSeconds('now', nowSeconds), crossedSecondsOrNull('previous', previousSeconds)));
   } catch ($p) {
     var tmp_0;
     if ($p instanceof JsCrossing) {
       var refused = $p;
       // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
-      var it = new JsRefusal(refused.z11_1, 'JsCrossing', refused.a12_1, null, refused.b12_1);
-      tmp_0 = jsRefused(it.c12_1, it.d12_1, it.e12_1, it.f12_1, it.g12_1);
+      var it = new JsRefusal(refused.a12_1, 'JsCrossing', refused.b12_1, null, refused.c12_1);
+      tmp_0 = jsRefused(it.d12_1, it.e12_1, it.f12_1, it.g12_1, it.h12_1);
     } else {
       if ($p instanceof ListingException) {
         var refused_0 = $p;
@@ -15950,80 +16112,80 @@ function buildReviewWithdrawal(subjectPubkey, authorPubkey, nowSeconds, previous
         var tmp_1 = refused_0.cause;
         var tmp0_safe_receiver = tmp_1 instanceof TagException ? tmp_1 : null;
         var tmp1_safe_receiver = tmp0_safe_receiver == null ? null : tmp0_safe_receiver.yf_1;
-        var it_0 = new JsRefusal(refused_0.j13_1.w1_1, 'ListingRejection', refused_0.k13_1, tmp1_safe_receiver == null ? null : tmp1_safe_receiver.w1_1, refused_0.message);
-        tmp_0 = jsRefused(it_0.c12_1, it_0.d12_1, it_0.e12_1, it_0.f12_1, it_0.g12_1);
+        var it_0 = new JsRefusal(refused_0.k13_1.w1_1, 'ListingRejection', refused_0.l13_1, tmp1_safe_receiver == null ? null : tmp1_safe_receiver.w1_1, refused_0.message);
+        tmp_0 = jsRefused(it_0.d12_1, it_0.e12_1, it_0.f12_1, it_0.g12_1, it_0.h12_1);
       } else {
         if ($p instanceof BidException) {
           var refused_1 = $p;
           // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
           var it_1 = new JsRefusal(refused_1.wf_1.w1_1, 'BidRejection', refused_1.xf_1, null, refused_1.message);
-          tmp_0 = jsRefused(it_1.c12_1, it_1.d12_1, it_1.e12_1, it_1.f12_1, it_1.g12_1);
+          tmp_0 = jsRefused(it_1.d12_1, it_1.e12_1, it_1.f12_1, it_1.g12_1, it_1.h12_1);
         } else {
           if ($p instanceof OrderStateException) {
             var refused_2 = $p;
             // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
-            var it_2 = new JsRefusal(refused_2.i13_1.w1_1, 'OrderStateRejection', null, null, refused_2.message);
-            tmp_0 = jsRefused(it_2.c12_1, it_2.d12_1, it_2.e12_1, it_2.f12_1, it_2.g12_1);
+            var it_2 = new JsRefusal(refused_2.j13_1.w1_1, 'OrderStateRejection', null, null, refused_2.message);
+            tmp_0 = jsRefused(it_2.d12_1, it_2.e12_1, it_2.f12_1, it_2.g12_1, it_2.h12_1);
           } else {
             if ($p instanceof EnvelopeException) {
               var refused_3 = $p;
               // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
               var it_3 = new JsRefusal(refused_3.mw_1.w1_1, 'EnvelopeRejection', null, null, refused_3.message);
-              tmp_0 = jsRefused(it_3.c12_1, it_3.d12_1, it_3.e12_1, it_3.f12_1, it_3.g12_1);
+              tmp_0 = jsRefused(it_3.d12_1, it_3.e12_1, it_3.f12_1, it_3.g12_1, it_3.h12_1);
             } else {
               if ($p instanceof TagException) {
                 var refused_4 = $p;
                 // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
                 var it_4 = new JsRefusal(refused_4.yf_1.w1_1, 'TagRejection', null, refused_4.yf_1.w1_1, refused_4.message);
-                tmp_0 = jsRefused(it_4.c12_1, it_4.d12_1, it_4.e12_1, it_4.f12_1, it_4.g12_1);
+                tmp_0 = jsRefused(it_4.d12_1, it_4.e12_1, it_4.f12_1, it_4.g12_1, it_4.h12_1);
               } else {
                 if ($p instanceof MoneyException) {
                   var refused_5 = $p;
                   // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
                   var it_5 = new JsRefusal(refused_5.eq_1.w1_1, 'MoneyRejection', null, null, refused_5.message);
-                  tmp_0 = jsRefused(it_5.c12_1, it_5.d12_1, it_5.e12_1, it_5.f12_1, it_5.g12_1);
+                  tmp_0 = jsRefused(it_5.d12_1, it_5.e12_1, it_5.f12_1, it_5.g12_1, it_5.h12_1);
                 } else {
                   if ($p instanceof SeamException) {
                     var refused_6 = $p;
                     // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
                     var it_6 = new JsRefusal(refused_6.hk_1.w1_1, 'SeamRejection', null, null, refused_6.message);
-                    tmp_0 = jsRefused(it_6.c12_1, it_6.d12_1, it_6.e12_1, it_6.f12_1, it_6.g12_1);
+                    tmp_0 = jsRefused(it_6.d12_1, it_6.e12_1, it_6.f12_1, it_6.g12_1, it_6.h12_1);
                   } else {
                     if ($p instanceof DeliveryException) {
                       var refused_7 = $p;
                       // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
                       var it_7 = new JsRefusal(refused_7.gm_1.w1_1, 'DeliveryRejection', null, null, refused_7.message);
-                      tmp_0 = jsRefused(it_7.c12_1, it_7.d12_1, it_7.e12_1, it_7.f12_1, it_7.g12_1);
+                      tmp_0 = jsRefused(it_7.d12_1, it_7.e12_1, it_7.f12_1, it_7.g12_1, it_7.h12_1);
                     } else {
                       if ($p instanceof PaymentException) {
                         var refused_8 = $p;
                         // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
-                        var it_8 = new JsRefusal(refused_8.h13_1.w1_1, 'PaymentRejection', null, null, refused_8.message);
-                        tmp_0 = jsRefused(it_8.c12_1, it_8.d12_1, it_8.e12_1, it_8.f12_1, it_8.g12_1);
+                        var it_8 = new JsRefusal(refused_8.i13_1.w1_1, 'PaymentRejection', null, null, refused_8.message);
+                        tmp_0 = jsRefused(it_8.d12_1, it_8.e12_1, it_8.f12_1, it_8.g12_1, it_8.h12_1);
                       } else {
                         if ($p instanceof ChannelException) {
                           var refused_9 = $p;
                           // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
                           var it_9 = new JsRefusal(refused_9.ll_1.w1_1, 'ChannelRejection', refused_9.ml_1, null, refused_9.message);
-                          tmp_0 = jsRefused(it_9.c12_1, it_9.d12_1, it_9.e12_1, it_9.f12_1, it_9.g12_1);
+                          tmp_0 = jsRefused(it_9.d12_1, it_9.e12_1, it_9.f12_1, it_9.g12_1, it_9.h12_1);
                         } else {
                           if ($p instanceof SettlementException) {
                             var refused_10 = $p;
                             // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
-                            var it_10 = new JsRefusal(refused_10.e13_1.w1_1, 'SettlementRejection', refused_10.f13_1, null, refused_10.message);
-                            tmp_0 = jsRefused(it_10.c12_1, it_10.d12_1, it_10.e12_1, it_10.f12_1, it_10.g12_1);
+                            var it_10 = new JsRefusal(refused_10.f13_1.w1_1, 'SettlementRejection', refused_10.g13_1, null, refused_10.message);
+                            tmp_0 = jsRefused(it_10.d12_1, it_10.e12_1, it_10.f12_1, it_10.g12_1, it_10.h12_1);
                           } else {
                             if ($p instanceof WireException) {
                               var refused_11 = $p;
                               // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
                               var it_11 = new JsRefusal(refused_11.ji_1.w1_1, 'WireRejection', null, null, refused_11.message);
-                              tmp_0 = jsRefused(it_11.c12_1, it_11.d12_1, it_11.e12_1, it_11.f12_1, it_11.g12_1);
+                              tmp_0 = jsRefused(it_11.d12_1, it_11.e12_1, it_11.f12_1, it_11.g12_1, it_11.h12_1);
                             } else {
                               if ($p instanceof JsonException) {
                                 var refused_12 = $p;
                                 // Inline function 'dev.eryalabs.nenya.js.jsBuild.<anonymous>' call
-                                var it_12 = new JsRefusal(refused_12.lx_1.w1_1, 'JsonRejection', null, null, refused_12.message);
-                                tmp_0 = jsRefused(it_12.c12_1, it_12.d12_1, it_12.e12_1, it_12.f12_1, it_12.g12_1);
+                                var it_12 = new JsRefusal(refused_12.mx_1.w1_1, 'JsonRejection', null, null, refused_12.message);
+                                tmp_0 = jsRefused(it_12.d12_1, it_12.e12_1, it_12.f12_1, it_12.g12_1, it_12.h12_1);
                               } else {
                                 throw $p;
                               }
@@ -16056,7 +16218,7 @@ function reviewCreatedAt(nowSeconds, previousSeconds) {
     if ($p instanceof JsCrossing) {
       var refused = $p;
       // Inline function 'dev.eryalabs.nenya.js.reviewCreatedAt.<anonymous>' call
-      var it = new JsRefusal(refused.z11_1, 'JsCrossing', refused.a12_1, null, refused.b12_1);
+      var it = new JsRefusal(refused.a12_1, 'JsCrossing', refused.b12_1, null, refused.c12_1);
       tmp_0 = new JsReviewCreatedAt(null, it);
     } else {
       if ($p instanceof ListingException) {
@@ -16065,7 +16227,7 @@ function reviewCreatedAt(nowSeconds, previousSeconds) {
         var tmp_1 = refused_0.cause;
         var tmp0_safe_receiver = tmp_1 instanceof TagException ? tmp_1 : null;
         var tmp1_safe_receiver = tmp0_safe_receiver == null ? null : tmp0_safe_receiver.yf_1;
-        var it_0 = new JsRefusal(refused_0.j13_1.w1_1, 'ListingRejection', refused_0.k13_1, tmp1_safe_receiver == null ? null : tmp1_safe_receiver.w1_1, refused_0.message);
+        var it_0 = new JsRefusal(refused_0.k13_1.w1_1, 'ListingRejection', refused_0.l13_1, tmp1_safe_receiver == null ? null : tmp1_safe_receiver.w1_1, refused_0.message);
         tmp_0 = new JsReviewCreatedAt(null, it_0);
       } else {
         if ($p instanceof BidException) {
@@ -16077,7 +16239,7 @@ function reviewCreatedAt(nowSeconds, previousSeconds) {
           if ($p instanceof OrderStateException) {
             var refused_2 = $p;
             // Inline function 'dev.eryalabs.nenya.js.reviewCreatedAt.<anonymous>' call
-            var it_2 = new JsRefusal(refused_2.i13_1.w1_1, 'OrderStateRejection', null, null, refused_2.message);
+            var it_2 = new JsRefusal(refused_2.j13_1.w1_1, 'OrderStateRejection', null, null, refused_2.message);
             tmp_0 = new JsReviewCreatedAt(null, it_2);
           } else {
             if ($p instanceof EnvelopeException) {
@@ -16113,7 +16275,7 @@ function reviewCreatedAt(nowSeconds, previousSeconds) {
                       if ($p instanceof PaymentException) {
                         var refused_8 = $p;
                         // Inline function 'dev.eryalabs.nenya.js.reviewCreatedAt.<anonymous>' call
-                        var it_8 = new JsRefusal(refused_8.h13_1.w1_1, 'PaymentRejection', null, null, refused_8.message);
+                        var it_8 = new JsRefusal(refused_8.i13_1.w1_1, 'PaymentRejection', null, null, refused_8.message);
                         tmp_0 = new JsReviewCreatedAt(null, it_8);
                       } else {
                         if ($p instanceof ChannelException) {
@@ -16125,7 +16287,7 @@ function reviewCreatedAt(nowSeconds, previousSeconds) {
                           if ($p instanceof SettlementException) {
                             var refused_10 = $p;
                             // Inline function 'dev.eryalabs.nenya.js.reviewCreatedAt.<anonymous>' call
-                            var it_10 = new JsRefusal(refused_10.e13_1.w1_1, 'SettlementRejection', refused_10.f13_1, null, refused_10.message);
+                            var it_10 = new JsRefusal(refused_10.f13_1.w1_1, 'SettlementRejection', refused_10.g13_1, null, refused_10.message);
                             tmp_0 = new JsReviewCreatedAt(null, it_10);
                           } else {
                             if ($p instanceof WireException) {
@@ -16137,7 +16299,7 @@ function reviewCreatedAt(nowSeconds, previousSeconds) {
                               if ($p instanceof JsonException) {
                                 var refused_12 = $p;
                                 // Inline function 'dev.eryalabs.nenya.js.reviewCreatedAt.<anonymous>' call
-                                var it_12 = new JsRefusal(refused_12.lx_1.w1_1, 'JsonRejection', null, null, refused_12.message);
+                                var it_12 = new JsRefusal(refused_12.mx_1.w1_1, 'JsonRejection', null, null, refused_12.message);
                                 tmp_0 = new JsReviewCreatedAt(null, it_12);
                               } else {
                                 throw $p;
@@ -16171,7 +16333,7 @@ function decodeReview(eventJson, environment) {
     if ($p instanceof JsCrossing) {
       var refused = $p;
       // Inline function 'dev.eryalabs.nenya.js.decodeReview.<anonymous>' call
-      var it = new JsRefusal(refused.z11_1, 'JsCrossing', refused.a12_1, null, refused.b12_1);
+      var it = new JsRefusal(refused.a12_1, 'JsCrossing', refused.b12_1, null, refused.c12_1);
       tmp_0 = new JsReviewDecodeResult(null, it);
     } else {
       if ($p instanceof ListingException) {
@@ -16180,7 +16342,7 @@ function decodeReview(eventJson, environment) {
         var tmp_1 = refused_0.cause;
         var tmp0_safe_receiver = tmp_1 instanceof TagException ? tmp_1 : null;
         var tmp1_safe_receiver = tmp0_safe_receiver == null ? null : tmp0_safe_receiver.yf_1;
-        var it_0 = new JsRefusal(refused_0.j13_1.w1_1, 'ListingRejection', refused_0.k13_1, tmp1_safe_receiver == null ? null : tmp1_safe_receiver.w1_1, refused_0.message);
+        var it_0 = new JsRefusal(refused_0.k13_1.w1_1, 'ListingRejection', refused_0.l13_1, tmp1_safe_receiver == null ? null : tmp1_safe_receiver.w1_1, refused_0.message);
         tmp_0 = new JsReviewDecodeResult(null, it_0);
       } else {
         if ($p instanceof BidException) {
@@ -16192,7 +16354,7 @@ function decodeReview(eventJson, environment) {
           if ($p instanceof OrderStateException) {
             var refused_2 = $p;
             // Inline function 'dev.eryalabs.nenya.js.decodeReview.<anonymous>' call
-            var it_2 = new JsRefusal(refused_2.i13_1.w1_1, 'OrderStateRejection', null, null, refused_2.message);
+            var it_2 = new JsRefusal(refused_2.j13_1.w1_1, 'OrderStateRejection', null, null, refused_2.message);
             tmp_0 = new JsReviewDecodeResult(null, it_2);
           } else {
             if ($p instanceof EnvelopeException) {
@@ -16228,7 +16390,7 @@ function decodeReview(eventJson, environment) {
                       if ($p instanceof PaymentException) {
                         var refused_8 = $p;
                         // Inline function 'dev.eryalabs.nenya.js.decodeReview.<anonymous>' call
-                        var it_8 = new JsRefusal(refused_8.h13_1.w1_1, 'PaymentRejection', null, null, refused_8.message);
+                        var it_8 = new JsRefusal(refused_8.i13_1.w1_1, 'PaymentRejection', null, null, refused_8.message);
                         tmp_0 = new JsReviewDecodeResult(null, it_8);
                       } else {
                         if ($p instanceof ChannelException) {
@@ -16240,7 +16402,7 @@ function decodeReview(eventJson, environment) {
                           if ($p instanceof SettlementException) {
                             var refused_10 = $p;
                             // Inline function 'dev.eryalabs.nenya.js.decodeReview.<anonymous>' call
-                            var it_10 = new JsRefusal(refused_10.e13_1.w1_1, 'SettlementRejection', refused_10.f13_1, null, refused_10.message);
+                            var it_10 = new JsRefusal(refused_10.f13_1.w1_1, 'SettlementRejection', refused_10.g13_1, null, refused_10.message);
                             tmp_0 = new JsReviewDecodeResult(null, it_10);
                           } else {
                             if ($p instanceof WireException) {
@@ -16252,7 +16414,7 @@ function decodeReview(eventJson, environment) {
                               if ($p instanceof JsonException) {
                                 var refused_12 = $p;
                                 // Inline function 'dev.eryalabs.nenya.js.decodeReview.<anonymous>' call
-                                var it_12 = new JsRefusal(refused_12.lx_1.w1_1, 'JsonRejection', null, null, refused_12.message);
+                                var it_12 = new JsRefusal(refused_12.mx_1.w1_1, 'JsonRejection', null, null, refused_12.message);
                                 tmp_0 = new JsReviewDecodeResult(null, it_12);
                               } else {
                                 throw $p;
@@ -16287,11 +16449,11 @@ function scoreReviews(subjectPubkey, eventsJson, muted, environment) {
   return new JsReviewScore(scoreReviews_0(subjectPubkey, toList_0(eventsJson), toSet_0(muted), asSecp(environment)));
 }
 function JsSignedEventResult(check, refusal) {
-  this.a1c_1 = check;
-  this.b1c_1 = refusal;
+  this.e1c_1 = check;
+  this.f1c_1 = refusal;
 }
 protoOf(JsSignedEventResult).ff = function () {
-  var tmp0_subject = this.a1c_1;
+  var tmp0_subject = this.e1c_1;
   var tmp;
   if (tmp0_subject instanceof Verified_0) {
     tmp = 'verified';
@@ -16314,74 +16476,74 @@ protoOf(JsSignedEventResult).ff = function () {
   }
   return tmp;
 };
-protoOf(JsSignedEventResult).b11 = function () {
+protoOf(JsSignedEventResult).c11 = function () {
   return !(this.kind === 'refused');
 };
-protoOf(JsSignedEventResult).c1c = function () {
-  var tmp = this.a1c_1;
+protoOf(JsSignedEventResult).g1c = function () {
+  var tmp = this.e1c_1;
   return tmp instanceof Verified_0;
 };
 protoOf(JsSignedEventResult).ce = function () {
-  var tmp0_subject = this.a1c_1;
+  var tmp0_subject = this.e1c_1;
   var tmp;
   if (tmp0_subject instanceof Verified_0) {
-    tmp = new JsWireEvent(this.a1c_1.f1c_1);
+    tmp = new JsWireEvent(this.e1c_1.j1c_1);
   } else {
     if (tmp0_subject instanceof NotChecked_3) {
-      tmp = new JsWireEvent(this.a1c_1.d1c_1);
+      tmp = new JsWireEvent(this.e1c_1.h1c_1);
     } else {
       tmp = null;
     }
   }
   return tmp;
 };
-protoOf(JsSignedEventResult).f15 = function () {
-  var tmp0_subject = this.a1c_1;
+protoOf(JsSignedEventResult).g15 = function () {
+  var tmp0_subject = this.e1c_1;
   var tmp;
   if (tmp0_subject instanceof Verified_0) {
-    tmp = this.a1c_1.g1c_1.dt();
+    tmp = this.e1c_1.k1c_1.dt();
   } else {
     if (tmp0_subject instanceof NotChecked_3) {
-      tmp = this.a1c_1.e1c_1.dt();
+      tmp = this.e1c_1.i1c_1.dt();
     } else {
       tmp = null;
     }
   }
   return tmp;
 };
-protoOf(JsSignedEventResult).l11 = function () {
-  var tmp = this.a1c_1;
+protoOf(JsSignedEventResult).m11 = function () {
+  var tmp = this.e1c_1;
   var tmp0_safe_receiver = tmp instanceof Refused_17 ? tmp : null;
-  var tmp1_safe_receiver = tmp0_safe_receiver == null ? null : tmp0_safe_receiver.i1c_1;
+  var tmp1_safe_receiver = tmp0_safe_receiver == null ? null : tmp0_safe_receiver.m1c_1;
   var tmp2_elvis_lhs = tmp1_safe_receiver == null ? null : tmp1_safe_receiver.w1_1;
   var tmp_0;
   if (tmp2_elvis_lhs == null) {
-    var tmp3_safe_receiver = this.b1c_1;
-    tmp_0 = tmp3_safe_receiver == null ? null : tmp3_safe_receiver.c12_1;
+    var tmp3_safe_receiver = this.f1c_1;
+    tmp_0 = tmp3_safe_receiver == null ? null : tmp3_safe_receiver.d12_1;
   } else {
     tmp_0 = tmp2_elvis_lhs;
   }
   return tmp_0;
 };
-protoOf(JsSignedEventResult).m11 = function () {
+protoOf(JsSignedEventResult).n11 = function () {
   var tmp;
-  var tmp_0 = this.a1c_1;
+  var tmp_0 = this.e1c_1;
   if (tmp_0 instanceof Refused_17) {
     tmp = 'SignedEventRejection';
   } else {
-    var tmp0_safe_receiver = this.b1c_1;
-    tmp = tmp0_safe_receiver == null ? null : tmp0_safe_receiver.d12_1;
+    var tmp0_safe_receiver = this.f1c_1;
+    tmp = tmp0_safe_receiver == null ? null : tmp0_safe_receiver.e12_1;
   }
   return tmp;
 };
-protoOf(JsSignedEventResult).d11 = function () {
-  var tmp = this.a1c_1;
+protoOf(JsSignedEventResult).e11 = function () {
+  var tmp = this.e1c_1;
   var tmp0_safe_receiver = tmp instanceof Refused_17 ? tmp : null;
-  var tmp1_elvis_lhs = tmp0_safe_receiver == null ? null : tmp0_safe_receiver.j1c_1;
+  var tmp1_elvis_lhs = tmp0_safe_receiver == null ? null : tmp0_safe_receiver.n1c_1;
   var tmp_0;
   if (tmp1_elvis_lhs == null) {
-    var tmp2_safe_receiver = this.b1c_1;
-    tmp_0 = tmp2_safe_receiver == null ? null : tmp2_safe_receiver.g12_1;
+    var tmp2_safe_receiver = this.f1c_1;
+    tmp_0 = tmp2_safe_receiver == null ? null : tmp2_safe_receiver.h12_1;
   } else {
     tmp_0 = tmp1_elvis_lhs;
   }
@@ -16391,45 +16553,45 @@ protoOf(JsSignedEventResult).toString = function () {
   return 'JsSignedEventResult(' + this.kind + ')';
 };
 function JsReviewStatement(statement) {
-  this.q1b_1 = statement;
+  this.u1b_1 = statement;
 }
-protoOf(JsReviewStatement).k1c = function () {
-  return this.q1b_1;
+protoOf(JsReviewStatement).o1c = function () {
+  return this.u1b_1;
 };
 protoOf(JsReviewStatement).hl = function () {
-  return this.q1b_1.l1c_1.w1_1;
-};
-protoOf(JsReviewStatement).t1c = function () {
-  return this.q1b_1.t1c().w1_1;
-};
-protoOf(JsReviewStatement).u1c = function () {
-  return this.q1b_1.m1c_1;
-};
-protoOf(JsReviewStatement).v1c = function () {
-  return this.q1b_1.n1c_1;
-};
-protoOf(JsReviewStatement).w1c = function () {
-  return this.q1b_1.o1c_1;
+  return this.u1b_1.p1c_1.w1_1;
 };
 protoOf(JsReviewStatement).x1c = function () {
-  var tmp0_safe_receiver = this.q1b_1.p1c_1;
+  return this.u1b_1.x1c().w1_1;
+};
+protoOf(JsReviewStatement).y1c = function () {
+  return this.u1b_1.q1c_1;
+};
+protoOf(JsReviewStatement).z1c = function () {
+  return this.u1b_1.r1c_1;
+};
+protoOf(JsReviewStatement).a1d = function () {
+  return this.u1b_1.s1c_1;
+};
+protoOf(JsReviewStatement).b1d = function () {
+  var tmp0_safe_receiver = this.u1b_1.t1c_1;
   return tmp0_safe_receiver == null ? null : tmp0_safe_receiver.dt();
 };
-protoOf(JsReviewStatement).f15 = function () {
-  return this.q1b_1.q1c_1.dt();
+protoOf(JsReviewStatement).g15 = function () {
+  return this.u1b_1.u1c_1.dt();
 };
-protoOf(JsReviewStatement).hz = function () {
-  return this.q1b_1.z1c();
+protoOf(JsReviewStatement).iz = function () {
+  return this.u1b_1.d1d();
 };
 protoOf(JsReviewStatement).toString = function () {
   return 'JsReviewStatement(type=' + this.type + ')';
 };
 function JsStatementCheckResult(check, refusal) {
-  this.a1d_1 = check;
-  this.b1d_1 = refusal;
+  this.e1d_1 = check;
+  this.f1d_1 = refusal;
 }
 protoOf(JsStatementCheckResult).ff = function () {
-  var tmp0_subject = this.a1d_1;
+  var tmp0_subject = this.e1d_1;
   var tmp;
   if (tmp0_subject instanceof Verified) {
     tmp = 'verified';
@@ -16452,15 +16614,15 @@ protoOf(JsStatementCheckResult).ff = function () {
   }
   return tmp;
 };
-protoOf(JsStatementCheckResult).b11 = function () {
+protoOf(JsStatementCheckResult).c11 = function () {
   return !(this.kind === 'refused');
 };
-protoOf(JsStatementCheckResult).c1c = function () {
-  var tmp = this.a1d_1;
+protoOf(JsStatementCheckResult).g1c = function () {
+  var tmp = this.e1d_1;
   return tmp instanceof Verified;
 };
-protoOf(JsStatementCheckResult).c1d = function () {
-  var tmp = this.a1d_1;
+protoOf(JsStatementCheckResult).g1d = function () {
+  var tmp = this.e1d_1;
   var tmp0_safe_receiver = tmp instanceof Verified ? tmp : null;
   var tmp_0;
   if (tmp0_safe_receiver == null) {
@@ -16469,46 +16631,46 @@ protoOf(JsStatementCheckResult).c1d = function () {
     // Inline function 'kotlin.let' call
     // Inline function 'kotlin.contracts.contract' call
     // Inline function 'dev.eryalabs.nenya.js.JsStatementCheckResult.<get-statement>.<anonymous>' call
-    tmp_0 = new JsReviewStatement(tmp0_safe_receiver.d1d_1);
+    tmp_0 = new JsReviewStatement(tmp0_safe_receiver.h1d_1);
   }
   return tmp_0;
 };
-protoOf(JsStatementCheckResult).l11 = function () {
-  var tmp = this.a1d_1;
+protoOf(JsStatementCheckResult).m11 = function () {
+  var tmp = this.e1d_1;
   var tmp0_safe_receiver = tmp instanceof Refused_11 ? tmp : null;
-  var tmp1_safe_receiver = tmp0_safe_receiver == null ? null : tmp0_safe_receiver.e1d_1;
+  var tmp1_safe_receiver = tmp0_safe_receiver == null ? null : tmp0_safe_receiver.i1d_1;
   var tmp2_elvis_lhs = tmp1_safe_receiver == null ? null : tmp1_safe_receiver.w1_1;
   var tmp_0;
   if (tmp2_elvis_lhs == null) {
-    var tmp3_safe_receiver = this.b1d_1;
-    tmp_0 = tmp3_safe_receiver == null ? null : tmp3_safe_receiver.c12_1;
+    var tmp3_safe_receiver = this.f1d_1;
+    tmp_0 = tmp3_safe_receiver == null ? null : tmp3_safe_receiver.d12_1;
   } else {
     tmp_0 = tmp2_elvis_lhs;
   }
   return tmp_0;
 };
-protoOf(JsStatementCheckResult).m11 = function () {
+protoOf(JsStatementCheckResult).n11 = function () {
   var tmp;
-  var tmp_0 = this.a1d_1;
+  var tmp_0 = this.e1d_1;
   if (tmp_0 instanceof Refused_11) {
     tmp = 'ReviewRejection';
   } else {
-    var tmp0_safe_receiver = this.b1d_1;
-    tmp = tmp0_safe_receiver == null ? null : tmp0_safe_receiver.d12_1;
+    var tmp0_safe_receiver = this.f1d_1;
+    tmp = tmp0_safe_receiver == null ? null : tmp0_safe_receiver.e12_1;
   }
   return tmp;
 };
-protoOf(JsStatementCheckResult).d11 = function () {
-  var tmp0_subject = this.a1d_1;
+protoOf(JsStatementCheckResult).e11 = function () {
+  var tmp0_subject = this.e1d_1;
   var tmp;
   if (tmp0_subject instanceof Refused_11) {
-    tmp = this.a1d_1.f1d_1;
+    tmp = this.e1d_1.j1d_1;
   } else {
     if (tmp0_subject instanceof NotChecked_1) {
-      tmp = this.a1d_1.g1d_1;
+      tmp = this.e1d_1.k1d_1;
     } else {
-      var tmp1_safe_receiver = this.b1d_1;
-      tmp = tmp1_safe_receiver == null ? null : tmp1_safe_receiver.g12_1;
+      var tmp1_safe_receiver = this.f1d_1;
+      tmp = tmp1_safe_receiver == null ? null : tmp1_safe_receiver.h12_1;
     }
   }
   return tmp;
@@ -16517,50 +16679,50 @@ protoOf(JsStatementCheckResult).toString = function () {
   return 'JsStatementCheckResult(' + this.kind + ')';
 };
 function JsReviewStatementMessage(message) {
-  this.h1d_1 = message;
+  this.l1d_1 = message;
 }
 protoOf(JsReviewStatementMessage).zm = function () {
-  return this.h1d_1.zm();
+  return this.l1d_1.zm();
 };
-protoOf(JsReviewStatementMessage).f15 = function () {
-  return this.h1d_1.re().dt();
+protoOf(JsReviewStatementMessage).g15 = function () {
+  return this.l1d_1.re().dt();
 };
-protoOf(JsReviewStatementMessage).j11 = function () {
-  return JsDecimal_instance.k11(this.h1d_1.sk());
+protoOf(JsReviewStatementMessage).k11 = function () {
+  return JsDecimal_instance.l11(this.l1d_1.sk());
 };
-protoOf(JsReviewStatementMessage).m15 = function () {
-  return this.h1d_1.ms_1.dt();
+protoOf(JsReviewStatementMessage).n15 = function () {
+  return this.l1d_1.ms_1.dt();
 };
-protoOf(JsReviewStatementMessage).v1c = function () {
-  return this.h1d_1.ns_1;
+protoOf(JsReviewStatementMessage).z1c = function () {
+  return this.l1d_1.ns_1;
 };
-protoOf(JsReviewStatementMessage).i1d = function () {
-  return this.h1d_1.os_1;
+protoOf(JsReviewStatementMessage).m1d = function () {
+  return this.l1d_1.os_1;
 };
-protoOf(JsReviewStatementMessage).j1d = function () {
-  return this.h1d_1.ps_1;
+protoOf(JsReviewStatementMessage).n1d = function () {
+  return this.l1d_1.ps_1;
 };
-protoOf(JsReviewStatementMessage).k1d = function () {
-  return this.h1d_1.qs_1;
+protoOf(JsReviewStatementMessage).o1d = function () {
+  return this.l1d_1.qs_1;
 };
 protoOf(JsReviewStatementMessage).ce = function () {
-  return new JsWireEvent(this.h1d_1.uf());
+  return new JsWireEvent(this.l1d_1.uf());
 };
 protoOf(JsReviewStatementMessage).toString = function () {
   return 'JsReviewStatementMessage(redacted)';
 };
 function JsReviewStatementMessageResult(decoded, refusal) {
-  this.l1d_1 = decoded;
-  this.m1d_1 = refusal;
+  this.p1d_1 = decoded;
+  this.q1d_1 = refusal;
 }
 protoOf(JsReviewStatementMessageResult).ff = function () {
-  return !(this.l1d_1 == null) ? 'review_statement' : 'refused';
+  return !(this.p1d_1 == null) ? 'review_statement' : 'refused';
 };
-protoOf(JsReviewStatementMessageResult).b11 = function () {
-  return !(this.l1d_1 == null);
+protoOf(JsReviewStatementMessageResult).c11 = function () {
+  return !(this.p1d_1 == null);
 };
-protoOf(JsReviewStatementMessageResult).n1d = function () {
-  var tmp0_safe_receiver = this.l1d_1;
+protoOf(JsReviewStatementMessageResult).r1d = function () {
+  var tmp0_safe_receiver = this.p1d_1;
   var tmp;
   if (tmp0_safe_receiver == null) {
     tmp = null;
@@ -16572,31 +16734,31 @@ protoOf(JsReviewStatementMessageResult).n1d = function () {
   }
   return tmp;
 };
-protoOf(JsReviewStatementMessageResult).l11 = function () {
-  var tmp0_safe_receiver = this.m1d_1;
-  return tmp0_safe_receiver == null ? null : tmp0_safe_receiver.c12_1;
-};
 protoOf(JsReviewStatementMessageResult).m11 = function () {
-  var tmp0_safe_receiver = this.m1d_1;
+  var tmp0_safe_receiver = this.q1d_1;
   return tmp0_safe_receiver == null ? null : tmp0_safe_receiver.d12_1;
 };
 protoOf(JsReviewStatementMessageResult).n11 = function () {
-  var tmp0_safe_receiver = this.m1d_1;
+  var tmp0_safe_receiver = this.q1d_1;
   return tmp0_safe_receiver == null ? null : tmp0_safe_receiver.e12_1;
 };
-protoOf(JsReviewStatementMessageResult).d11 = function () {
-  var tmp0_safe_receiver = this.m1d_1;
-  return tmp0_safe_receiver == null ? null : tmp0_safe_receiver.g12_1;
+protoOf(JsReviewStatementMessageResult).o11 = function () {
+  var tmp0_safe_receiver = this.q1d_1;
+  return tmp0_safe_receiver == null ? null : tmp0_safe_receiver.f12_1;
+};
+protoOf(JsReviewStatementMessageResult).e11 = function () {
+  var tmp0_safe_receiver = this.q1d_1;
+  return tmp0_safe_receiver == null ? null : tmp0_safe_receiver.h12_1;
 };
 protoOf(JsReviewStatementMessageResult).toString = function () {
   return this.ok ? 'JsReviewStatementMessageResult(review_statement)' : 'JsReviewStatementMessageResult(refused: ' + this.reason + ')';
 };
 function JsReviewStatementCheck(check, refusal) {
-  this.o1d_1 = check;
-  this.p1d_1 = refusal;
+  this.s1d_1 = check;
+  this.t1d_1 = refusal;
 }
 protoOf(JsReviewStatementCheck).ff = function () {
-  var tmp0_subject = this.o1d_1;
+  var tmp0_subject = this.s1d_1;
   var tmp;
   if (tmp0_subject instanceof Valid) {
     tmp = 'valid';
@@ -16619,25 +16781,25 @@ protoOf(JsReviewStatementCheck).ff = function () {
   }
   return tmp;
 };
-protoOf(JsReviewStatementCheck).b11 = function () {
+protoOf(JsReviewStatementCheck).c11 = function () {
   return !(this.kind === 'refused');
 };
-protoOf(JsReviewStatementCheck).q1d = function () {
-  var tmp = this.o1d_1;
+protoOf(JsReviewStatementCheck).u1d = function () {
+  var tmp = this.s1d_1;
   return tmp instanceof Valid;
 };
-protoOf(JsReviewStatementCheck).r1d = function () {
-  var tmp = this.o1d_1;
-  var tmp0_safe_receiver = tmp instanceof Valid ? tmp : null;
-  return tmp0_safe_receiver == null ? null : tmp0_safe_receiver.s1d_1;
-};
 protoOf(JsReviewStatementCheck).v1d = function () {
-  var tmp = this.o1d_1;
+  var tmp = this.s1d_1;
   var tmp0_safe_receiver = tmp instanceof Valid ? tmp : null;
-  return tmp0_safe_receiver == null ? null : tmp0_safe_receiver.t1d_1;
+  return tmp0_safe_receiver == null ? null : tmp0_safe_receiver.w1d_1;
 };
-protoOf(JsReviewStatementCheck).c1d = function () {
-  var tmp = this.o1d_1;
+protoOf(JsReviewStatementCheck).z1d = function () {
+  var tmp = this.s1d_1;
+  var tmp0_safe_receiver = tmp instanceof Valid ? tmp : null;
+  return tmp0_safe_receiver == null ? null : tmp0_safe_receiver.x1d_1;
+};
+protoOf(JsReviewStatementCheck).g1d = function () {
+  var tmp = this.s1d_1;
   var tmp0_safe_receiver = tmp instanceof Valid ? tmp : null;
   var tmp_0;
   if (tmp0_safe_receiver == null) {
@@ -16646,50 +16808,50 @@ protoOf(JsReviewStatementCheck).c1d = function () {
     // Inline function 'kotlin.let' call
     // Inline function 'kotlin.contracts.contract' call
     // Inline function 'dev.eryalabs.nenya.js.JsReviewStatementCheck.<get-statement>.<anonymous>' call
-    tmp_0 = new JsReviewStatement(tmp0_safe_receiver.u1d_1);
+    tmp_0 = new JsReviewStatement(tmp0_safe_receiver.y1d_1);
   }
   return tmp_0;
 };
-protoOf(JsReviewStatementCheck).l11 = function () {
-  var tmp = this.o1d_1;
+protoOf(JsReviewStatementCheck).m11 = function () {
+  var tmp = this.s1d_1;
   var tmp0_safe_receiver = tmp instanceof Refused_6 ? tmp : null;
-  var tmp1_safe_receiver = tmp0_safe_receiver == null ? null : tmp0_safe_receiver.w1d_1;
+  var tmp1_safe_receiver = tmp0_safe_receiver == null ? null : tmp0_safe_receiver.a1e_1;
   var tmp2_elvis_lhs = tmp1_safe_receiver == null ? null : tmp1_safe_receiver.w1_1;
   var tmp_0;
   if (tmp2_elvis_lhs == null) {
-    var tmp3_safe_receiver = this.p1d_1;
-    tmp_0 = tmp3_safe_receiver == null ? null : tmp3_safe_receiver.c12_1;
+    var tmp3_safe_receiver = this.t1d_1;
+    tmp_0 = tmp3_safe_receiver == null ? null : tmp3_safe_receiver.d12_1;
   } else {
     tmp_0 = tmp2_elvis_lhs;
   }
   return tmp_0;
 };
-protoOf(JsReviewStatementCheck).m11 = function () {
+protoOf(JsReviewStatementCheck).n11 = function () {
   var tmp;
-  var tmp_0 = this.o1d_1;
+  var tmp_0 = this.s1d_1;
   if (tmp_0 instanceof Refused_6) {
     tmp = 'ReviewRejection';
   } else {
-    var tmp0_safe_receiver = this.p1d_1;
-    tmp = tmp0_safe_receiver == null ? null : tmp0_safe_receiver.d12_1;
+    var tmp0_safe_receiver = this.t1d_1;
+    tmp = tmp0_safe_receiver == null ? null : tmp0_safe_receiver.e12_1;
   }
   return tmp;
 };
-protoOf(JsReviewStatementCheck).n11 = function () {
-  var tmp0_safe_receiver = this.p1d_1;
-  return tmp0_safe_receiver == null ? null : tmp0_safe_receiver.e12_1;
+protoOf(JsReviewStatementCheck).o11 = function () {
+  var tmp0_safe_receiver = this.t1d_1;
+  return tmp0_safe_receiver == null ? null : tmp0_safe_receiver.f12_1;
 };
-protoOf(JsReviewStatementCheck).d11 = function () {
-  var tmp0_subject = this.o1d_1;
+protoOf(JsReviewStatementCheck).e11 = function () {
+  var tmp0_subject = this.s1d_1;
   var tmp;
   if (tmp0_subject instanceof Refused_6) {
-    tmp = this.o1d_1.x1d_1;
+    tmp = this.s1d_1.b1e_1;
   } else {
     if (tmp0_subject instanceof NotChecked) {
-      tmp = this.o1d_1.y1d_1;
+      tmp = this.s1d_1.c1e_1;
     } else {
-      var tmp1_safe_receiver = this.p1d_1;
-      tmp = tmp1_safe_receiver == null ? null : tmp1_safe_receiver.g12_1;
+      var tmp1_safe_receiver = this.t1d_1;
+      tmp = tmp1_safe_receiver == null ? null : tmp1_safe_receiver.h12_1;
     }
   }
   return tmp;
@@ -16698,11 +16860,11 @@ protoOf(JsReviewStatementCheck).toString = function () {
   return 'JsReviewStatementCheck(' + this.kind + ')';
 };
 function JsBillStatementCheck(check, refusal) {
-  this.z1d_1 = check;
-  this.a1e_1 = refusal;
+  this.d1e_1 = check;
+  this.e1e_1 = refusal;
 }
 protoOf(JsBillStatementCheck).ff = function () {
-  var tmp0_subject = this.z1d_1;
+  var tmp0_subject = this.d1e_1;
   var tmp;
   if (tmp0_subject instanceof Valid_0) {
     tmp = 'valid';
@@ -16729,15 +16891,15 @@ protoOf(JsBillStatementCheck).ff = function () {
   }
   return tmp;
 };
-protoOf(JsBillStatementCheck).b11 = function () {
+protoOf(JsBillStatementCheck).c11 = function () {
   return !(this.kind === 'refused');
 };
-protoOf(JsBillStatementCheck).q1d = function () {
-  var tmp = this.z1d_1;
+protoOf(JsBillStatementCheck).u1d = function () {
+  var tmp = this.d1e_1;
   return tmp instanceof Valid_0;
 };
-protoOf(JsBillStatementCheck).c1d = function () {
-  var tmp = this.z1d_1;
+protoOf(JsBillStatementCheck).g1d = function () {
+  var tmp = this.d1e_1;
   var tmp0_safe_receiver = tmp instanceof Valid_0 ? tmp : null;
   var tmp_0;
   if (tmp0_safe_receiver == null) {
@@ -16746,50 +16908,50 @@ protoOf(JsBillStatementCheck).c1d = function () {
     // Inline function 'kotlin.let' call
     // Inline function 'kotlin.contracts.contract' call
     // Inline function 'dev.eryalabs.nenya.js.JsBillStatementCheck.<get-statement>.<anonymous>' call
-    tmp_0 = new JsReviewStatement(tmp0_safe_receiver.b1e_1);
+    tmp_0 = new JsReviewStatement(tmp0_safe_receiver.f1e_1);
   }
   return tmp_0;
 };
-protoOf(JsBillStatementCheck).l11 = function () {
-  var tmp = this.z1d_1;
+protoOf(JsBillStatementCheck).m11 = function () {
+  var tmp = this.d1e_1;
   var tmp0_safe_receiver = tmp instanceof Refused_7 ? tmp : null;
-  var tmp1_safe_receiver = tmp0_safe_receiver == null ? null : tmp0_safe_receiver.c1e_1;
+  var tmp1_safe_receiver = tmp0_safe_receiver == null ? null : tmp0_safe_receiver.g1e_1;
   var tmp2_elvis_lhs = tmp1_safe_receiver == null ? null : tmp1_safe_receiver.w1_1;
   var tmp_0;
   if (tmp2_elvis_lhs == null) {
-    var tmp3_safe_receiver = this.a1e_1;
-    tmp_0 = tmp3_safe_receiver == null ? null : tmp3_safe_receiver.c12_1;
+    var tmp3_safe_receiver = this.e1e_1;
+    tmp_0 = tmp3_safe_receiver == null ? null : tmp3_safe_receiver.d12_1;
   } else {
     tmp_0 = tmp2_elvis_lhs;
   }
   return tmp_0;
 };
-protoOf(JsBillStatementCheck).m11 = function () {
+protoOf(JsBillStatementCheck).n11 = function () {
   var tmp;
-  var tmp_0 = this.z1d_1;
+  var tmp_0 = this.d1e_1;
   if (tmp_0 instanceof Refused_7) {
     tmp = 'ReviewRejection';
   } else {
-    var tmp0_safe_receiver = this.a1e_1;
-    tmp = tmp0_safe_receiver == null ? null : tmp0_safe_receiver.d12_1;
+    var tmp0_safe_receiver = this.e1e_1;
+    tmp = tmp0_safe_receiver == null ? null : tmp0_safe_receiver.e12_1;
   }
   return tmp;
 };
-protoOf(JsBillStatementCheck).n11 = function () {
-  var tmp0_safe_receiver = this.a1e_1;
-  return tmp0_safe_receiver == null ? null : tmp0_safe_receiver.e12_1;
+protoOf(JsBillStatementCheck).o11 = function () {
+  var tmp0_safe_receiver = this.e1e_1;
+  return tmp0_safe_receiver == null ? null : tmp0_safe_receiver.f12_1;
 };
-protoOf(JsBillStatementCheck).d11 = function () {
-  var tmp0_subject = this.z1d_1;
+protoOf(JsBillStatementCheck).e11 = function () {
+  var tmp0_subject = this.d1e_1;
   var tmp;
   if (tmp0_subject instanceof Refused_7) {
-    tmp = this.z1d_1.d1e_1;
+    tmp = this.d1e_1.h1e_1;
   } else {
     if (tmp0_subject instanceof NotChecked_0) {
-      tmp = this.z1d_1.e1e_1;
+      tmp = this.d1e_1.i1e_1;
     } else {
-      var tmp1_safe_receiver = this.a1e_1;
-      tmp = tmp1_safe_receiver == null ? null : tmp1_safe_receiver.g12_1;
+      var tmp1_safe_receiver = this.e1e_1;
+      tmp = tmp1_safe_receiver == null ? null : tmp1_safe_receiver.h12_1;
     }
   }
   return tmp;
@@ -16802,49 +16964,49 @@ function JsReviewKeyTags(kind, reviewKey, backup, salt, refusal) {
   this.reviewKey = reviewKey;
   this.backup = backup;
   this.salt = salt;
-  this.f1e_1 = refusal;
+  this.j1e_1 = refusal;
 }
 protoOf(JsReviewKeyTags).ff = function () {
   return this.kind;
 };
-protoOf(JsReviewKeyTags).v1c = function () {
+protoOf(JsReviewKeyTags).z1c = function () {
   return this.reviewKey;
 };
-protoOf(JsReviewKeyTags).g1e = function () {
+protoOf(JsReviewKeyTags).k1e = function () {
   return this.backup;
 };
-protoOf(JsReviewKeyTags).j1d = function () {
+protoOf(JsReviewKeyTags).n1d = function () {
   return this.salt;
 };
-protoOf(JsReviewKeyTags).b11 = function () {
+protoOf(JsReviewKeyTags).c11 = function () {
   return !(this.kind === 'refused');
 };
-protoOf(JsReviewKeyTags).l11 = function () {
-  var tmp0_safe_receiver = this.f1e_1;
-  return tmp0_safe_receiver == null ? null : tmp0_safe_receiver.c12_1;
-};
 protoOf(JsReviewKeyTags).m11 = function () {
-  var tmp0_safe_receiver = this.f1e_1;
+  var tmp0_safe_receiver = this.j1e_1;
   return tmp0_safe_receiver == null ? null : tmp0_safe_receiver.d12_1;
 };
 protoOf(JsReviewKeyTags).n11 = function () {
-  var tmp0_safe_receiver = this.f1e_1;
+  var tmp0_safe_receiver = this.j1e_1;
   return tmp0_safe_receiver == null ? null : tmp0_safe_receiver.e12_1;
 };
-protoOf(JsReviewKeyTags).d11 = function () {
-  var tmp0_safe_receiver = this.f1e_1;
-  return tmp0_safe_receiver == null ? null : tmp0_safe_receiver.g12_1;
+protoOf(JsReviewKeyTags).o11 = function () {
+  var tmp0_safe_receiver = this.j1e_1;
+  return tmp0_safe_receiver == null ? null : tmp0_safe_receiver.f12_1;
+};
+protoOf(JsReviewKeyTags).e11 = function () {
+  var tmp0_safe_receiver = this.j1e_1;
+  return tmp0_safe_receiver == null ? null : tmp0_safe_receiver.h12_1;
 };
 protoOf(JsReviewKeyTags).toString = function () {
   return 'JsReviewKeyTags(' + this.kind + ')';
 };
 function JsReviewRows(build, refusal) {
-  this.h1e_1 = build;
-  this.i1e_1 = refusal;
+  this.l1e_1 = build;
+  this.m1e_1 = refusal;
 }
 protoOf(JsReviewRows).ff = function () {
   var tmp;
-  var tmp_0 = this.h1e_1;
+  var tmp_0 = this.l1e_1;
   if (tmp_0 instanceof Built_3) {
     tmp = 'built';
   } else {
@@ -16852,49 +17014,49 @@ protoOf(JsReviewRows).ff = function () {
   }
   return tmp;
 };
-protoOf(JsReviewRows).b11 = function () {
-  var tmp = this.h1e_1;
+protoOf(JsReviewRows).c11 = function () {
+  var tmp = this.l1e_1;
   return tmp instanceof Built_3;
 };
-protoOf(JsReviewRows).j1e = function () {
-  var tmp = this.h1e_1;
+protoOf(JsReviewRows).n1e = function () {
+  var tmp = this.l1e_1;
   var tmp0_safe_receiver = tmp instanceof Built_3 ? tmp : null;
-  var tmp1_safe_receiver = tmp0_safe_receiver == null ? null : tmp0_safe_receiver.k1e_1;
+  var tmp1_safe_receiver = tmp0_safe_receiver == null ? null : tmp0_safe_receiver.o1e_1;
   return tmp1_safe_receiver == null ? null : asTagArray(tmp1_safe_receiver);
 };
-protoOf(JsReviewRows).l11 = function () {
-  var tmp = this.h1e_1;
+protoOf(JsReviewRows).m11 = function () {
+  var tmp = this.l1e_1;
   var tmp0_safe_receiver = tmp instanceof Refused_9 ? tmp : null;
-  var tmp1_safe_receiver = tmp0_safe_receiver == null ? null : tmp0_safe_receiver.l1e_1;
+  var tmp1_safe_receiver = tmp0_safe_receiver == null ? null : tmp0_safe_receiver.p1e_1;
   var tmp2_elvis_lhs = tmp1_safe_receiver == null ? null : tmp1_safe_receiver.w1_1;
   var tmp_0;
   if (tmp2_elvis_lhs == null) {
-    var tmp3_safe_receiver = this.i1e_1;
-    tmp_0 = tmp3_safe_receiver == null ? null : tmp3_safe_receiver.c12_1;
+    var tmp3_safe_receiver = this.m1e_1;
+    tmp_0 = tmp3_safe_receiver == null ? null : tmp3_safe_receiver.d12_1;
   } else {
     tmp_0 = tmp2_elvis_lhs;
   }
   return tmp_0;
 };
-protoOf(JsReviewRows).m11 = function () {
+protoOf(JsReviewRows).n11 = function () {
   var tmp;
-  var tmp_0 = this.h1e_1;
+  var tmp_0 = this.l1e_1;
   if (tmp_0 instanceof Refused_9) {
     tmp = 'ReviewRejection';
   } else {
-    var tmp0_safe_receiver = this.i1e_1;
-    tmp = tmp0_safe_receiver == null ? null : tmp0_safe_receiver.d12_1;
+    var tmp0_safe_receiver = this.m1e_1;
+    tmp = tmp0_safe_receiver == null ? null : tmp0_safe_receiver.e12_1;
   }
   return tmp;
 };
-protoOf(JsReviewRows).d11 = function () {
-  var tmp = this.h1e_1;
+protoOf(JsReviewRows).e11 = function () {
+  var tmp = this.l1e_1;
   var tmp0_safe_receiver = tmp instanceof Refused_9 ? tmp : null;
-  var tmp1_elvis_lhs = tmp0_safe_receiver == null ? null : tmp0_safe_receiver.m1e_1;
+  var tmp1_elvis_lhs = tmp0_safe_receiver == null ? null : tmp0_safe_receiver.q1e_1;
   var tmp_0;
   if (tmp1_elvis_lhs == null) {
-    var tmp2_safe_receiver = this.i1e_1;
-    tmp_0 = tmp2_safe_receiver == null ? null : tmp2_safe_receiver.g12_1;
+    var tmp2_safe_receiver = this.m1e_1;
+    tmp_0 = tmp2_safe_receiver == null ? null : tmp2_safe_receiver.h12_1;
   } else {
     tmp_0 = tmp1_elvis_lhs;
   }
@@ -16904,94 +17066,94 @@ protoOf(JsReviewRows).toString = function () {
   return 'JsReviewRows(' + this.kind + ')';
 };
 function JsReviewCreatedAt(createdAt, refusal) {
-  this.n1e_1 = createdAt;
-  this.o1e_1 = refusal;
+  this.r1e_1 = createdAt;
+  this.s1e_1 = refusal;
 }
 protoOf(JsReviewCreatedAt).ff = function () {
-  return !(this.o1e_1 == null) ? 'refused' : this.n1e_1 == null ? 'no_time' : 'created_at';
+  return !(this.s1e_1 == null) ? 'refused' : this.r1e_1 == null ? 'no_time' : 'created_at';
 };
-protoOf(JsReviewCreatedAt).b11 = function () {
-  return this.o1e_1 == null;
+protoOf(JsReviewCreatedAt).c11 = function () {
+  return this.s1e_1 == null;
 };
-protoOf(JsReviewCreatedAt).j11 = function () {
-  return this.o1e_1 == null ? JsDecimal_instance.p11(this.n1e_1) : null;
-};
-protoOf(JsReviewCreatedAt).l11 = function () {
-  var tmp0_safe_receiver = this.o1e_1;
-  return tmp0_safe_receiver == null ? null : tmp0_safe_receiver.c12_1;
+protoOf(JsReviewCreatedAt).k11 = function () {
+  return this.s1e_1 == null ? JsDecimal_instance.q11(this.r1e_1) : null;
 };
 protoOf(JsReviewCreatedAt).m11 = function () {
-  var tmp0_safe_receiver = this.o1e_1;
+  var tmp0_safe_receiver = this.s1e_1;
   return tmp0_safe_receiver == null ? null : tmp0_safe_receiver.d12_1;
 };
 protoOf(JsReviewCreatedAt).n11 = function () {
-  var tmp0_safe_receiver = this.o1e_1;
+  var tmp0_safe_receiver = this.s1e_1;
   return tmp0_safe_receiver == null ? null : tmp0_safe_receiver.e12_1;
 };
-protoOf(JsReviewCreatedAt).d11 = function () {
-  var tmp0_safe_receiver = this.o1e_1;
-  return tmp0_safe_receiver == null ? null : tmp0_safe_receiver.g12_1;
+protoOf(JsReviewCreatedAt).o11 = function () {
+  var tmp0_safe_receiver = this.s1e_1;
+  return tmp0_safe_receiver == null ? null : tmp0_safe_receiver.f12_1;
+};
+protoOf(JsReviewCreatedAt).e11 = function () {
+  var tmp0_safe_receiver = this.s1e_1;
+  return tmp0_safe_receiver == null ? null : tmp0_safe_receiver.h12_1;
 };
 protoOf(JsReviewCreatedAt).toString = function () {
   return 'JsReviewCreatedAt(' + this.kind + ')';
 };
 function JsReview(review) {
-  this.p1e_1 = review;
+  this.t1e_1 = review;
 }
-protoOf(JsReview).f15 = function () {
-  return this.p1e_1.q1e_1.dt();
+protoOf(JsReview).g15 = function () {
+  return this.t1e_1.u1e_1.dt();
 };
-protoOf(JsReview).a1f = function () {
-  return this.p1e_1.r1e_1;
+protoOf(JsReview).e1f = function () {
+  return this.t1e_1.v1e_1;
 };
 protoOf(JsReview).pk = function () {
-  return this.p1e_1.s1e_1;
+  return this.t1e_1.w1e_1;
 };
-protoOf(JsReview).b1f = function () {
-  return this.p1e_1.t1e_1.w1_1;
+protoOf(JsReview).f1f = function () {
+  return this.t1e_1.x1e_1.w1_1;
 };
-protoOf(JsReview).t1c = function () {
-  return this.p1e_1.u1e_1.w1_1;
+protoOf(JsReview).x1c = function () {
+  return this.t1e_1.y1e_1.w1_1;
 };
-protoOf(JsReview).c1f = function () {
-  return this.p1e_1.v1e_1;
+protoOf(JsReview).g1f = function () {
+  return this.t1e_1.z1e_1;
 };
-protoOf(JsReview).v1c = function () {
-  return this.p1e_1.w1e_1;
+protoOf(JsReview).z1c = function () {
+  return this.t1e_1.a1f_1;
 };
-protoOf(JsReview).j11 = function () {
-  return JsDecimal_instance.k11(this.p1e_1.x1e_1);
+protoOf(JsReview).k11 = function () {
+  return JsDecimal_instance.l11(this.t1e_1.b1f_1);
 };
 protoOf(JsReview).tk = function () {
-  return this.p1e_1.y1e_1;
+  return this.t1e_1.c1f_1;
 };
 protoOf(JsReview).toString = function () {
   return 'JsReview(mode=' + this.mode + ', role=' + this.role + ', stars=' + this.stars + ')';
 };
 function JsReviewWithdrawal(withdrawn) {
-  this.d1f_1 = withdrawn;
+  this.h1f_1 = withdrawn;
 }
-protoOf(JsReviewWithdrawal).f15 = function () {
-  return this.d1f_1.e1f_1.dt();
+protoOf(JsReviewWithdrawal).g15 = function () {
+  return this.h1f_1.i1f_1.dt();
 };
-protoOf(JsReviewWithdrawal).a1f = function () {
-  return this.d1f_1.f1f_1;
+protoOf(JsReviewWithdrawal).e1f = function () {
+  return this.h1f_1.j1f_1;
 };
 protoOf(JsReviewWithdrawal).pk = function () {
-  return this.d1f_1.g1f_1;
+  return this.h1f_1.k1f_1;
 };
-protoOf(JsReviewWithdrawal).j11 = function () {
-  return JsDecimal_instance.k11(this.d1f_1.h1f_1);
+protoOf(JsReviewWithdrawal).k11 = function () {
+  return JsDecimal_instance.l11(this.h1f_1.l1f_1);
 };
 protoOf(JsReviewWithdrawal).toString = function () {
   return 'JsReviewWithdrawal';
 };
 function JsReviewDecodeResult(decoded, refusal) {
-  this.i1f_1 = decoded;
-  this.j1f_1 = refusal;
+  this.m1f_1 = decoded;
+  this.n1f_1 = refusal;
 }
 protoOf(JsReviewDecodeResult).ff = function () {
-  var tmp0_subject = this.i1f_1;
+  var tmp0_subject = this.m1f_1;
   var tmp;
   if (tmp0_subject instanceof Valid_1) {
     tmp = 'review';
@@ -17018,22 +17180,22 @@ protoOf(JsReviewDecodeResult).ff = function () {
   }
   return tmp;
 };
-protoOf(JsReviewDecodeResult).b11 = function () {
+protoOf(JsReviewDecodeResult).c11 = function () {
   return !(this.kind === 'refused');
 };
-protoOf(JsReviewDecodeResult).c1c = function () {
+protoOf(JsReviewDecodeResult).g1c = function () {
   var tmp;
-  var tmp_0 = this.i1f_1;
+  var tmp_0 = this.m1f_1;
   if (tmp_0 instanceof Valid_1) {
     tmp = true;
   } else {
-    var tmp_1 = this.i1f_1;
+    var tmp_1 = this.m1f_1;
     tmp = tmp_1 instanceof Withdrawn;
   }
   return tmp;
 };
-protoOf(JsReviewDecodeResult).k1f = function () {
-  var tmp = this.i1f_1;
+protoOf(JsReviewDecodeResult).o1f = function () {
+  var tmp = this.m1f_1;
   var tmp0_safe_receiver = tmp instanceof Valid_1 ? tmp : null;
   var tmp_0;
   if (tmp0_safe_receiver == null) {
@@ -17042,12 +17204,12 @@ protoOf(JsReviewDecodeResult).k1f = function () {
     // Inline function 'kotlin.let' call
     // Inline function 'kotlin.contracts.contract' call
     // Inline function 'dev.eryalabs.nenya.js.JsReviewDecodeResult.<get-review>.<anonymous>' call
-    tmp_0 = new JsReview(tmp0_safe_receiver.l1f_1);
+    tmp_0 = new JsReview(tmp0_safe_receiver.p1f_1);
   }
   return tmp_0;
 };
-protoOf(JsReviewDecodeResult).m1f = function () {
-  var tmp = this.i1f_1;
+protoOf(JsReviewDecodeResult).q1f = function () {
+  var tmp = this.m1f_1;
   var tmp0_safe_receiver = tmp instanceof Withdrawn ? tmp : null;
   var tmp_0;
   if (tmp0_safe_receiver == null) {
@@ -17060,42 +17222,42 @@ protoOf(JsReviewDecodeResult).m1f = function () {
   }
   return tmp_0;
 };
-protoOf(JsReviewDecodeResult).l11 = function () {
-  var tmp = this.i1f_1;
+protoOf(JsReviewDecodeResult).m11 = function () {
+  var tmp = this.m1f_1;
   var tmp0_safe_receiver = tmp instanceof Refused_13 ? tmp : null;
-  var tmp1_safe_receiver = tmp0_safe_receiver == null ? null : tmp0_safe_receiver.n1f_1;
+  var tmp1_safe_receiver = tmp0_safe_receiver == null ? null : tmp0_safe_receiver.r1f_1;
   var tmp2_elvis_lhs = tmp1_safe_receiver == null ? null : tmp1_safe_receiver.w1_1;
   var tmp_0;
   if (tmp2_elvis_lhs == null) {
-    var tmp3_safe_receiver = this.j1f_1;
-    tmp_0 = tmp3_safe_receiver == null ? null : tmp3_safe_receiver.c12_1;
+    var tmp3_safe_receiver = this.n1f_1;
+    tmp_0 = tmp3_safe_receiver == null ? null : tmp3_safe_receiver.d12_1;
   } else {
     tmp_0 = tmp2_elvis_lhs;
   }
   return tmp_0;
 };
-protoOf(JsReviewDecodeResult).m11 = function () {
+protoOf(JsReviewDecodeResult).n11 = function () {
   var tmp;
-  var tmp_0 = this.i1f_1;
+  var tmp_0 = this.m1f_1;
   if (tmp_0 instanceof Refused_13) {
     tmp = 'ReviewRejection';
   } else {
-    var tmp0_safe_receiver = this.j1f_1;
-    tmp = tmp0_safe_receiver == null ? null : tmp0_safe_receiver.d12_1;
+    var tmp0_safe_receiver = this.n1f_1;
+    tmp = tmp0_safe_receiver == null ? null : tmp0_safe_receiver.e12_1;
   }
   return tmp;
 };
-protoOf(JsReviewDecodeResult).d11 = function () {
-  var tmp0_subject = this.i1f_1;
+protoOf(JsReviewDecodeResult).e11 = function () {
+  var tmp0_subject = this.m1f_1;
   var tmp;
   if (tmp0_subject instanceof Refused_13) {
-    tmp = this.i1f_1.o1f_1;
+    tmp = this.m1f_1.s1f_1;
   } else {
     if (tmp0_subject instanceof NotChecked_2) {
-      tmp = this.i1f_1.p1f_1;
+      tmp = this.m1f_1.t1f_1;
     } else {
-      var tmp1_safe_receiver = this.j1f_1;
-      tmp = tmp1_safe_receiver == null ? null : tmp1_safe_receiver.g12_1;
+      var tmp1_safe_receiver = this.n1f_1;
+      tmp = tmp1_safe_receiver == null ? null : tmp1_safe_receiver.h12_1;
     }
   }
   return tmp;
@@ -17104,54 +17266,54 @@ protoOf(JsReviewDecodeResult).toString = function () {
   return 'JsReviewDecodeResult(' + this.kind + ')';
 };
 function JsScoreTally(tally) {
-  this.q1f_1 = tally;
+  this.u1f_1 = tally;
 }
-protoOf(JsScoreTally).r1f = function () {
-  return this.q1f_1.s1f_1;
+protoOf(JsScoreTally).v1f = function () {
+  return this.u1f_1.w1f_1;
 };
-protoOf(JsScoreTally).x1f = function () {
-  return this.q1f_1.t1f_1;
+protoOf(JsScoreTally).b1g = function () {
+  return this.u1f_1.x1f_1;
 };
-protoOf(JsScoreTally).y1f = function () {
-  return this.q1f_1.u1f_1;
+protoOf(JsScoreTally).c1g = function () {
+  return this.u1f_1.y1f_1;
 };
-protoOf(JsScoreTally).z1f = function () {
-  return this.q1f_1.v1f_1;
+protoOf(JsScoreTally).d1g = function () {
+  return this.u1f_1.z1f_1;
 };
-protoOf(JsScoreTally).a1g = function () {
-  return this.q1f_1.w1f_1;
+protoOf(JsScoreTally).e1g = function () {
+  return this.u1f_1.a1g_1;
 };
 protoOf(JsScoreTally).toString = function () {
   return 'JsScoreTally(count=' + this.count + ', points=' + this.points + ')';
 };
 function JsScoreSummary(summary) {
-  this.b1g_1 = summary;
+  this.f1g_1 = summary;
 }
-protoOf(JsScoreSummary).c1g = function () {
-  return new JsScoreTally(this.b1g_1.d1g_1);
-};
 protoOf(JsScoreSummary).g1g = function () {
-  return new JsScoreTally(this.b1g_1.e1g_1);
+  return new JsScoreTally(this.f1g_1.h1g_1);
 };
-protoOf(JsScoreSummary).h1g = function () {
-  return new JsScoreTally(this.b1g_1.f1g_1);
+protoOf(JsScoreSummary).k1g = function () {
+  return new JsScoreTally(this.f1g_1.i1g_1);
+};
+protoOf(JsScoreSummary).l1g = function () {
+  return new JsScoreTally(this.f1g_1.j1g_1);
 };
 protoOf(JsScoreSummary).toString = function () {
   return 'JsScoreSummary(total=' + this.total.toString() + ')';
 };
 function JsReviewScore(score) {
-  this.i1g_1 = score;
+  this.m1g_1 = score;
 }
-protoOf(JsReviewScore).j1g = function () {
-  return new JsScoreSummary(this.i1g_1.k1g_1);
+protoOf(JsReviewScore).n1g = function () {
+  return new JsScoreSummary(this.m1g_1.o1g_1);
 };
-protoOf(JsReviewScore).o1g = function () {
-  return new JsScoreSummary(this.i1g_1.l1g_1);
+protoOf(JsReviewScore).s1g = function () {
+  return new JsScoreSummary(this.m1g_1.p1g_1);
 };
-protoOf(JsReviewScore).p1g = function () {
+protoOf(JsReviewScore).t1g = function () {
   // Inline function 'kotlin.collections.toTypedArray' call
   // Inline function 'kotlin.collections.map' call
-  var this_0 = this.i1g_1.m1g_1;
+  var this_0 = this.m1g_1.q1g_1;
   // Inline function 'kotlin.collections.mapTo' call
   var destination = ArrayList_init_$Create$(collectionSizeOrDefault(this_0, 10));
   var tmp0_iterator = this_0.g();
@@ -17163,8 +17325,8 @@ protoOf(JsReviewScore).p1g = function () {
   }
   return copyToArray(destination);
 };
-protoOf(JsReviewScore).q1g = function () {
-  return this.i1g_1.n1g_1;
+protoOf(JsReviewScore).u1g = function () {
+  return this.m1g_1.r1g_1;
 };
 protoOf(JsReviewScore).toString = function () {
   return 'JsReviewScore(named=' + this.named.toString() + ', anonymous=' + this.anonymous.toString() + ')';
@@ -17172,10 +17334,10 @@ protoOf(JsReviewScore).toString = function () {
 function asStatementBuildResult(_this__u8e3s4) {
   var tmp;
   if (_this__u8e3s4 instanceof Built_4) {
-    tmp = jsBuilt(_this__u8e3s4.t1g_1);
+    tmp = jsBuilt(_this__u8e3s4.x1g_1);
   } else {
     if (_this__u8e3s4 instanceof Refused_10) {
-      tmp = jsRefused(_this__u8e3s4.r1g_1.w1_1, 'ReviewRejection', null, null, _this__u8e3s4.s1g_1);
+      tmp = jsRefused(_this__u8e3s4.v1g_1.w1_1, 'ReviewRejection', null, null, _this__u8e3s4.w1g_1);
     } else {
       noWhenBranchMatchedException();
     }
@@ -17185,10 +17347,10 @@ function asStatementBuildResult(_this__u8e3s4) {
 function asReviewBuildResult(_this__u8e3s4) {
   var tmp;
   if (_this__u8e3s4 instanceof Built_5) {
-    tmp = jsBuilt(_this__u8e3s4.w1g_1);
+    tmp = jsBuilt(_this__u8e3s4.a1h_1);
   } else {
     if (_this__u8e3s4 instanceof Refused_14) {
-      tmp = jsRefused(_this__u8e3s4.u1g_1.w1_1, 'ReviewRejection', null, null, _this__u8e3s4.v1g_1);
+      tmp = jsRefused(_this__u8e3s4.y1g_1.w1_1, 'ReviewRejection', null, null, _this__u8e3s4.z1g_1);
     } else {
       noWhenBranchMatchedException();
     }
@@ -17209,10 +17371,10 @@ function JsDecryption(ok, plaintext) {
   this.ok = ok;
   this.plaintext = plaintext;
 }
-protoOf(JsDecryption).b11 = function () {
+protoOf(JsDecryption).c11 = function () {
   return this.ok;
 };
-protoOf(JsDecryption).x1g = function () {
+protoOf(JsDecryption).b1h = function () {
   return this.plaintext;
 };
 protoOf(JsDecryption).toString = function () {
@@ -17224,16 +17386,16 @@ function JsSigner(publicKeyHex, signEvent, nip44Encrypt, nip44Decrypt) {
   this.nip44Encrypt = nip44Encrypt;
   this.nip44Decrypt = nip44Decrypt;
 }
-protoOf(JsSigner).c10 = function () {
+protoOf(JsSigner).d10 = function () {
   return this.publicKeyHex;
 };
-protoOf(JsSigner).d10 = function () {
+protoOf(JsSigner).e10 = function () {
   return this.signEvent;
 };
-protoOf(JsSigner).e10 = function () {
+protoOf(JsSigner).f10 = function () {
   return this.nip44Encrypt;
 };
-protoOf(JsSigner).f10 = function () {
+protoOf(JsSigner).g10 = function () {
   return this.nip44Decrypt;
 };
 protoOf(JsSigner).toString = function () {
@@ -17249,16 +17411,16 @@ function JsEnvironment(nowSeconds, randomBytesHex, verifySchnorr, freshSigner) {
   this.verifySchnorr = verifySchnorr;
   this.freshSigner = freshSigner;
 }
-protoOf(JsEnvironment).y1g = function () {
+protoOf(JsEnvironment).c1h = function () {
   return this.nowSeconds;
 };
-protoOf(JsEnvironment).z1g = function () {
+protoOf(JsEnvironment).d1h = function () {
   return this.randomBytesHex;
 };
-protoOf(JsEnvironment).a1h = function () {
+protoOf(JsEnvironment).e1h = function () {
   return this.verifySchnorr;
 };
-protoOf(JsEnvironment).b1h = function () {
+protoOf(JsEnvironment).f1h = function () {
   return this.freshSigner;
 };
 protoOf(JsEnvironment).toString = function () {
@@ -17268,7 +17430,7 @@ function hex(bytes) {
   return encodeLowerHex_2(bytes);
 }
 function crossedUnavailable(capability) {
-  return new Unavailable_0(capability, 'the JavaScript function supplied for this seam answered nothing, so ' + capability.e1h_1 + ' ' + 'was not performed; \xA717 requires this be reported as not performed rather than as a ' + 'negative result');
+  return new Unavailable_0(capability, 'the JavaScript function supplied for this seam answered nothing, so ' + capability.i1h_1 + ' ' + 'was not performed; \xA717 requires this be reported as not performed rather than as a ' + 'negative result');
 }
 function crossed(capability, value) {
   return value == null ? crossedUnavailable(capability) : new Provided(value);
@@ -17277,19 +17439,19 @@ function asSigner(_this__u8e3s4) {
   return new CrossedSigner(_this__u8e3s4);
 }
 function CrossedSigner(js) {
-  this.f1h_1 = js;
+  this.j1h_1 = js;
 }
-protoOf(CrossedSigner).nx = function () {
-  return crossed(SeamCapability_SIGNER_PUBLIC_KEY_getInstance(), this.f1h_1.publicKeyHex());
+protoOf(CrossedSigner).ox = function () {
+  return crossed(SeamCapability_SIGNER_PUBLIC_KEY_getInstance(), this.j1h_1.publicKeyHex());
 };
-protoOf(CrossedSigner).oy = function (canonicalSerialisation) {
-  return crossed(SeamCapability_EVENT_SIGNATURE_getInstance(), this.f1h_1.signEvent(canonicalSerialisation));
+protoOf(CrossedSigner).py = function (canonicalSerialisation) {
+  return crossed(SeamCapability_EVENT_SIGNATURE_getInstance(), this.j1h_1.signEvent(canonicalSerialisation));
 };
-protoOf(CrossedSigner).ny = function (counterpartyPublicKeyHex, plaintext) {
-  return crossed(SeamCapability_NIP44_ENCRYPTION_getInstance(), this.f1h_1.nip44Encrypt(counterpartyPublicKeyHex, plaintext));
+protoOf(CrossedSigner).oy = function (counterpartyPublicKeyHex, plaintext) {
+  return crossed(SeamCapability_NIP44_ENCRYPTION_getInstance(), this.j1h_1.nip44Encrypt(counterpartyPublicKeyHex, plaintext));
 };
-protoOf(CrossedSigner).sx = function (counterpartyPublicKeyHex, payload) {
-  var tmp0_elvis_lhs = this.f1h_1.nip44Decrypt(counterpartyPublicKeyHex, payload);
+protoOf(CrossedSigner).tx = function (counterpartyPublicKeyHex, payload) {
+  var tmp0_elvis_lhs = this.j1h_1.nip44Decrypt(counterpartyPublicKeyHex, payload);
   var tmp;
   if (tmp0_elvis_lhs == null) {
     return crossedUnavailable(SeamCapability_NIP44_DECRYPTION_getInstance());
@@ -17313,7 +17475,7 @@ function asClock(_this__u8e3s4) {
   var tmp0_elvis_lhs = _this__u8e3s4.nowSeconds;
   var tmp;
   if (tmp0_elvis_lhs == null) {
-    return Companion_getInstance_32().sz_1;
+    return Companion_getInstance_32().tz_1;
   } else {
     tmp = tmp0_elvis_lhs;
   }
@@ -17324,7 +17486,7 @@ function asRandomness(_this__u8e3s4) {
   var tmp0_elvis_lhs = _this__u8e3s4.randomBytesHex;
   var tmp;
   if (tmp0_elvis_lhs == null) {
-    return Companion_getInstance_33().tz_1;
+    return Companion_getInstance_33().uz_1;
   } else {
     tmp = tmp0_elvis_lhs;
   }
@@ -17335,7 +17497,7 @@ function asSecp(_this__u8e3s4) {
   var tmp0_elvis_lhs = _this__u8e3s4.verifySchnorr;
   var tmp;
   if (tmp0_elvis_lhs == null) {
-    return Companion_getInstance_34().uz_1;
+    return Companion_getInstance_34().vz_1;
   } else {
     tmp = tmp0_elvis_lhs;
   }
@@ -17346,7 +17508,7 @@ function asEphemeralSigners(_this__u8e3s4) {
   var tmp0_elvis_lhs = _this__u8e3s4.freshSigner;
   var tmp;
   if (tmp0_elvis_lhs == null) {
-    return Companion_getInstance_31().rz_1;
+    return Companion_getInstance_31().sz_1;
   } else {
     tmp = tmp0_elvis_lhs;
   }
@@ -17354,10 +17516,10 @@ function asEphemeralSigners(_this__u8e3s4) {
   return new asEphemeralSigners$1(fresh);
 }
 function asClock$1($now) {
-  this.g1h_1 = $now;
+  this.k1h_1 = $now;
 }
 protoOf(asClock$1).sf = function () {
-  var tmp0_elvis_lhs = this.g1h_1();
+  var tmp0_elvis_lhs = this.k1h_1();
   var tmp;
   if (tmp0_elvis_lhs == null) {
     return crossedUnavailable(SeamCapability_CLOCK_READING_getInstance());
@@ -17365,7 +17527,7 @@ protoOf(asClock$1).sf = function () {
     tmp = tmp0_elvis_lhs;
   }
   var text = tmp;
-  var tmp1_elvis_lhs = JsDecimal_instance.q11(text);
+  var tmp1_elvis_lhs = JsDecimal_instance.r11(text);
   var tmp_0;
   if (tmp1_elvis_lhs == null) {
     return crossedUnavailable(SeamCapability_CLOCK_READING_getInstance());
@@ -17376,10 +17538,10 @@ protoOf(asClock$1).sf = function () {
   return new Provided(seconds);
 };
 function asRandomness$1($bytes) {
-  this.h1h_1 = $bytes;
+  this.l1h_1 = $bytes;
 }
-protoOf(asRandomness$1).py = function (count) {
-  var tmp0_elvis_lhs = this.h1h_1(count);
+protoOf(asRandomness$1).qy = function (count) {
+  var tmp0_elvis_lhs = this.l1h_1(count);
   var tmp;
   if (tmp0_elvis_lhs == null) {
     return crossedUnavailable(SeamCapability_RANDOM_BYTES_getInstance());
@@ -17387,7 +17549,7 @@ protoOf(asRandomness$1).py = function (count) {
     tmp = tmp0_elvis_lhs;
   }
   var hex = tmp;
-  var tmp1_elvis_lhs = JsHex_instance.r11(hex);
+  var tmp1_elvis_lhs = JsHex_instance.s11(hex);
   var tmp_0;
   if (tmp1_elvis_lhs == null) {
     return crossedUnavailable(SeamCapability_RANDOM_BYTES_getInstance());
@@ -17400,10 +17562,10 @@ protoOf(asRandomness$1).py = function (count) {
   return new Provided(decoded);
 };
 function asSecp$1($verify) {
-  this.i1h_1 = $verify;
+  this.m1h_1 = $verify;
 }
-protoOf(asSecp$1).rx = function (publicKeyXOnly, message, signature) {
-  var tmp0_elvis_lhs = this.i1h_1(hex(publicKeyXOnly), hex(message), hex(signature));
+protoOf(asSecp$1).sx = function (publicKeyXOnly, message, signature) {
+  var tmp0_elvis_lhs = this.m1h_1(hex(publicKeyXOnly), hex(message), hex(signature));
   var tmp;
   if (tmp0_elvis_lhs == null) {
     return crossedUnavailable(SeamCapability_BIP340_VERIFICATION_getInstance());
@@ -17436,10 +17598,10 @@ protoOf(asSecp$1).rx = function (publicKeyXOnly, message, signature) {
   return new Provided(verdict);
 };
 function asEphemeralSigners$1($fresh) {
-  this.j1h_1 = $fresh;
+  this.n1h_1 = $fresh;
 }
-protoOf(asEphemeralSigners$1).my = function () {
-  var tmp0_elvis_lhs = this.j1h_1();
+protoOf(asEphemeralSigners$1).ny = function () {
+  var tmp0_elvis_lhs = this.n1h_1();
   var tmp;
   if (tmp0_elvis_lhs == null) {
     return crossedUnavailable(SeamCapability_EPHEMERAL_SIGNER_getInstance());
@@ -17449,18 +17611,19 @@ protoOf(asEphemeralSigners$1).my = function () {
   var js = tmp;
   return new Provided(asSigner(js));
 };
-function verifySettlement(receipt, store, terms) {
+function verifySettlement(receipt, store, terms, buyerPubkey) {
+  buyerPubkey = buyerPubkey === VOID ? null : buyerPubkey;
   // Inline function 'dev.eryalabs.nenya.js.jsGuarded' call
   var tmp;
   try {
     // Inline function 'dev.eryalabs.nenya.js.verifySettlement.<anonymous>' call
-    tmp = new JsSettlementResult(Companion_getInstance_45().q1h(Companion_instance_44.pm(asBoundRumor(receipt, 'kind:17 payment receipt')), asPaymentRequestStore(store), asOrderTerms(terms).do_1), null);
+    tmp = new JsSettlementResult(Companion_getInstance_45().u1h(Companion_instance_44.pm(asBoundRumor(receipt, 'kind:17 payment receipt')), asPaymentRequestStore(store), asOrderTerms(terms).do_1, buyerPubkey), null);
   } catch ($p) {
     var tmp_0;
     if ($p instanceof JsCrossing) {
       var refused = $p;
       // Inline function 'dev.eryalabs.nenya.js.verifySettlement.<anonymous>' call
-      var it = new JsRefusal(refused.z11_1, 'JsCrossing', refused.a12_1, null, refused.b12_1);
+      var it = new JsRefusal(refused.a12_1, 'JsCrossing', refused.b12_1, null, refused.c12_1);
       tmp_0 = new JsSettlementResult(null, it);
     } else {
       if ($p instanceof ListingException) {
@@ -17469,7 +17632,7 @@ function verifySettlement(receipt, store, terms) {
         var tmp_1 = refused_0.cause;
         var tmp0_safe_receiver = tmp_1 instanceof TagException ? tmp_1 : null;
         var tmp1_safe_receiver = tmp0_safe_receiver == null ? null : tmp0_safe_receiver.yf_1;
-        var it_0 = new JsRefusal(refused_0.j13_1.w1_1, 'ListingRejection', refused_0.k13_1, tmp1_safe_receiver == null ? null : tmp1_safe_receiver.w1_1, refused_0.message);
+        var it_0 = new JsRefusal(refused_0.k13_1.w1_1, 'ListingRejection', refused_0.l13_1, tmp1_safe_receiver == null ? null : tmp1_safe_receiver.w1_1, refused_0.message);
         tmp_0 = new JsSettlementResult(null, it_0);
       } else {
         if ($p instanceof BidException) {
@@ -17481,7 +17644,7 @@ function verifySettlement(receipt, store, terms) {
           if ($p instanceof OrderStateException) {
             var refused_2 = $p;
             // Inline function 'dev.eryalabs.nenya.js.verifySettlement.<anonymous>' call
-            var it_2 = new JsRefusal(refused_2.i13_1.w1_1, 'OrderStateRejection', null, null, refused_2.message);
+            var it_2 = new JsRefusal(refused_2.j13_1.w1_1, 'OrderStateRejection', null, null, refused_2.message);
             tmp_0 = new JsSettlementResult(null, it_2);
           } else {
             if ($p instanceof EnvelopeException) {
@@ -17517,7 +17680,7 @@ function verifySettlement(receipt, store, terms) {
                       if ($p instanceof PaymentException) {
                         var refused_8 = $p;
                         // Inline function 'dev.eryalabs.nenya.js.verifySettlement.<anonymous>' call
-                        var it_8 = new JsRefusal(refused_8.h13_1.w1_1, 'PaymentRejection', null, null, refused_8.message);
+                        var it_8 = new JsRefusal(refused_8.i13_1.w1_1, 'PaymentRejection', null, null, refused_8.message);
                         tmp_0 = new JsSettlementResult(null, it_8);
                       } else {
                         if ($p instanceof ChannelException) {
@@ -17529,7 +17692,7 @@ function verifySettlement(receipt, store, terms) {
                           if ($p instanceof SettlementException) {
                             var refused_10 = $p;
                             // Inline function 'dev.eryalabs.nenya.js.verifySettlement.<anonymous>' call
-                            var it_10 = new JsRefusal(refused_10.e13_1.w1_1, 'SettlementRejection', refused_10.f13_1, null, refused_10.message);
+                            var it_10 = new JsRefusal(refused_10.f13_1.w1_1, 'SettlementRejection', refused_10.g13_1, null, refused_10.message);
                             tmp_0 = new JsSettlementResult(null, it_10);
                           } else {
                             if ($p instanceof WireException) {
@@ -17541,7 +17704,7 @@ function verifySettlement(receipt, store, terms) {
                               if ($p instanceof JsonException) {
                                 var refused_12 = $p;
                                 // Inline function 'dev.eryalabs.nenya.js.verifySettlement.<anonymous>' call
-                                var it_12 = new JsRefusal(refused_12.lx_1.w1_1, 'JsonRejection', null, null, refused_12.message);
+                                var it_12 = new JsRefusal(refused_12.mx_1.w1_1, 'JsonRejection', null, null, refused_12.message);
                                 tmp_0 = new JsSettlementResult(null, it_12);
                               } else {
                                 throw $p;
@@ -17591,13 +17754,13 @@ function verifyFeeReceipt(receipt, store, order, earlierPoints) {
       var tmp$ret$1 = asFeeTermSighting(item);
       destination.e(tmp$ret$1);
     }
-    tmp_0 = new JsSettlementResult(tmp_1.r1h(tmp_2, tmp_3, order.p18_1, destination), null);
+    tmp_0 = new JsSettlementResult(tmp_1.v1h(tmp_2, tmp_3, order.q18_1, destination), null);
   } catch ($p) {
     var tmp_4;
     if ($p instanceof JsCrossing) {
       var refused = $p;
       // Inline function 'dev.eryalabs.nenya.js.verifyFeeReceipt.<anonymous>' call
-      var it = new JsRefusal(refused.z11_1, 'JsCrossing', refused.a12_1, null, refused.b12_1);
+      var it = new JsRefusal(refused.a12_1, 'JsCrossing', refused.b12_1, null, refused.c12_1);
       tmp_4 = new JsSettlementResult(null, it);
     } else {
       if ($p instanceof ListingException) {
@@ -17606,7 +17769,7 @@ function verifyFeeReceipt(receipt, store, order, earlierPoints) {
         var tmp_5 = refused_0.cause;
         var tmp0_safe_receiver = tmp_5 instanceof TagException ? tmp_5 : null;
         var tmp1_safe_receiver = tmp0_safe_receiver == null ? null : tmp0_safe_receiver.yf_1;
-        var it_0 = new JsRefusal(refused_0.j13_1.w1_1, 'ListingRejection', refused_0.k13_1, tmp1_safe_receiver == null ? null : tmp1_safe_receiver.w1_1, refused_0.message);
+        var it_0 = new JsRefusal(refused_0.k13_1.w1_1, 'ListingRejection', refused_0.l13_1, tmp1_safe_receiver == null ? null : tmp1_safe_receiver.w1_1, refused_0.message);
         tmp_4 = new JsSettlementResult(null, it_0);
       } else {
         if ($p instanceof BidException) {
@@ -17618,7 +17781,7 @@ function verifyFeeReceipt(receipt, store, order, earlierPoints) {
           if ($p instanceof OrderStateException) {
             var refused_2 = $p;
             // Inline function 'dev.eryalabs.nenya.js.verifyFeeReceipt.<anonymous>' call
-            var it_2 = new JsRefusal(refused_2.i13_1.w1_1, 'OrderStateRejection', null, null, refused_2.message);
+            var it_2 = new JsRefusal(refused_2.j13_1.w1_1, 'OrderStateRejection', null, null, refused_2.message);
             tmp_4 = new JsSettlementResult(null, it_2);
           } else {
             if ($p instanceof EnvelopeException) {
@@ -17654,7 +17817,7 @@ function verifyFeeReceipt(receipt, store, order, earlierPoints) {
                       if ($p instanceof PaymentException) {
                         var refused_8 = $p;
                         // Inline function 'dev.eryalabs.nenya.js.verifyFeeReceipt.<anonymous>' call
-                        var it_8 = new JsRefusal(refused_8.h13_1.w1_1, 'PaymentRejection', null, null, refused_8.message);
+                        var it_8 = new JsRefusal(refused_8.i13_1.w1_1, 'PaymentRejection', null, null, refused_8.message);
                         tmp_4 = new JsSettlementResult(null, it_8);
                       } else {
                         if ($p instanceof ChannelException) {
@@ -17666,7 +17829,7 @@ function verifyFeeReceipt(receipt, store, order, earlierPoints) {
                           if ($p instanceof SettlementException) {
                             var refused_10 = $p;
                             // Inline function 'dev.eryalabs.nenya.js.verifyFeeReceipt.<anonymous>' call
-                            var it_10 = new JsRefusal(refused_10.e13_1.w1_1, 'SettlementRejection', refused_10.f13_1, null, refused_10.message);
+                            var it_10 = new JsRefusal(refused_10.f13_1.w1_1, 'SettlementRejection', refused_10.g13_1, null, refused_10.message);
                             tmp_4 = new JsSettlementResult(null, it_10);
                           } else {
                             if ($p instanceof WireException) {
@@ -17678,7 +17841,7 @@ function verifyFeeReceipt(receipt, store, order, earlierPoints) {
                               if ($p instanceof JsonException) {
                                 var refused_12 = $p;
                                 // Inline function 'dev.eryalabs.nenya.js.verifyFeeReceipt.<anonymous>' call
-                                var it_12 = new JsRefusal(refused_12.lx_1.w1_1, 'JsonRejection', null, null, refused_12.message);
+                                var it_12 = new JsRefusal(refused_12.mx_1.w1_1, 'JsonRejection', null, null, refused_12.message);
                                 tmp_4 = new JsSettlementResult(null, it_12);
                               } else {
                                 throw $p;
@@ -17716,7 +17879,7 @@ function acceptPaymentRequest(request, proposalRumor, acceptanceRumor, providerP
     // Inline function 'dev.eryalabs.nenya.js.acceptPaymentRequest.<anonymous>' call
     var acceptance = crossedAcceptance_0(proposalRumor, acceptanceRumor, providerPubkey, 'acceptPaymentRequest.acceptanceRumor');
     var tmp_1 = Companion_instance_43;
-    var tmp_2 = Companion_instance_42.g1b(asBoundRumor(request, 'kind:16 type=2 payment request'), acceptance.jr_1.do_1);
+    var tmp_2 = Companion_instance_42.k1b(asBoundRumor(request, 'kind:16 type=2 payment request'), acceptance.jr_1.do_1);
     var tmp_3 = asPaymentRequestStore(store);
     var tmp_4 = asClock(environment);
     // Inline function 'kotlin.collections.map' call
@@ -17731,13 +17894,13 @@ function acceptPaymentRequest(request, proposalRumor, acceptanceRumor, providerP
       var tmp$ret$1 = asFeeTermSighting(item);
       destination.e(tmp$ret$1);
     }
-    tmp_0 = new JsAcceptedRequestResult(tmp_1.s1h(tmp_2, acceptance, tmp_3, tmp_4, destination), null);
+    tmp_0 = new JsAcceptedRequestResult(tmp_1.w1h(tmp_2, acceptance, tmp_3, tmp_4, destination), null);
   } catch ($p) {
     var tmp_5;
     if ($p instanceof JsCrossing) {
       var refused = $p;
       // Inline function 'dev.eryalabs.nenya.js.acceptPaymentRequest.<anonymous>' call
-      var it = new JsRefusal(refused.z11_1, 'JsCrossing', refused.a12_1, null, refused.b12_1);
+      var it = new JsRefusal(refused.a12_1, 'JsCrossing', refused.b12_1, null, refused.c12_1);
       tmp_5 = new JsAcceptedRequestResult(null, it);
     } else {
       if ($p instanceof ListingException) {
@@ -17746,7 +17909,7 @@ function acceptPaymentRequest(request, proposalRumor, acceptanceRumor, providerP
         var tmp_6 = refused_0.cause;
         var tmp0_safe_receiver = tmp_6 instanceof TagException ? tmp_6 : null;
         var tmp1_safe_receiver = tmp0_safe_receiver == null ? null : tmp0_safe_receiver.yf_1;
-        var it_0 = new JsRefusal(refused_0.j13_1.w1_1, 'ListingRejection', refused_0.k13_1, tmp1_safe_receiver == null ? null : tmp1_safe_receiver.w1_1, refused_0.message);
+        var it_0 = new JsRefusal(refused_0.k13_1.w1_1, 'ListingRejection', refused_0.l13_1, tmp1_safe_receiver == null ? null : tmp1_safe_receiver.w1_1, refused_0.message);
         tmp_5 = new JsAcceptedRequestResult(null, it_0);
       } else {
         if ($p instanceof BidException) {
@@ -17758,7 +17921,7 @@ function acceptPaymentRequest(request, proposalRumor, acceptanceRumor, providerP
           if ($p instanceof OrderStateException) {
             var refused_2 = $p;
             // Inline function 'dev.eryalabs.nenya.js.acceptPaymentRequest.<anonymous>' call
-            var it_2 = new JsRefusal(refused_2.i13_1.w1_1, 'OrderStateRejection', null, null, refused_2.message);
+            var it_2 = new JsRefusal(refused_2.j13_1.w1_1, 'OrderStateRejection', null, null, refused_2.message);
             tmp_5 = new JsAcceptedRequestResult(null, it_2);
           } else {
             if ($p instanceof EnvelopeException) {
@@ -17794,7 +17957,7 @@ function acceptPaymentRequest(request, proposalRumor, acceptanceRumor, providerP
                       if ($p instanceof PaymentException) {
                         var refused_8 = $p;
                         // Inline function 'dev.eryalabs.nenya.js.acceptPaymentRequest.<anonymous>' call
-                        var it_8 = new JsRefusal(refused_8.h13_1.w1_1, 'PaymentRejection', null, null, refused_8.message);
+                        var it_8 = new JsRefusal(refused_8.i13_1.w1_1, 'PaymentRejection', null, null, refused_8.message);
                         tmp_5 = new JsAcceptedRequestResult(null, it_8);
                       } else {
                         if ($p instanceof ChannelException) {
@@ -17806,7 +17969,7 @@ function acceptPaymentRequest(request, proposalRumor, acceptanceRumor, providerP
                           if ($p instanceof SettlementException) {
                             var refused_10 = $p;
                             // Inline function 'dev.eryalabs.nenya.js.acceptPaymentRequest.<anonymous>' call
-                            var it_10 = new JsRefusal(refused_10.e13_1.w1_1, 'SettlementRejection', refused_10.f13_1, null, refused_10.message);
+                            var it_10 = new JsRefusal(refused_10.f13_1.w1_1, 'SettlementRejection', refused_10.g13_1, null, refused_10.message);
                             tmp_5 = new JsAcceptedRequestResult(null, it_10);
                           } else {
                             if ($p instanceof WireException) {
@@ -17818,7 +17981,7 @@ function acceptPaymentRequest(request, proposalRumor, acceptanceRumor, providerP
                               if ($p instanceof JsonException) {
                                 var refused_12 = $p;
                                 // Inline function 'dev.eryalabs.nenya.js.acceptPaymentRequest.<anonymous>' call
-                                var it_12 = new JsRefusal(refused_12.lx_1.w1_1, 'JsonRejection', null, null, refused_12.message);
+                                var it_12 = new JsRefusal(refused_12.mx_1.w1_1, 'JsonRejection', null, null, refused_12.message);
                                 tmp_5 = new JsAcceptedRequestResult(null, it_12);
                               } else {
                                 throw $p;
@@ -17841,20 +18004,20 @@ function acceptPaymentRequest(request, proposalRumor, acceptanceRumor, providerP
   return tmp_0;
 }
 function bidFeeSighting(bid) {
-  return crossedSighting(Companion_instance_40.y1h(bid.m13_1));
+  return crossedSighting(Companion_instance_40.c1i(bid.n13_1));
 }
 function privateBidFeeSighting(rumor) {
   // Inline function 'dev.eryalabs.nenya.js.jsGuarded' call
   var tmp;
   try {
     // Inline function 'dev.eryalabs.nenya.js.privateBidFeeSighting.<anonymous>' call
-    tmp = new JsFeeTermSightingResult(Companion_instance_40.z1h(Companion_instance_7.pm(asBoundRumor(rumor, 'kind:16 type=6 private bid'))), null);
+    tmp = new JsFeeTermSightingResult(Companion_instance_40.d1i(Companion_instance_7.pm(asBoundRumor(rumor, 'kind:16 type=6 private bid'))), null);
   } catch ($p) {
     var tmp_0;
     if ($p instanceof JsCrossing) {
       var refused = $p;
       // Inline function 'dev.eryalabs.nenya.js.privateBidFeeSighting.<anonymous>' call
-      var it = new JsRefusal(refused.z11_1, 'JsCrossing', refused.a12_1, null, refused.b12_1);
+      var it = new JsRefusal(refused.a12_1, 'JsCrossing', refused.b12_1, null, refused.c12_1);
       tmp_0 = new JsFeeTermSightingResult(null, it);
     } else {
       if ($p instanceof ListingException) {
@@ -17863,7 +18026,7 @@ function privateBidFeeSighting(rumor) {
         var tmp_1 = refused_0.cause;
         var tmp0_safe_receiver = tmp_1 instanceof TagException ? tmp_1 : null;
         var tmp1_safe_receiver = tmp0_safe_receiver == null ? null : tmp0_safe_receiver.yf_1;
-        var it_0 = new JsRefusal(refused_0.j13_1.w1_1, 'ListingRejection', refused_0.k13_1, tmp1_safe_receiver == null ? null : tmp1_safe_receiver.w1_1, refused_0.message);
+        var it_0 = new JsRefusal(refused_0.k13_1.w1_1, 'ListingRejection', refused_0.l13_1, tmp1_safe_receiver == null ? null : tmp1_safe_receiver.w1_1, refused_0.message);
         tmp_0 = new JsFeeTermSightingResult(null, it_0);
       } else {
         if ($p instanceof BidException) {
@@ -17875,7 +18038,7 @@ function privateBidFeeSighting(rumor) {
           if ($p instanceof OrderStateException) {
             var refused_2 = $p;
             // Inline function 'dev.eryalabs.nenya.js.privateBidFeeSighting.<anonymous>' call
-            var it_2 = new JsRefusal(refused_2.i13_1.w1_1, 'OrderStateRejection', null, null, refused_2.message);
+            var it_2 = new JsRefusal(refused_2.j13_1.w1_1, 'OrderStateRejection', null, null, refused_2.message);
             tmp_0 = new JsFeeTermSightingResult(null, it_2);
           } else {
             if ($p instanceof EnvelopeException) {
@@ -17911,7 +18074,7 @@ function privateBidFeeSighting(rumor) {
                       if ($p instanceof PaymentException) {
                         var refused_8 = $p;
                         // Inline function 'dev.eryalabs.nenya.js.privateBidFeeSighting.<anonymous>' call
-                        var it_8 = new JsRefusal(refused_8.h13_1.w1_1, 'PaymentRejection', null, null, refused_8.message);
+                        var it_8 = new JsRefusal(refused_8.i13_1.w1_1, 'PaymentRejection', null, null, refused_8.message);
                         tmp_0 = new JsFeeTermSightingResult(null, it_8);
                       } else {
                         if ($p instanceof ChannelException) {
@@ -17923,7 +18086,7 @@ function privateBidFeeSighting(rumor) {
                           if ($p instanceof SettlementException) {
                             var refused_10 = $p;
                             // Inline function 'dev.eryalabs.nenya.js.privateBidFeeSighting.<anonymous>' call
-                            var it_10 = new JsRefusal(refused_10.e13_1.w1_1, 'SettlementRejection', refused_10.f13_1, null, refused_10.message);
+                            var it_10 = new JsRefusal(refused_10.f13_1.w1_1, 'SettlementRejection', refused_10.g13_1, null, refused_10.message);
                             tmp_0 = new JsFeeTermSightingResult(null, it_10);
                           } else {
                             if ($p instanceof WireException) {
@@ -17935,7 +18098,7 @@ function privateBidFeeSighting(rumor) {
                               if ($p instanceof JsonException) {
                                 var refused_12 = $p;
                                 // Inline function 'dev.eryalabs.nenya.js.privateBidFeeSighting.<anonymous>' call
-                                var it_12 = new JsRefusal(refused_12.lx_1.w1_1, 'JsonRejection', null, null, refused_12.message);
+                                var it_12 = new JsRefusal(refused_12.mx_1.w1_1, 'JsonRejection', null, null, refused_12.message);
                                 tmp_0 = new JsFeeTermSightingResult(null, it_12);
                               } else {
                                 throw $p;
@@ -17962,13 +18125,13 @@ function proposalFeeSighting(proposalRumor) {
   var tmp;
   try {
     // Inline function 'dev.eryalabs.nenya.js.proposalFeeSighting.<anonymous>' call
-    tmp = new JsFeeTermSightingResult(Companion_instance_40.a1i(Companion_getInstance_5().pm(asBoundRumor(proposalRumor, 'kind:16 type=1 order proposal'))), null);
+    tmp = new JsFeeTermSightingResult(Companion_instance_40.e1i(Companion_getInstance_5().pm(asBoundRumor(proposalRumor, 'kind:16 type=1 order proposal'))), null);
   } catch ($p) {
     var tmp_0;
     if ($p instanceof JsCrossing) {
       var refused = $p;
       // Inline function 'dev.eryalabs.nenya.js.proposalFeeSighting.<anonymous>' call
-      var it = new JsRefusal(refused.z11_1, 'JsCrossing', refused.a12_1, null, refused.b12_1);
+      var it = new JsRefusal(refused.a12_1, 'JsCrossing', refused.b12_1, null, refused.c12_1);
       tmp_0 = new JsFeeTermSightingResult(null, it);
     } else {
       if ($p instanceof ListingException) {
@@ -17977,7 +18140,7 @@ function proposalFeeSighting(proposalRumor) {
         var tmp_1 = refused_0.cause;
         var tmp0_safe_receiver = tmp_1 instanceof TagException ? tmp_1 : null;
         var tmp1_safe_receiver = tmp0_safe_receiver == null ? null : tmp0_safe_receiver.yf_1;
-        var it_0 = new JsRefusal(refused_0.j13_1.w1_1, 'ListingRejection', refused_0.k13_1, tmp1_safe_receiver == null ? null : tmp1_safe_receiver.w1_1, refused_0.message);
+        var it_0 = new JsRefusal(refused_0.k13_1.w1_1, 'ListingRejection', refused_0.l13_1, tmp1_safe_receiver == null ? null : tmp1_safe_receiver.w1_1, refused_0.message);
         tmp_0 = new JsFeeTermSightingResult(null, it_0);
       } else {
         if ($p instanceof BidException) {
@@ -17989,7 +18152,7 @@ function proposalFeeSighting(proposalRumor) {
           if ($p instanceof OrderStateException) {
             var refused_2 = $p;
             // Inline function 'dev.eryalabs.nenya.js.proposalFeeSighting.<anonymous>' call
-            var it_2 = new JsRefusal(refused_2.i13_1.w1_1, 'OrderStateRejection', null, null, refused_2.message);
+            var it_2 = new JsRefusal(refused_2.j13_1.w1_1, 'OrderStateRejection', null, null, refused_2.message);
             tmp_0 = new JsFeeTermSightingResult(null, it_2);
           } else {
             if ($p instanceof EnvelopeException) {
@@ -18025,7 +18188,7 @@ function proposalFeeSighting(proposalRumor) {
                       if ($p instanceof PaymentException) {
                         var refused_8 = $p;
                         // Inline function 'dev.eryalabs.nenya.js.proposalFeeSighting.<anonymous>' call
-                        var it_8 = new JsRefusal(refused_8.h13_1.w1_1, 'PaymentRejection', null, null, refused_8.message);
+                        var it_8 = new JsRefusal(refused_8.i13_1.w1_1, 'PaymentRejection', null, null, refused_8.message);
                         tmp_0 = new JsFeeTermSightingResult(null, it_8);
                       } else {
                         if ($p instanceof ChannelException) {
@@ -18037,7 +18200,7 @@ function proposalFeeSighting(proposalRumor) {
                           if ($p instanceof SettlementException) {
                             var refused_10 = $p;
                             // Inline function 'dev.eryalabs.nenya.js.proposalFeeSighting.<anonymous>' call
-                            var it_10 = new JsRefusal(refused_10.e13_1.w1_1, 'SettlementRejection', refused_10.f13_1, null, refused_10.message);
+                            var it_10 = new JsRefusal(refused_10.f13_1.w1_1, 'SettlementRejection', refused_10.g13_1, null, refused_10.message);
                             tmp_0 = new JsFeeTermSightingResult(null, it_10);
                           } else {
                             if ($p instanceof WireException) {
@@ -18049,7 +18212,7 @@ function proposalFeeSighting(proposalRumor) {
                               if ($p instanceof JsonException) {
                                 var refused_12 = $p;
                                 // Inline function 'dev.eryalabs.nenya.js.proposalFeeSighting.<anonymous>' call
-                                var it_12 = new JsRefusal(refused_12.lx_1.w1_1, 'JsonRejection', null, null, refused_12.message);
+                                var it_12 = new JsRefusal(refused_12.mx_1.w1_1, 'JsonRejection', null, null, refused_12.message);
                                 tmp_0 = new JsFeeTermSightingResult(null, it_12);
                               } else {
                                 throw $p;
@@ -18076,13 +18239,13 @@ function acceptanceFeeSighting(statusRumor) {
   var tmp;
   try {
     // Inline function 'dev.eryalabs.nenya.js.acceptanceFeeSighting.<anonymous>' call
-    tmp = new JsFeeTermSightingResult(Companion_instance_40.b1i(Companion_instance_6.pm(asBoundRumor(statusRumor, 'kind:16 type=3 status update'))), null);
+    tmp = new JsFeeTermSightingResult(Companion_instance_40.f1i(Companion_instance_6.pm(asBoundRumor(statusRumor, 'kind:16 type=3 status update'))), null);
   } catch ($p) {
     var tmp_0;
     if ($p instanceof JsCrossing) {
       var refused = $p;
       // Inline function 'dev.eryalabs.nenya.js.acceptanceFeeSighting.<anonymous>' call
-      var it = new JsRefusal(refused.z11_1, 'JsCrossing', refused.a12_1, null, refused.b12_1);
+      var it = new JsRefusal(refused.a12_1, 'JsCrossing', refused.b12_1, null, refused.c12_1);
       tmp_0 = new JsFeeTermSightingResult(null, it);
     } else {
       if ($p instanceof ListingException) {
@@ -18091,7 +18254,7 @@ function acceptanceFeeSighting(statusRumor) {
         var tmp_1 = refused_0.cause;
         var tmp0_safe_receiver = tmp_1 instanceof TagException ? tmp_1 : null;
         var tmp1_safe_receiver = tmp0_safe_receiver == null ? null : tmp0_safe_receiver.yf_1;
-        var it_0 = new JsRefusal(refused_0.j13_1.w1_1, 'ListingRejection', refused_0.k13_1, tmp1_safe_receiver == null ? null : tmp1_safe_receiver.w1_1, refused_0.message);
+        var it_0 = new JsRefusal(refused_0.k13_1.w1_1, 'ListingRejection', refused_0.l13_1, tmp1_safe_receiver == null ? null : tmp1_safe_receiver.w1_1, refused_0.message);
         tmp_0 = new JsFeeTermSightingResult(null, it_0);
       } else {
         if ($p instanceof BidException) {
@@ -18103,7 +18266,7 @@ function acceptanceFeeSighting(statusRumor) {
           if ($p instanceof OrderStateException) {
             var refused_2 = $p;
             // Inline function 'dev.eryalabs.nenya.js.acceptanceFeeSighting.<anonymous>' call
-            var it_2 = new JsRefusal(refused_2.i13_1.w1_1, 'OrderStateRejection', null, null, refused_2.message);
+            var it_2 = new JsRefusal(refused_2.j13_1.w1_1, 'OrderStateRejection', null, null, refused_2.message);
             tmp_0 = new JsFeeTermSightingResult(null, it_2);
           } else {
             if ($p instanceof EnvelopeException) {
@@ -18139,7 +18302,7 @@ function acceptanceFeeSighting(statusRumor) {
                       if ($p instanceof PaymentException) {
                         var refused_8 = $p;
                         // Inline function 'dev.eryalabs.nenya.js.acceptanceFeeSighting.<anonymous>' call
-                        var it_8 = new JsRefusal(refused_8.h13_1.w1_1, 'PaymentRejection', null, null, refused_8.message);
+                        var it_8 = new JsRefusal(refused_8.i13_1.w1_1, 'PaymentRejection', null, null, refused_8.message);
                         tmp_0 = new JsFeeTermSightingResult(null, it_8);
                       } else {
                         if ($p instanceof ChannelException) {
@@ -18151,7 +18314,7 @@ function acceptanceFeeSighting(statusRumor) {
                           if ($p instanceof SettlementException) {
                             var refused_10 = $p;
                             // Inline function 'dev.eryalabs.nenya.js.acceptanceFeeSighting.<anonymous>' call
-                            var it_10 = new JsRefusal(refused_10.e13_1.w1_1, 'SettlementRejection', refused_10.f13_1, null, refused_10.message);
+                            var it_10 = new JsRefusal(refused_10.f13_1.w1_1, 'SettlementRejection', refused_10.g13_1, null, refused_10.message);
                             tmp_0 = new JsFeeTermSightingResult(null, it_10);
                           } else {
                             if ($p instanceof WireException) {
@@ -18163,7 +18326,7 @@ function acceptanceFeeSighting(statusRumor) {
                               if ($p instanceof JsonException) {
                                 var refused_12 = $p;
                                 // Inline function 'dev.eryalabs.nenya.js.acceptanceFeeSighting.<anonymous>' call
-                                var it_12 = new JsRefusal(refused_12.lx_1.w1_1, 'JsonRejection', null, null, refused_12.message);
+                                var it_12 = new JsRefusal(refused_12.mx_1.w1_1, 'JsonRejection', null, null, refused_12.message);
                                 tmp_0 = new JsFeeTermSightingResult(null, it_12);
                               } else {
                                 throw $p;
@@ -18191,13 +18354,13 @@ function paymentRequestFeeSighting(request, proposalRumor, acceptanceRumor, prov
   try {
     // Inline function 'dev.eryalabs.nenya.js.paymentRequestFeeSighting.<anonymous>' call
     var acceptance = crossedAcceptance_0(proposalRumor, acceptanceRumor, providerPubkey, 'paymentRequestFeeSighting.acceptanceRumor');
-    tmp = new JsFeeTermSightingResult(Companion_instance_40.c1i(Companion_instance_42.g1b(asBoundRumor(request, 'kind:16 type=2 payment request'), acceptance.jr_1.do_1)), null);
+    tmp = new JsFeeTermSightingResult(Companion_instance_40.g1i(Companion_instance_42.k1b(asBoundRumor(request, 'kind:16 type=2 payment request'), acceptance.jr_1.do_1)), null);
   } catch ($p) {
     var tmp_0;
     if ($p instanceof JsCrossing) {
       var refused = $p;
       // Inline function 'dev.eryalabs.nenya.js.paymentRequestFeeSighting.<anonymous>' call
-      var it = new JsRefusal(refused.z11_1, 'JsCrossing', refused.a12_1, null, refused.b12_1);
+      var it = new JsRefusal(refused.a12_1, 'JsCrossing', refused.b12_1, null, refused.c12_1);
       tmp_0 = new JsFeeTermSightingResult(null, it);
     } else {
       if ($p instanceof ListingException) {
@@ -18206,7 +18369,7 @@ function paymentRequestFeeSighting(request, proposalRumor, acceptanceRumor, prov
         var tmp_1 = refused_0.cause;
         var tmp0_safe_receiver = tmp_1 instanceof TagException ? tmp_1 : null;
         var tmp1_safe_receiver = tmp0_safe_receiver == null ? null : tmp0_safe_receiver.yf_1;
-        var it_0 = new JsRefusal(refused_0.j13_1.w1_1, 'ListingRejection', refused_0.k13_1, tmp1_safe_receiver == null ? null : tmp1_safe_receiver.w1_1, refused_0.message);
+        var it_0 = new JsRefusal(refused_0.k13_1.w1_1, 'ListingRejection', refused_0.l13_1, tmp1_safe_receiver == null ? null : tmp1_safe_receiver.w1_1, refused_0.message);
         tmp_0 = new JsFeeTermSightingResult(null, it_0);
       } else {
         if ($p instanceof BidException) {
@@ -18218,7 +18381,7 @@ function paymentRequestFeeSighting(request, proposalRumor, acceptanceRumor, prov
           if ($p instanceof OrderStateException) {
             var refused_2 = $p;
             // Inline function 'dev.eryalabs.nenya.js.paymentRequestFeeSighting.<anonymous>' call
-            var it_2 = new JsRefusal(refused_2.i13_1.w1_1, 'OrderStateRejection', null, null, refused_2.message);
+            var it_2 = new JsRefusal(refused_2.j13_1.w1_1, 'OrderStateRejection', null, null, refused_2.message);
             tmp_0 = new JsFeeTermSightingResult(null, it_2);
           } else {
             if ($p instanceof EnvelopeException) {
@@ -18254,7 +18417,7 @@ function paymentRequestFeeSighting(request, proposalRumor, acceptanceRumor, prov
                       if ($p instanceof PaymentException) {
                         var refused_8 = $p;
                         // Inline function 'dev.eryalabs.nenya.js.paymentRequestFeeSighting.<anonymous>' call
-                        var it_8 = new JsRefusal(refused_8.h13_1.w1_1, 'PaymentRejection', null, null, refused_8.message);
+                        var it_8 = new JsRefusal(refused_8.i13_1.w1_1, 'PaymentRejection', null, null, refused_8.message);
                         tmp_0 = new JsFeeTermSightingResult(null, it_8);
                       } else {
                         if ($p instanceof ChannelException) {
@@ -18266,7 +18429,7 @@ function paymentRequestFeeSighting(request, proposalRumor, acceptanceRumor, prov
                           if ($p instanceof SettlementException) {
                             var refused_10 = $p;
                             // Inline function 'dev.eryalabs.nenya.js.paymentRequestFeeSighting.<anonymous>' call
-                            var it_10 = new JsRefusal(refused_10.e13_1.w1_1, 'SettlementRejection', refused_10.f13_1, null, refused_10.message);
+                            var it_10 = new JsRefusal(refused_10.f13_1.w1_1, 'SettlementRejection', refused_10.g13_1, null, refused_10.message);
                             tmp_0 = new JsFeeTermSightingResult(null, it_10);
                           } else {
                             if ($p instanceof WireException) {
@@ -18278,7 +18441,7 @@ function paymentRequestFeeSighting(request, proposalRumor, acceptanceRumor, prov
                               if ($p instanceof JsonException) {
                                 var refused_12 = $p;
                                 // Inline function 'dev.eryalabs.nenya.js.paymentRequestFeeSighting.<anonymous>' call
-                                var it_12 = new JsRefusal(refused_12.lx_1.w1_1, 'JsonRejection', null, null, refused_12.message);
+                                var it_12 = new JsRefusal(refused_12.mx_1.w1_1, 'JsonRejection', null, null, refused_12.message);
                                 tmp_0 = new JsFeeTermSightingResult(null, it_12);
                               } else {
                                 throw $p;
@@ -18301,35 +18464,35 @@ function paymentRequestFeeSighting(request, proposalRumor, acceptanceRumor, prov
   return tmp;
 }
 function JsSettlement(settlement) {
-  this.n13_1 = settlement;
+  this.o13_1 = settlement;
 }
-protoOf(JsSettlement).d1i = function () {
-  return this.n13_1;
+protoOf(JsSettlement).h1i = function () {
+  return this.o13_1;
 };
-protoOf(JsSettlement).m15 = function () {
-  return this.n13_1.il().dt();
+protoOf(JsSettlement).n15 = function () {
+  return this.o13_1.il().dt();
 };
-protoOf(JsSettlement).e1i = function () {
-  return this.n13_1.e1i().d15_1;
+protoOf(JsSettlement).i1i = function () {
+  return this.o13_1.i1i().e15_1;
 };
-protoOf(JsSettlement).f1i = function () {
-  return this.n13_1.f1i().w1_1;
+protoOf(JsSettlement).j1i = function () {
+  return this.o13_1.j1i().w1_1;
 };
-protoOf(JsSettlement).g1i = function () {
-  var tmp = this.n13_1;
+protoOf(JsSettlement).k1i = function () {
+  var tmp = this.o13_1;
   return isInterface(tmp, Evidenced);
 };
-protoOf(JsSettlement).x1c = function () {
-  var tmp = this.n13_1;
+protoOf(JsSettlement).b1d = function () {
+  var tmp = this.o13_1;
   var tmp0_safe_receiver = isInterface(tmp, Evidenced) ? tmp : null;
-  var tmp1_safe_receiver = tmp0_safe_receiver == null ? null : tmp0_safe_receiver.h1i();
-  var tmp2_safe_receiver = tmp1_safe_receiver == null ? null : tmp1_safe_receiver.v1a();
+  var tmp1_safe_receiver = tmp0_safe_receiver == null ? null : tmp0_safe_receiver.l1i();
+  var tmp2_safe_receiver = tmp1_safe_receiver == null ? null : tmp1_safe_receiver.z1a();
   return tmp2_safe_receiver == null ? null : tmp2_safe_receiver.dt();
 };
 protoOf(JsSettlement).gw = function () {
   // Inline function 'kotlin.collections.toTypedArray' call
   // Inline function 'kotlin.collections.map' call
-  var this_0 = this.n13_1.gw();
+  var this_0 = this.o13_1.gw();
   // Inline function 'kotlin.collections.mapTo' call
   var destination = ArrayList_init_$Create$(collectionSizeOrDefault(this_0, 10));
   var tmp0_iterator = this_0.g();
@@ -18344,7 +18507,7 @@ protoOf(JsSettlement).gw = function () {
 protoOf(JsSettlement).hw = function () {
   // Inline function 'kotlin.collections.toTypedArray' call
   // Inline function 'kotlin.collections.map' call
-  var this_0 = this.n13_1.hw();
+  var this_0 = this.o13_1.hw();
   // Inline function 'kotlin.collections.mapTo' call
   var destination = ArrayList_init_$Create$(collectionSizeOrDefault(this_0, 10));
   var tmp0_iterator = this_0.g();
@@ -18360,17 +18523,17 @@ protoOf(JsSettlement).toString = function () {
   return 'JsSettlement(payee=' + this.payee + ', medium=' + this.medium + ')';
 };
 function JsSettlementResult(answer, refusal) {
-  this.i1i_1 = answer;
-  this.j1i_1 = refusal;
+  this.m1i_1 = answer;
+  this.n1i_1 = refusal;
 }
 protoOf(JsSettlementResult).ff = function () {
-  return !(this.i1i_1 == null) ? 'settlement' : 'refused';
+  return !(this.m1i_1 == null) ? 'settlement' : 'refused';
 };
-protoOf(JsSettlementResult).b11 = function () {
-  return !(this.i1i_1 == null);
+protoOf(JsSettlementResult).c11 = function () {
+  return !(this.m1i_1 == null);
 };
-protoOf(JsSettlementResult).k1i = function () {
-  var tmp0_safe_receiver = this.i1i_1;
+protoOf(JsSettlementResult).o1i = function () {
+  var tmp0_safe_receiver = this.m1i_1;
   var tmp;
   if (tmp0_safe_receiver == null) {
     tmp = null;
@@ -18382,61 +18545,61 @@ protoOf(JsSettlementResult).k1i = function () {
   }
   return tmp;
 };
-protoOf(JsSettlementResult).l11 = function () {
-  var tmp0_safe_receiver = this.j1i_1;
-  return tmp0_safe_receiver == null ? null : tmp0_safe_receiver.c12_1;
-};
 protoOf(JsSettlementResult).m11 = function () {
-  var tmp0_safe_receiver = this.j1i_1;
+  var tmp0_safe_receiver = this.n1i_1;
   return tmp0_safe_receiver == null ? null : tmp0_safe_receiver.d12_1;
 };
 protoOf(JsSettlementResult).n11 = function () {
-  var tmp0_safe_receiver = this.j1i_1;
+  var tmp0_safe_receiver = this.n1i_1;
   return tmp0_safe_receiver == null ? null : tmp0_safe_receiver.e12_1;
 };
-protoOf(JsSettlementResult).d11 = function () {
-  var tmp0_safe_receiver = this.j1i_1;
-  return tmp0_safe_receiver == null ? null : tmp0_safe_receiver.g12_1;
+protoOf(JsSettlementResult).o11 = function () {
+  var tmp0_safe_receiver = this.n1i_1;
+  return tmp0_safe_receiver == null ? null : tmp0_safe_receiver.f12_1;
+};
+protoOf(JsSettlementResult).e11 = function () {
+  var tmp0_safe_receiver = this.n1i_1;
+  return tmp0_safe_receiver == null ? null : tmp0_safe_receiver.h12_1;
 };
 protoOf(JsSettlementResult).toString = function () {
   return this.ok ? 'JsSettlementResult(settlement)' : 'JsSettlementResult(refused: ' + this.reason + ')';
 };
 function JsAcceptedRequest(accepted) {
-  this.n1a_1 = accepted;
+  this.r1a_1 = accepted;
 }
-protoOf(JsAcceptedRequest).l1i = function () {
-  return this.n1a_1;
+protoOf(JsAcceptedRequest).p1i = function () {
+  return this.r1a_1;
 };
-protoOf(JsAcceptedRequest).m15 = function () {
-  return this.n1a_1.il().dt();
+protoOf(JsAcceptedRequest).n15 = function () {
+  return this.r1a_1.il().dt();
 };
-protoOf(JsAcceptedRequest).e1i = function () {
-  return this.n1a_1.e1i().d15_1;
-};
-protoOf(JsAcceptedRequest).m1i = function () {
-  return this.n1a_1.m1i().n1i_1;
-};
-protoOf(JsAcceptedRequest).o1i = function () {
-  return JsDecimal_instance.k11(this.n1a_1.p1i());
+protoOf(JsAcceptedRequest).i1i = function () {
+  return this.r1a_1.i1i().e15_1;
 };
 protoOf(JsAcceptedRequest).q1i = function () {
-  return this.n1a_1.q1i();
+  return this.r1a_1.q1i().r1i_1;
+};
+protoOf(JsAcceptedRequest).s1i = function () {
+  return JsDecimal_instance.l11(this.r1a_1.t1i());
+};
+protoOf(JsAcceptedRequest).u1i = function () {
+  return this.r1a_1.u1i();
 };
 protoOf(JsAcceptedRequest).toString = function () {
   return 'JsAcceptedRequest(payee=' + this.payee + ')';
 };
 function JsAcceptedRequestResult(accepted, refusal) {
-  this.r1i_1 = accepted;
-  this.s1i_1 = refusal;
+  this.v1i_1 = accepted;
+  this.w1i_1 = refusal;
 }
 protoOf(JsAcceptedRequestResult).ff = function () {
-  return !(this.r1i_1 == null) ? 'accepted' : 'refused';
+  return !(this.v1i_1 == null) ? 'accepted' : 'refused';
 };
-protoOf(JsAcceptedRequestResult).b11 = function () {
-  return !(this.r1i_1 == null);
+protoOf(JsAcceptedRequestResult).c11 = function () {
+  return !(this.v1i_1 == null);
 };
-protoOf(JsAcceptedRequestResult).t1i = function () {
-  var tmp0_safe_receiver = this.r1i_1;
+protoOf(JsAcceptedRequestResult).x1i = function () {
+  var tmp0_safe_receiver = this.v1i_1;
   var tmp;
   if (tmp0_safe_receiver == null) {
     tmp = null;
@@ -18448,21 +18611,21 @@ protoOf(JsAcceptedRequestResult).t1i = function () {
   }
   return tmp;
 };
-protoOf(JsAcceptedRequestResult).l11 = function () {
-  var tmp0_safe_receiver = this.s1i_1;
-  return tmp0_safe_receiver == null ? null : tmp0_safe_receiver.c12_1;
-};
 protoOf(JsAcceptedRequestResult).m11 = function () {
-  var tmp0_safe_receiver = this.s1i_1;
+  var tmp0_safe_receiver = this.w1i_1;
   return tmp0_safe_receiver == null ? null : tmp0_safe_receiver.d12_1;
 };
 protoOf(JsAcceptedRequestResult).n11 = function () {
-  var tmp0_safe_receiver = this.s1i_1;
+  var tmp0_safe_receiver = this.w1i_1;
   return tmp0_safe_receiver == null ? null : tmp0_safe_receiver.e12_1;
 };
-protoOf(JsAcceptedRequestResult).d11 = function () {
-  var tmp0_safe_receiver = this.s1i_1;
-  return tmp0_safe_receiver == null ? null : tmp0_safe_receiver.g12_1;
+protoOf(JsAcceptedRequestResult).o11 = function () {
+  var tmp0_safe_receiver = this.w1i_1;
+  return tmp0_safe_receiver == null ? null : tmp0_safe_receiver.f12_1;
+};
+protoOf(JsAcceptedRequestResult).e11 = function () {
+  var tmp0_safe_receiver = this.w1i_1;
+  return tmp0_safe_receiver == null ? null : tmp0_safe_receiver.h12_1;
 };
 protoOf(JsAcceptedRequestResult).toString = function () {
   return this.ok ? 'JsAcceptedRequestResult(accepted)' : 'JsAcceptedRequestResult(refused: ' + this.reason + ')';
@@ -18473,10 +18636,10 @@ function JsPaymentRequestStore(find, store) {
   this.find = find;
   this.store = store;
 }
-protoOf(JsPaymentRequestStore).u1i = function () {
+protoOf(JsPaymentRequestStore).y1i = function () {
   return this.find;
 };
-protoOf(JsPaymentRequestStore).v1i = function () {
+protoOf(JsPaymentRequestStore).z1i = function () {
   return this.store;
 };
 protoOf(JsPaymentRequestStore).toString = function () {
@@ -18487,27 +18650,27 @@ function JsFeeTermSighting(point, feeTag) {
   this.point = point;
   this.feeTag = feeTag;
 }
-protoOf(JsFeeTermSighting).w1i = function () {
+protoOf(JsFeeTermSighting).a1j = function () {
   return this.point;
 };
-protoOf(JsFeeTermSighting).x1i = function () {
+protoOf(JsFeeTermSighting).b1j = function () {
   return this.feeTag;
 };
 protoOf(JsFeeTermSighting).toString = function () {
   return 'JsFeeTermSighting(point=' + this.point + ')';
 };
 function JsFeeTermSightingResult(read, refusal) {
-  this.y1i_1 = read;
-  this.z1i_1 = refusal;
+  this.c1j_1 = read;
+  this.d1j_1 = refusal;
 }
 protoOf(JsFeeTermSightingResult).ff = function () {
-  return !(this.y1i_1 == null) ? 'fee_term_sighting' : 'refused';
+  return !(this.c1j_1 == null) ? 'fee_term_sighting' : 'refused';
 };
-protoOf(JsFeeTermSightingResult).b11 = function () {
-  return !(this.y1i_1 == null);
+protoOf(JsFeeTermSightingResult).c11 = function () {
+  return !(this.c1j_1 == null);
 };
-protoOf(JsFeeTermSightingResult).a1j = function () {
-  var tmp0_safe_receiver = this.y1i_1;
+protoOf(JsFeeTermSightingResult).e1j = function () {
+  var tmp0_safe_receiver = this.c1j_1;
   var tmp;
   if (tmp0_safe_receiver == null) {
     tmp = null;
@@ -18519,21 +18682,21 @@ protoOf(JsFeeTermSightingResult).a1j = function () {
   }
   return tmp;
 };
-protoOf(JsFeeTermSightingResult).l11 = function () {
-  var tmp0_safe_receiver = this.z1i_1;
-  return tmp0_safe_receiver == null ? null : tmp0_safe_receiver.c12_1;
-};
 protoOf(JsFeeTermSightingResult).m11 = function () {
-  var tmp0_safe_receiver = this.z1i_1;
+  var tmp0_safe_receiver = this.d1j_1;
   return tmp0_safe_receiver == null ? null : tmp0_safe_receiver.d12_1;
 };
 protoOf(JsFeeTermSightingResult).n11 = function () {
-  var tmp0_safe_receiver = this.z1i_1;
+  var tmp0_safe_receiver = this.d1j_1;
   return tmp0_safe_receiver == null ? null : tmp0_safe_receiver.e12_1;
 };
-protoOf(JsFeeTermSightingResult).d11 = function () {
-  var tmp0_safe_receiver = this.z1i_1;
-  return tmp0_safe_receiver == null ? null : tmp0_safe_receiver.g12_1;
+protoOf(JsFeeTermSightingResult).o11 = function () {
+  var tmp0_safe_receiver = this.d1j_1;
+  return tmp0_safe_receiver == null ? null : tmp0_safe_receiver.f12_1;
+};
+protoOf(JsFeeTermSightingResult).e11 = function () {
+  var tmp0_safe_receiver = this.d1j_1;
+  return tmp0_safe_receiver == null ? null : tmp0_safe_receiver.h12_1;
 };
 protoOf(JsFeeTermSightingResult).toString = function () {
   return this.ok ? 'JsFeeTermSightingResult(fee_term_sighting)' : 'JsFeeTermSightingResult(refused: ' + this.reason + ')';
@@ -18542,18 +18705,18 @@ function asPaymentRequestStore(_this__u8e3s4) {
   return new CrossedPaymentRequestStore(_this__u8e3s4);
 }
 function CrossedPaymentRequestStore(js) {
-  this.b1j_1 = js;
+  this.f1j_1 = js;
 }
-protoOf(CrossedPaymentRequestStore).c1j = function (accepted) {
-  var tmp0_safe_receiver = this.b1j_1.store;
+protoOf(CrossedPaymentRequestStore).g1j = function (accepted) {
+  var tmp0_safe_receiver = this.f1j_1.store;
   if (tmp0_safe_receiver == null)
     null;
   else
     tmp0_safe_receiver(new JsAcceptedRequest(accepted));
   return accepted;
 };
-protoOf(CrossedPaymentRequestStore).d1j = function (order, payee) {
-  var tmp0_elvis_lhs = this.b1j_1.find;
+protoOf(CrossedPaymentRequestStore).h1j = function (order, payee) {
+  var tmp0_elvis_lhs = this.f1j_1.find;
   var tmp;
   if (tmp0_elvis_lhs == null) {
     return null;
@@ -18561,14 +18724,14 @@ protoOf(CrossedPaymentRequestStore).d1j = function (order, payee) {
     tmp = tmp0_elvis_lhs;
   }
   var find = tmp;
-  var tmp1_safe_receiver = find(order.dt(), payee.d15_1);
-  return tmp1_safe_receiver == null ? null : tmp1_safe_receiver.n1a_1;
+  var tmp1_safe_receiver = find(order.dt(), payee.e15_1);
+  return tmp1_safe_receiver == null ? null : tmp1_safe_receiver.r1a_1;
 };
 protoOf(CrossedPaymentRequestStore).toString = function () {
   return 'CrossedPaymentRequestStore(redacted)';
 };
 function crossedSighting(sighting) {
-  var tmp0_safe_receiver = sighting.f1j_1;
+  var tmp0_safe_receiver = sighting.j1j_1;
   var tmp;
   if (tmp0_safe_receiver == null) {
     tmp = null;
@@ -18576,14 +18739,14 @@ function crossedSighting(sighting) {
     // Inline function 'kotlin.collections.toTypedArray' call
     tmp = copyToArray(tmp0_safe_receiver);
   }
-  return new JsFeeTermSighting(sighting.e1j_1.w1_1, tmp);
+  return new JsFeeTermSighting(sighting.i1j_1.w1_1, tmp);
 }
 function asFeeTermSighting(_this__u8e3s4) {
   var tmp = Companion_instance_40;
   var tmp_0 = get_entries_15();
   var tmp_1 = crossedConstant('fee term point', _this__u8e3s4.point, tmp_0, asFeeTermSighting$lambda);
   var tmp0_safe_receiver = _this__u8e3s4.feeTag;
-  return tmp.g1j(tmp_1, tmp0_safe_receiver == null ? null : toList_0(tmp0_safe_receiver));
+  return tmp.k1j(tmp_1, tmp0_safe_receiver == null ? null : toList_0(tmp0_safe_receiver));
 }
 function crossedConstant(what, crossed, candidates, nameOf) {
   var tmp$ret$1;
@@ -18627,10 +18790,10 @@ function BoardQuery(kinds, topics, mimeType, directedTo) {
   topics = topics === VOID ? emptySet() : topics;
   mimeType = mimeType === VOID ? null : mimeType;
   directedTo = directedTo === VOID ? null : directedTo;
-  this.s15_1 = mimeType;
-  this.t15_1 = directedTo;
-  this.u15_1 = readOnlySetOf(kinds);
-  this.v15_1 = readOnlySetOf(topics);
+  this.t15_1 = mimeType;
+  this.u15_1 = directedTo;
+  this.v15_1 = readOnlySetOf(kinds);
+  this.w15_1 = readOnlySetOf(topics);
   var tmp = this;
   // Inline function 'kotlin.collections.map' call
   // Inline function 'kotlin.collections.mapTo' call
@@ -18644,9 +18807,9 @@ function BoardQuery(kinds, topics, mimeType, directedTo) {
     var tmp$ret$2 = item.toLowerCase();
     destination.e(tmp$ret$2);
   }
-  tmp.w15_1 = toSet(destination);
+  tmp.x15_1 = toSet(destination);
   var tmp_0 = this;
-  var tmp0_safe_receiver = this.t15_1;
+  var tmp0_safe_receiver = this.u15_1;
   var tmp_1;
   if (tmp0_safe_receiver == null) {
     tmp_1 = null;
@@ -18670,21 +18833,21 @@ function BoardQuery(kinds, topics, mimeType, directedTo) {
     }
     tmp_1 = this_0.toString();
   }
-  tmp_0.x15_1 = tmp_1;
+  tmp_0.y15_1 = tmp_1;
 }
-protoOf(BoardQuery).y15 = function (listing) {
-  if (!this.u15_1.w(listing.ff()))
+protoOf(BoardQuery).z15 = function (listing) {
+  if (!this.v15_1.w(listing.ff()))
     return false;
-  if (!listing.vi_1.rd_1.k1(this.w15_1))
+  if (!listing.vi_1.rd_1.k1(this.x15_1))
     return false;
-  if (!(this.s15_1 == null) && !(listing.b13() == this.s15_1))
+  if (!(this.t15_1 == null) && !(listing.c13() == this.t15_1))
     return false;
   var tmp;
-  if (!(this.x15_1 == null)) {
+  if (!(this.y15_1 == null)) {
     var tmp$ret$0;
     $l$block_0: {
       // Inline function 'kotlin.collections.none' call
-      var this_0 = listing.w16();
+      var this_0 = listing.x16();
       var tmp_0;
       if (isInterface(this_0, Collection)) {
         tmp_0 = this_0.p();
@@ -18699,7 +18862,7 @@ protoOf(BoardQuery).y15 = function (listing) {
       while (tmp0_iterator.h()) {
         var element = tmp0_iterator.i();
         // Inline function 'dev.eryalabs.nenya.listing.BoardQuery.matches.<anonymous>' call
-        if (element.ei_1 === this.x15_1) {
+        if (element.ei_1 === this.y15_1) {
           tmp$ret$0 = false;
           break $l$block_0;
         }
@@ -18715,7 +18878,7 @@ protoOf(BoardQuery).y15 = function (listing) {
   return true;
 };
 protoOf(BoardQuery).toString = function () {
-  return 'BoardQuery(kinds=' + this.u15_1.j() + ', topics=' + this.v15_1.j() + ', mimeType=' + !(this.s15_1 == null) + ', ' + ('directedTo=' + !(this.t15_1 == null) + ')');
+  return 'BoardQuery(kinds=' + this.v15_1.j() + ', topics=' + this.w15_1.j() + ', mimeType=' + !(this.t15_1 == null) + ', ' + ('directedTo=' + !(this.u15_1 == null) + ')');
 };
 var ListingActivity_ACTIVE_instance;
 var ListingActivity_EXPIRED_instance;
@@ -18743,7 +18906,7 @@ function side($this, tags, kind) {
     var element = tmp0_iterator.i();
     // Inline function 'kotlin.collections.mapNotNullTo.<anonymous>' call
     // Inline function 'dev.eryalabs.nenya.listing.Companion.side.<anonymous>' call
-    var tmp0_safe_receiver = Companion_instance_17.h1j(element);
+    var tmp0_safe_receiver = Companion_instance_17.l1j(element);
     if (tmp0_safe_receiver == null)
       null;
     else {
@@ -18756,12 +18919,12 @@ function side($this, tags, kind) {
   var tmp0_elvis_lhs = singleOrNull(sides);
   var tmp;
   if (tmp0_elvis_lhs == null) {
-    throw new ListingException(ListingRejection_MISSING_TOPIC_getInstance(), 't', '\xA75.3 requires exactly one of `' + ListingSide_WANT_TO_BUY_getInstance().k1j_1 + '` / ' + ('`' + ListingSide_WANT_TO_SELL_getInstance().k1j_1 + '` on a listing; this one names ' + sides.j()));
+    throw new ListingException(ListingRejection_MISSING_TOPIC_getInstance(), 't', '\xA75.3 requires exactly one of `' + ListingSide_WANT_TO_BUY_getInstance().o1j_1 + '` / ' + ('`' + ListingSide_WANT_TO_SELL_getInstance().o1j_1 + '` on a listing; this one names ' + sides.j()));
   } else {
     tmp = tmp0_elvis_lhs;
   }
   var side = tmp;
-  var tmp1_elvis_lhs = Companion_instance_17.l1j(kind);
+  var tmp1_elvis_lhs = Companion_instance_17.p1j(kind);
   var tmp_0;
   if (tmp1_elvis_lhs == null) {
     throw new ListingException(ListingRejection_NOT_A_LISTING_KIND_getInstance(), 't', '\xA75.1 and \xA75.2 fix a side token per listing kind; kind:' + kind + ' is not one of ' + toString(sorted(NenyaKind_getInstance().vc_1)));
@@ -18770,7 +18933,7 @@ function side($this, tags, kind) {
   }
   var required = tmp_0;
   if (!side.equals(required)) {
-    throw new ListingException(ListingRejection_SIDE_MISMATCH_getInstance(), 't', '\xA75.1 and \xA75.2 make `' + required.k1j_1 + '` REQUIRED on a kind:' + kind + ' listing and ' + ('this one carries `' + side.k1j_1 + '`'));
+    throw new ListingException(ListingRejection_SIDE_MISMATCH_getInstance(), 't', '\xA75.1 and \xA75.2 make `' + required.o1j_1 + '` REQUIRED on a kind:' + kind + ' listing and ' + ('this one carries `' + side.o1j_1 + '`'));
   }
   return side;
 }
@@ -18786,7 +18949,7 @@ protoOf(Companion_16).wd = function (event, limits) {
   }
   var tmp;
   try {
-    tmp = Companion_instance_49.qe(event, Companion_instance_47.m1j(kind), limits);
+    tmp = Companion_instance_49.qe(event, Companion_instance_47.q1j(kind), limits);
   } catch ($p) {
     var tmp_0;
     if ($p instanceof TagException) {
@@ -18822,7 +18985,7 @@ protoOf(Companion_16).wd = function (event, limits) {
     tmp_3 = tmp2_elvis_lhs;
   }
   var price = tmp_3;
-  var status = ListingStatusCodec_getInstance().m16(tags.dd_1, kind);
+  var status = ListingStatusCodec_getInstance().n16(tags.dd_1, kind);
   var side_0 = side(this, tags, kind);
   var tmp_5;
   try {
@@ -18839,7 +19002,7 @@ protoOf(Companion_16).wd = function (event, limits) {
   var coordinate = tmp_5;
   return new Listing(event.re(), event.ce().ae_1, event.ce().xd_1, event.ce().zd_1, tags, coordinate, title, price, status, side_0);
 };
-protoOf(Companion_16).r15 = function (event, limits, $super) {
+protoOf(Companion_16).s15 = function (event, limits, $super) {
   limits = limits === VOID ? Companion_getInstance_48().ue_1 : limits;
   return $super === VOID ? this.wd(event, limits) : $super.wd.call(this, event, limits);
 };
@@ -18862,25 +19025,25 @@ function Listing(id, authorPubkey, createdAt, content, tags, coordinate, title, 
 protoOf(Listing).ff = function () {
   return this.wi_1.gc_1;
 };
-protoOf(Listing).o16 = function () {
+protoOf(Listing).p16 = function () {
   return this.wi_1.ic_1;
 };
-protoOf(Listing).s16 = function () {
+protoOf(Listing).t16 = function () {
   return this.vi_1.ad_1;
 };
-protoOf(Listing).u16 = function () {
+protoOf(Listing).v16 = function () {
   return this.vi_1.bd_1;
 };
-protoOf(Listing).r16 = function () {
+protoOf(Listing).s16 = function () {
   return this.vi_1.dd_1;
 };
 protoOf(Listing).pf = function () {
   return this.vi_1.ed_1;
 };
-protoOf(Listing).b13 = function () {
+protoOf(Listing).c13 = function () {
   return this.vi_1.fd_1;
 };
-protoOf(Listing).v16 = function () {
+protoOf(Listing).w16 = function () {
   return this.vi_1.gd_1;
 };
 protoOf(Listing).if = function () {
@@ -18892,7 +19055,7 @@ protoOf(Listing).nf = function () {
 protoOf(Listing).of = function () {
   return this.vi_1.jd_1;
 };
-protoOf(Listing).w16 = function () {
+protoOf(Listing).x16 = function () {
   return this.vi_1.kd_1;
 };
 protoOf(Listing).lf = function () {
@@ -18901,7 +19064,7 @@ protoOf(Listing).lf = function () {
 protoOf(Listing).mf = function () {
   return this.vi_1.md_1;
 };
-protoOf(Listing).a17 = function () {
+protoOf(Listing).b17 = function () {
   return this.vi_1.nd_1;
 };
 protoOf(Listing).kf = function () {
@@ -18992,11 +19155,11 @@ function ListingException(reason, tag, message, cause) {
   cause = cause === VOID ? null : cause;
   IllegalArgumentException_init_$Init$(message, cause, this);
   captureStack(this, ListingException);
-  this.j13_1 = reason;
-  this.k13_1 = tag;
+  this.k13_1 = reason;
+  this.l13_1 = tag;
 }
 function named($this, kind, requirement) {
-  var context = Companion_instance_47.m1j(kind);
+  var context = Companion_instance_47.q1j(kind);
   // Inline function 'kotlin.collections.map' call
   // Inline function 'kotlin.collections.filter' call
   // Inline function 'kotlin.collections.filterTo' call
@@ -19006,7 +19169,7 @@ function named($this, kind, requirement) {
   while (tmp0_iterator.h()) {
     var element = tmp0_iterator.i();
     // Inline function 'dev.eryalabs.nenya.listing.ListingVocabulary.named.<anonymous>' call
-    if (element.fg_1.p1j(context).equals(requirement)) {
+    if (element.fg_1.t1j(context).equals(requirement)) {
       destination.e(element);
     }
   }
@@ -19023,10 +19186,10 @@ function named($this, kind, requirement) {
 }
 function ListingVocabulary() {
 }
-protoOf(ListingVocabulary).q1j = function (kind) {
+protoOf(ListingVocabulary).u1j = function (kind) {
   return named(this, kind, TagRequirement_MUST_getInstance());
 };
-protoOf(ListingVocabulary).r1j = function (kind) {
+protoOf(ListingVocabulary).v1j = function (kind) {
   return named(this, kind, TagRequirement_MUST_NOT_getInstance());
 };
 var ListingVocabulary_instance;
@@ -19054,7 +19217,7 @@ function asListingRejection(_this__u8e3s4, tags, kind) {
       var tmp$ret$5;
       $l$block: {
         // Inline function 'kotlin.collections.firstOrNull' call
-        var tmp0_iterator_0 = ListingVocabulary_instance.q1j(kind).g();
+        var tmp0_iterator_0 = ListingVocabulary_instance.u1j(kind).g();
         while (tmp0_iterator_0.h()) {
           var element = tmp0_iterator_0.i();
           // Inline function 'dev.eryalabs.nenya.listing.asListingRejection.<anonymous>' call
@@ -19108,7 +19271,7 @@ function asListingRejection(_this__u8e3s4, tags, kind) {
       var tmp$ret$10;
       $l$block_1: {
         // Inline function 'kotlin.collections.firstOrNull' call
-        var tmp0_iterator_2 = ListingVocabulary_instance.r1j(kind).g();
+        var tmp0_iterator_2 = ListingVocabulary_instance.v1j(kind).g();
         while (tmp0_iterator_2.h()) {
           var element_1 = tmp0_iterator_2.i();
           // Inline function 'dev.eryalabs.nenya.listing.asListingRejection.<anonymous>' call
@@ -19228,10 +19391,10 @@ function describe_1(name) {
   return name == null ? 'a tag \xA75.3 names' : '`' + name + '`';
 }
 function _no_name_provided__qut3iv_0($this) {
-  this.s1j_1 = $this;
+  this.w1j_1 = $this;
 }
 protoOf(_no_name_provided__qut3iv_0).w2 = function () {
-  return this.s1j_1.g();
+  return this.w1j_1.g();
 };
 protoOf(_no_name_provided__qut3iv_0).mg = function (element) {
   // Inline function 'dev.eryalabs.nenya.listing.asListingRejection.<anonymous>' call
@@ -19333,13 +19496,13 @@ function ListingStatus_initEntries() {
 var $ENTRIES_3;
 function ListingStatus(name, ordinal, token) {
   Enum.call(this, name, ordinal);
-  this.v1j_1 = token;
+  this.z1j_1 = token;
 }
 var ListingSide_WANT_TO_BUY_instance;
 var ListingSide_WANT_TO_SELL_instance;
 function Companion_17() {
 }
-protoOf(Companion_17).l1j = function (kind) {
+protoOf(Companion_17).p1j = function (kind) {
   switch (kind) {
     case 30404:
       return ListingSide_WANT_TO_BUY_getInstance();
@@ -19350,7 +19513,7 @@ protoOf(Companion_17).l1j = function (kind) {
       return null;
   }
 };
-protoOf(Companion_17).h1j = function (token) {
+protoOf(Companion_17).l1j = function (token) {
   // Inline function 'kotlin.text.lowercase' call
   // Inline function 'kotlin.js.asDynamic' call
   var normalised = token.toLowerCase();
@@ -19361,7 +19524,7 @@ protoOf(Companion_17).h1j = function (token) {
     while (tmp0_iterator.h()) {
       var element = tmp0_iterator.i();
       // Inline function 'dev.eryalabs.nenya.listing.Companion.byToken.<anonymous>' call
-      if (element.k1j_1 === normalised) {
+      if (element.o1j_1 === normalised) {
         tmp$ret$3 = element;
         break $l$block;
       }
@@ -19393,12 +19556,12 @@ function ListingSide_initEntries() {
 var $ENTRIES_4;
 function ListingSide(name, ordinal, token) {
   Enum.call(this, name, ordinal);
-  this.k1j_1 = token;
+  this.o1j_1 = token;
 }
 function ListingStatusCodec() {
   ListingStatusCodec_instance = this;
-  this.j16_1 = setOf_0([ListingStatus_ACTIVE_getInstance(), ListingStatus_SOLD_getInstance()]);
-  this.k16_1 = setOf_0([ListingStatus_ACTIVE_getInstance(), ListingStatus_AWARDED_getInstance(), ListingStatus_FULFILLED_getInstance(), ListingStatus_CANCELLED_getInstance()]);
+  this.k16_1 = setOf_0([ListingStatus_ACTIVE_getInstance(), ListingStatus_SOLD_getInstance()]);
+  this.l16_1 = setOf_0([ListingStatus_ACTIVE_getInstance(), ListingStatus_AWARDED_getInstance(), ListingStatus_FULFILLED_getInstance(), ListingStatus_CANCELLED_getInstance()]);
   var tmp = this;
   // Inline function 'kotlin.collections.mapNotNull' call
   // Inline function 'kotlin.collections.mapNotNullTo' call
@@ -19410,7 +19573,7 @@ function ListingStatusCodec() {
     var element = tmp0_iterator.i();
     // Inline function 'kotlin.collections.mapNotNullTo.<anonymous>' call
     // Inline function 'dev.eryalabs.nenya.listing.ListingStatusCodec.BY_TOKEN.<anonymous>' call
-    var tmp0_safe_receiver = element.v1j_1;
+    var tmp0_safe_receiver = element.z1j_1;
     var tmp_0;
     if (tmp0_safe_receiver == null) {
       tmp_0 = null;
@@ -19429,28 +19592,28 @@ function ListingStatusCodec() {
       destination.e(tmp0_safe_receiver_0);
     }
   }
-  tmp.l16_1 = toMap(destination);
+  tmp.m16_1 = toMap(destination);
 }
-protoOf(ListingStatusCodec).w1j = function (kind) {
+protoOf(ListingStatusCodec).a1k = function (kind) {
   var tmp;
   switch (kind) {
     case 30404:
-      tmp = this.k16_1;
+      tmp = this.l16_1;
       break;
     case 30402:
     case 30403:
-      tmp = this.j16_1;
+      tmp = this.k16_1;
       break;
     default:
       throw new ListingException(ListingRejection_NOT_A_LISTING_KIND_getInstance(), 'status', '\xA75.1 and \xA75.2 define a `status` vocabulary for a listing; kind:' + kind + ' is not one');
   }
   return tmp;
 };
-protoOf(ListingStatusCodec).m16 = function (statusToken, kind) {
-  var vocabulary = this.w1j(kind);
+protoOf(ListingStatusCodec).n16 = function (statusToken, kind) {
+  var vocabulary = this.a1k(kind);
   if (statusToken == null)
     return ListingStatus_ACTIVE_getInstance();
-  var tmp0_elvis_lhs = this.l16_1.s1(statusToken);
+  var tmp0_elvis_lhs = this.m16_1.s1(statusToken);
   var tmp;
   if (tmp0_elvis_lhs == null) {
     return ListingStatus_UNKNOWN_getInstance();
@@ -19472,7 +19635,7 @@ protoOf(ListingStatusCodec).m16 = function (statusToken, kind) {
     var element = tmp0_iterator.i();
     // Inline function 'kotlin.collections.mapNotNullTo.<anonymous>' call
     // Inline function 'dev.eryalabs.nenya.listing.ListingStatusCodec.read.<anonymous>' call
-    var tmp0_safe_receiver = element.v1j_1;
+    var tmp0_safe_receiver = element.z1j_1;
     if (tmp0_safe_receiver == null)
       null;
     else {
@@ -19483,9 +19646,9 @@ protoOf(ListingStatusCodec).m16 = function (statusToken, kind) {
   }
   throw new ListingException(tmp_0, 'status', "\xA75.1 says an offer's `status` MUST be one of " + (toString(sorted(destination)) + ' and nothing else; this one names a ') + 'value \xA75.2 defines for a request, which is non-conformant in every existing ' + 'NIP-99 client');
 };
-protoOf(ListingStatusCodec).x1j = function (status, kind) {
-  var vocabulary = this.w1j(kind);
-  var tmp0_elvis_lhs = status.v1j_1;
+protoOf(ListingStatusCodec).b1k = function (status, kind) {
+  var vocabulary = this.a1k(kind);
+  var tmp0_elvis_lhs = status.z1j_1;
   var tmp;
   if (tmp0_elvis_lhs == null) {
     throw new ListingException(ListingRejection_UNKNOWN_IS_NOT_EMITTABLE_getInstance(), 'status', "\xA75.2's `unknown` is the required treatment of an unrecognised value, not a token: there is nothing to emit for it");
@@ -19505,7 +19668,7 @@ protoOf(ListingStatusCodec).x1j = function (status, kind) {
       var element = tmp0_iterator.i();
       // Inline function 'kotlin.collections.mapNotNullTo.<anonymous>' call
       // Inline function 'dev.eryalabs.nenya.listing.ListingStatusCodec.write.<anonymous>' call
-      var tmp0_safe_receiver = element.v1j_1;
+      var tmp0_safe_receiver = element.z1j_1;
       if (tmp0_safe_receiver == null)
         null;
       else {
@@ -19573,48 +19736,48 @@ function AuthoredListing(authorPubkey, createdAt, dValue, title, price, content,
   license = license === VOID ? null : license;
   deliverBy = deliverBy === VOID ? null : deliverBy;
   extraTags = extraTags === VOID ? emptyList() : extraTags;
-  this.y1j_1 = authorPubkey;
-  this.z1j_1 = createdAt;
-  this.a1k_1 = dValue;
-  this.b1k_1 = title;
-  this.c1k_1 = price;
-  this.d1k_1 = content;
-  this.e1k_1 = summary;
-  this.f1k_1 = publishedAt;
-  this.g1k_1 = status;
-  this.h1k_1 = mimeType;
-  this.i1k_1 = topics;
-  this.j1k_1 = images;
-  this.k1k_1 = expiration;
-  this.l1k_1 = alt;
-  this.m1k_1 = nenyaVersion;
-  this.n1k_1 = pubkeyRefs;
-  this.o1k_1 = fee;
-  this.p1k_1 = feeRecipient;
-  this.q1k_1 = license;
-  this.r1k_1 = deliverBy;
-  this.s1k_1 = extraTags;
+  this.c1k_1 = authorPubkey;
+  this.d1k_1 = createdAt;
+  this.e1k_1 = dValue;
+  this.f1k_1 = title;
+  this.g1k_1 = price;
+  this.h1k_1 = content;
+  this.i1k_1 = summary;
+  this.j1k_1 = publishedAt;
+  this.k1k_1 = status;
+  this.l1k_1 = mimeType;
+  this.m1k_1 = topics;
+  this.n1k_1 = images;
+  this.o1k_1 = expiration;
+  this.p1k_1 = alt;
+  this.q1k_1 = nenyaVersion;
+  this.r1k_1 = pubkeyRefs;
+  this.s1k_1 = fee;
+  this.t1k_1 = feeRecipient;
+  this.u1k_1 = license;
+  this.v1k_1 = deliverBy;
+  this.w1k_1 = extraTags;
 }
 protoOf(AuthoredListing).toString = function () {
-  return 'AuthoredListing(topics=' + this.i1k_1.j() + ', images=' + this.j1k_1.j() + ', extraTags=' + this.s1k_1.j() + ')';
+  return 'AuthoredListing(topics=' + this.m1k_1.j() + ', images=' + this.n1k_1.j() + ', extraTags=' + this.w1k_1.j() + ')';
 };
 function Built_2(event) {
-  this.i16_1 = event;
+  this.j16_1 = event;
 }
 protoOf(Built_2).toString = function () {
-  return 'ListingBuild.Built(kind=' + this.i16_1.yd_1 + ', tags=' + this.i16_1.be_1.j() + ')';
+  return 'ListingBuild.Built(kind=' + this.j16_1.yd_1 + ', tags=' + this.j16_1.be_1.j() + ')';
 };
 function Refused_3(reason, tag, tagReason, detail) {
-  this.e16_1 = reason;
-  this.f16_1 = tag;
-  this.g16_1 = tagReason;
-  this.h16_1 = detail;
+  this.f16_1 = reason;
+  this.g16_1 = tag;
+  this.h16_1 = tagReason;
+  this.i16_1 = detail;
 }
 protoOf(Refused_3).toString = function () {
-  return 'ListingBuild.Refused(reason=' + this.e16_1.toString() + ', tag=' + this.f16_1 + ')';
+  return 'ListingBuild.Refused(reason=' + this.f16_1.toString() + ', tag=' + this.g16_1 + ')';
 };
 function build($this, kind, listing, limits) {
-  var tmp0_elvis_lhs = Companion_instance_17.l1j(kind);
+  var tmp0_elvis_lhs = Companion_instance_17.p1j(kind);
   var tmp;
   if (tmp0_elvis_lhs == null) {
     return refusal$default_0($this, ListingRejection_NOT_A_LISTING_KIND_getInstance(), null, '\xA75.1 and \xA75.2 fix a side token per listing kind; kind:' + kind + ' is not one of ' + toString(sorted(NenyaKind_getInstance().vc_1)));
@@ -19624,7 +19787,7 @@ function build($this, kind, listing, limits) {
   var side = tmp;
   var tmp_0;
   try {
-    tmp_0 = (new PubkeyRef(listing.y1j_1)).ei_1;
+    tmp_0 = (new PubkeyRef(listing.c1k_1)).ei_1;
   } catch ($p) {
     var tmp_1;
     if ($p instanceof TagException) {
@@ -19635,25 +19798,25 @@ function build($this, kind, listing, limits) {
     }
   }
   var author = tmp_0;
-  if (listing.z1j_1.f2(new Long(0, 0)) < 0) {
+  if (listing.d1k_1.f2(new Long(0, 0)) < 0) {
     return refusal$default_0($this, ListingRejection_MALFORMED_EVENT_FIELD_getInstance(), null, '\xA74.3 fixes a timestamp as a non-negative integer and `created_at` is one');
   }
-  if (listing.j1k_1.j() > limits.gi_1) {
-    return refusal$default_0($this, ListingRejection_LIMIT_EXCEEDED_getInstance(), 'image', 'this listing names ' + listing.j1k_1.j() + ' `image` tags and the injected bound ' + ('is ' + limits.gi_1 + '; \xA74.3 requires rejecting rather than truncating'));
+  if (listing.n1k_1.j() > limits.gi_1) {
+    return refusal$default_0($this, ListingRejection_LIMIT_EXCEEDED_getInstance(), 'image', 'this listing names ' + listing.n1k_1.j() + ' `image` tags and the injected bound ' + ('is ' + limits.gi_1 + '; \xA74.3 requires rejecting rather than truncating'));
   }
   var tmp_2;
-  if (listing.g1k_1 == null) {
+  if (listing.k1k_1 == null) {
     tmp_2 = null;
   } else {
     var tmp_3;
     try {
-      tmp_3 = ListingStatusCodec_getInstance().x1j(listing.g1k_1, kind);
+      tmp_3 = ListingStatusCodec_getInstance().b1k(listing.k1k_1, kind);
     } catch ($p) {
       var tmp_4;
       if ($p instanceof ListingException) {
         var refused_0 = $p;
         var tmp1_elvis_lhs = refused_0.message;
-        return refusal_1($this, refused_0.j13_1, refused_0.k13_1, tmp1_elvis_lhs == null ? '' : tmp1_elvis_lhs, null);
+        return refusal_1($this, refused_0.k13_1, refused_0.l13_1, tmp1_elvis_lhs == null ? '' : tmp1_elvis_lhs, null);
       } else {
         throw $p;
       }
@@ -19661,7 +19824,7 @@ function build($this, kind, listing, limits) {
     tmp_2 = tmp_3;
   }
   var statusTag = tmp_2;
-  var tmp2_safe_receiver = topicProblem($this, kind, listing.i1k_1);
+  var tmp2_safe_receiver = topicProblem($this, kind, listing.m1k_1);
   if (tmp2_safe_receiver == null)
     null;
   else {
@@ -19671,7 +19834,7 @@ function build($this, kind, listing, limits) {
   }
   // Inline function 'kotlin.collections.mutableListOf' call
   var tags = ArrayList_init_$Create$_0();
-  var _iterator__ex2g4s = $this.a16_1.g();
+  var _iterator__ex2g4s = $this.b16_1.g();
   while (_iterator__ex2g4s.h()) {
     var name = _iterator__ex2g4s.i();
     try {
@@ -19697,7 +19860,7 @@ function build($this, kind, listing, limits) {
     var tmp$ret$2 = item.k(0);
     destination.e(tmp$ret$2);
   }
-  var tmp3_safe_receiver = extraTagProblem_1($this, kind, listing.s1k_1, toSet(destination));
+  var tmp3_safe_receiver = extraTagProblem_1($this, kind, listing.w1k_1, toSet(destination));
   if (tmp3_safe_receiver == null)
     null;
   else {
@@ -19705,7 +19868,7 @@ function build($this, kind, listing, limits) {
     // Inline function 'kotlin.contracts.contract' call
     return tmp3_safe_receiver;
   }
-  var _iterator__ex2g4s_0 = listing.s1k_1.g();
+  var _iterator__ex2g4s_0 = listing.w1k_1.g();
   while (_iterator__ex2g4s_0.h()) {
     var tag = _iterator__ex2g4s_0.i();
     // Inline function 'kotlin.collections.plusAssign' call
@@ -19720,7 +19883,7 @@ function build($this, kind, listing, limits) {
     // Inline function 'kotlin.contracts.contract' call
     return tmp4_safe_receiver;
   }
-  var tmp5_safe_receiver = PublicEventInvoiceScan_instance.hi(listing.d1k_1, tags);
+  var tmp5_safe_receiver = PublicEventInvoiceScan_instance.hi(listing.h1k_1, tags);
   if (tmp5_safe_receiver == null)
     null;
   else {
@@ -19730,7 +19893,7 @@ function build($this, kind, listing, limits) {
   }
   var tmp_5;
   try {
-    tmp_5 = new WireEvent(author, listing.z1j_1, kind, tags, listing.d1k_1);
+    tmp_5 = new WireEvent(author, listing.d1k_1, kind, tags, listing.h1k_1);
   } catch ($p) {
     var tmp_6;
     if ($p instanceof WireException) {
@@ -19747,25 +19910,25 @@ function row_1($this, name, side, listing, statusTag) {
   var tmp;
   switch (name) {
     case 'd':
-      tmp = listOf_0(TagWriter_instance.ci(listing.a1k_1));
+      tmp = listOf_0(TagWriter_instance.ci(listing.e1k_1));
       break;
     case 'title':
-      tmp = listOf_0(text_0($this, name, listing.b1k_1));
+      tmp = listOf_0(text_0($this, name, listing.f1k_1));
       break;
     case 'summary':
-      tmp = optional_1($this, listing.e1k_1, ListingWriter$row$lambda(name));
+      tmp = optional_1($this, listing.i1k_1, ListingWriter$row$lambda(name));
       break;
     case 'published_at':
-      tmp = optional_1($this, listing.f1k_1, ListingWriter$row$lambda_0(name));
+      tmp = optional_1($this, listing.j1k_1, ListingWriter$row$lambda_0(name));
       break;
     case 'price':
-      tmp = listOf_0(TagWriter_instance.rh(listing.c1k_1));
+      tmp = listOf_0(TagWriter_instance.rh(listing.g1k_1));
       break;
     case 'status':
       tmp = optional_1($this, statusTag, ListingWriter$row$lambda_1);
       break;
     case 'm':
-      tmp = optional_1($this, listing.h1k_1, ListingWriter$row$lambda_2(name));
+      tmp = optional_1($this, listing.l1k_1, ListingWriter$row$lambda_2(name));
       break;
     case 't':
       // Inline function 'kotlin.collections.buildList' call
@@ -19782,8 +19945,8 @@ function row_1($this, name, side, listing, statusTag) {
       // Inline function 'dev.eryalabs.nenya.listing.ListingWriter.row.<anonymous>' call
 
       this_0.e(TagWriter_instance.sh('nenya'));
-      this_0.e(TagWriter_instance.sh(side.k1j_1));
-      var _iterator__ex2g4s = listing.i1k_1.g();
+      this_0.e(TagWriter_instance.sh(side.o1j_1));
+      var _iterator__ex2g4s = listing.m1k_1.g();
       while (_iterator__ex2g4s.h()) {
         var token = _iterator__ex2g4s.i();
         this_0.e(TagWriter_instance.sh(token));
@@ -19794,7 +19957,7 @@ function row_1($this, name, side, listing, statusTag) {
     case 'image':
       // Inline function 'kotlin.collections.map' call
 
-      var this_1 = listing.j1k_1;
+      var this_1 = listing.n1k_1;
       // Inline function 'kotlin.collections.mapTo' call
 
       var destination = ArrayList_init_$Create$(collectionSizeOrDefault(this_1, 10));
@@ -19809,18 +19972,18 @@ function row_1($this, name, side, listing, statusTag) {
       tmp = destination;
       break;
     case 'expiration':
-      tmp = optional_1($this, listing.k1k_1, ListingWriter$row$lambda_3(name));
+      tmp = optional_1($this, listing.o1k_1, ListingWriter$row$lambda_3(name));
       break;
     case 'nenya':
-      tmp = listOf_0(TagWriter_instance.th(listing.m1k_1));
+      tmp = listOf_0(TagWriter_instance.th(listing.q1k_1));
       break;
     case 'alt':
-      tmp = optional_1($this, listing.l1k_1, ListingWriter$row$lambda_4(name));
+      tmp = optional_1($this, listing.p1k_1, ListingWriter$row$lambda_4(name));
       break;
     case 'p':
       // Inline function 'kotlin.collections.map' call
 
-      var this_2 = listing.n1k_1;
+      var this_2 = listing.r1k_1;
       // Inline function 'kotlin.collections.mapTo' call
 
       var destination_0 = ArrayList_init_$Create$(collectionSizeOrDefault(this_2, 10));
@@ -19839,10 +20002,10 @@ function row_1($this, name, side, listing, statusTag) {
       tmp = optional_1($this, tmp_0, ListingWriter$row$lambda_5);
       break;
     case 'license':
-      tmp = optional_1($this, listing.q1k_1, ListingWriter$row$lambda_6(name));
+      tmp = optional_1($this, listing.u1k_1, ListingWriter$row$lambda_6(name));
       break;
     case 'deliver_by':
-      tmp = optional_1($this, listing.r1k_1, ListingWriter$row$lambda_7(name));
+      tmp = optional_1($this, listing.v1k_1, ListingWriter$row$lambda_7(name));
       break;
     default:
       throw new TagException(TagRejection_MALFORMED_CONTEXT_getInstance(), '`' + name + "` is in this writer's emission order and it has no row here; a \xA75.3 row this " + 'writer cannot spell is a listing it must not emit');
@@ -19856,13 +20019,13 @@ function text_0($this, name, value) {
   return listOf([name, value]);
 }
 function feeTag_0($this, listing) {
-  if (equals(listing.o1k_1, Absent_instance)) {
-    if (!(listing.p1k_1 == null)) {
+  if (equals(listing.s1k_1, Absent_instance)) {
+    if (!(listing.t1k_1 == null)) {
       throw new TagException(TagRejection_WRONG_ARITY_getInstance(), '\xA78.1 makes the `fee` recipient a part of the term; an absent term has no wire form at all, so there is nothing for a recipient to belong to');
     }
     return null;
   }
-  return TagWriter_instance.xh(listing.o1k_1, listing.p1k_1);
+  return TagWriter_instance.xh(listing.s1k_1, listing.t1k_1);
 }
 function extraTagProblem_1($this, kind, extraTags, emitted) {
   var _iterator__ex2g4s = extraTags.g();
@@ -19880,13 +20043,13 @@ function extraTagProblem_1($this, kind, extraTags, emitted) {
       tmp = tmp0_elvis_lhs;
     }
     var spec = tmp;
-    if (name === 't' && tag.j() > 1 && !(Companion_instance_17.h1j(tag.k(1)) == null)) {
+    if (name === 't' && tag.j() > 1 && !(Companion_instance_17.l1j(tag.k(1)) == null)) {
       return sideTokenRefusal($this, kind);
     }
     if (name === 'item') {
       return refusal$default_0($this, ListingRejection_SELF_REFERENCE_getInstance(), 'item', '\xA75.3: `item` is not a listing tag, because a listing cannot reference ' + ('itself, and an implementation MUST reject one on a kind:' + kind + ' event'));
     }
-    if (ListingVocabulary_instance.r1j(kind).w(name)) {
+    if (ListingVocabulary_instance.v1j(kind).w(name)) {
       return refusal$default_0($this, ListingRejection_FORBIDDEN_TAG_getInstance(), name, '\xA75.3 marks `' + name + '` MUST NOT on a listing: a geohash on a Nenya listing is a ' + 'location leak with no compensating function');
     }
     var tmp_0;
@@ -19903,13 +20066,13 @@ function topicProblem($this, kind, topics) {
   var _iterator__ex2g4s = topics.g();
   while (_iterator__ex2g4s.h()) {
     var token = _iterator__ex2g4s.i();
-    if (!(Companion_instance_17.h1j(token) == null))
+    if (!(Companion_instance_17.l1j(token) == null))
       return sideTokenRefusal($this, kind);
   }
   return null;
 }
 function sideTokenRefusal($this, kind) {
-  return refusal$default_0($this, ListingRejection_MISSING_TOPIC_getInstance(), 't', '\xA75.3 requires exactly one of `' + ListingSide_WANT_TO_BUY_getInstance().k1j_1 + '` / ' + ('`' + ListingSide_WANT_TO_SELL_getInstance().k1j_1 + '` on a listing, and this writer already emits the one ') + ('\xA75.1 or \xA75.2 requires on a kind:' + kind + '; a second one would put the listing on both ') + "halves of \xA75.5's board");
+  return refusal$default_0($this, ListingRejection_MISSING_TOPIC_getInstance(), 't', '\xA75.3 requires exactly one of `' + ListingSide_WANT_TO_BUY_getInstance().o1j_1 + '` / ' + ('`' + ListingSide_WANT_TO_SELL_getInstance().o1j_1 + '` on a listing, and this writer already emits the one ') + ('\xA75.1 or \xA75.2 requires on a kind:' + kind + '; a second one would put the listing on both ') + "halves of \xA75.5's board");
 }
 function vocabularyProblem_0($this, kind, tags) {
   // Inline function 'kotlin.collections.mutableMapOf' call
@@ -19923,15 +20086,15 @@ function vocabularyProblem_0($this, kind, tags) {
     var value = (tmp0_elvis_lhs == null ? 0 : tmp0_elvis_lhs) + 1 | 0;
     counts.y2(key, value);
   }
-  var context = Companion_instance_47.m1j(kind);
+  var context = Companion_instance_47.q1j(kind);
   var _iterator__ex2g4s_0 = NenyaTags_getInstance().zf_1.g();
   while (_iterator__ex2g4s_0.h()) {
     var spec = _iterator__ex2g4s_0.i();
     var tmp1_elvis_lhs = counts.s1(spec.cg_1);
     var count = tmp1_elvis_lhs == null ? 0 : tmp1_elvis_lhs;
-    var requirement = spec.fg_1.p1j(context);
+    var requirement = spec.fg_1.t1j(context);
     if (requirement.equals(TagRequirement_MUST_getInstance()) && count === 0) {
-      return refusal$default_0($this, ListingRejection_MISSING_REQUIRED_TAG_getInstance(), spec.cg_1, '\xA75.3 marks `' + spec.cg_1 + '` ' + spec.fg_1.t1k() + ' and this kind:' + kind + ' ' + 'listing would carry none');
+      return refusal$default_0($this, ListingRejection_MISSING_REQUIRED_TAG_getInstance(), spec.cg_1, '\xA75.3 marks `' + spec.cg_1 + '` ' + spec.fg_1.x1k() + ' and this kind:' + kind + ' ' + 'listing would carry none');
     }
     if (requirement.equals(TagRequirement_MUST_NOT_getInstance()) && count > 0) {
       return refusal$default_0($this, spec.cg_1 === 'item' ? ListingRejection_SELF_REFERENCE_getInstance() : ListingRejection_FORBIDDEN_TAG_getInstance(), spec.cg_1, '\xA75.3 marks `' + spec.cg_1 + '` MUST NOT on a listing and this one would carry ' + count);
@@ -19998,29 +20161,29 @@ function ListingWriter$row$lambda_7($name) {
 }
 function ListingWriter() {
   ListingWriter_instance = this;
-  this.z15_1 = 1;
-  this.a16_1 = listOf(['d', 'title', 'summary', 'published_at', 'price', 'status', 'm', 't', 'image', 'expiration', 'nenya', 'alt', 'p', 'fee', 'license', 'deliver_by']);
+  this.a16_1 = 1;
+  this.b16_1 = listOf(['d', 'title', 'summary', 'published_at', 'price', 'status', 'm', 't', 'image', 'expiration', 'nenya', 'alt', 'p', 'fee', 'license', 'deliver_by']);
 }
-protoOf(ListingWriter).u1k = function (listing, limits) {
+protoOf(ListingWriter).y1k = function (listing, limits) {
   return build(this, 30404, listing, limits);
+};
+protoOf(ListingWriter).e16 = function (listing, limits, $super) {
+  limits = limits === VOID ? Companion_getInstance_48().ue_1 : limits;
+  return $super === VOID ? this.y1k(listing, limits) : $super.y1k.call(this, listing, limits);
+};
+protoOf(ListingWriter).z1k = function (listing, limits) {
+  return build(this, 30402, listing, limits);
 };
 protoOf(ListingWriter).d16 = function (listing, limits, $super) {
   limits = limits === VOID ? Companion_getInstance_48().ue_1 : limits;
-  return $super === VOID ? this.u1k(listing, limits) : $super.u1k.call(this, listing, limits);
+  return $super === VOID ? this.z1k(listing, limits) : $super.z1k.call(this, listing, limits);
 };
-protoOf(ListingWriter).v1k = function (listing, limits) {
-  return build(this, 30402, listing, limits);
+protoOf(ListingWriter).a1l = function (listing, limits) {
+  return build(this, 30403, listing, limits);
 };
 protoOf(ListingWriter).c16 = function (listing, limits, $super) {
   limits = limits === VOID ? Companion_getInstance_48().ue_1 : limits;
-  return $super === VOID ? this.v1k(listing, limits) : $super.v1k.call(this, listing, limits);
-};
-protoOf(ListingWriter).w1k = function (listing, limits) {
-  return build(this, 30403, listing, limits);
-};
-protoOf(ListingWriter).b16 = function (listing, limits, $super) {
-  limits = limits === VOID ? Companion_getInstance_48().ue_1 : limits;
-  return $super === VOID ? this.w1k(listing, limits) : $super.w1k.call(this, listing, limits);
+  return $super === VOID ? this.a1l(listing, limits) : $super.a1l.call(this, listing, limits);
 };
 var ListingWriter_instance;
 function ListingWriter_getInstance() {
@@ -20083,7 +20246,7 @@ function isInvoice($this, run) {
   var candidate = tmp;
   var tmp_0;
   try {
-    Companion_getInstance_36().u1a(Companion_getInstance_38().l14(candidate));
+    Companion_getInstance_36().y1a(Companion_getInstance_38().m14(candidate));
     tmp_0 = true;
   } catch ($p) {
     var tmp_1;
@@ -20144,10 +20307,10 @@ function PublicEventInvoiceScan_getInstance() {
 }
 function Absent() {
 }
-protoOf(Absent).x1k = function () {
+protoOf(Absent).b1l = function () {
   return 0;
 };
-protoOf(Absent).y1k = function () {
+protoOf(Absent).c1l = function () {
   return false;
 };
 protoOf(Absent).toString = function () {
@@ -20169,40 +20332,40 @@ function Absent_getInstance() {
   return Absent_instance;
 }
 function Stated(basisPoints) {
-  this.x16_1 = basisPoints;
-  if (this.x16_1 < 0) {
+  this.y16_1 = basisPoints;
+  if (this.y16_1 < 0) {
     throw new MoneyException(MoneyRejection_NEGATIVE_getInstance(), 'a fee cannot be a negative number of basis points');
   }
-  if (this.x16_1 > 10000) {
+  if (this.y16_1 > 10000) {
     throw new MoneyException(MoneyRejection_BPS_ABOVE_MAXIMUM_getInstance(), 'a fee term is at most 10000 basis points, which is 100%; \xA78.1 rejects more');
   }
 }
-protoOf(Stated).x1k = function () {
-  return this.x16_1;
+protoOf(Stated).b1l = function () {
+  return this.y16_1;
 };
-protoOf(Stated).y1k = function () {
-  return this.x16_1 > 0;
+protoOf(Stated).c1l = function () {
+  return this.y16_1 > 0;
 };
 protoOf(Stated).equals = function (other) {
   var tmp;
   if (other instanceof Stated) {
-    tmp = other.x16_1 === this.x16_1;
+    tmp = other.y16_1 === this.y16_1;
   } else {
     tmp = false;
   }
   return tmp;
 };
 protoOf(Stated).hashCode = function () {
-  return this.x16_1;
+  return this.y16_1;
 };
 protoOf(Stated).toString = function () {
-  return '' + this.x16_1 + ' bps';
+  return '' + this.y16_1 + ' bps';
 };
 function Companion_18() {
   Companion_instance_18 = this;
-  this.y14_1 = new Long(10000, 0);
-  this.z14_1 = 10000;
-  this.a15_1 = 500;
+  this.z14_1 = new Long(10000, 0);
+  this.a15_1 = 10000;
+  this.b15_1 = 500;
 }
 protoOf(Companion_18).dj = function (basisPoints) {
   return new Stated(basisPoints);
@@ -20218,9 +20381,9 @@ function FeeTerm() {
 function FeeSplit(price, term) {
   this.yn_1 = price;
   this.zn_1 = term;
-  this.ao_1 = this.zn_1.z1k(this.yn_1);
+  this.ao_1 = this.zn_1.d1l(this.yn_1);
   this.bo_1 = Msat__plus_impl_6y4ebq(this.yn_1, this.ao_1);
-  this.co_1 = (this.zn_1.y1k() && Msat__compareTo_impl_alo86(this.ao_1, Companion_getInstance_19().qq_1) > 0);
+  this.co_1 = (this.zn_1.c1l() && Msat__compareTo_impl_alo86(this.ao_1, Companion_getInstance_19().qq_1) > 0);
 }
 protoOf(FeeSplit).equals = function (other) {
   var tmp;
@@ -20347,7 +20510,7 @@ function Msat__compareTo_impl_alo86($this, other) {
   return _Msat___get_millisatoshis__impl__rjbnyg($this).f2(_Msat___get_millisatoshis__impl__rjbnyg(other));
 }
 function Msat__compareTo_impl_alo86_0($this, other) {
-  return Msat__compareTo_impl_alo86($this.a1l_1, other instanceof Msat ? other.a1l_1 : THROW_CCE());
+  return Msat__compareTo_impl_alo86($this.e1l_1, other instanceof Msat ? other.e1l_1 : THROW_CCE());
 }
 function Msat__toString_impl_wqu3rs($this) {
   return _Msat___get_millisatoshis__impl__rjbnyg($this).toString() + ' msat';
@@ -20379,7 +20542,7 @@ protoOf(Companion_19).uq = function (satoshis) {
     throw aboveSupply(this);
   return _Msat___init__impl__4m6iw8(satoshis.i2(new Long(1000, 0)));
 };
-protoOf(Companion_19).b1l = function (decimal) {
+protoOf(Companion_19).f1l = function (decimal) {
   // Inline function 'kotlin.text.isEmpty' call
   if (charSequenceLength(decimal) === 0)
     throw malformed_1(this, 'an empty string is not a BTC amount');
@@ -20458,29 +20621,29 @@ function Msat__hashCode_impl_gj41eh($this) {
 function Msat__equals_impl_a0eoj9($this, other) {
   if (!(other instanceof Msat))
     return false;
-  var tmp0_other_with_cast = other instanceof Msat ? other.a1l_1 : THROW_CCE();
+  var tmp0_other_with_cast = other instanceof Msat ? other.e1l_1 : THROW_CCE();
   if (!$this.equals(tmp0_other_with_cast))
     return false;
   return true;
 }
 function Msat(millisatoshis) {
   Companion_getInstance_19();
-  this.a1l_1 = millisatoshis;
+  this.e1l_1 = millisatoshis;
 }
-protoOf(Msat).c1l = function (other) {
-  return Msat__compareTo_impl_alo86(this.a1l_1, other);
+protoOf(Msat).g1l = function (other) {
+  return Msat__compareTo_impl_alo86(this.e1l_1, other);
 };
 protoOf(Msat).d = function (other) {
   return Msat__compareTo_impl_alo86_0(this, other);
 };
 protoOf(Msat).toString = function () {
-  return Msat__toString_impl_wqu3rs(this.a1l_1);
+  return Msat__toString_impl_wqu3rs(this.e1l_1);
 };
 protoOf(Msat).hashCode = function () {
-  return Msat__hashCode_impl_gj41eh(this.a1l_1);
+  return Msat__hashCode_impl_gj41eh(this.e1l_1);
 };
 protoOf(Msat).equals = function (other) {
-  return Msat__equals_impl_a0eoj9(this.a1l_1, other);
+  return Msat__equals_impl_a0eoj9(this.e1l_1, other);
 };
 function MoneyRejection_NEGATIVE_getInstance() {
   MoneyRejection_initEntries();
@@ -20515,7 +20678,7 @@ var DeliveryFailure_BLOB_DID_NOT_DECRYPT_instance;
 var DeliveryFailure_PLAINTEXT_BYTES_HASH_MISMATCH_instance;
 function Companion_20() {
 }
-protoOf(Companion_20).o1a = function (rejection) {
+protoOf(Companion_20).s1a = function (rejection) {
   var tmp;
   switch (rejection.x1_1) {
     case 11:
@@ -20605,56 +20768,56 @@ function Companion_getInstance_22() {
   return Companion_instance_22;
 }
 function Proposal(order, terms, createdAt, buyer, feeRecipient) {
-  this.d1l_1 = order;
-  this.e1l_1 = terms;
-  this.f1l_1 = createdAt;
-  this.g1l_1 = buyer;
-  this.h1l_1 = feeRecipient;
-  requireNonNegativeCreatedAt(this.f1l_1);
+  this.h1l_1 = order;
+  this.i1l_1 = terms;
+  this.j1l_1 = createdAt;
+  this.k1l_1 = buyer;
+  this.l1l_1 = feeRecipient;
+  requireNonNegativeCreatedAt(this.j1l_1);
 }
 function StatusUpdate(status, from, assertedTerms, createdAt) {
   assertedTerms = assertedTerms === VOID ? null : assertedTerms;
   createdAt = createdAt === VOID ? null : createdAt;
-  this.i1l_1 = status;
-  this.j1l_1 = from;
-  this.k1l_1 = assertedTerms;
-  this.l1l_1 = createdAt;
-  requireNonNegativeCreatedAt(this.l1l_1);
+  this.m1l_1 = status;
+  this.n1l_1 = from;
+  this.o1l_1 = assertedTerms;
+  this.p1l_1 = createdAt;
+  requireNonNegativeCreatedAt(this.p1l_1);
 }
 function AcceptanceReceived(acceptance, createdAt) {
   createdAt = createdAt === VOID ? null : createdAt;
-  this.m1l_1 = acceptance;
-  this.n1l_1 = createdAt;
-  requireNonNegativeCreatedAt(this.n1l_1);
+  this.q1l_1 = acceptance;
+  this.r1l_1 = createdAt;
+  requireNonNegativeCreatedAt(this.r1l_1);
 }
 function DeliveryCommitted(commitment, from, createdAt, checksPerformed) {
   Companion_getInstance_21();
-  this.o1l_1 = commitment;
-  this.p1l_1 = from;
-  this.q1l_1 = createdAt;
-  this.r1l_1 = checksPerformed;
-  requireNonNegativeCreatedAt(this.q1l_1);
-  requireDeclarable(this.r1l_1, Companion_getInstance_21().bn_1, 'a kind:16 type=5 commitment');
+  this.s1l_1 = commitment;
+  this.t1l_1 = from;
+  this.u1l_1 = createdAt;
+  this.v1l_1 = checksPerformed;
+  requireNonNegativeCreatedAt(this.u1l_1);
+  requireDeclarable(this.v1l_1, Companion_getInstance_21().bn_1, 'a kind:16 type=5 commitment');
 }
 function PaymentRequestsReceived(requests, createdAt) {
   createdAt = createdAt === VOID ? null : createdAt;
-  this.s1l_1 = requests;
-  this.t1l_1 = createdAt;
-  requireNonNegativeCreatedAt(this.t1l_1);
+  this.w1l_1 = requests;
+  this.x1l_1 = createdAt;
+  requireNonNegativeCreatedAt(this.x1l_1);
 }
 function DeliverableReleased(release, from, createdAt, order, checksPerformed) {
   Companion_getInstance_22();
-  this.u1l_1 = release;
-  this.v1l_1 = from;
-  this.w1l_1 = createdAt;
-  this.x1l_1 = order;
-  this.y1l_1 = checksPerformed;
-  requireNonNegativeCreatedAt(this.w1l_1);
-  requireDeclarable(this.y1l_1, Companion_getInstance_22().qn_1, 'a kind:15 release');
+  this.y1l_1 = release;
+  this.z1l_1 = from;
+  this.a1m_1 = createdAt;
+  this.b1m_1 = order;
+  this.c1m_1 = checksPerformed;
+  requireNonNegativeCreatedAt(this.a1m_1);
+  requireDeclarable(this.c1m_1, Companion_getInstance_22().qn_1, 'a kind:15 release');
   var tmp;
-  if (this.x1l_1 == null) {
+  if (this.b1m_1 == null) {
     // Inline function 'kotlin.collections.isNotEmpty' call
-    tmp = !this.y1l_1.p();
+    tmp = !this.c1m_1.p();
   } else {
     tmp = false;
   }
@@ -20664,32 +20827,32 @@ function DeliverableReleased(release, from, createdAt, order, checksPerformed) {
 }
 function PrivateBid_0(from, createdAt) {
   createdAt = createdAt === VOID ? null : createdAt;
-  this.z1l_1 = from;
-  this.a1m_1 = createdAt;
-  requireNonNegativeCreatedAt(this.a1m_1);
-}
-function ChatMessage(from, createdAt) {
-  createdAt = createdAt === VOID ? null : createdAt;
-  this.b1m_1 = from;
-  this.c1m_1 = createdAt;
-  requireNonNegativeCreatedAt(this.c1m_1);
-}
-function ShippingUpdate(from, createdAt) {
-  createdAt = createdAt === VOID ? null : createdAt;
   this.d1m_1 = from;
   this.e1m_1 = createdAt;
   requireNonNegativeCreatedAt(this.e1m_1);
 }
+function ChatMessage(from, createdAt) {
+  createdAt = createdAt === VOID ? null : createdAt;
+  this.f1m_1 = from;
+  this.g1m_1 = createdAt;
+  requireNonNegativeCreatedAt(this.g1m_1);
+}
+function ShippingUpdate(from, createdAt) {
+  createdAt = createdAt === VOID ? null : createdAt;
+  this.h1m_1 = from;
+  this.i1m_1 = createdAt;
+  requireNonNegativeCreatedAt(this.i1m_1);
+}
 function ReviewStatement() {
 }
 function ReceiptsVerified(receipts) {
-  this.f1m_1 = receipts;
+  this.j1m_1 = receipts;
 }
 function DeliveryVerified(evidence) {
-  this.g1m_1 = evidence;
+  this.k1m_1 = evidence;
 }
 function DeliveryRefused(failure) {
-  this.h1m_1 = failure;
+  this.l1m_1 = failure;
 }
 function ClockChecked() {
 }
@@ -20755,6 +20918,11 @@ function DeliveryFailure_PLAINTEXT_BYTES_HASH_MISMATCH_getInstance() {
   DeliveryFailure_initEntries();
   return DeliveryFailure_PLAINTEXT_BYTES_HASH_MISMATCH_instance;
 }
+function get_FEE_RECEIPT_STATES() {
+  _init_properties_OrderMachine_kt__2ou1bt();
+  return FEE_RECEIPT_STATES;
+}
+var FEE_RECEIPT_STATES;
 var TransitionRejection_STATE_IS_TERMINAL_instance;
 var TransitionRejection_STATE_IS_UNKNOWN_instance;
 var TransitionRejection_EVENT_ADVANCES_NO_STATE_instance;
@@ -20773,6 +20941,7 @@ var TransitionRejection_PAYMENT_REQUEST_NOT_REQUIRED_instance;
 var TransitionRejection_RECEIPTS_INCOMPLETE_instance;
 var TransitionRejection_RECEIPT_NOT_REQUIRED_instance;
 var TransitionRejection_RECEIPT_FOR_ANOTHER_ORDER_instance;
+var TransitionRejection_RECEIPT_NOT_FROM_BUYER_instance;
 var TransitionRejection_RELEASE_FOR_ANOTHER_ORDER_instance;
 var TransitionRejection_RECEIPT_PAYEE_DUPLICATED_instance;
 var TransitionRejection_RECEIPT_PAYMENT_DUPLICATED_instance;
@@ -20807,17 +20976,18 @@ function TransitionRejection_initEntries() {
   TransitionRejection_RECEIPTS_INCOMPLETE_instance = new TransitionRejection('RECEIPTS_INCOMPLETE', 15);
   TransitionRejection_RECEIPT_NOT_REQUIRED_instance = new TransitionRejection('RECEIPT_NOT_REQUIRED', 16);
   TransitionRejection_RECEIPT_FOR_ANOTHER_ORDER_instance = new TransitionRejection('RECEIPT_FOR_ANOTHER_ORDER', 17);
-  TransitionRejection_RELEASE_FOR_ANOTHER_ORDER_instance = new TransitionRejection('RELEASE_FOR_ANOTHER_ORDER', 18);
-  TransitionRejection_RECEIPT_PAYEE_DUPLICATED_instance = new TransitionRejection('RECEIPT_PAYEE_DUPLICATED', 19);
-  TransitionRejection_RECEIPT_PAYMENT_DUPLICATED_instance = new TransitionRejection('RECEIPT_PAYMENT_DUPLICATED', 20);
-  TransitionRejection_PAYMENT_CHECKS_NOT_PERFORMED_instance = new TransitionRejection('PAYMENT_CHECKS_NOT_PERFORMED', 21);
-  TransitionRejection_NO_COMMITMENT_TO_CHECK_AGAINST_instance = new TransitionRejection('NO_COMMITMENT_TO_CHECK_AGAINST', 22);
-  TransitionRejection_EVIDENCE_IS_FOR_ANOTHER_COMMITMENT_instance = new TransitionRejection('EVIDENCE_IS_FOR_ANOTHER_COMMITMENT', 23);
-  TransitionRejection_DEADLINE_NOT_PASSED_instance = new TransitionRejection('DEADLINE_NOT_PASSED', 24);
-  TransitionRejection_NO_DEADLINE_TO_CHECK_instance = new TransitionRejection('NO_DEADLINE_TO_CHECK', 25);
-  TransitionRejection_CLOCK_UNAVAILABLE_instance = new TransitionRejection('CLOCK_UNAVAILABLE', 26);
-  TransitionRejection_CLOCK_READING_BEFORE_EPOCH_instance = new TransitionRejection('CLOCK_READING_BEFORE_EPOCH', 27);
-  TransitionRejection_ORDER_ALREADY_OPEN_instance = new TransitionRejection('ORDER_ALREADY_OPEN', 28);
+  TransitionRejection_RECEIPT_NOT_FROM_BUYER_instance = new TransitionRejection('RECEIPT_NOT_FROM_BUYER', 18);
+  TransitionRejection_RELEASE_FOR_ANOTHER_ORDER_instance = new TransitionRejection('RELEASE_FOR_ANOTHER_ORDER', 19);
+  TransitionRejection_RECEIPT_PAYEE_DUPLICATED_instance = new TransitionRejection('RECEIPT_PAYEE_DUPLICATED', 20);
+  TransitionRejection_RECEIPT_PAYMENT_DUPLICATED_instance = new TransitionRejection('RECEIPT_PAYMENT_DUPLICATED', 21);
+  TransitionRejection_PAYMENT_CHECKS_NOT_PERFORMED_instance = new TransitionRejection('PAYMENT_CHECKS_NOT_PERFORMED', 22);
+  TransitionRejection_NO_COMMITMENT_TO_CHECK_AGAINST_instance = new TransitionRejection('NO_COMMITMENT_TO_CHECK_AGAINST', 23);
+  TransitionRejection_EVIDENCE_IS_FOR_ANOTHER_COMMITMENT_instance = new TransitionRejection('EVIDENCE_IS_FOR_ANOTHER_COMMITMENT', 24);
+  TransitionRejection_DEADLINE_NOT_PASSED_instance = new TransitionRejection('DEADLINE_NOT_PASSED', 25);
+  TransitionRejection_NO_DEADLINE_TO_CHECK_instance = new TransitionRejection('NO_DEADLINE_TO_CHECK', 26);
+  TransitionRejection_CLOCK_UNAVAILABLE_instance = new TransitionRejection('CLOCK_UNAVAILABLE', 27);
+  TransitionRejection_CLOCK_READING_BEFORE_EPOCH_instance = new TransitionRejection('CLOCK_READING_BEFORE_EPOCH', 28);
+  TransitionRejection_ORDER_ALREADY_OPEN_instance = new TransitionRejection('ORDER_ALREADY_OPEN', 29);
 }
 function TransitionRejection(name, ordinal) {
   Enum.call(this, name, ordinal);
@@ -20854,7 +21024,7 @@ function Refused_4() {
 function Order() {
 }
 function At(unixSeconds) {
-  this.i1m_1 = unixSeconds;
+  this.o1m_1 = unixSeconds;
 }
 function Refused_5() {
 }
@@ -20890,12 +21060,12 @@ function advancesNothingEver($this, event) {
         var tmp_1;
         var tmp_2;
         if (event instanceof StatusUpdate) {
-          tmp_2 = !event.i1l_1.equals(OrderState_ACCEPTED_getInstance());
+          tmp_2 = !event.m1l_1.equals(OrderState_ACCEPTED_getInstance());
         } else {
           tmp_2 = false;
         }
         if (tmp_2) {
-          tmp_1 = !event.i1l_1.equals(OrderState_CANCELLED_getInstance());
+          tmp_1 = !event.m1l_1.equals(OrderState_CANCELLED_getInstance());
         } else {
           tmp_1 = false;
         }
@@ -20934,10 +21104,10 @@ function fromAccepted($this, order, event) {
   var tmp;
   if (event instanceof DeliveryCommitted) {
     var tmp_0;
-    if (!event.p1l_1.equals(Party_PROVIDER_getInstance())) {
+    if (!event.t1l_1.equals(Party_PROVIDER_getInstance())) {
       tmp_0 = wrongSender($this, order, "a type=5 delivery commitment is the provider's (\xA77.4, \xA710.1)");
     } else {
-      tmp_0 = advance(with_0(order, OrderState_COMMITTED_getInstance(), VOID, event.o1l_1, VOID, VOID, VOID, VOID, VOID, plus_0(order.w19(), event.r1l_1)));
+      tmp_0 = advance(with_0(order, OrderState_COMMITTED_getInstance(), VOID, event.s1l_1, VOID, VOID, VOID, VOID, VOID, VOID, VOID, plus_0(order.a1a(), event.v1l_1)));
     }
     tmp = tmp_0;
   } else {
@@ -20988,7 +21158,7 @@ function fromAwaitingPayment($this, order, event) {
         if (event instanceof LocallyDisputed) {
           tmp = advance(with_0(order, OrderState_DISPUTED_getInstance(), VOID, VOID, VOID, VOID, DisputeGround_RAISED_LOCALLY_getInstance()));
         } else {
-          tmp = wrongState($this, order, 'awaiting_payment', 'every required receipt verified per \xA79.2, a cancellation, the clock passing `expiration`, or a locally raised dispute');
+          tmp = wrongState($this, order, 'awaiting_payment', "the provider's receipt verified per \xA79.2, a cancellation, the clock passing `expiration`, or a locally raised dispute");
         }
       }
     }
@@ -21018,7 +21188,7 @@ function fromReleased($this, order, event) {
     tmp = settle($this, order, event);
   } else {
     if (event instanceof DeliveryRefused) {
-      tmp = advance(with_0(order, OrderState_DISPUTED_getInstance(), VOID, VOID, VOID, VOID, ground($this, event.h1m_1)));
+      tmp = advance(with_0(order, OrderState_DISPUTED_getInstance(), VOID, VOID, VOID, VOID, ground($this, event.l1m_1)));
     } else {
       if (event instanceof ClockChecked) {
         tmp = verificationDeadline($this, order);
@@ -21034,17 +21204,17 @@ function fromReleased($this, order, event) {
   return tmp;
 }
 function statusUpdate($this, order, event) {
-  switch (event.i1l_1.x1_1) {
+  switch (event.m1l_1.x1_1) {
     case 1:
       return refuse_0(order, TransitionRejection_ACCEPTANCE_NOT_DECIDED_BY_STATUS_UPDATE_getInstance(), "\xA77.6 decides acceptance by comparing the seal's pubkey against the provider key the caller resolved, and then the four terms **byte-identically** against the proposal's raw tags \u2014 the `fee` pair, its recipient included. Neither operand is on a type=3 assembled by a caller: the sender here is a label and the terms are parsed values. That comparison is `OrderProposal.accepts`', and its checked answer is the only thing that reaches `accepted`");
     case 7:
-      return order.pn().equals(OrderState_PAID_getInstance()) || order.pn().equals(OrderState_RELEASED_getInstance()) ? refuse_0(order, TransitionRejection_CANCELLATION_TOO_LATE_getInstance(), "\xA711.3 invariant 5: only `cancelled` is accepted from a counterparty's assertion alone, and only before `paid`") : event.j1l_1.equals(Party_FEE_RECIPIENT_getInstance()) ? wrongSender($this, order, '\xA711.2 accepts a cancellation from either **party**; \xA72 says the fee recipient is not a delivery party') : advance(with_0(order, OrderState_CANCELLED_getInstance()));
+      return order.pn().equals(OrderState_PAID_getInstance()) || order.pn().equals(OrderState_RELEASED_getInstance()) ? refuse_0(order, TransitionRejection_CANCELLATION_TOO_LATE_getInstance(), "\xA711.3 invariant 5: only `cancelled` is accepted from a counterparty's assertion alone, and only before `paid`") : event.n1l_1.equals(Party_FEE_RECIPIENT_getInstance()) ? wrongSender($this, order, '\xA711.2 accepts a cancellation from either **party**; \xA72 says the fee recipient is not a delivery party') : advance(with_0(order, OrderState_CANCELLED_getInstance()));
     default:
       return refuse_0(order, TransitionRejection_STATUS_UPDATE_DECIDES_NOTHING_getInstance(), '\xA711.3 invariant 5: a status update announces; it does not decide');
   }
 }
 function acceptance($this, order, event) {
-  if (!event.m1l_1.ir_1.equals(order.re())) {
+  if (!event.q1l_1.ir_1.equals(order.re())) {
     return refuse_0(order, TransitionRejection_ACCEPTANCE_FOR_ANOTHER_ORDER_getInstance(), "\xA77.6 compares an acceptance against the proposal it answers, and this one was checked against another order's. \xA77.4 makes the order id the handle every message in a thread carries: the acceptance may well be genuine, and it is not this order's");
   }
   var deadline = order.go().eo_1;
@@ -21052,7 +21222,7 @@ function acceptance($this, order, event) {
     var clockNow = reading($this);
     var tmp;
     if (clockNow instanceof At) {
-      tmp = clockNow.i1m_1;
+      tmp = clockNow.o1m_1;
     } else {
       if (isInterface(clockNow, Refused_5)) {
         return clockRefusal($this, order, clockNow);
@@ -21065,7 +21235,7 @@ function acceptance($this, order, event) {
       return refuse_0(order, TransitionRejection_ACCEPTANCE_DEADLINE_PASSED_getInstance(), "\xA77.5 makes the proposal's `expiration` the deadline for acceptance, and the injected clock has reached it (\xA74.6): \xA711.2's `proposed \u2192 expired` row fires here, so `accepted` is no longer reachable");
     }
   }
-  return advance(with_0(order, OrderState_ACCEPTED_getInstance(), event.m1l_1.kr_1));
+  return advance(with_0(order, OrderState_ACCEPTED_getInstance(), event.q1l_1.kr_1));
 }
 function acceptanceDeadline($this, order) {
   var tmp0_elvis_lhs = order.go().eo_1;
@@ -21079,7 +21249,7 @@ function acceptanceDeadline($this, order) {
   var clockNow = reading($this);
   var tmp_0;
   if (clockNow instanceof At) {
-    tmp_0 = clockNow.i1m_1;
+    tmp_0 = clockNow.o1m_1;
   } else {
     if (isInterface(clockNow, Refused_5)) {
       return clockRefusal($this, order, clockNow);
@@ -21100,7 +21270,7 @@ function releaseDeadline($this, order) {
   var clockNow = reading($this);
   var tmp;
   if (clockNow instanceof At) {
-    tmp = clockNow.i1m_1;
+    tmp = clockNow.o1m_1;
   } else {
     if (isInterface(clockNow, Refused_5)) {
       return clockRefusal($this, order, clockNow);
@@ -21109,7 +21279,7 @@ function releaseDeadline($this, order) {
     }
   }
   var now = tmp;
-  var paidAt = order.q19();
+  var paidAt = order.u19();
   var tmp0_elvis_lhs = order.go().fo_1;
   var tmp_0;
   if (tmp0_elvis_lhs == null) {
@@ -21120,7 +21290,7 @@ function releaseDeadline($this, order) {
       // Inline function 'kotlin.let' call
       // Inline function 'kotlin.contracts.contract' call
       // Inline function 'dev.eryalabs.nenya.order.OrderMachine.releaseDeadline.<anonymous>' call
-      var tmp0_elvis_lhs_0 = checkedDeadline(paidAt, $this.m18_1);
+      var tmp0_elvis_lhs_0 = checkedDeadline(paidAt, $this.n18_1);
       var tmp_2;
       if (tmp0_elvis_lhs_0 == null) {
         return refuse_0(order, TransitionRejection_DEADLINE_NOT_PASSED_getInstance(), "\xA711.2's own-release timeout lands beyond the last representable second, so no clock reading can reach it");
@@ -21153,7 +21323,7 @@ function verificationDeadline($this, order) {
   var clockNow = reading($this);
   var tmp;
   if (clockNow instanceof At) {
-    tmp = clockNow.i1m_1;
+    tmp = clockNow.o1m_1;
   } else {
     if (isInterface(clockNow, Refused_5)) {
       return clockRefusal($this, order, clockNow);
@@ -21162,8 +21332,8 @@ function verificationDeadline($this, order) {
     }
   }
   var now = tmp;
-  var tmp0_elvis_lhs = order.s19();
-  var tmp1_elvis_lhs = tmp0_elvis_lhs == null ? order.q19() : tmp0_elvis_lhs;
+  var tmp0_elvis_lhs = order.w19();
+  var tmp1_elvis_lhs = tmp0_elvis_lhs == null ? order.u19() : tmp0_elvis_lhs;
   var tmp2_elvis_lhs = tmp1_elvis_lhs == null ? order.go().fo_1 : tmp1_elvis_lhs;
   var tmp_0;
   if (tmp2_elvis_lhs == null) {
@@ -21172,7 +21342,7 @@ function verificationDeadline($this, order) {
     tmp_0 = tmp2_elvis_lhs;
   }
   var anchor = tmp_0;
-  var tmp3_elvis_lhs = checkedDeadline(anchor, $this.n18_1);
+  var tmp3_elvis_lhs = checkedDeadline(anchor, $this.o18_1);
   var tmp_1;
   if (tmp3_elvis_lhs == null) {
     return refuse_0(order, TransitionRejection_DEADLINE_NOT_PASSED_getInstance(), "\xA711.2's verification deadline lands beyond the last representable second, so no clock reading can reach it");
@@ -21192,7 +21362,7 @@ function paymentRequests($this, order, event) {
   var tmp$ret$0;
   $l$block_0: {
     // Inline function 'kotlin.collections.any' call
-    var this_0 = event.s1l_1;
+    var this_0 = event.w1l_1;
     var tmp;
     if (isInterface(this_0, Collection)) {
       tmp = this_0.p();
@@ -21220,7 +21390,7 @@ function paymentRequests($this, order, event) {
   var tmp$ret$2;
   $l$block_2: {
     // Inline function 'kotlin.collections.any' call
-    var this_1 = event.s1l_1;
+    var this_1 = event.w1l_1;
     var tmp_0;
     if (isInterface(this_1, Collection)) {
       tmp_0 = this_1.p();
@@ -21235,7 +21405,7 @@ function paymentRequests($this, order, event) {
     while (tmp0_iterator_0.h()) {
       var element_0 = tmp0_iterator_0.i();
       // Inline function 'dev.eryalabs.nenya.order.OrderMachine.paymentRequests.<anonymous>' call
-      if (element_0.e1i().equals(Payee_PROVIDER_getInstance()) && !(element_0.q1i() === order.vp())) {
+      if (element_0.i1i().equals(Payee_PROVIDER_getInstance()) && !(element_0.u1i() === order.vp())) {
         tmp$ret$2 = true;
         break $l$block_2;
       }
@@ -21245,19 +21415,19 @@ function paymentRequests($this, order, event) {
   if (tmp$ret$2) {
     return refuse_0(order, TransitionRejection_PROVIDER_REQUEST_NOT_FROM_PROVIDER_getInstance(), '\xA78.6: a `type=2` with `["payee", "provider"]` MUST arrive in a gift wrap whose seal is the provider\'s key \u2014 the same key the acceptance for **this** order was checked against (\xA77.6, \xA711.2) \u2014 and any other MUST be rejected. A provider invoice from another key is somebody else\'s bill under the provider\'s name, and \xA79.2 check 1 would anchor this order\'s whole payment evidence to it');
   }
-  var required = Companion_instance_27.j1m(order.go().do_1);
+  var required = Companion_instance_27.p1m(order.go().do_1);
   // Inline function 'kotlin.collections.mapTo' call
-  var this_2 = event.s1l_1;
+  var this_2 = event.w1l_1;
   var destination = LinkedHashSet_init_$Create$();
   var tmp0_iterator_1 = this_2.g();
   while (tmp0_iterator_1.h()) {
     var item = tmp0_iterator_1.i();
     // Inline function 'dev.eryalabs.nenya.order.OrderMachine.paymentRequests.<anonymous>' call
-    var tmp$ret$4 = item.e1i();
+    var tmp$ret$4 = item.i1i();
     destination.e(tmp$ret$4);
   }
   var offered = destination;
-  if (!(offered.j() === event.s1l_1.j())) {
+  if (!(offered.j() === event.w1l_1.j())) {
     return refuse_0(order, TransitionRejection_PAYMENT_REQUEST_PAYEE_DUPLICATED_getInstance(), '\xA78.6 is one invoice per payee, so two accepted `type=2`s for one role are not a duplicate to be collapsed: one of them bills for something else, and \xA79.2 check 1 compares a receipt against *the* stored request for that payee');
   }
   var surplus = minus_0(offered, required);
@@ -21272,26 +21442,25 @@ function paymentRequests($this, order, event) {
   }
   return advance(with_0(order, OrderState_AWAITING_PAYMENT_getInstance()));
 }
-function receipts($this, order, event) {
-  var required = Companion_instance_27.j1m(order.go().do_1);
+function notThisBuyersReceipt($this, order, receipts) {
+  var tmp;
   var tmp$ret$0;
   $l$block_0: {
     // Inline function 'kotlin.collections.any' call
-    var this_0 = event.f1m_1;
-    var tmp;
-    if (isInterface(this_0, Collection)) {
-      tmp = this_0.p();
+    var tmp_0;
+    if (isInterface(receipts, Collection)) {
+      tmp_0 = receipts.p();
     } else {
-      tmp = false;
+      tmp_0 = false;
     }
-    if (tmp) {
+    if (tmp_0) {
       tmp$ret$0 = false;
       break $l$block_0;
     }
-    var tmp0_iterator = this_0.g();
+    var tmp0_iterator = receipts.g();
     while (tmp0_iterator.h()) {
       var element = tmp0_iterator.i();
-      // Inline function 'dev.eryalabs.nenya.order.OrderMachine.receipts.<anonymous>' call
+      // Inline function 'dev.eryalabs.nenya.order.OrderMachine.notThisBuyersReceipt.<anonymous>' call
       if (!element.il().equals(order.re())) {
         tmp$ret$0 = true;
         break $l$block_0;
@@ -21300,53 +21469,102 @@ function receipts($this, order, event) {
     tmp$ret$0 = false;
   }
   if (tmp$ret$0) {
-    return refuse_0(order, TransitionRejection_RECEIPT_FOR_ANOTHER_ORDER_getInstance(), "a receipt naming another order was offered as evidence for this one. \xA77.4 makes the order id the handle every message in a thread carries and \xA79.2 check 1 keys the stored payment request by (order, payee); the payment may well have happened, and it is not this order's");
+    tmp = refuse_0(order, TransitionRejection_RECEIPT_FOR_ANOTHER_ORDER_getInstance(), "a receipt naming another order was offered as evidence for this one. \xA77.4 makes the order id the handle every message in a thread carries and \xA79.2 check 1 keys the stored payment request by (order, payee); the payment may well have happened, and it is not this order's");
+  } else {
+    var tmp_1;
+    if (!(order.up() == null)) {
+      var tmp$ret$2;
+      $l$block_2: {
+        // Inline function 'kotlin.collections.any' call
+        var tmp_2;
+        if (isInterface(receipts, Collection)) {
+          tmp_2 = receipts.p();
+        } else {
+          tmp_2 = false;
+        }
+        if (tmp_2) {
+          tmp$ret$2 = false;
+          break $l$block_2;
+        }
+        var tmp0_iterator_0 = receipts.g();
+        while (tmp0_iterator_0.h()) {
+          var element_0 = tmp0_iterator_0.i();
+          // Inline function 'dev.eryalabs.nenya.order.OrderMachine.notThisBuyersReceipt.<anonymous>' call
+          if (!(element_0.zm() === order.up())) {
+            tmp$ret$2 = true;
+            break $l$block_2;
+          }
+        }
+        tmp$ret$2 = false;
+      }
+      tmp_1 = tmp$ret$2;
+    } else {
+      tmp_1 = false;
+    }
+    if (tmp_1) {
+      tmp = refuse_0(order, TransitionRejection_RECEIPT_NOT_FROM_BUYER_getInstance(), "\xA79.2: a receipt counts only when its seal is the order's buyer's, and this one was sealed by another key. A payee can write a receipt for its own invoice without being paid");
+    } else {
+      tmp = null;
+    }
+  }
+  return tmp;
+}
+function onePaymentTwice($this, order) {
+  return refuse_0(order, TransitionRejection_RECEIPT_PAYMENT_DUPLICATED_getInstance(), '\xA78.6: the buyer pays the provider and the fee recipient with two **separate** payments to two separate invoices, and two invoices cannot share a payment hash. One payment is being offered as evidence of two');
+}
+function receipts($this, order, event) {
+  var required = Companion_instance_27.p1m(order.go().do_1);
+  var tmp0_safe_receiver = notThisBuyersReceipt($this, order, event.j1m_1);
+  if (tmp0_safe_receiver == null)
+    null;
+  else {
+    // Inline function 'kotlin.let' call
+    // Inline function 'kotlin.contracts.contract' call
+    return tmp0_safe_receiver;
   }
   // Inline function 'kotlin.collections.mapTo' call
-  var this_1 = event.f1m_1;
+  var this_0 = event.j1m_1;
   var destination = LinkedHashSet_init_$Create$();
-  var tmp0_iterator_0 = this_1.g();
-  while (tmp0_iterator_0.h()) {
-    var item = tmp0_iterator_0.i();
+  var tmp0_iterator = this_0.g();
+  while (tmp0_iterator.h()) {
+    var item = tmp0_iterator.i();
     // Inline function 'dev.eryalabs.nenya.order.OrderMachine.receipts.<anonymous>' call
-    var tmp$ret$2 = item.e1i();
-    destination.e(tmp$ret$2);
+    var tmp$ret$1 = item.i1i();
+    destination.e(tmp$ret$1);
   }
   var covered = destination;
-  if (!(covered.j() === event.f1m_1.j())) {
+  if (!(covered.j() === event.j1m_1.j())) {
     return refuse_0(order, TransitionRejection_RECEIPT_PAYEE_DUPLICATED_getInstance(), '\xA78.6 is one invoice per payee, so two receipts for one role are not a duplicate to be collapsed: one of them is evidence of something else');
   }
   // Inline function 'kotlin.collections.mapTo' call
-  var this_2 = event.f1m_1;
+  var this_1 = event.j1m_1;
   var destination_0 = HashSet_init_$Create$();
-  var tmp0_iterator_1 = this_2.g();
-  while (tmp0_iterator_1.h()) {
-    var item_0 = tmp0_iterator_1.i();
+  var tmp0_iterator_0 = this_1.g();
+  while (tmp0_iterator_0.h()) {
+    var item_0 = tmp0_iterator_0.i();
     // Inline function 'dev.eryalabs.nenya.order.OrderMachine.receipts.<anonymous>' call
-    var tmp$ret$4 = item_0.h1i().v1a();
-    destination_0.e(tmp$ret$4);
+    var tmp$ret$3 = item_0.l1i().z1a();
+    destination_0.e(tmp$ret$3);
   }
-  if (!(destination_0.j() === event.f1m_1.j())) {
-    return refuse_0(order, TransitionRejection_RECEIPT_PAYMENT_DUPLICATED_getInstance(), '\xA78.6: the buyer pays the provider and the fee recipient with two **separate** payments to two separate invoices, and two invoices cannot share a payment hash. One payment is being offered as evidence of two');
+  if (!(destination_0.j() === event.j1m_1.j())) {
+    return onePaymentTwice($this, order);
   }
   var surplus = minus_0(covered, required);
   // Inline function 'kotlin.collections.isNotEmpty' call
   if (!surplus.p()) {
     return refuse_0(order, TransitionRejection_RECEIPT_NOT_REQUIRED_getInstance(), "a verified receipt arrived for a payee no payment is owed to (\xA78.1, \xA78.3, \xA78.6, \xA79.2). The payment may well have happened; it is not this order's");
   }
-  var missing = minus_0(required, covered);
-  // Inline function 'kotlin.collections.isNotEmpty' call
-  if (!missing.p()) {
-    return refuse_0(order, TransitionRejection_RECEIPTS_INCOMPLETE_getInstance(), '\xA711.2 enters `paid` only when **all** required receipts have verified per \xA79.2; at least one has not');
+  if (minus_0(required, covered).w(Payee_PROVIDER_getInstance())) {
+    return refuse_0(order, TransitionRejection_RECEIPTS_INCOMPLETE_getInstance(), "\xA711.2 enters `paid` when the provider's receipt has verified per \xA79.2, and it is not among these");
   }
   // Inline function 'kotlin.collections.flatMapTo' call
-  var this_3 = event.f1m_1;
+  var this_2 = event.j1m_1;
   var destination_1 = LinkedHashSet_init_$Create$();
-  var tmp0_iterator_2 = this_3.g();
-  while (tmp0_iterator_2.h()) {
-    var element_0 = tmp0_iterator_2.i();
+  var tmp0_iterator_1 = this_2.g();
+  while (tmp0_iterator_1.h()) {
+    var element = tmp0_iterator_1.i();
     // Inline function 'dev.eryalabs.nenya.order.OrderMachine.receipts.<anonymous>' call
-    var list = minus_0(applicableChecks(element_0.e1i()), element_0.gw());
+    var list = minus_0(applicableChecks(element.i1i()), element.gw());
     addAll(destination_1, list);
   }
   var unperformed = destination_1;
@@ -21354,38 +21572,41 @@ function receipts($this, order, event) {
   if (!unperformed.p()) {
     return refuseChecks(order, unperformed);
   }
-  var tmp_0 = OrderState_PAID_getInstance();
-  var tmp_1 = reading($this);
-  var tmp0_safe_receiver = tmp_1 instanceof At ? tmp_1 : null;
-  var tmp_2 = tmp0_safe_receiver == null ? null : tmp0_safe_receiver.i1m_1;
+  var tmp = OrderState_PAID_getInstance();
+  var tmp_0 = reading($this);
+  var tmp1_safe_receiver = tmp_0 instanceof At ? tmp_0 : null;
+  var tmp_1 = tmp1_safe_receiver == null ? null : tmp1_safe_receiver.o1m_1;
+  var tmp_2 = paymentHashOf(event.j1m_1, Payee_PROVIDER_getInstance());
+  var tmp2_elvis_lhs = paymentHashOf(event.j1m_1, Payee_FEE_getInstance());
+  var tmp_3 = tmp2_elvis_lhs == null ? order.n1m() : tmp2_elvis_lhs;
   // Inline function 'kotlin.collections.flatMapTo' call
-  var this_4 = event.f1m_1;
+  var this_3 = event.j1m_1;
   var destination_2 = LinkedHashSet_init_$Create$();
+  var tmp0_iterator_2 = this_3.g();
+  while (tmp0_iterator_2.h()) {
+    var element_0 = tmp0_iterator_2.i();
+    // Inline function 'dev.eryalabs.nenya.order.OrderMachine.receipts.<anonymous>' call
+    var list_0 = element_0.gw();
+    addAll(destination_2, list_0);
+  }
+  var tmp_4 = destination_2;
+  // Inline function 'kotlin.collections.flatMapTo' call
+  var this_4 = event.j1m_1;
+  var destination_3 = LinkedHashSet_init_$Create$();
   var tmp0_iterator_3 = this_4.g();
   while (tmp0_iterator_3.h()) {
     var element_1 = tmp0_iterator_3.i();
     // Inline function 'dev.eryalabs.nenya.order.OrderMachine.receipts.<anonymous>' call
-    var list_0 = element_1.gw();
-    addAll(destination_2, list_0);
-  }
-  var tmp_3 = destination_2;
-  // Inline function 'kotlin.collections.flatMapTo' call
-  var this_5 = event.f1m_1;
-  var destination_3 = LinkedHashSet_init_$Create$();
-  var tmp0_iterator_4 = this_5.g();
-  while (tmp0_iterator_4.h()) {
-    var element_2 = tmp0_iterator_4.i();
-    // Inline function 'dev.eryalabs.nenya.order.OrderMachine.receipts.<anonymous>' call
-    var list_1 = element_2.hw();
+    var list_1 = element_1.hw();
     addAll(destination_3, list_1);
   }
-  return advance(with_0(order, tmp_0, VOID, VOID, tmp_2, VOID, VOID, tmp_3, destination_3));
+  return advance(with_0(order, tmp, VOID, VOID, tmp_1, VOID, VOID, tmp_2, tmp_3, tmp_4, destination_3));
 }
 function release($this, order, event) {
-  if (!event.v1l_1.equals(Party_PROVIDER_getInstance())) {
+  if (!event.z1l_1.equals(Party_PROVIDER_getInstance())) {
     return wrongSender($this, order, "\xA711.2: the kind:15 release is the provider's (\xA77.4, \xA710.3)");
   }
-  if (!(event.x1l_1 == null) && !equals(event.x1l_1, order.re())) {
+  if (!(event.b1m_1 == null) && !equals(event.b1m_1, order.re())) {
     return refuse_0(order, TransitionRejection_RELEASE_FOR_ANOTHER_ORDER_getInstance(), '\xA710.3: a release whose `order` tag names another order MUST NOT advance this one. Two orders with the same provider can carry the same commitment, so every hash on this row would match a misrouted release');
   }
   var tmp0_elvis_lhs = order.xv();
@@ -21397,7 +21618,7 @@ function release($this, order, event) {
   }
   var commitment = tmp;
   try {
-    commitment.tv(event.u1l_1);
+    commitment.tv(event.y1l_1);
   } catch ($p) {
     if ($p instanceof DeliveryException) {
       var diverged = $p;
@@ -21409,7 +21630,7 @@ function release($this, order, event) {
   var tmp_0 = OrderState_RELEASED_getInstance();
   var tmp_1 = reading($this);
   var tmp1_safe_receiver = tmp_1 instanceof At ? tmp_1 : null;
-  return advance(with_0(order, tmp_0, VOID, VOID, VOID, tmp1_safe_receiver == null ? null : tmp1_safe_receiver.i1m_1, VOID, VOID, VOID, plus_0(order.w19(), event.y1l_1)));
+  return advance(with_0(order, tmp_0, VOID, VOID, VOID, tmp1_safe_receiver == null ? null : tmp1_safe_receiver.o1m_1, VOID, VOID, VOID, VOID, VOID, plus_0(order.a1a(), event.c1m_1)));
 }
 function settle($this, order, event) {
   var tmp0_elvis_lhs = order.xv();
@@ -21420,14 +21641,14 @@ function settle($this, order, event) {
     tmp = tmp0_elvis_lhs;
   }
   var commitment = tmp;
-  if (!sameCommitment(commitment, event.g1m_1.xv())) {
+  if (!sameCommitment(commitment, event.k1m_1.xv())) {
     return refuse_0(order, TransitionRejection_EVIDENCE_IS_FOR_ANOTHER_COMMITMENT_getInstance(), '\xA710.3: hash equality is a check and not the binding. Evidence produced against another commitment belongs to another order thread and settles nothing here');
   }
-  var performed = plus_0(order.w19(), event.g1m_1.gw());
-  return advance(with_0(order, OrderState_SETTLED_getInstance(), VOID, VOID, VOID, VOID, VOID, VOID, VOID, performed, minus_0(event.g1m_1.hw(), performed)));
+  var performed = plus_0(order.a1a(), event.k1m_1.gw());
+  return advance(with_0(order, OrderState_SETTLED_getInstance(), VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, VOID, performed, minus_0(event.k1m_1.hw(), performed)));
 }
 function reading($this) {
-  var answer = $this.l18_1.sf();
+  var answer = $this.m18_1.sf();
   var tmp;
   if (answer instanceof Unavailable_0) {
     tmp = Unavailable_instance;
@@ -21480,8 +21701,8 @@ function ground($this, failure) {
 }
 function Companion_23() {
   Companion_instance_23 = this;
-  this.k1m_1 = new Long(604800, 0);
-  this.l1m_1 = new Long(604800, 0);
+  this.q1m_1 = new Long(604800, 0);
+  this.r1m_1 = new Long(604800, 0);
 }
 var Companion_instance_23;
 function Companion_getInstance_23() {
@@ -21491,23 +21712,23 @@ function Companion_getInstance_23() {
 }
 function OrderMachine(clock, releaseTimeoutSeconds, verificationTimeoutSeconds) {
   Companion_getInstance_23();
-  clock = clock === VOID ? Companion_getInstance_32().sz_1 : clock;
+  clock = clock === VOID ? Companion_getInstance_32().tz_1 : clock;
   releaseTimeoutSeconds = releaseTimeoutSeconds === VOID ? new Long(604800, 0) : releaseTimeoutSeconds;
   verificationTimeoutSeconds = verificationTimeoutSeconds === VOID ? new Long(604800, 0) : verificationTimeoutSeconds;
-  this.l18_1 = clock;
-  this.m18_1 = releaseTimeoutSeconds;
-  this.n18_1 = verificationTimeoutSeconds;
-  if (this.m18_1.f2(new Long(0, 0)) <= 0) {
+  this.m18_1 = clock;
+  this.n18_1 = releaseTimeoutSeconds;
+  this.o18_1 = verificationTimeoutSeconds;
+  if (this.n18_1.f2(new Long(0, 0)) <= 0) {
     throw new OrderStateException(OrderStateRejection_RELEASE_TIMEOUT_NOT_POSITIVE_getInstance(), '\xA711.2 requires an implementation with no `deliver_by` to apply and display a release timeout of its own; a zero or negative one is not a timeout, it disputes an order the moment it is paid');
   }
-  if (this.n18_1.f2(new Long(0, 0)) <= 0) {
+  if (this.o18_1.f2(new Long(0, 0)) <= 0) {
     throw new OrderStateException(OrderStateRejection_VERIFICATION_TIMEOUT_NOT_POSITIVE_getInstance(), '\xA711.2 requires an implementation to apply and display a verification window of its own out of `released`; a zero or negative one is not a window, it disputes an order the moment the key reaches the buyer');
   }
 }
-protoOf(OrderMachine).o18 = function (proposal) {
-  return new OpenOrder(proposal.d1l_1, OrderState_PROPOSED_getInstance(), proposal.e1l_1, null, proposal.g1l_1, proposal.h1l_1, null, null, null, null, emptySet(), emptySet(), emptySet(), emptySet());
+protoOf(OrderMachine).p18 = function (proposal) {
+  return new OpenOrder(proposal.h1l_1, OrderState_PROPOSED_getInstance(), proposal.i1l_1, null, proposal.k1l_1, proposal.l1l_1, null, null, null, null, null, null, emptySet(), emptySet(), emptySet(), emptySet());
 };
-protoOf(OrderMachine).q18 = function (order, event) {
+protoOf(OrderMachine).r18 = function (order, event) {
   var tmp0_safe_receiver = advancesNothingEver(this, event);
   if (tmp0_safe_receiver == null)
     null;
@@ -21551,140 +21772,200 @@ protoOf(OrderMachine).q18 = function (order, event) {
   }
   return tmp;
 };
+protoOf(OrderMachine).s18 = function (order, receipt) {
+  if (!get_FEE_RECEIPT_STATES().w(order.pn())) {
+    var tmp0_elvis_lhs = order.pn().nn_1;
+    return wrongState(this, order, tmp0_elvis_lhs == null ? 'unknown' : tmp0_elvis_lhs, 'no fee receipt is accepted there (\xA78.5). One is accepted in `awaiting_payment`, `paid`, `released` and `settled`');
+  }
+  var tmp1_safe_receiver = notThisBuyersReceipt(this, order, setOf(receipt));
+  if (tmp1_safe_receiver == null)
+    null;
+  else {
+    // Inline function 'kotlin.let' call
+    // Inline function 'kotlin.contracts.contract' call
+    return tmp1_safe_receiver;
+  }
+  if (!receipt.i1i().equals(Payee_FEE_getInstance()) || !Companion_instance_27.p1m(order.go().do_1).w(Payee_FEE_getInstance())) {
+    return refuse_0(order, TransitionRejection_RECEIPT_NOT_REQUIRED_getInstance(), "a fee receipt is recorded here, on an order that owes a fee (\xA78.1, \xA78.3); this one is the provider's, or this order owes none");
+  }
+  if (receipt.l1i().z1a().equals(order.m1m()))
+    return onePaymentTwice(this, order);
+  var unperformed = minus_0(applicableChecks(receipt.i1i()), receipt.gw());
+  // Inline function 'kotlin.collections.isNotEmpty' call
+  if (!unperformed.p())
+    return refuseChecks(order, unperformed);
+  return advance(with_0(order, VOID, VOID, VOID, VOID, VOID, VOID, VOID, receipt.l1i().z1a()));
+};
 function checkedDeadline(atSeconds, durationSeconds) {
+  _init_properties_OrderMachine_kt__2ou1bt();
   return durationSeconds.f2(new Long(0, 0)) > 0 && atSeconds.f2((new Long(-1, 2147483647)).h2(durationSeconds)) > 0 ? null : durationSeconds.f2(new Long(0, 0)) < 0 && atSeconds.f2((new Long(0, -2147483648)).h2(durationSeconds)) < 0 ? null : atSeconds.g2(durationSeconds);
 }
 function sameCommitment(one, other) {
+  _init_properties_OrderMachine_kt__2ou1bt();
   return one.vt_1.equals(other.vt_1) && one.wt_1.equals(other.wt_1) && one.xt_1 === other.xt_1 && one.yt_1.equals(other.yt_1);
 }
-function with_0(_this__u8e3s4, state, provider, commitment, paidAt, releasedAt, disputeGround, paymentChecksPerformed, paymentChecksNotPerformedHere, deliveryChecksPerformed, deliveryChecksNotPerformedHere) {
+function with_0(_this__u8e3s4, state, provider, commitment, paidAt, releasedAt, disputeGround, providerPaymentHash, feePaymentHash, paymentChecksPerformed, paymentChecksNotPerformedHere, deliveryChecksPerformed, deliveryChecksNotPerformedHere) {
   state = state === VOID ? _this__u8e3s4.pn() : state;
   provider = provider === VOID ? _this__u8e3s4.vp() : provider;
   commitment = commitment === VOID ? _this__u8e3s4.xv() : commitment;
-  paidAt = paidAt === VOID ? _this__u8e3s4.q19() : paidAt;
-  releasedAt = releasedAt === VOID ? _this__u8e3s4.s19() : releasedAt;
-  disputeGround = disputeGround === VOID ? _this__u8e3s4.t19() : disputeGround;
-  paymentChecksPerformed = paymentChecksPerformed === VOID ? _this__u8e3s4.u19() : paymentChecksPerformed;
-  paymentChecksNotPerformedHere = paymentChecksNotPerformedHere === VOID ? _this__u8e3s4.v19() : paymentChecksNotPerformedHere;
-  deliveryChecksPerformed = deliveryChecksPerformed === VOID ? _this__u8e3s4.w19() : deliveryChecksPerformed;
-  deliveryChecksNotPerformedHere = deliveryChecksNotPerformedHere === VOID ? _this__u8e3s4.x19() : deliveryChecksNotPerformedHere;
-  return new OpenOrder(_this__u8e3s4.re(), state, _this__u8e3s4.go(), provider, _this__u8e3s4.up(), _this__u8e3s4.mf(), commitment, paidAt, releasedAt, disputeGround, paymentChecksPerformed, paymentChecksNotPerformedHere, deliveryChecksPerformed, deliveryChecksNotPerformedHere);
+  paidAt = paidAt === VOID ? _this__u8e3s4.u19() : paidAt;
+  releasedAt = releasedAt === VOID ? _this__u8e3s4.w19() : releasedAt;
+  disputeGround = disputeGround === VOID ? _this__u8e3s4.x19() : disputeGround;
+  providerPaymentHash = providerPaymentHash === VOID ? _this__u8e3s4.m1m() : providerPaymentHash;
+  feePaymentHash = feePaymentHash === VOID ? _this__u8e3s4.n1m() : feePaymentHash;
+  paymentChecksPerformed = paymentChecksPerformed === VOID ? _this__u8e3s4.y19() : paymentChecksPerformed;
+  paymentChecksNotPerformedHere = paymentChecksNotPerformedHere === VOID ? _this__u8e3s4.z19() : paymentChecksNotPerformedHere;
+  deliveryChecksPerformed = deliveryChecksPerformed === VOID ? _this__u8e3s4.a1a() : deliveryChecksPerformed;
+  deliveryChecksNotPerformedHere = deliveryChecksNotPerformedHere === VOID ? _this__u8e3s4.b1a() : deliveryChecksNotPerformedHere;
+  _init_properties_OrderMachine_kt__2ou1bt();
+  return new OpenOrder(_this__u8e3s4.re(), state, _this__u8e3s4.go(), provider, _this__u8e3s4.up(), _this__u8e3s4.mf(), commitment, paidAt, releasedAt, disputeGround, providerPaymentHash, feePaymentHash, paymentChecksPerformed, paymentChecksNotPerformedHere, deliveryChecksPerformed, deliveryChecksNotPerformedHere);
 }
-function OpenOrder(id, state, terms, provider, buyer, feeRecipient, commitment, paidAt, releasedAt, disputeGround, paymentChecksPerformed, paymentChecksNotPerformedHere, deliveryChecksPerformed, deliveryChecksNotPerformedHere) {
-  this.m1m_1 = id;
-  this.n1m_1 = state;
-  this.o1m_1 = terms;
-  this.p1m_1 = provider;
-  this.q1m_1 = buyer;
-  this.r1m_1 = feeRecipient;
-  this.s1m_1 = commitment;
-  this.t1m_1 = paidAt;
-  this.u1m_1 = releasedAt;
-  this.v1m_1 = disputeGround;
-  this.w1m_1 = paymentChecksPerformed;
-  this.x1m_1 = paymentChecksNotPerformedHere;
-  this.y1m_1 = deliveryChecksPerformed;
-  this.z1m_1 = deliveryChecksNotPerformedHere;
+function OpenOrder(id, state, terms, provider, buyer, feeRecipient, commitment, paidAt, releasedAt, disputeGround, providerPaymentHash, feePaymentHash, paymentChecksPerformed, paymentChecksNotPerformedHere, deliveryChecksPerformed, deliveryChecksNotPerformedHere) {
+  this.s1m_1 = id;
+  this.t1m_1 = state;
+  this.u1m_1 = terms;
+  this.v1m_1 = provider;
+  this.w1m_1 = buyer;
+  this.x1m_1 = feeRecipient;
+  this.y1m_1 = commitment;
+  this.z1m_1 = paidAt;
+  this.a1n_1 = releasedAt;
+  this.b1n_1 = disputeGround;
+  this.c1n_1 = providerPaymentHash;
+  this.d1n_1 = feePaymentHash;
+  this.e1n_1 = paymentChecksPerformed;
+  this.f1n_1 = paymentChecksNotPerformedHere;
+  this.g1n_1 = deliveryChecksPerformed;
+  this.h1n_1 = deliveryChecksNotPerformedHere;
 }
 protoOf(OpenOrder).re = function () {
-  return this.m1m_1;
-};
-protoOf(OpenOrder).pn = function () {
-  return this.n1m_1;
-};
-protoOf(OpenOrder).go = function () {
-  return this.o1m_1;
-};
-protoOf(OpenOrder).vp = function () {
-  return this.p1m_1;
-};
-protoOf(OpenOrder).up = function () {
-  return this.q1m_1;
-};
-protoOf(OpenOrder).mf = function () {
-  return this.r1m_1;
-};
-protoOf(OpenOrder).xv = function () {
   return this.s1m_1;
 };
-protoOf(OpenOrder).q19 = function () {
+protoOf(OpenOrder).pn = function () {
   return this.t1m_1;
 };
-protoOf(OpenOrder).s19 = function () {
+protoOf(OpenOrder).go = function () {
   return this.u1m_1;
 };
-protoOf(OpenOrder).t19 = function () {
+protoOf(OpenOrder).vp = function () {
   return this.v1m_1;
 };
-protoOf(OpenOrder).u19 = function () {
+protoOf(OpenOrder).up = function () {
   return this.w1m_1;
 };
-protoOf(OpenOrder).v19 = function () {
+protoOf(OpenOrder).mf = function () {
   return this.x1m_1;
 };
-protoOf(OpenOrder).w19 = function () {
+protoOf(OpenOrder).xv = function () {
   return this.y1m_1;
 };
-protoOf(OpenOrder).x19 = function () {
+protoOf(OpenOrder).u19 = function () {
   return this.z1m_1;
 };
-protoOf(OpenOrder).toString = function () {
-  var tmp0_elvis_lhs = this.n1m_1.nn_1;
-  return 'Order(state=' + (tmp0_elvis_lhs == null ? 'unknown' : tmp0_elvis_lhs) + ', disputeGround=' + toString_0(this.v1m_1) + ', ' + ('paymentChecksNotPerformedHere=' + toString(this.x1m_1) + ', ') + ('deliveryChecksNotPerformedHere=' + toString(this.z1m_1) + ')');
-};
-function Moved(order) {
-  this.a1n_1 = order;
-}
-protoOf(Moved).il = function () {
+protoOf(OpenOrder).w19 = function () {
   return this.a1n_1;
 };
-protoOf(Moved).toString = function () {
-  return 'Advanced(' + toString(this.a1n_1) + ')';
-};
-function NotMoved(order, reason, detail) {
-  this.b1n_1 = order;
-  this.c1n_1 = reason;
-  this.d1n_1 = detail;
-}
-protoOf(NotMoved).il = function () {
+protoOf(OpenOrder).x19 = function () {
   return this.b1n_1;
 };
-protoOf(NotMoved).l11 = function () {
+protoOf(OpenOrder).m1m = function () {
   return this.c1n_1;
 };
-protoOf(NotMoved).d11 = function () {
+protoOf(OpenOrder).n1m = function () {
   return this.d1n_1;
 };
-protoOf(NotMoved).toString = function () {
-  return 'Refused(' + this.c1n_1.toString() + ': ' + this.d1n_1 + ')';
-};
-function ChecksMissing(order, missing, detail) {
-  this.e1n_1 = order;
-  this.f1n_1 = missing;
-  this.g1n_1 = detail;
-}
-protoOf(ChecksMissing).il = function () {
+protoOf(OpenOrder).y19 = function () {
   return this.e1n_1;
 };
-protoOf(ChecksMissing).e1a = function () {
+protoOf(OpenOrder).z19 = function () {
   return this.f1n_1;
 };
-protoOf(ChecksMissing).d11 = function () {
+protoOf(OpenOrder).a1a = function () {
   return this.g1n_1;
 };
-protoOf(ChecksMissing).l11 = function () {
+protoOf(OpenOrder).b1a = function () {
+  return this.h1n_1;
+};
+protoOf(OpenOrder).toString = function () {
+  var tmp0_elvis_lhs = this.t1m_1.nn_1;
+  return 'Order(state=' + (tmp0_elvis_lhs == null ? 'unknown' : tmp0_elvis_lhs) + ', disputeGround=' + toString_0(this.b1n_1) + ', ' + ('paymentChecksNotPerformedHere=' + toString(this.f1n_1) + ', ') + ('deliveryChecksNotPerformedHere=' + toString(this.h1n_1) + ')');
+};
+function Moved(order) {
+  this.i1n_1 = order;
+}
+protoOf(Moved).il = function () {
+  return this.i1n_1;
+};
+protoOf(Moved).toString = function () {
+  return 'Advanced(' + toString(this.i1n_1) + ')';
+};
+function NotMoved(order, reason, detail) {
+  this.j1n_1 = order;
+  this.k1n_1 = reason;
+  this.l1n_1 = detail;
+}
+protoOf(NotMoved).il = function () {
+  return this.j1n_1;
+};
+protoOf(NotMoved).m11 = function () {
+  return this.k1n_1;
+};
+protoOf(NotMoved).e11 = function () {
+  return this.l1n_1;
+};
+protoOf(NotMoved).toString = function () {
+  return 'Refused(' + this.k1n_1.toString() + ': ' + this.l1n_1 + ')';
+};
+function ChecksMissing(order, missing, detail) {
+  this.m1n_1 = order;
+  this.n1n_1 = missing;
+  this.o1n_1 = detail;
+}
+protoOf(ChecksMissing).il = function () {
+  return this.m1n_1;
+};
+protoOf(ChecksMissing).i1a = function () {
+  return this.n1n_1;
+};
+protoOf(ChecksMissing).e11 = function () {
+  return this.o1n_1;
+};
+protoOf(ChecksMissing).m11 = function () {
   return TransitionRejection_PAYMENT_CHECKS_NOT_PERFORMED_getInstance();
 };
 protoOf(ChecksMissing).toString = function () {
-  return 'Refused(' + this.l11().toString() + ': missing=' + toString(this.f1n_1) + ': ' + this.g1n_1 + ')';
+  return 'Refused(' + this.m11().toString() + ': missing=' + toString(this.n1n_1) + ': ' + this.o1n_1 + ')';
 };
+function paymentHashOf(_this__u8e3s4, payee) {
+  _init_properties_OrderMachine_kt__2ou1bt();
+  var tmp$ret$1;
+  $l$block: {
+    // Inline function 'kotlin.collections.firstOrNull' call
+    var tmp0_iterator = _this__u8e3s4.g();
+    while (tmp0_iterator.h()) {
+      var element = tmp0_iterator.i();
+      // Inline function 'dev.eryalabs.nenya.order.paymentHashOf.<anonymous>' call
+      if (element.i1i().equals(payee)) {
+        tmp$ret$1 = element;
+        break $l$block;
+      }
+    }
+    tmp$ret$1 = null;
+  }
+  var tmp0_safe_receiver = tmp$ret$1;
+  var tmp1_safe_receiver = tmp0_safe_receiver == null ? null : tmp0_safe_receiver.l1i();
+  return tmp1_safe_receiver == null ? null : tmp1_safe_receiver.z1a();
+}
 function advance(order) {
+  _init_properties_OrderMachine_kt__2ou1bt();
   return new Moved(order);
 }
 function refuse_0(order, reason, detail) {
+  _init_properties_OrderMachine_kt__2ou1bt();
   return new NotMoved(order, reason, detail);
 }
 function refuseChecks(order, missing) {
+  _init_properties_OrderMachine_kt__2ou1bt();
   return new ChecksMissing(order, readOnlySetOf(missing), '\xA79.2 requires an implementation to perform **all** of its checks before treating a payment as made, and \xA711.1, \xA711.2 and \xA717 item 6 all define `paid` as receipts verified per \xA79.2. At least one check that applies to these receipts was performed by nobody, so this order fails closed rather than advancing on partial evidence');
 }
 function TransitionRejection_STATE_IS_TERMINAL_getInstance() {
@@ -21759,6 +22040,10 @@ function TransitionRejection_RECEIPT_FOR_ANOTHER_ORDER_getInstance() {
   TransitionRejection_initEntries();
   return TransitionRejection_RECEIPT_FOR_ANOTHER_ORDER_instance;
 }
+function TransitionRejection_RECEIPT_NOT_FROM_BUYER_getInstance() {
+  TransitionRejection_initEntries();
+  return TransitionRejection_RECEIPT_NOT_FROM_BUYER_instance;
+}
 function TransitionRejection_RELEASE_FOR_ANOTHER_ORDER_getInstance() {
   TransitionRejection_initEntries();
   return TransitionRejection_RELEASE_FOR_ANOTHER_ORDER_instance;
@@ -21831,6 +22116,13 @@ function DisputeGround_RAISED_LOCALLY_getInstance() {
   DisputeGround_initEntries();
   return DisputeGround_RAISED_LOCALLY_instance;
 }
+var properties_initialized_OrderMachine_kt_nsmauz;
+function _init_properties_OrderMachine_kt__2ou1bt() {
+  if (!properties_initialized_OrderMachine_kt_nsmauz) {
+    properties_initialized_OrderMachine_kt_nsmauz = true;
+    FEE_RECEIPT_STATES = setOf_0([OrderState_AWAITING_PAYMENT_getInstance(), OrderState_PAID_getInstance(), OrderState_RELEASED_getInstance(), OrderState_SETTLED_getInstance()]);
+  }
+}
 var OrderStateRejection_UNKNOWN_IS_NOT_EMITTABLE_instance;
 var OrderStateRejection_DEADLINES_INVERTED_instance;
 var OrderStateRejection_RELEASE_TIMEOUT_NOT_POSITIVE_instance;
@@ -21857,7 +22149,7 @@ function OrderStateRejection(name, ordinal) {
 function OrderStateException(reason, message) {
   IllegalArgumentException_init_$Init$_0(message, this);
   captureStack(this, OrderStateException);
-  this.i13_1 = reason;
+  this.j13_1 = reason;
 }
 var OrderState_PROPOSED_instance;
 var OrderState_ACCEPTED_instance;
@@ -21901,7 +22193,7 @@ function OrderState(name, ordinal, token, isTerminal) {
   this.nn_1 = token;
   this.on_1 = isTerminal;
 }
-protoOf(OrderState).n19 = function () {
+protoOf(OrderState).p19 = function () {
   return !(this.nn_1 == null);
 };
 function OrderStatusCodec() {
@@ -22144,11 +22436,11 @@ function PaymentRejection(name, ordinal) {
 function PaymentException(reason, message) {
   IllegalArgumentException_init_$Init$_0(message, this);
   captureStack(this, PaymentException);
-  this.h13_1 = reason;
+  this.i13_1 = reason;
 }
 function Companion_25() {
-  this.h1n_1 = 32;
-  this.i1n_1 = 64;
+  this.p1n_1 = 32;
+  this.q1n_1 = 64;
 }
 protoOf(Companion_25).gk = function (hex) {
   return new PaymentHash(decodeThirtyTwoBytes_0(hex, HexCase_NORMALISE_UPPERCASE_getInstance(), 'payment hash'));
@@ -22162,34 +22454,34 @@ function PaymentHash(value) {
   var tmp = this;
   // Inline function 'kotlin.collections.copyOf' call
   // Inline function 'kotlin.js.asDynamic' call
-  tmp.y1c_1 = value.slice();
+  tmp.c1d_1 = value.slice();
 }
 protoOf(PaymentHash).sv = function () {
   // Inline function 'kotlin.collections.copyOf' call
   // Inline function 'kotlin.js.asDynamic' call
-  return this.y1c_1.slice();
+  return this.c1d_1.slice();
 };
 protoOf(PaymentHash).dt = function () {
-  return encodeLowerHex_0(this.y1c_1);
+  return encodeLowerHex_0(this.c1d_1);
 };
 protoOf(PaymentHash).equals = function (other) {
   var tmp;
   if (other instanceof PaymentHash) {
-    tmp = constantTimeEquals(this.y1c_1, other.y1c_1);
+    tmp = constantTimeEquals(this.c1d_1, other.c1d_1);
   } else {
     tmp = false;
   }
   return tmp;
 };
 protoOf(PaymentHash).hashCode = function () {
-  return contentHashCode(this.y1c_1);
+  return contentHashCode(this.c1d_1);
 };
 protoOf(PaymentHash).toString = function () {
   return 'PaymentHash(redacted)';
 };
 function Companion_26() {
-  this.s1b_1 = 32;
-  this.t1b_1 = 64;
+  this.w1b_1 = 32;
+  this.x1b_1 = 64;
 }
 protoOf(Companion_26).gk = function (hex) {
   return new Preimage(decodeThirtyTwoBytes_0(hex, HexCase_REJECT_UPPERCASE_getInstance(), 'preimage'));
@@ -22203,24 +22495,24 @@ function Preimage(value) {
   var tmp = this;
   // Inline function 'kotlin.collections.copyOf' call
   // Inline function 'kotlin.js.asDynamic' call
-  tmp.j1n_1 = value.slice();
+  tmp.r1n_1 = value.slice();
 }
 protoOf(Preimage).sv = function () {
   // Inline function 'kotlin.collections.copyOf' call
   // Inline function 'kotlin.js.asDynamic' call
-  return this.j1n_1.slice();
+  return this.r1n_1.slice();
 };
 protoOf(Preimage).equals = function (other) {
   var tmp;
   if (other instanceof Preimage) {
-    tmp = constantTimeEquals(this.j1n_1, other.j1n_1);
+    tmp = constantTimeEquals(this.r1n_1, other.r1n_1);
   } else {
     tmp = false;
   }
   return tmp;
 };
 protoOf(Preimage).hashCode = function () {
-  return contentHashCode(this.j1n_1);
+  return contentHashCode(this.r1n_1);
 };
 protoOf(Preimage).toString = function () {
   return 'Preimage(redacted)';
@@ -22323,7 +22615,7 @@ var Payee_PROVIDER_instance;
 var Payee_FEE_instance;
 function Companion_27() {
 }
-protoOf(Companion_27).j1m = function (split) {
+protoOf(Companion_27).p1m = function (split) {
   var required = LinkedHashSet_init_$Create$_0(2);
   if (Msat__compareTo_impl_alo86(split.yn_1, Companion_getInstance_19().qq_1) > 0) {
     required.e(Payee_PROVIDER_getInstance());
@@ -22356,7 +22648,7 @@ function Payee_initEntries() {
 var $ENTRIES_8;
 function Payee(name, ordinal, token) {
   Enum.call(this, name, ordinal);
-  this.d15_1 = token;
+  this.e15_1 = token;
 }
 var PaymentCheck_INVOICE_IDENTITY_instance;
 var PaymentCheck_PREIMAGE_SHAPE_instance;
@@ -22395,22 +22687,22 @@ function PaymentCheck(name, ordinal) {
   Enum.call(this, name, ordinal);
 }
 function PreimageEvidence(payee, paymentHash, preimage, checksNotPerformedHere) {
-  this.k1n_1 = payee;
-  this.l1n_1 = paymentHash;
-  this.m1n_1 = preimage;
-  this.n1n_1 = checksNotPerformedHere;
+  this.s1n_1 = payee;
+  this.t1n_1 = paymentHash;
+  this.u1n_1 = preimage;
+  this.v1n_1 = checksNotPerformedHere;
 }
-protoOf(PreimageEvidence).v1a = function () {
-  return this.l1n_1;
+protoOf(PreimageEvidence).z1a = function () {
+  return this.t1n_1;
 };
 protoOf(PreimageEvidence).hw = function () {
-  return this.n1n_1;
+  return this.v1n_1;
 };
 protoOf(PreimageEvidence).gw = function () {
   return Companion_getInstance_28().lv_1;
 };
 protoOf(PreimageEvidence).toString = function () {
-  return 'VerifiedPayment(payee=' + this.k1n_1.d15_1 + ', performed=' + toString(this.gw()) + ', ' + ('notPerformedHere=' + toString(this.n1n_1) + ')');
+  return 'VerifiedPayment(payee=' + this.s1n_1.e15_1 + ', performed=' + toString(this.gw()) + ', ' + ('notPerformedHere=' + toString(this.v1n_1) + ')');
 };
 function Companion_28() {
   Companion_instance_28 = this;
@@ -22418,7 +22710,7 @@ function Companion_28() {
   this.mv_1 = readOnlySetOf(linkedSetOf([PaymentCheck_INVOICE_IDENTITY_getInstance(), PaymentCheck_PAYMENT_HASH_PROVENANCE_getInstance(), PaymentCheck_INVOICE_AMOUNT_getInstance(), PaymentCheck_INVOICE_EXPIRY_getInstance()]));
   this.nv_1 = readOnlySetOf(linkedSetOf([PaymentCheck_INVOICE_IDENTITY_getInstance(), PaymentCheck_PAYMENT_HASH_PROVENANCE_getInstance(), PaymentCheck_INVOICE_AMOUNT_getInstance(), PaymentCheck_INVOICE_EXPIRY_getInstance(), PaymentCheck_FEE_TERM_MATCH_getInstance(), PaymentCheck_FEE_SEALING_KEY_getInstance(), PaymentCheck_FEE_STATE_PRECONDITION_getInstance()]));
 }
-protoOf(Companion_28).o1n = function (payee, paymentHash, preimage) {
+protoOf(Companion_28).w1n = function (payee, paymentHash, preimage) {
   var computed = sha256(preimage.sv());
   if (!constantTimeEquals(computed, paymentHash.sv())) {
     throw new PaymentException(PaymentRejection_PREIMAGE_MISMATCH_getInstance(), 'the SHA-256 of this preimage is not the payment hash it was checked against (\xA79.2 check 3); the payment is not evidenced');
@@ -22505,28 +22797,28 @@ function PaymentCheck_FEE_STATE_PRECONDITION_getInstance() {
   return PaymentCheck_FEE_STATE_PRECONDITION_instance;
 }
 function Valid(buyerReviewKey, buyerSalt, statement) {
-  this.s1d_1 = buyerReviewKey;
-  this.t1d_1 = buyerSalt;
-  this.u1d_1 = statement;
+  this.w1d_1 = buyerReviewKey;
+  this.x1d_1 = buyerSalt;
+  this.y1d_1 = statement;
 }
 protoOf(Valid).toString = function () {
   return 'ReviewStatementCheck.Valid';
 };
 function NotChecked(detail) {
-  this.y1d_1 = detail;
+  this.c1e_1 = detail;
 }
 protoOf(NotChecked).toString = function () {
   return 'ReviewStatementCheck.NotChecked';
 };
 function Refused_6(reason, detail) {
-  this.w1d_1 = reason;
-  this.x1d_1 = detail;
+  this.a1e_1 = reason;
+  this.b1e_1 = detail;
 }
 protoOf(Refused_6).toString = function () {
-  return 'ReviewStatementCheck.Refused(reason=' + this.w1d_1.toString() + ')';
+  return 'ReviewStatementCheck.Refused(reason=' + this.a1e_1.toString() + ')';
 };
 function Valid_0(statement) {
-  this.b1e_1 = statement;
+  this.f1e_1 = statement;
 }
 protoOf(Valid_0).toString = function () {
   return 'BillStatementCheck.Valid';
@@ -22537,22 +22829,22 @@ protoOf(Absent_0).toString = function () {
   return 'BillStatementCheck.Absent';
 };
 function NotChecked_0(detail) {
-  this.e1e_1 = detail;
+  this.i1e_1 = detail;
 }
 protoOf(NotChecked_0).toString = function () {
   return 'BillStatementCheck.NotChecked';
 };
 function Refused_7(reason, detail) {
-  this.c1e_1 = reason;
-  this.d1e_1 = detail;
+  this.g1e_1 = reason;
+  this.h1e_1 = detail;
 }
 protoOf(Refused_7).toString = function () {
-  return 'BillStatementCheck.Refused(reason=' + this.c1e_1.toString() + ')';
+  return 'BillStatementCheck.Refused(reason=' + this.g1e_1.toString() + ')';
 };
 function Carried(reviewKey, salt, backup) {
-  this.m1b_1 = reviewKey;
-  this.n1b_1 = salt;
-  this.o1b_1 = backup;
+  this.q1b_1 = reviewKey;
+  this.r1b_1 = salt;
+  this.s1b_1 = backup;
 }
 protoOf(Carried).toString = function () {
   return 'AcceptanceKeys.Carried';
@@ -22563,11 +22855,11 @@ protoOf(Absent_1).toString = function () {
   return 'AcceptanceKeys.Absent';
 };
 function Refused_8(reason, detail) {
-  this.k1b_1 = reason;
-  this.l1b_1 = detail;
+  this.o1b_1 = reason;
+  this.p1b_1 = detail;
 }
 protoOf(Refused_8).toString = function () {
-  return 'AcceptanceKeys.Refused(reason=' + this.k1b_1.toString() + ')';
+  return 'AcceptanceKeys.Refused(reason=' + this.o1b_1.toString() + ')';
 };
 function checkReviewStatement$refuse(reason, detail) {
   return new Refused_6(reason, detail);
@@ -22579,11 +22871,11 @@ function acceptanceKeys$refuse(detail) {
   return new Refused_8(ReviewRejection_ACCEPTANCE_KEYS_MALFORMED_getInstance(), detail);
 }
 function ReviewChecks() {
-  this.d1b_1 = 2;
-  this.e1b_1 = 2;
+  this.h1b_1 = 2;
+  this.i1b_1 = 2;
 }
-protoOf(ReviewChecks).f1b = function (message, proposal, ownPubkey, ownReviewKey, ownSalt, secp) {
-  if (!ReviewHex_instance.r1n(ownPubkey) || !ReviewHex_instance.r1n(ownReviewKey) || !ReviewHex_instance.r1n(ownSalt)) {
+protoOf(ReviewChecks).j1b = function (message, proposal, ownPubkey, ownReviewKey, ownSalt, secp) {
+  if (!ReviewHex_instance.z1n(ownPubkey) || !ReviewHex_instance.z1n(ownReviewKey) || !ReviewHex_instance.z1n(ownSalt)) {
     return checkReviewStatement$refuse(ReviewRejection_MALFORMED_INPUT_getInstance(), "the provider's own key, review key and salt must be 64 lowercase hex");
   }
   if (!message.ms_1.equals(proposal.un_1)) {
@@ -22597,10 +22889,10 @@ protoOf(ReviewChecks).f1b = function (message, proposal, ownPubkey, ownReviewKey
   if (buyerKey === buyer || buyerKey === ownPubkey || buyerKey === ownReviewKey) {
     return checkReviewStatement$refuse(ReviewRejection_REVIEW_KEY_COLLIDES_getInstance(), "\xA719: the buyer's review key must differ from both parties' main keys and from the provider's own");
   }
-  var read = ReviewStatements_getInstance().s1n(message.qs_1, secp);
+  var read = ReviewStatements_getInstance().a1o(message.qs_1, secp);
   var tmp;
   if (read instanceof Refused_12) {
-    return checkReviewStatement$refuse(read.t1n_1, read.u1n_1);
+    return checkReviewStatement$refuse(read.b1o_1, read.c1o_1);
   } else {
     if (read instanceof Shaped) {
       tmp = read;
@@ -22609,28 +22901,28 @@ protoOf(ReviewChecks).f1b = function (message, proposal, ownPubkey, ownReviewKey
     }
   }
   var read_0 = tmp;
-  var statement = read_0.v1n_1;
-  if (!statement.l1c_1.equals(StatementType_ORDER_getInstance())) {
+  var statement = read_0.d1o_1;
+  if (!statement.p1c_1.equals(StatementType_ORDER_getInstance())) {
     return checkReviewStatement$refuse(ReviewRejection_STATEMENT_WRONG_TYPE_getInstance(), 'a type=7 carries an order statement');
   }
-  if (!(statement.m1c_1 === buyer)) {
+  if (!(statement.q1c_1 === buyer)) {
     return checkReviewStatement$refuse(ReviewRejection_STATEMENT_WRONG_SIGNER_getInstance(), "the order statement must be signed by the order's buyer");
   }
-  if (!(statement.n1c_1 === ownReviewKey)) {
+  if (!(statement.r1c_1 === ownReviewKey)) {
     return checkReviewStatement$refuse(ReviewRejection_STATEMENT_WRONG_REVIEW_KEY_getInstance(), "the order statement must name the provider's own review key");
   }
-  if (!(statement.o1c_1 === ReviewHex_instance.x1n(ownSalt, ownPubkey))) {
+  if (!(statement.s1c_1 === ReviewHex_instance.f1o(ownSalt, ownPubkey))) {
     return checkReviewStatement$refuse(ReviewRejection_STATEMENT_WRONG_COUNTERPARTY_getInstance(), "the order statement must commit to the provider's own salt and pubkey");
   }
-  if (!read_0.w1n_1)
+  if (!read_0.e1o_1)
     return new NotChecked('the injected BIP-340 verifier gave no verdict for the statement, so nothing may be built on it');
   return new Valid(buyerKey, message.ps_1, statement);
 };
-protoOf(ReviewChecks).h1b = function (request, provider, ownPubkey, ownReviewKey, ownSalt, secp) {
-  if (!ReviewHex_instance.r1n(provider) || !ReviewHex_instance.r1n(ownPubkey) || !ReviewHex_instance.r1n(ownReviewKey) || !ReviewHex_instance.r1n(ownSalt)) {
+protoOf(ReviewChecks).l1b = function (request, provider, ownPubkey, ownReviewKey, ownSalt, secp) {
+  if (!ReviewHex_instance.z1n(provider) || !ReviewHex_instance.z1n(ownPubkey) || !ReviewHex_instance.z1n(ownReviewKey) || !ReviewHex_instance.z1n(ownSalt)) {
     return checkBillStatement$refuse(ReviewRejection_MALFORMED_INPUT_getInstance(), "the provider key and the buyer's own values must be 64 lowercase hex");
   }
-  if (!request.a1o_1.equals(Payee_PROVIDER_getInstance()) || !(request.zm() === provider)) {
+  if (!request.i1o_1.equals(Payee_PROVIDER_getInstance()) || !(request.zm() === provider)) {
     return checkBillStatement$refuse(ReviewRejection_REQUEST_NOT_FROM_PROVIDER_getInstance(), "only the provider's own payee=provider bill, sealed by the provider, carries a bill statement");
   }
   // Inline function 'kotlin.collections.filter' call
@@ -22651,10 +22943,10 @@ protoOf(ReviewChecks).h1b = function (request, provider, ownPubkey, ownReviewKey
   if (tags.j() > 1 || tags.k(0).j() < 2) {
     return checkBillStatement$refuse(ReviewRejection_STATEMENT_TAG_MALFORMED_getInstance(), 'a bill carries at most one review_statement, with a value');
   }
-  var read = ReviewStatements_getInstance().s1n(tags.k(0).k(1), secp);
+  var read = ReviewStatements_getInstance().a1o(tags.k(0).k(1), secp);
   var tmp;
   if (read instanceof Refused_12) {
-    return checkBillStatement$refuse(read.t1n_1, read.u1n_1);
+    return checkBillStatement$refuse(read.b1o_1, read.c1o_1);
   } else {
     if (read instanceof Shaped) {
       tmp = read;
@@ -22663,40 +22955,40 @@ protoOf(ReviewChecks).h1b = function (request, provider, ownPubkey, ownReviewKey
     }
   }
   var read_0 = tmp;
-  var statement = read_0.v1n_1;
-  if (!statement.l1c_1.equals(StatementType_BILL_getInstance())) {
+  var statement = read_0.d1o_1;
+  if (!statement.p1c_1.equals(StatementType_BILL_getInstance())) {
     return checkBillStatement$refuse(ReviewRejection_STATEMENT_WRONG_TYPE_getInstance(), 'a bill carries a bill statement');
   }
-  if (!(statement.m1c_1 === provider)) {
+  if (!(statement.q1c_1 === provider)) {
     return checkBillStatement$refuse(ReviewRejection_STATEMENT_WRONG_SIGNER_getInstance(), 'the bill statement must be signed by the provider key');
   }
   var tmp_0;
   try {
-    tmp_0 = Companion_getInstance_36().u1a(request.c1o_1).v1a();
+    tmp_0 = Companion_getInstance_36().y1a(request.k1o_1).z1a();
   } catch ($p) {
     var tmp_1;
     if ($p instanceof SettlementException) {
       var refused = $p;
-      return checkBillStatement$refuse(ReviewRejection_INVOICE_UNREADABLE_getInstance(), "the bill's invoice does not parse as " + refused.e13_1.toString());
+      return checkBillStatement$refuse(ReviewRejection_INVOICE_UNREADABLE_getInstance(), "the bill's invoice does not parse as " + refused.f13_1.toString());
     } else {
       throw $p;
     }
   }
   var invoiceHash = tmp_0;
-  if (!equals(statement.p1c_1, invoiceHash)) {
+  if (!equals(statement.t1c_1, invoiceHash)) {
     return checkBillStatement$refuse(ReviewRejection_STATEMENT_WRONG_PAYMENT_HASH_getInstance(), "the bill statement's payment_hash must be the payment hash of this bill's own invoice");
   }
-  if (!(statement.n1c_1 === ownReviewKey)) {
+  if (!(statement.r1c_1 === ownReviewKey)) {
     return checkBillStatement$refuse(ReviewRejection_STATEMENT_WRONG_REVIEW_KEY_getInstance(), "the bill statement must name the buyer's own review key");
   }
-  if (!(statement.o1c_1 === ReviewHex_instance.x1n(ownSalt, ownPubkey))) {
+  if (!(statement.s1c_1 === ReviewHex_instance.f1o(ownSalt, ownPubkey))) {
     return checkBillStatement$refuse(ReviewRejection_STATEMENT_WRONG_COUNTERPARTY_getInstance(), "the bill statement must commit to the buyer's own salt and pubkey");
   }
-  if (!read_0.w1n_1)
+  if (!read_0.e1o_1)
     return new NotChecked_0('the injected BIP-340 verifier gave no verdict for the statement, so nothing may be built on it');
   return new Valid_0(statement);
 };
-protoOf(ReviewChecks).i1b = function (update, provider, buyer) {
+protoOf(ReviewChecks).m1b = function (update, provider, buyer) {
   if (!update.er_1.equals(OrderState_ACCEPTED_getInstance()))
     return new Absent_1();
   var tmp = update.zm();
@@ -22737,10 +23029,10 @@ protoOf(ReviewChecks).i1b = function (update, provider, buyer) {
   }
   var key = keys.k(0);
   var salt = salts.k(0);
-  if (key.j() < 2 || !ReviewHex_instance.r1n(key.k(1))) {
+  if (key.j() < 2 || !ReviewHex_instance.z1n(key.k(1))) {
     return acceptanceKeys$refuse("\xA719 fixes review_key's second element as 64 lowercase hex");
   }
-  if (salt.j() < 2 || !ReviewHex_instance.r1n(salt.k(1))) {
+  if (salt.j() < 2 || !ReviewHex_instance.z1n(salt.k(1))) {
     return acceptanceKeys$refuse('\xA719 fixes review_salt as 64 lowercase hex');
   }
   var tmp_0;
@@ -22779,7 +23071,7 @@ protoOf(ReviewChecks).i1b = function (update, provider, buyer) {
   }
   return new Carried(tmp_3, tmp_4, tmp_5);
 };
-protoOf(ReviewChecks).j1b = function (message, provider, buyer) {
+protoOf(ReviewChecks).n1b = function (message, provider, buyer) {
   var tmp = message.zm();
   // Inline function 'kotlin.text.lowercase' call
   // Inline function 'kotlin.js.asDynamic' call
@@ -22811,10 +23103,10 @@ function nibble_2($this, character) {
   return (_Char___init__impl__6a9atx(48) <= character ? character <= _Char___init__impl__6a9atx(57) : false) ? Char__minus_impl_a2frrh(character, _Char___init__impl__6a9atx(48)) : Char__minus_impl_a2frrh(character, _Char___init__impl__6a9atx(97)) + 10 | 0;
 }
 function ReviewHex() {
-  this.p1n_1 = 64;
-  this.q1n_1 = '0123456789abcdef';
+  this.x1n_1 = 64;
+  this.y1n_1 = '0123456789abcdef';
 }
-protoOf(ReviewHex).d1o = function (text, length) {
+protoOf(ReviewHex).l1o = function (text, length) {
   var tmp;
   if (text.length === length) {
     var tmp$ret$1;
@@ -22838,11 +23130,11 @@ protoOf(ReviewHex).d1o = function (text, length) {
   }
   return tmp;
 };
-protoOf(ReviewHex).r1n = function (text, length, $super) {
+protoOf(ReviewHex).z1n = function (text, length, $super) {
   length = length === VOID ? 64 : length;
-  return $super === VOID ? this.d1o(text, length) : $super.d1o.call(this, text, length);
+  return $super === VOID ? this.l1o(text, length) : $super.l1o.call(this, text, length);
 };
-protoOf(ReviewHex).e1o = function (text, length) {
+protoOf(ReviewHex).m1o = function (text, length) {
   var tmp;
   var tmp_0;
   if (text.length === length) {
@@ -22887,11 +23179,11 @@ protoOf(ReviewHex).e1o = function (text, length) {
   }
   return tmp;
 };
-protoOf(ReviewHex).f1o = function (text, length, $super) {
+protoOf(ReviewHex).n1o = function (text, length, $super) {
   length = length === VOID ? 64 : length;
-  return $super === VOID ? this.e1o(text, length) : $super.e1o.call(this, text, length);
+  return $super === VOID ? this.m1o(text, length) : $super.m1o.call(this, text, length);
 };
-protoOf(ReviewHex).g1o = function (text) {
+protoOf(ReviewHex).o1o = function (text) {
   var out = new Int8Array(text.length / 2 | 0);
   var inductionVariable = 0;
   var last = out.length - 1 | 0;
@@ -22904,7 +23196,7 @@ protoOf(ReviewHex).g1o = function (text) {
      while (inductionVariable <= last);
   return out;
 };
-protoOf(ReviewHex).h1o = function (bytes) {
+protoOf(ReviewHex).p1o = function (bytes) {
   var out = StringBuilder_init_$Create$_0(imul(bytes.length, 2));
   var inductionVariable = 0;
   var last = bytes.length;
@@ -22916,12 +23208,12 @@ protoOf(ReviewHex).h1o = function (bytes) {
   }
   return out.toString();
 };
-protoOf(ReviewHex).x1n = function (salt, pubkey) {
+protoOf(ReviewHex).f1o = function (salt, pubkey) {
   // Inline function 'kotlin.collections.plus' call
-  var this_0 = this.g1o(salt);
-  var elements = this.g1o(pubkey);
+  var this_0 = this.o1o(salt);
+  var elements = this.o1o(pubkey);
   var tmp$ret$0 = primitiveArrayConcat([this_0, elements]);
-  return this.h1o(sha256(tmp$ret$0));
+  return this.p1o(sha256(tmp$ret$0));
 };
 var ReviewHex_instance;
 function ReviewHex_getInstance() {
@@ -22939,23 +23231,23 @@ function Built_3(rows) {
     var tmp$ret$0 = readOnlyListOf(item);
     destination.e(tmp$ret$0);
   }
-  tmp.k1e_1 = readOnlyListOf(destination);
+  tmp.o1e_1 = readOnlyListOf(destination);
 }
 protoOf(Built_3).toString = function () {
-  return 'ReviewRowsBuild.Built(rows=' + this.k1e_1.j() + ')';
+  return 'ReviewRowsBuild.Built(rows=' + this.o1e_1.j() + ')';
 };
 function Refused_9(reason, detail) {
-  this.l1e_1 = reason;
-  this.m1e_1 = detail;
+  this.p1e_1 = reason;
+  this.q1e_1 = detail;
 }
 protoOf(Refused_9).toString = function () {
-  return 'ReviewRowsBuild.Refused(reason=' + this.l1e_1.toString() + ')';
+  return 'ReviewRowsBuild.Refused(reason=' + this.p1e_1.toString() + ')';
 };
 function ReviewRows() {
 }
-protoOf(ReviewRows).p1b = function (reviewKey, backup, salt, provider, buyer) {
+protoOf(ReviewRows).t1b = function (reviewKey, backup, salt, provider, buyer) {
   var tmp;
-  if (!ReviewHex_instance.r1n(reviewKey) || !ReviewHex_instance.r1n(salt) || !ReviewHex_instance.r1n(provider) || !ReviewHex_instance.r1n(buyer)) {
+  if (!ReviewHex_instance.z1n(reviewKey) || !ReviewHex_instance.z1n(salt) || !ReviewHex_instance.z1n(provider) || !ReviewHex_instance.z1n(buyer)) {
     tmp = true;
   } else {
     // Inline function 'kotlin.text.isEmpty' call
@@ -22969,47 +23261,47 @@ protoOf(ReviewRows).p1b = function (reviewKey, backup, salt, provider, buyer) {
   }
   return new Built_3(listOf([listOf(['review_key', reviewKey, backup]), listOf(['review_salt', salt])]));
 };
-protoOf(ReviewRows).r1b = function (statement) {
-  if (!statement.l1c_1.equals(StatementType_BILL_getInstance())) {
+protoOf(ReviewRows).v1b = function (statement) {
+  if (!statement.p1c_1.equals(StatementType_BILL_getInstance())) {
     return new Refused_9(ReviewRejection_STATEMENT_WRONG_TYPE_getInstance(), "\xA719.2: a payment request carries the provider's bill statement");
   }
-  return new Built_3(listOf_0(listOf(['review_statement', statement.z1c()])));
+  return new Built_3(listOf_0(listOf(['review_statement', statement.d1d()])));
 };
 var ReviewRows_instance;
 function ReviewRows_getInstance() {
   return ReviewRows_instance;
 }
 function ScoreTally(count, points, good, okay, bad) {
-  this.s1f_1 = count;
-  this.t1f_1 = points;
-  this.u1f_1 = good;
-  this.v1f_1 = okay;
-  this.w1f_1 = bad;
+  this.w1f_1 = count;
+  this.x1f_1 = points;
+  this.y1f_1 = good;
+  this.z1f_1 = okay;
+  this.a1g_1 = bad;
 }
 protoOf(ScoreTally).toString = function () {
-  return 'ScoreTally(count=' + this.s1f_1 + ', points=' + this.t1f_1 + ', good=' + this.u1f_1 + ', okay=' + this.v1f_1 + ', bad=' + this.w1f_1 + ')';
+  return 'ScoreTally(count=' + this.w1f_1 + ', points=' + this.x1f_1 + ', good=' + this.y1f_1 + ', okay=' + this.z1f_1 + ', bad=' + this.a1g_1 + ')';
 };
 function ScoreSummary(total, asSeller, asBuyer) {
-  this.d1g_1 = total;
-  this.e1g_1 = asSeller;
-  this.f1g_1 = asBuyer;
+  this.h1g_1 = total;
+  this.i1g_1 = asSeller;
+  this.j1g_1 = asBuyer;
 }
 protoOf(ScoreSummary).toString = function () {
-  return 'ScoreSummary(total=' + this.d1g_1.toString() + ', asSeller=' + this.e1g_1.toString() + ', asBuyer=' + this.f1g_1.toString() + ')';
+  return 'ScoreSummary(total=' + this.h1g_1.toString() + ', asSeller=' + this.i1g_1.toString() + ', asBuyer=' + this.j1g_1.toString() + ')';
 };
 function ReviewScore(named, anonymous, counted, notChecked) {
-  this.k1g_1 = named;
-  this.l1g_1 = anonymous;
-  this.m1g_1 = counted;
-  this.n1g_1 = notChecked;
+  this.o1g_1 = named;
+  this.p1g_1 = anonymous;
+  this.q1g_1 = counted;
+  this.r1g_1 = notChecked;
 }
 protoOf(ReviewScore).toString = function () {
-  return 'ReviewScore(named=' + this.k1g_1.toString() + ', anonymous=' + this.l1g_1.toString() + ', notChecked=' + this.n1g_1 + ')';
+  return 'ReviewScore(named=' + this.o1g_1.toString() + ', anonymous=' + this.p1g_1.toString() + ', notChecked=' + this.r1g_1 + ')';
 };
 function scoreReviews_0(subject, events, muted, secp, limits) {
   muted = muted === VOID ? emptySet() : muted;
-  secp = secp === VOID ? Companion_getInstance_34().uz_1 : secp;
-  limits = limits === VOID ? Companion_getInstance_57().zz_1 : limits;
+  secp = secp === VOID ? Companion_getInstance_34().vz_1 : secp;
+  limits = limits === VOID ? Companion_getInstance_57().a10_1 : limits;
   // Inline function 'kotlin.text.lowercase' call
   // Inline function 'kotlin.js.asDynamic' call
   var target = subject.toLowerCase();
@@ -23026,14 +23318,14 @@ function scoreReviews_0(subject, events, muted, secp, limits) {
     destination.e(tmp$ret$4);
   }
   var silenced = toSet(destination);
-  if (!ReviewHex_instance.r1n(target))
-    return ReviewScoring_instance.k1o(emptyList(), 0);
+  if (!ReviewHex_instance.z1n(target))
+    return ReviewScoring_instance.s1o(emptyList(), 0);
   // Inline function 'kotlin.collections.mutableMapOf' call
   var newest = LinkedHashMap_init_$Create$();
   var _iterator__ex2g4s = events.g();
   $l$loop: while (_iterator__ex2g4s.h()) {
     var text = _iterator__ex2g4s.i();
-    var tmp0_elvis_lhs = ReviewScoring_instance.l1o(text, target, secp, limits);
+    var tmp0_elvis_lhs = ReviewScoring_instance.t1o(text, target, secp, limits);
     var tmp;
     if (tmp0_elvis_lhs == null) {
       continue $l$loop;
@@ -23041,10 +23333,10 @@ function scoreReviews_0(subject, events, muted, secp, limits) {
       tmp = tmp0_elvis_lhs;
     }
     var candidate = tmp;
-    var current = newest.s1(candidate.o1o_1);
-    if (current == null || ReviewScoring_instance.r1o(candidate.p1o_1, candidate.q1o_1, current.p1o_1, current.q1o_1)) {
+    var current = newest.s1(candidate.w1o_1);
+    if (current == null || ReviewScoring_instance.z1o(candidate.x1o_1, candidate.y1o_1, current.x1o_1, current.y1o_1)) {
       // Inline function 'kotlin.collections.set' call
-      var key = candidate.o1o_1;
+      var key = candidate.w1o_1;
       newest.y2(key, candidate);
     }
   }
@@ -23054,10 +23346,10 @@ function scoreReviews_0(subject, events, muted, secp, limits) {
   var _iterator__ex2g4s_0 = newest.u1().g();
   while (_iterator__ex2g4s_0.h()) {
     var candidate_0 = _iterator__ex2g4s_0.i();
-    var decoded = ReviewVerification_getInstance().x1o(candidate_0.m1o_1, candidate_0.n1o_1, secp, limits);
+    var decoded = ReviewVerification_getInstance().f1p(candidate_0.u1o_1, candidate_0.v1o_1, secp, limits);
     if (decoded instanceof Valid_1) {
       // Inline function 'kotlin.collections.plusAssign' call
-      var element = decoded.l1f_1;
+      var element = decoded.p1f_1;
       valid.e(element);
     } else {
       if (decoded instanceof NotChecked_2) {
@@ -23083,7 +23375,7 @@ function scoreReviews_0(subject, events, muted, secp, limits) {
   while (tmp0_iterator_0.h()) {
     var element_0 = tmp0_iterator_0.i();
     // Inline function 'dev.eryalabs.nenya.review.scoreReviews.<anonymous>' call
-    var key_0 = to(element_0.w1e_1, element_0.z1e_1);
+    var key_0 = to(element_0.a1f_1, element_0.d1f_1);
     // Inline function 'kotlin.collections.getOrPut' call
     var value = destination_0.s1(key_0);
     var tmp_1;
@@ -23114,7 +23406,7 @@ function scoreReviews_0(subject, events, muted, secp, limits) {
     while (tmp0_iterator_2.h()) {
       var element_2 = tmp0_iterator_2.i();
       // Inline function 'dev.eryalabs.nenya.review.scoreReviews.<anonymous>.<anonymous>' call
-      if (element_2.t1e_1.equals(ReviewMode_NAMED_getInstance())) {
+      if (element_2.x1e_1.equals(ReviewMode_NAMED_getInstance())) {
         destination_2.e(element_2);
       }
     }
@@ -23137,10 +23429,10 @@ function scoreReviews_0(subject, events, muted, secp, limits) {
       // Inline function 'dev.eryalabs.nenya.review.scoreReviews.<anonymous>.<anonymous>' call
       var best = accumulator;
       var next = iterator.i();
-      accumulator = ReviewScoring_instance.r1o(next.x1e_1, next.q1e_1.dt(), best.x1e_1, best.q1e_1.dt()) ? next : best;
+      accumulator = ReviewScoring_instance.z1o(next.b1f_1, next.u1e_1.dt(), best.b1f_1, best.u1e_1.dt()) ? next : best;
     }
     var pick = accumulator;
-    var tmp0_safe_receiver = pick.t1e_1.equals(ReviewMode_NAMED_getInstance()) && silenced.w(pick.s1e_1) ? null : pick;
+    var tmp0_safe_receiver = pick.x1e_1.equals(ReviewMode_NAMED_getInstance()) && silenced.w(pick.w1e_1) ? null : pick;
     if (tmp0_safe_receiver == null)
       null;
     else {
@@ -23150,14 +23442,14 @@ function scoreReviews_0(subject, events, muted, secp, limits) {
     }
   }
   var kept = destination_1;
-  return ReviewScoring_instance.k1o(kept, notChecked);
+  return ReviewScoring_instance.s1o(kept, notChecked);
 }
 function Candidate(read, signed, author, createdAt, idHex) {
-  this.m1o_1 = read;
-  this.n1o_1 = signed;
-  this.o1o_1 = author;
-  this.p1o_1 = createdAt;
-  this.q1o_1 = idHex;
+  this.u1o_1 = read;
+  this.v1o_1 = signed;
+  this.w1o_1 = author;
+  this.x1o_1 = createdAt;
+  this.y1o_1 = idHex;
 }
 function summary($this, reviews) {
   var tmp = count($this, reviews);
@@ -23168,7 +23460,7 @@ function summary($this, reviews) {
   while (tmp0_iterator.h()) {
     var element = tmp0_iterator.i();
     // Inline function 'dev.eryalabs.nenya.review.ReviewScoring.summary.<anonymous>' call
-    if (element.u1e_1.equals(ReviewRole_SELLER_getInstance())) {
+    if (element.y1e_1.equals(ReviewRole_SELLER_getInstance())) {
       destination.e(element);
     }
   }
@@ -23180,7 +23472,7 @@ function summary($this, reviews) {
   while (tmp0_iterator_0.h()) {
     var element_0 = tmp0_iterator_0.i();
     // Inline function 'dev.eryalabs.nenya.review.ReviewScoring.summary.<anonymous>' call
-    if (element_0.u1e_1.equals(ReviewRole_BUYER_getInstance())) {
+    if (element_0.y1e_1.equals(ReviewRole_BUYER_getInstance())) {
       destination_0.e(element_0);
     }
   }
@@ -23205,7 +23497,7 @@ function count($this, reviews) {
     while (tmp0_iterator.h()) {
       var element = tmp0_iterator.i();
       // Inline function 'dev.eryalabs.nenya.review.ReviewScoring.count.<anonymous>' call
-      if (element.v1e_1 >= 4) {
+      if (element.z1e_1 >= 4) {
         count = count + 1 | 0;
         checkCountOverflow(count);
       }
@@ -23231,7 +23523,7 @@ function count($this, reviews) {
     while (tmp0_iterator_0.h()) {
       var element_0 = tmp0_iterator_0.i();
       // Inline function 'dev.eryalabs.nenya.review.ReviewScoring.count.<anonymous>' call
-      if (element_0.v1e_1 <= 2) {
+      if (element_0.z1e_1 <= 2) {
         count_0 = count_0 + 1 | 0;
         checkCountOverflow(count_0);
       }
@@ -23243,16 +23535,16 @@ function count($this, reviews) {
   return new ScoreTally(reviews.j(), good - bad | 0, good, okay, bad);
 }
 function sam$kotlin_Comparator$0(function_0) {
-  this.y1o_1 = function_0;
+  this.g1p_1 = function_0;
 }
 protoOf(sam$kotlin_Comparator$0).j9 = function (a, b) {
-  return this.y1o_1(a, b);
+  return this.g1p_1(a, b);
 };
 protoOf(sam$kotlin_Comparator$0).compare = function (a, b) {
   return this.j9(a, b);
 };
 protoOf(sam$kotlin_Comparator$0).s2 = function () {
-  return this.y1o_1;
+  return this.g1p_1;
 };
 protoOf(sam$kotlin_Comparator$0).equals = function (other) {
   var tmp;
@@ -23275,9 +23567,9 @@ protoOf(sam$kotlin_Comparator$0).hashCode = function () {
 function ReviewScoring$tally$lambda(a, b) {
   // Inline function 'kotlin.comparisons.compareValuesBy' call
   // Inline function 'dev.eryalabs.nenya.review.ReviewScoring.tally.<anonymous>' call
-  var tmp = b.x1e_1;
+  var tmp = b.b1f_1;
   // Inline function 'dev.eryalabs.nenya.review.ReviewScoring.tally.<anonymous>' call
-  var tmp$ret$1 = a.x1e_1;
+  var tmp$ret$1 = a.b1f_1;
   return compareValues(tmp, tmp$ret$1);
 }
 function ReviewScoring$tally$lambda_0($this) {
@@ -23289,22 +23581,22 @@ function ReviewScoring$tally$lambda_0($this) {
     } else {
       // Inline function 'kotlin.comparisons.compareValuesBy' call
       // Inline function 'dev.eryalabs.nenya.review.ReviewScoring.tally.<anonymous>' call
-      var tmp_0 = a.q1e_1.dt();
+      var tmp_0 = a.u1e_1.dt();
       // Inline function 'dev.eryalabs.nenya.review.ReviewScoring.tally.<anonymous>' call
-      var tmp$ret$1 = b.q1e_1.dt();
+      var tmp$ret$1 = b.u1e_1.dt();
       tmp = compareValues(tmp_0, tmp$ret$1);
     }
     return tmp;
   };
 }
 function ReviewScoring() {
-  this.i1o_1 = 4;
-  this.j1o_1 = 2;
+  this.q1o_1 = 4;
+  this.r1o_1 = 2;
 }
-protoOf(ReviewScoring).l1o = function (text, subject, secp, limits) {
+protoOf(ReviewScoring).t1o = function (text, subject, secp, limits) {
   var tmp;
   try {
-    tmp = EventJson_instance.kx(text, limits);
+    tmp = EventJson_instance.lx(text, limits);
   } catch ($p) {
     var tmp_0;
     if ($p instanceof JsonException) {
@@ -23378,13 +23670,13 @@ protoOf(ReviewScoring).l1o = function (text, subject, secp, limits) {
   }
   if (tmp$ret$2)
     return null;
-  var signed = SignedEvent_instance.z1o(read, secp, limits);
+  var signed = SignedEvent_instance.h1p(read, secp, limits);
   var tmp_3;
   if (signed instanceof Verified_0) {
-    tmp_3 = signed.g1c_1;
+    tmp_3 = signed.k1c_1;
   } else {
     if (signed instanceof NotChecked_3) {
-      tmp_3 = signed.e1c_1;
+      tmp_3 = signed.i1c_1;
     } else {
       if (signed instanceof Refused_17) {
         return null;
@@ -23399,10 +23691,10 @@ protoOf(ReviewScoring).l1o = function (text, subject, secp, limits) {
   var tmp$ret$5 = event.ae_1.toLowerCase();
   return new Candidate(read, signed, tmp$ret$5, event.xd_1, id.dt());
 };
-protoOf(ReviewScoring).r1o = function (createdAt, idHex, otherCreatedAt, otherIdHex) {
+protoOf(ReviewScoring).z1o = function (createdAt, idHex, otherCreatedAt, otherIdHex) {
   return createdAt.f2(otherCreatedAt) > 0 || (createdAt.equals(otherCreatedAt) && compareTo(idHex, otherIdHex) < 0);
 };
-protoOf(ReviewScoring).k1o = function (kept, notChecked) {
+protoOf(ReviewScoring).s1o = function (kept, notChecked) {
   // Inline function 'kotlin.comparisons.thenBy' call
   // Inline function 'kotlin.comparisons.compareByDescending' call
   var tmp = ReviewScoring$tally$lambda;
@@ -23417,7 +23709,7 @@ protoOf(ReviewScoring).k1o = function (kept, notChecked) {
   while (tmp0_iterator.h()) {
     var element = tmp0_iterator.i();
     // Inline function 'dev.eryalabs.nenya.review.ReviewScoring.tally.<anonymous>' call
-    if (element.t1e_1.equals(ReviewMode_NAMED_getInstance())) {
+    if (element.x1e_1.equals(ReviewMode_NAMED_getInstance())) {
       destination.e(element);
     }
   }
@@ -23429,7 +23721,7 @@ protoOf(ReviewScoring).k1o = function (kept, notChecked) {
   while (tmp0_iterator_0.h()) {
     var element_0 = tmp0_iterator_0.i();
     // Inline function 'dev.eryalabs.nenya.review.ReviewScoring.tally.<anonymous>' call
-    if (element_0.t1e_1.equals(ReviewMode_ANONYMOUS_getInstance())) {
+    if (element_0.x1e_1.equals(ReviewMode_ANONYMOUS_getInstance())) {
       destination_0.e(element_0);
     }
   }
@@ -23440,63 +23732,63 @@ function ReviewScoring_getInstance() {
   return ReviewScoring_instance;
 }
 function ReviewStatement_0(type, signer, reviewKey, counterparty, paymentHash, id, event, signatureHex) {
-  this.l1c_1 = type;
-  this.m1c_1 = signer;
-  this.n1c_1 = reviewKey;
-  this.o1c_1 = counterparty;
-  this.p1c_1 = paymentHash;
-  this.q1c_1 = id;
-  this.r1c_1 = event;
-  this.s1c_1 = signatureHex;
+  this.p1c_1 = type;
+  this.q1c_1 = signer;
+  this.r1c_1 = reviewKey;
+  this.s1c_1 = counterparty;
+  this.t1c_1 = paymentHash;
+  this.u1c_1 = id;
+  this.v1c_1 = event;
+  this.w1c_1 = signatureHex;
 }
-protoOf(ReviewStatement_0).t1c = function () {
-  return this.l1c_1.t1c();
+protoOf(ReviewStatement_0).x1c = function () {
+  return this.p1c_1.x1c();
 };
-protoOf(ReviewStatement_0).z1c = function () {
-  return EventJson_instance.d1p(this.r1c_1, this.q1c_1, this.s1c_1);
+protoOf(ReviewStatement_0).d1d = function () {
+  return EventJson_instance.l1p(this.v1c_1, this.u1c_1, this.w1c_1);
 };
 protoOf(ReviewStatement_0).toString = function () {
-  return 'ReviewStatement(type=' + this.l1c_1.w1_1 + ')';
+  return 'ReviewStatement(type=' + this.p1c_1.w1_1 + ')';
 };
 function Built_4(event) {
-  this.t1g_1 = event;
+  this.x1g_1 = event;
 }
 protoOf(Built_4).toString = function () {
-  return 'StatementBuild.Built(tags=' + this.t1g_1.be_1.j() + ')';
+  return 'StatementBuild.Built(tags=' + this.x1g_1.be_1.j() + ')';
 };
 function Refused_10(reason, detail) {
-  this.r1g_1 = reason;
-  this.s1g_1 = detail;
+  this.v1g_1 = reason;
+  this.w1g_1 = detail;
 }
 protoOf(Refused_10).toString = function () {
-  return 'StatementBuild.Refused(reason=' + this.r1g_1.toString() + ')';
+  return 'StatementBuild.Refused(reason=' + this.v1g_1.toString() + ')';
 };
 function Verified(statement) {
-  this.d1d_1 = statement;
+  this.h1d_1 = statement;
 }
 protoOf(Verified).toString = function () {
-  return 'StatementCheck.Verified(type=' + this.d1d_1.l1c_1.w1_1 + ')';
+  return 'StatementCheck.Verified(type=' + this.h1d_1.p1c_1.w1_1 + ')';
 };
 function NotChecked_1(detail) {
-  this.g1d_1 = detail;
+  this.k1d_1 = detail;
 }
 protoOf(NotChecked_1).toString = function () {
   return 'StatementCheck.NotChecked';
 };
 function Refused_11(reason, detail) {
-  this.e1d_1 = reason;
-  this.f1d_1 = detail;
+  this.i1d_1 = reason;
+  this.j1d_1 = detail;
 }
 protoOf(Refused_11).toString = function () {
-  return 'StatementCheck.Refused(reason=' + this.e1d_1.toString() + ')';
+  return 'StatementCheck.Refused(reason=' + this.i1d_1.toString() + ')';
 };
 function Shaped(statement, verified) {
-  this.v1n_1 = statement;
-  this.w1n_1 = verified;
+  this.d1o_1 = statement;
+  this.e1o_1 = verified;
 }
 function Refused_12(reason, detail) {
-  this.t1n_1 = reason;
-  this.u1n_1 = detail;
+  this.b1o_1 = reason;
+  this.c1o_1 = detail;
 }
 function shape($this, event, id, signature, verified) {
   var tmp;
@@ -23513,15 +23805,15 @@ function shape($this, event, id, signature, verified) {
   var tags = event.be_1;
   var tmp0_subject = getOrNull(tags, 1);
   var tmp_0;
-  if (equals(tmp0_subject, listOf(['statement', StatementType_BILL_getInstance().c1p_1]))) {
+  if (equals(tmp0_subject, listOf(['statement', StatementType_BILL_getInstance().k1p_1]))) {
     tmp_0 = StatementType_BILL_getInstance();
-  } else if (equals(tmp0_subject, listOf(['statement', StatementType_ORDER_getInstance().c1p_1]))) {
+  } else if (equals(tmp0_subject, listOf(['statement', StatementType_ORDER_getInstance().k1p_1]))) {
     tmp_0 = StatementType_ORDER_getInstance();
   } else {
     return wrongShape($this, 'the second tag must be `statement` naming `bill` or `order`');
   }
   var type = tmp_0;
-  var order = type.equals(StatementType_BILL_getInstance()) ? $this.w1a_1 : $this.x1a_1;
+  var order = type.equals(StatementType_BILL_getInstance()) ? $this.a1b_1 : $this.b1b_1;
   var tmp_1;
   var tmp_2;
   if (!(tags.j() === order.j())) {
@@ -23615,10 +23907,10 @@ function shape($this, event, id, signature, verified) {
   while (_iterator__ex2g4s.h()) {
     var name = _iterator__ex2g4s.i();
     var value = getValue(values, name);
-    if (ReviewHex_instance.f1o(value)) {
+    if (ReviewHex_instance.n1o(value)) {
       return refuse_1($this, ReviewRejection_STATEMENT_NOT_LOWERCASE_HEX_getInstance(), '\xA719 fixes `' + name + '` as lowercase hex and compares it exactly');
     }
-    if (!ReviewHex_instance.r1n(value))
+    if (!ReviewHex_instance.z1n(value))
       return wrongShape($this, '`' + name + '` must be 64 lowercase hex characters');
   }
   var reviewKey = getValue(values, 'review_key');
@@ -23650,7 +23942,7 @@ function inputProblem($this, values) {
       var element = values[inductionVariable];
       inductionVariable = inductionVariable + 1 | 0;
       // Inline function 'dev.eryalabs.nenya.review.ReviewStatements.inputProblem.<anonymous>' call
-      if (!ReviewHex_instance.r1n(element)) {
+      if (!ReviewHex_instance.z1n(element)) {
         tmp$ret$1 = false;
         break $l$block;
       }
@@ -23675,12 +23967,12 @@ function wrongShape($this, detail) {
 }
 function ReviewStatements() {
   ReviewStatements_instance = this;
-  this.w1a_1 = readOnlyListOf(listOf(['nenya', 'statement', 'payment_hash', 'review_key', 'counterparty', 'alt']));
-  this.x1a_1 = readOnlyListOf(listOf(['nenya', 'statement', 'review_key', 'counterparty', 'alt']));
-  this.y1a_1 = 'the injected BIP-340 verifier gave no verdict for the statement, so nothing may be built on it';
-  this.z1a_1 = 2;
+  this.a1b_1 = readOnlyListOf(listOf(['nenya', 'statement', 'payment_hash', 'review_key', 'counterparty', 'alt']));
+  this.b1b_1 = readOnlyListOf(listOf(['nenya', 'statement', 'review_key', 'counterparty', 'alt']));
+  this.c1b_1 = 'the injected BIP-340 verifier gave no verdict for the statement, so nothing may be built on it';
+  this.d1b_1 = 2;
 }
-protoOf(ReviewStatements).a1b = function (providerPubkey, paymentHash, buyerReviewKey, buyerSalt, buyerPubkey) {
+protoOf(ReviewStatements).e1b = function (providerPubkey, paymentHash, buyerReviewKey, buyerSalt, buyerPubkey) {
   var tmp0_safe_receiver = inputProblem(this, [providerPubkey, buyerReviewKey, buyerSalt, buyerPubkey]);
   if (tmp0_safe_receiver == null)
     null;
@@ -23691,9 +23983,9 @@ protoOf(ReviewStatements).a1b = function (providerPubkey, paymentHash, buyerRevi
   }
   if (buyerReviewKey === providerPubkey || buyerReviewKey === buyerPubkey)
     return collides(this);
-  return new Built_4(new WireEvent(providerPubkey, new Long(0, 0), 20404, listOf([listOf(['nenya', '1']), listOf(['statement', StatementType_BILL_getInstance().c1p_1]), listOf(['payment_hash', paymentHash.dt()]), listOf(['review_key', buyerReviewKey]), listOf(['counterparty', ReviewHex_instance.x1n(buyerSalt, buyerPubkey)]), listOf(['alt', 'Nenya review permission: lets your buyer in one trade review you as a seller'])]), ''));
+  return new Built_4(new WireEvent(providerPubkey, new Long(0, 0), 20404, listOf([listOf(['nenya', '1']), listOf(['statement', StatementType_BILL_getInstance().k1p_1]), listOf(['payment_hash', paymentHash.dt()]), listOf(['review_key', buyerReviewKey]), listOf(['counterparty', ReviewHex_instance.f1o(buyerSalt, buyerPubkey)]), listOf(['alt', 'Nenya review permission: lets your buyer in one trade review you as a seller'])]), ''));
 };
-protoOf(ReviewStatements).b1b = function (buyerPubkey, providerReviewKey, providerSalt, providerPubkey) {
+protoOf(ReviewStatements).f1b = function (buyerPubkey, providerReviewKey, providerSalt, providerPubkey) {
   var tmp0_safe_receiver = inputProblem(this, [buyerPubkey, providerReviewKey, providerSalt, providerPubkey]);
   if (tmp0_safe_receiver == null)
     null;
@@ -23704,23 +23996,23 @@ protoOf(ReviewStatements).b1b = function (buyerPubkey, providerReviewKey, provid
   }
   if (providerReviewKey === providerPubkey || providerReviewKey === buyerPubkey)
     return collides(this);
-  return new Built_4(new WireEvent(buyerPubkey, new Long(0, 0), 20404, listOf([listOf(['nenya', '1']), listOf(['statement', StatementType_ORDER_getInstance().c1p_1]), listOf(['review_key', providerReviewKey]), listOf(['counterparty', ReviewHex_instance.x1n(providerSalt, providerPubkey)]), listOf(['alt', 'Nenya review permission: lets your seller in one trade review you as a buyer'])]), ''));
+  return new Built_4(new WireEvent(buyerPubkey, new Long(0, 0), 20404, listOf([listOf(['nenya', '1']), listOf(['statement', StatementType_ORDER_getInstance().k1p_1]), listOf(['review_key', providerReviewKey]), listOf(['counterparty', ReviewHex_instance.f1o(providerSalt, providerPubkey)]), listOf(['alt', 'Nenya review permission: lets your seller in one trade review you as a buyer'])]), ''));
 };
-protoOf(ReviewStatements).c1b = function (text, secp) {
-  var read = this.s1n(text, secp);
+protoOf(ReviewStatements).g1b = function (text, secp) {
+  var read = this.a1o(text, secp);
   var tmp;
   if (read instanceof Refused_12) {
-    tmp = new Refused_11(read.t1n_1, read.u1n_1);
+    tmp = new Refused_11(read.b1o_1, read.c1o_1);
   } else {
     if (read instanceof Shaped) {
-      tmp = read.w1n_1 ? new Verified(read.v1n_1) : new NotChecked_1('the injected BIP-340 verifier gave no verdict for the statement, so nothing may be built on it');
+      tmp = read.e1o_1 ? new Verified(read.d1o_1) : new NotChecked_1('the injected BIP-340 verifier gave no verdict for the statement, so nothing may be built on it');
     } else {
       noWhenBranchMatchedException();
     }
   }
   return tmp;
 };
-protoOf(ReviewStatements).s1n = function (text, secp) {
+protoOf(ReviewStatements).a1o = function (text, secp) {
   var tmp0_elvis_lhs = strictUtf8OrNull(text);
   var tmp;
   if (tmp0_elvis_lhs == null) {
@@ -23739,7 +24031,7 @@ protoOf(ReviewStatements).s1n = function (text, secp) {
     var tmp_1;
     if ($p instanceof JsonException) {
       var refused = $p;
-      return refuse_1(this, ReviewRejection_STATEMENT_MALFORMED_getInstance(), 'the JSON reader refused it as ' + refused.lx_1.toString());
+      return refuse_1(this, ReviewRejection_STATEMENT_MALFORMED_getInstance(), 'the JSON reader refused it as ' + refused.mx_1.toString());
     } else {
       if ($p instanceof WireException) {
         var refused_0 = $p;
@@ -23750,18 +24042,18 @@ protoOf(ReviewStatements).s1n = function (text, secp) {
     }
   }
   var read = tmp_0;
-  var signed = SignedEvent_instance.e1p(read, secp);
+  var signed = SignedEvent_instance.m1p(read, secp);
   var tmp_2;
   if (signed instanceof Verified_0) {
-    tmp_2 = new Triple(signed.g1c_1, signed.h1c_1, true);
+    tmp_2 = new Triple(signed.k1c_1, signed.l1c_1, true);
   } else {
     if (signed instanceof NotChecked_3) {
       var tmp1_elvis_lhs = read.ks_1;
-      tmp_2 = new Triple(signed.e1c_1, tmp1_elvis_lhs == null ? '' : tmp1_elvis_lhs, false);
+      tmp_2 = new Triple(signed.i1c_1, tmp1_elvis_lhs == null ? '' : tmp1_elvis_lhs, false);
     } else {
       if (signed instanceof Refused_17) {
         var tmp_3;
-        switch (signed.i1c_1.x1_1) {
+        switch (signed.m1c_1.x1_1) {
           case 2:
             tmp_3 = ReviewRejection_STATEMENT_ID_MISMATCH_getInstance();
             break;
@@ -23777,7 +24069,7 @@ protoOf(ReviewStatements).s1n = function (text, secp) {
             noWhenBranchMatchedException();
             break;
         }
-        return refuse_1(this, tmp_3, 'the statement was refused as ' + signed.i1c_1.toString());
+        return refuse_1(this, tmp_3, 'the statement was refused as ' + signed.m1c_1.toString());
       } else {
         noWhenBranchMatchedException();
       }
@@ -23796,59 +24088,59 @@ function ReviewStatements_getInstance() {
   return ReviewStatements_instance;
 }
 function Review(id, subject, author, mode, role, stars, reviewKey, createdAt, content, counterparty) {
-  this.q1e_1 = id;
-  this.r1e_1 = subject;
-  this.s1e_1 = author;
-  this.t1e_1 = mode;
-  this.u1e_1 = role;
-  this.v1e_1 = stars;
-  this.w1e_1 = reviewKey;
-  this.x1e_1 = createdAt;
-  this.y1e_1 = content;
-  this.z1e_1 = counterparty;
+  this.u1e_1 = id;
+  this.v1e_1 = subject;
+  this.w1e_1 = author;
+  this.x1e_1 = mode;
+  this.y1e_1 = role;
+  this.z1e_1 = stars;
+  this.a1f_1 = reviewKey;
+  this.b1f_1 = createdAt;
+  this.c1f_1 = content;
+  this.d1f_1 = counterparty;
 }
 protoOf(Review).toString = function () {
-  return 'Review(mode=' + this.t1e_1.w1_1 + ', role=' + this.u1e_1.w1_1 + ', stars=' + this.v1e_1 + ')';
+  return 'Review(mode=' + this.x1e_1.w1_1 + ', role=' + this.y1e_1.w1_1 + ', stars=' + this.z1e_1 + ')';
 };
 function Valid_1(review) {
-  this.l1f_1 = review;
+  this.p1f_1 = review;
 }
 protoOf(Valid_1).toString = function () {
-  return 'ReviewDecode.Valid(' + this.l1f_1.toString() + ')';
+  return 'ReviewDecode.Valid(' + this.p1f_1.toString() + ')';
 };
 function Withdrawn(id, subject, author, createdAt) {
-  this.e1f_1 = id;
-  this.f1f_1 = subject;
-  this.g1f_1 = author;
-  this.h1f_1 = createdAt;
+  this.i1f_1 = id;
+  this.j1f_1 = subject;
+  this.k1f_1 = author;
+  this.l1f_1 = createdAt;
 }
 protoOf(Withdrawn).toString = function () {
   return 'ReviewDecode.Withdrawn';
 };
 function NotChecked_2(detail) {
-  this.p1f_1 = detail;
+  this.t1f_1 = detail;
 }
 protoOf(NotChecked_2).toString = function () {
   return 'ReviewDecode.NotChecked';
 };
 function Refused_13(reason, detail) {
-  this.n1f_1 = reason;
-  this.o1f_1 = detail;
+  this.r1f_1 = reason;
+  this.s1f_1 = detail;
 }
 protoOf(Refused_13).toString = function () {
-  return 'ReviewDecode.Refused(reason=' + this.n1f_1.toString() + ')';
+  return 'ReviewDecode.Refused(reason=' + this.r1f_1.toString() + ')';
 };
 function decodeReview_0(eventJson, secp, limits) {
-  secp = secp === VOID ? Companion_getInstance_34().uz_1 : secp;
-  limits = limits === VOID ? Companion_getInstance_57().zz_1 : limits;
+  secp = secp === VOID ? Companion_getInstance_34().vz_1 : secp;
+  limits = limits === VOID ? Companion_getInstance_57().a10_1 : limits;
   var tmp;
   try {
-    tmp = EventJson_instance.kx(eventJson, limits);
+    tmp = EventJson_instance.lx(eventJson, limits);
   } catch ($p) {
     var tmp_0;
     if ($p instanceof JsonException) {
       var refused = $p;
-      return new Refused_13(ReviewRejection_MALFORMED_REVIEW_getInstance(), 'the JSON reader refused it as ' + refused.lx_1.toString());
+      return new Refused_13(ReviewRejection_MALFORMED_REVIEW_getInstance(), 'the JSON reader refused it as ' + refused.mx_1.toString());
     } else {
       if ($p instanceof WireException) {
         var refused_0 = $p;
@@ -23859,33 +24151,33 @@ function decodeReview_0(eventJson, secp, limits) {
     }
   }
   var read = tmp;
-  return ReviewVerification_getInstance().f1p(read, secp, limits);
+  return ReviewVerification_getInstance().n1p(read, secp, limits);
 }
 function decode$refuse(reason, detail) {
   return new Refused_13(reason, detail);
 }
 function ReviewVerification() {
   ReviewVerification_instance = this;
-  this.s1o_1 = listOf(['nenya', '1']);
-  this.t1o_1 = 'the injected BIP-340 verifier gave no verdict for the review or its statement, so it is not shown or counted';
-  this.u1o_1 = 2;
-  this.v1o_1 = 3;
-  this.w1o_1 = 2;
+  this.a1p_1 = listOf(['nenya', '1']);
+  this.b1p_1 = 'the injected BIP-340 verifier gave no verdict for the review or its statement, so it is not shown or counted';
+  this.c1p_1 = 2;
+  this.d1p_1 = 3;
+  this.e1p_1 = 2;
 }
-protoOf(ReviewVerification).f1p = function (read, secp, limits) {
-  return this.x1o(read, SignedEvent_instance.z1o(read, secp, limits), secp, limits);
+protoOf(ReviewVerification).n1p = function (read, secp, limits) {
+  return this.f1p(read, SignedEvent_instance.h1p(read, secp, limits), secp, limits);
 };
-protoOf(ReviewVerification).x1o = function (read, signed, secp, limits) {
+protoOf(ReviewVerification).f1p = function (read, signed, secp, limits) {
   var tmp;
   if (signed instanceof Verified_0) {
-    tmp = to(signed.g1c_1, true);
+    tmp = to(signed.k1c_1, true);
   } else {
     if (signed instanceof NotChecked_3) {
-      tmp = to(signed.e1c_1, false);
+      tmp = to(signed.i1c_1, false);
     } else {
       if (signed instanceof Refused_17) {
         var tmp_0;
-        switch (signed.i1c_1.x1_1) {
+        switch (signed.m1c_1.x1_1) {
           case 2:
             tmp_0 = ReviewRejection_REVIEW_ID_MISMATCH_getInstance();
             break;
@@ -23901,7 +24193,7 @@ protoOf(ReviewVerification).x1o = function (read, signed, secp, limits) {
             noWhenBranchMatchedException();
             break;
         }
-        return decode$refuse(tmp_0, 'the review was refused as ' + signed.i1c_1.toString());
+        return decode$refuse(tmp_0, 'the review was refused as ' + signed.m1c_1.toString());
       } else {
         noWhenBranchMatchedException();
       }
@@ -23918,7 +24210,7 @@ protoOf(ReviewVerification).x1o = function (read, signed, secp, limits) {
     return decode$refuse(ReviewRejection_NOT_A_REVIEW_getInstance(), 'a \xA719 review is a kind:31555');
   }
   var tags = event.be_1;
-  var tmp2_elvis_lhs = this.g1p(tags);
+  var tmp2_elvis_lhs = this.o1p(tags);
   var tmp_1;
   if (tmp2_elvis_lhs == null) {
     return decode$refuse(ReviewRejection_WRONG_ADDRESS_getInstance(), '\xA719 needs exactly one `d` of the form p:<64 lowercase hex> and exactly one `p` equal to that hex');
@@ -23943,7 +24235,7 @@ protoOf(ReviewVerification).x1o = function (read, signed, secp, limits) {
     while (tmp0_iterator.h()) {
       var element = tmp0_iterator.i();
       // Inline function 'dev.eryalabs.nenya.review.ReviewVerification.decode.<anonymous>' call
-      if (equals(element, ReviewVerification_getInstance().s1o_1)) {
+      if (equals(element, ReviewVerification_getInstance().a1p_1)) {
         tmp$ret$2 = false;
         break $l$block_0;
       }
@@ -24018,7 +24310,7 @@ protoOf(ReviewVerification).x1o = function (read, signed, secp, limits) {
     // Inline function 'kotlin.let' call
     // Inline function 'kotlin.contracts.contract' call
     // Inline function 'dev.eryalabs.nenya.review.ReviewVerification.decode.<anonymous>' call
-    tmp_5 = ReviewWriter_getInstance().w1b_1.l1(tmp4_safe_receiver.k(1)) + 1 | 0;
+    tmp_5 = ReviewWriter_getInstance().a1c_1.l1(tmp4_safe_receiver.k(1)) + 1 | 0;
   }
   var tmp5_safe_receiver = tmp_5;
   var tmp_6;
@@ -24068,10 +24360,10 @@ protoOf(ReviewVerification).x1o = function (read, signed, secp, limits) {
     tmp_11 = tmp8_elvis_lhs;
   }
   var statementTag = tmp_11;
-  var statementRead = ReviewStatements_getInstance().s1n(statementTag.k(1), secp);
+  var statementRead = ReviewStatements_getInstance().a1o(statementTag.k(1), secp);
   var tmp_12;
   if (statementRead instanceof Refused_12) {
-    return decode$refuse(statementRead.t1n_1, statementRead.u1n_1);
+    return decode$refuse(statementRead.b1o_1, statementRead.c1o_1);
   } else {
     if (statementRead instanceof Shaped) {
       tmp_12 = statementRead;
@@ -24080,8 +24372,8 @@ protoOf(ReviewVerification).x1o = function (read, signed, secp, limits) {
     }
   }
   var read5 = tmp_12;
-  var statement = read5.v1n_1;
-  if (!(statement.m1c_1 === subject)) {
+  var statement = read5.d1o_1;
+  if (!(statement.q1c_1 === subject)) {
     return decode$refuse(ReviewRejection_STATEMENT_NOT_BY_SUBJECT_getInstance(), "\xA719: the statement must be signed by the review's subject");
   }
   // Inline function 'kotlin.collections.filter' call
@@ -24096,7 +24388,7 @@ protoOf(ReviewVerification).x1o = function (read, signed, secp, limits) {
     }
   }
   var preimages = destination_2;
-  switch (statement.l1c_1.x1_1) {
+  switch (statement.p1c_1.x1_1) {
     case 0:
       if (preimages.p()) {
         return decode$refuse(ReviewRejection_PREIMAGE_MISSING_getInstance(), "\xA719: a review of a seller carries the bill's preimage");
@@ -24111,7 +24403,7 @@ protoOf(ReviewVerification).x1o = function (read, signed, secp, limits) {
         // Inline function 'kotlin.contracts.contract' call
         var tmp_14;
         // Inline function 'dev.eryalabs.nenya.review.ReviewVerification.decode.<anonymous>' call
-        if (tmp10_safe_receiver.j() >= 2 && ReviewHex_instance.r1n(tmp10_safe_receiver.k(1))) {
+        if (tmp10_safe_receiver.j() >= 2 && ReviewHex_instance.z1n(tmp10_safe_receiver.k(1))) {
           tmp_14 = tmp10_safe_receiver;
         } else {
           tmp_14 = null;
@@ -24128,9 +24420,9 @@ protoOf(ReviewVerification).x1o = function (read, signed, secp, limits) {
       }
 
       var preimage = tmp_15;
-      var tmp12_safe_receiver = statement.p1c_1;
+      var tmp12_safe_receiver = statement.t1c_1;
       var hash = tmp12_safe_receiver == null ? null : tmp12_safe_receiver.sv();
-      if (hash == null || !contentEquals(sha256(ReviewHex_instance.g1o(preimage.k(1))), hash)) {
+      if (hash == null || !contentEquals(sha256(ReviewHex_instance.o1o(preimage.k(1))), hash)) {
         return decode$refuse(ReviewRejection_PREIMAGE_MISMATCH_getInstance(), "SHA-256 of the preimage is not the statement's payment_hash");
       }
 
@@ -24160,7 +24452,7 @@ protoOf(ReviewVerification).x1o = function (read, signed, secp, limits) {
   }
   var salts = destination_3;
   var tmp_16;
-  if (author === statement.n1c_1) {
+  if (author === statement.r1c_1) {
     // Inline function 'kotlin.collections.isNotEmpty' call
     if (!salts.p()) {
       return decode$refuse(ReviewRejection_SALT_ON_ANONYMOUS_getInstance(), '\xA719: an anonymous review carries no salt');
@@ -24178,7 +24470,7 @@ protoOf(ReviewVerification).x1o = function (read, signed, secp, limits) {
       // Inline function 'kotlin.contracts.contract' call
       var tmp_18;
       // Inline function 'dev.eryalabs.nenya.review.ReviewVerification.decode.<anonymous>' call
-      if (tmp13_safe_receiver.j() >= 2 && ReviewHex_instance.r1n(tmp13_safe_receiver.k(1))) {
+      if (tmp13_safe_receiver.j() >= 2 && ReviewHex_instance.z1n(tmp13_safe_receiver.k(1))) {
         tmp_18 = tmp13_safe_receiver;
       } else {
         tmp_18 = null;
@@ -24193,7 +24485,7 @@ protoOf(ReviewVerification).x1o = function (read, signed, secp, limits) {
       tmp_19 = tmp14_elvis_lhs;
     }
     var salt = tmp_19;
-    if (!(ReviewHex_instance.x1n(salt.k(1), author) === statement.o1c_1)) {
+    if (!(ReviewHex_instance.f1o(salt.k(1), author) === statement.s1c_1)) {
       return decode$refuse(ReviewRejection_SALT_MISMATCH_getInstance(), "SHA-256(salt \u2016 author) is not the statement's counterparty");
     }
     tmp_16 = ReviewMode_NAMED_getInstance();
@@ -24201,11 +24493,11 @@ protoOf(ReviewVerification).x1o = function (read, signed, secp, limits) {
   var mode = tmp_16;
   if (author === subject)
     return decode$refuse(ReviewRejection_AUTHOR_IS_SUBJECT_getInstance(), '\xA719: nobody reviews themselves');
-  if (!outerVerified || !read5.w1n_1)
+  if (!outerVerified || !read5.e1o_1)
     return new NotChecked_2('the injected BIP-340 verifier gave no verdict for the review or its statement, so it is not shown or counted');
-  return new Valid_1(new Review(id, subject, author, mode, statement.t1c(), stars, statement.n1c_1, event.xd_1, event.zd_1, statement.o1c_1));
+  return new Valid_1(new Review(id, subject, author, mode, statement.x1c(), stars, statement.r1c_1, event.xd_1, event.zd_1, statement.s1c_1));
 };
-protoOf(ReviewVerification).g1p = function (tags) {
+protoOf(ReviewVerification).o1p = function (tags) {
   // Inline function 'kotlin.collections.filter' call
   // Inline function 'kotlin.collections.filterTo' call
   var destination = ArrayList_init_$Create$_0();
@@ -24238,7 +24530,7 @@ protoOf(ReviewVerification).g1p = function (tags) {
   // Inline function 'kotlin.text.substring' call
   // Inline function 'kotlin.js.asDynamic' call
   var subject = value.substring(2);
-  if (!ReviewHex_instance.r1n(subject))
+  if (!ReviewHex_instance.z1n(subject))
     return null;
   // Inline function 'kotlin.collections.filter' call
   // Inline function 'kotlin.collections.filterTo' call
@@ -24268,28 +24560,28 @@ function ReviewVerification_getInstance() {
   return ReviewVerification_instance;
 }
 function ReviewTags() {
-  this.h1p_1 = 'nenya';
-  this.i1p_1 = 'statement';
-  this.j1p_1 = 'payment_hash';
-  this.k1p_1 = 'review_key';
-  this.l1p_1 = 'counterparty';
-  this.m1p_1 = 'alt';
-  this.n1p_1 = 'd';
-  this.o1p_1 = 'p';
-  this.p1p_1 = 'rating';
-  this.q1p_1 = 'review_statement';
-  this.r1p_1 = 'preimage';
-  this.s1p_1 = 'salt';
-  this.t1p_1 = 't';
-  this.u1p_1 = 'nenya';
-  this.v1p_1 = '1';
-  this.w1p_1 = 'thumb';
-  this.x1p_1 = 'p:';
-  this.y1p_1 = 'Nenya review permission: lets your buyer in one trade review you as a seller';
-  this.z1p_1 = 'Nenya review permission: lets your seller in one trade review you as a buyer';
-  this.a1q_1 = 'Review withdrawn';
+  this.p1p_1 = 'nenya';
+  this.q1p_1 = 'statement';
+  this.r1p_1 = 'payment_hash';
+  this.s1p_1 = 'review_key';
+  this.t1p_1 = 'counterparty';
+  this.u1p_1 = 'alt';
+  this.v1p_1 = 'd';
+  this.w1p_1 = 'p';
+  this.x1p_1 = 'rating';
+  this.y1p_1 = 'review_statement';
+  this.z1p_1 = 'preimage';
+  this.a1q_1 = 'salt';
+  this.b1q_1 = 't';
+  this.c1q_1 = 'nenya';
+  this.d1q_1 = '1';
+  this.e1q_1 = 'thumb';
+  this.f1q_1 = 'p:';
+  this.g1q_1 = 'Nenya review permission: lets your buyer in one trade review you as a seller';
+  this.h1q_1 = 'Nenya review permission: lets your seller in one trade review you as a buyer';
+  this.i1q_1 = 'Review withdrawn';
 }
-protoOf(ReviewTags).b1q = function (stars) {
+protoOf(ReviewTags).j1q = function (stars) {
   return 'Review: ' + stars + ' of 5 stars';
 };
 var ReviewTags_instance;
@@ -24308,9 +24600,9 @@ function StatementType_initEntries() {
 }
 function StatementType(name, ordinal, token) {
   Enum.call(this, name, ordinal);
-  this.c1p_1 = token;
+  this.k1p_1 = token;
 }
-protoOf(StatementType).t1c = function () {
+protoOf(StatementType).x1c = function () {
   return this.equals(StatementType_BILL_getInstance()) ? ReviewRole_SELLER_getInstance() : ReviewRole_BUYER_getInstance();
 };
 var ReviewRole_SELLER_instance;
@@ -24647,17 +24939,17 @@ function reviewCreatedAt_0(now, previous) {
   return day.f2(b) >= 0 ? day : b;
 }
 function Built_5(event) {
-  this.w1g_1 = event;
+  this.a1h_1 = event;
 }
 protoOf(Built_5).toString = function () {
-  return 'ReviewBuild.Built(tags=' + this.w1g_1.be_1.j() + ')';
+  return 'ReviewBuild.Built(tags=' + this.a1h_1.be_1.j() + ')';
 };
 function Refused_14(reason, detail) {
-  this.u1g_1 = reason;
-  this.v1g_1 = detail;
+  this.y1g_1 = reason;
+  this.z1g_1 = detail;
 }
 protoOf(Refused_14).toString = function () {
-  return 'ReviewBuild.Refused(reason=' + this.u1g_1.toString() + ')';
+  return 'ReviewBuild.Refused(reason=' + this.y1g_1.toString() + ')';
 };
 function review($this, statement, author, salt, stars, content, now, previous, preimage, forbidden) {
   var tmp0_elvis_lhs = reviewCreatedAt_0(now, previous);
@@ -24668,7 +24960,7 @@ function review($this, statement, author, salt, stars, content, now, previous, p
     tmp = tmp0_elvis_lhs;
   }
   var createdAt = tmp;
-  var tmp1_elvis_lhs = getOrNull($this.w1b_1, stars - 1 | 0);
+  var tmp1_elvis_lhs = getOrNull($this.a1c_1, stars - 1 | 0);
   var tmp_0;
   if (tmp1_elvis_lhs == null) {
     return refuse_2($this, ReviewRejection_STARS_OUT_OF_RANGE_getInstance(), '\xA719 reviews give 1 to 5 stars');
@@ -24677,21 +24969,21 @@ function review($this, statement, author, salt, stars, content, now, previous, p
   }
   var rating = tmp_0;
   if (!(salt == null)) {
-    if (!ReviewHex_instance.r1n(author) || !ReviewHex_instance.r1n(salt)) {
+    if (!ReviewHex_instance.z1n(author) || !ReviewHex_instance.z1n(salt)) {
       return refuse_2($this, ReviewRejection_MALFORMED_INPUT_getInstance(), '\xA719 fixes the author and the salt as 64 lowercase hex');
     }
-    if (author === statement.n1c_1) {
+    if (author === statement.r1c_1) {
       return refuse_2($this, ReviewRejection_REVIEW_KEY_COLLIDES_getInstance(), 'a review signed by the review key is anonymous, and an anonymous review carries no salt');
     }
-    if (!(ReviewHex_instance.x1n(salt, author) === statement.o1c_1)) {
+    if (!(ReviewHex_instance.f1o(salt, author) === statement.s1c_1)) {
       return refuse_2($this, ReviewRejection_SALT_MISMATCH_getInstance(), "SHA-256(salt \u2016 author) is not this statement's counterparty, so the review would not verify");
     }
   }
-  var subject = statement.m1c_1;
+  var subject = statement.q1c_1;
   if (author === subject)
     return authorIsSubject($this);
   var tmp_1;
-  switch (statement.l1c_1.x1_1) {
+  switch (statement.p1c_1.x1_1) {
     case 0:
       var tmp_2;
       if (preimage == null) {
@@ -24702,12 +24994,12 @@ function review($this, statement, author, salt, stars, content, now, previous, p
 
       var given = tmp_2;
       var bytes = given.sv();
-      var hash = statement.p1c_1;
+      var hash = statement.t1c_1;
       if (hash == null || !contentEquals(sha256(bytes), hash.sv())) {
         return refuse_2($this, ReviewRejection_PREIMAGE_MISMATCH_getInstance(), "SHA-256 of the preimage is not the bill statement's payment hash");
       }
 
-      tmp_1 = ReviewHex_instance.h1o(bytes);
+      tmp_1 = ReviewHex_instance.p1o(bytes);
       break;
     case 1:
       if (!(preimage == null)) {
@@ -24771,7 +25063,7 @@ function review($this, statement, author, salt, stars, content, now, previous, p
   this_0.e(listOf(['d', 'p:' + subject]));
   this_0.e(listOf(['p', subject]));
   this_0.e(listOf(['rating', rating, 'thumb']));
-  this_0.e(listOf(['review_statement', statement.z1c()]));
+  this_0.e(listOf(['review_statement', statement.d1d()]));
   if (!(preimageHex == null)) {
     this_0.e(listOf(['preimage', preimageHex]));
   }
@@ -24780,7 +25072,7 @@ function review($this, statement, author, salt, stars, content, now, previous, p
   }
   this_0.e(listOf(['t', 'nenya']));
   this_0.e(listOf(['nenya', '1']));
-  this_0.e(listOf(['alt', ReviewTags_instance.b1q(stars)]));
+  this_0.e(listOf(['alt', ReviewTags_instance.j1q(stars)]));
   var tags = this_0.j4();
   if (!(PublicEventInvoiceScan_instance.hi(content, tags) == null)) {
     return refuse_2($this, ReviewRejection_CONTENT_CARRIES_INVOICE_getInstance(), '\xA712 item 2: no invoice string may appear in a public event');
@@ -24794,7 +25086,7 @@ function event($this, pubkey, createdAt, tags, content) {
     var this_0 = new WireEvent(pubkey, createdAt, 31555, tags, content);
     // Inline function 'kotlin.contracts.contract' call
     // Inline function 'dev.eryalabs.nenya.review.ReviewWriter.event.<anonymous>' call
-    Companion_instance_54.f11(this_0);
+    Companion_instance_54.g11(this_0);
     tmp = this_0;
   } catch ($p) {
     var tmp_0;
@@ -24819,17 +25111,17 @@ function refuse_2($this, reason, detail) {
 }
 function ReviewWriter() {
   ReviewWriter_instance = this;
-  this.u1b_1 = readOnlyListOf(listOf(['d', 'p', 'rating', 'review_statement', 'preimage', 'salt', 't', 'nenya', 'alt']));
-  this.v1b_1 = readOnlyListOf(listOf(['d', 'p', 't', 'nenya', 'alt']));
-  this.w1b_1 = listOf(['0', '0.25', '0.5', '0.75', '1']);
+  this.y1b_1 = readOnlyListOf(listOf(['d', 'p', 'rating', 'review_statement', 'preimage', 'salt', 't', 'nenya', 'alt']));
+  this.z1b_1 = readOnlyListOf(listOf(['d', 'p', 't', 'nenya', 'alt']));
+  this.a1c_1 = listOf(['0', '0.25', '0.5', '0.75', '1']);
 }
-protoOf(ReviewWriter).x1b = function (statement, stars, content, now, previous, preimage, forbidden) {
-  return review(this, statement, statement.n1c_1, null, stars, content, now, previous, preimage, forbidden);
+protoOf(ReviewWriter).b1c = function (statement, stars, content, now, previous, preimage, forbidden) {
+  return review(this, statement, statement.r1c_1, null, stars, content, now, previous, preimage, forbidden);
 };
-protoOf(ReviewWriter).y1b = function (statement, author, salt, stars, content, now, previous, preimage, forbidden) {
+protoOf(ReviewWriter).c1c = function (statement, author, salt, stars, content, now, previous, preimage, forbidden) {
   return review(this, statement, author, salt, stars, content, now, previous, preimage, forbidden);
 };
-protoOf(ReviewWriter).z1b = function (subject, author, now, previous) {
+protoOf(ReviewWriter).d1c = function (subject, author, now, previous) {
   var tmp0_elvis_lhs = reviewCreatedAt_0(now, previous);
   var tmp;
   if (tmp0_elvis_lhs == null) {
@@ -24838,7 +25130,7 @@ protoOf(ReviewWriter).z1b = function (subject, author, now, previous) {
     tmp = tmp0_elvis_lhs;
   }
   var createdAt = tmp;
-  if (!ReviewHex_instance.r1n(subject) || !ReviewHex_instance.r1n(author)) {
+  if (!ReviewHex_instance.z1n(subject) || !ReviewHex_instance.z1n(author)) {
     return refuse_2(this, ReviewRejection_MALFORMED_INPUT_getInstance(), '\xA719 fixes the subject and the author as 64 lowercase hex');
   }
   if (author === subject)
@@ -25003,7 +25295,7 @@ function SeamCapability_initEntries() {
 var $ENTRIES_11;
 function SeamCapability(name, ordinal, what) {
   Enum.call(this, name, ordinal);
-  this.e1h_1 = what;
+  this.i1h_1 = what;
 }
 function Provided(value) {
   this.tf_1 = value;
@@ -25023,16 +25315,16 @@ protoOf(Provided).toString = function () {
   return 'SeamAnswer.Provided(' + (tmp1_elvis_lhs == null ? 'null' : tmp1_elvis_lhs) + ', redacted)';
 };
 function Unavailable_0(capability, detail) {
-  this.ox_1 = capability;
-  this.px_1 = detail;
+  this.px_1 = capability;
+  this.qx_1 = detail;
 }
 protoOf(Unavailable_0).toString = function () {
-  return 'SeamAnswer.Unavailable(' + this.ox_1.w1_1 + ': ' + this.px_1 + ')';
+  return 'SeamAnswer.Unavailable(' + this.px_1.w1_1 + ': ' + this.qx_1 + ')';
 };
 function Companion_30() {
 }
-protoOf(Companion_30).c1q = function (capability) {
-  return new Unavailable_0(capability, 'no implementation of this seam was injected, so ' + capability.e1h_1 + ' was not attempted; ' + '\xA717 requires this be reported as not performed rather than as a negative result');
+protoOf(Companion_30).k1q = function (capability) {
+  return new Unavailable_0(capability, 'no implementation of this seam was injected, so ' + capability.i1h_1 + ' was not attempted; ' + '\xA717 requires this be reported as not performed rather than as a negative result');
 };
 var Companion_instance_30;
 function Companion_getInstance_30() {
@@ -25095,7 +25387,7 @@ function SeamCapability_BIP340_VERIFICATION_getInstance() {
   return SeamCapability_BIP340_VERIFICATION_instance;
 }
 function Decrypted(plaintext) {
-  this.tx_1 = plaintext;
+  this.ux_1 = plaintext;
 }
 protoOf(Decrypted).toString = function () {
   return 'Nip44Decryption.Decrypted(redacted)';
@@ -25111,7 +25403,7 @@ function Refused_getInstance() {
 }
 function Companion_31() {
   Companion_instance_31 = this;
-  this.rz_1 = FailClosedEphemeralSigners_instance;
+  this.sz_1 = FailClosedEphemeralSigners_instance;
 }
 var Companion_instance_31;
 function Companion_getInstance_31() {
@@ -25121,7 +25413,7 @@ function Companion_getInstance_31() {
 }
 function Companion_32() {
   Companion_instance_32 = this;
-  this.sz_1 = FailClosedClock_instance;
+  this.tz_1 = FailClosedClock_instance;
 }
 var Companion_instance_32;
 function Companion_getInstance_32() {
@@ -25131,7 +25423,7 @@ function Companion_getInstance_32() {
 }
 function Companion_33() {
   Companion_instance_33 = this;
-  this.tz_1 = FailClosedRandomness_instance;
+  this.uz_1 = FailClosedRandomness_instance;
 }
 var Companion_instance_33;
 function Companion_getInstance_33() {
@@ -25163,7 +25455,7 @@ function SignatureVerdict(name, ordinal) {
 }
 function Companion_34() {
   Companion_instance_34 = this;
-  this.uz_1 = FailClosedSecp256k1Ops_instance;
+  this.vz_1 = FailClosedSecp256k1Ops_instance;
 }
 var Companion_instance_34;
 function Companion_getInstance_34() {
@@ -25173,8 +25465,8 @@ function Companion_getInstance_34() {
 }
 function FailClosedEphemeralSigners() {
 }
-protoOf(FailClosedEphemeralSigners).my = function () {
-  return Companion_instance_30.c1q(SeamCapability_EPHEMERAL_SIGNER_getInstance());
+protoOf(FailClosedEphemeralSigners).ny = function () {
+  return Companion_instance_30.k1q(SeamCapability_EPHEMERAL_SIGNER_getInstance());
 };
 protoOf(FailClosedEphemeralSigners).toString = function () {
   return 'EphemeralSigners.FAIL_CLOSED';
@@ -25186,7 +25478,7 @@ function FailClosedEphemeralSigners_getInstance() {
 function FailClosedClock() {
 }
 protoOf(FailClosedClock).sf = function () {
-  return Companion_instance_30.c1q(SeamCapability_CLOCK_READING_getInstance());
+  return Companion_instance_30.k1q(SeamCapability_CLOCK_READING_getInstance());
 };
 protoOf(FailClosedClock).toString = function () {
   return 'NenyaClock.FAIL_CLOSED';
@@ -25197,8 +25489,8 @@ function FailClosedClock_getInstance() {
 }
 function FailClosedRandomness() {
 }
-protoOf(FailClosedRandomness).py = function (count) {
-  return Companion_instance_30.c1q(SeamCapability_RANDOM_BYTES_getInstance());
+protoOf(FailClosedRandomness).qy = function (count) {
+  return Companion_instance_30.k1q(SeamCapability_RANDOM_BYTES_getInstance());
 };
 protoOf(FailClosedRandomness).toString = function () {
   return 'Randomness.FAIL_CLOSED';
@@ -25209,8 +25501,8 @@ function FailClosedRandomness_getInstance() {
 }
 function FailClosedSecp256k1Ops() {
 }
-protoOf(FailClosedSecp256k1Ops).rx = function (publicKeyXOnly, message, signature) {
-  return Companion_instance_30.c1q(SeamCapability_BIP340_VERIFICATION_getInstance());
+protoOf(FailClosedSecp256k1Ops).sx = function (publicKeyXOnly, message, signature) {
+  return Companion_instance_30.k1q(SeamCapability_BIP340_VERIFICATION_getInstance());
 };
 protoOf(FailClosedSecp256k1Ops).toString = function () {
   return 'Secp256k1Ops.FAIL_CLOSED';
@@ -25239,7 +25531,7 @@ var Bolt11Multiplier_PICO_instance;
 var Bolt11Multiplier_WHOLE_BITCOIN_instance;
 function Companion_35() {
 }
-protoOf(Companion_35).d1q = function (letter) {
+protoOf(Companion_35).l1q = function (letter) {
   var tmp$ret$1;
   $l$block: {
     // Inline function 'kotlin.collections.firstOrNull' call
@@ -25247,7 +25539,7 @@ protoOf(Companion_35).d1q = function (letter) {
     while (tmp0_iterator.h()) {
       var element = tmp0_iterator.i();
       // Inline function 'dev.eryalabs.nenya.settlement.Companion.of.<anonymous>' call
-      var tmp = element.g1q_1;
+      var tmp = element.o1q_1;
       var tmp_0 = tmp == null ? null : new Char(tmp);
       var tmp_1 = letter;
       if (equals(tmp_0, tmp_1 == null ? null : new Char(tmp_1))) {
@@ -25285,9 +25577,9 @@ function Bolt11Multiplier_initEntries() {
 var $ENTRIES_13;
 function Bolt11Multiplier(name, ordinal, letter, msatPerUnitNumerator, msatPerUnitDenominator) {
   Enum.call(this, name, ordinal);
-  this.g1q_1 = letter;
-  this.h1q_1 = msatPerUnitNumerator;
-  this.i1q_1 = msatPerUnitDenominator;
+  this.o1q_1 = letter;
+  this.p1q_1 = msatPerUnitNumerator;
+  this.q1q_1 = msatPerUnitDenominator;
 }
 var Bolt11Field_PAYMENT_HASH_instance;
 var Bolt11Field_PAYMENT_SECRET_instance;
@@ -25311,17 +25603,17 @@ function Bolt11Field_initEntries() {
 }
 function Bolt11Field(name, ordinal, type) {
   Enum.call(this, name, ordinal);
-  this.l1q_1 = type;
+  this.t1q_1 = type;
 }
 function Companion_36() {
   Companion_instance_36 = this;
-  this.q1a_1 = new Long(3600, 0);
-  this.r1a_1 = new Long(18, 0);
-  this.s1a_1 = 52;
-  this.t1a_1 = 3;
+  this.u1a_1 = new Long(3600, 0);
+  this.v1a_1 = new Long(18, 0);
+  this.w1a_1 = 52;
+  this.x1a_1 = 3;
 }
-protoOf(Companion_36).u1a = function (reference) {
-  return decodeInvoice(reference.n1i_1);
+protoOf(Companion_36).y1a = function (reference) {
+  return decodeInvoice(reference.r1i_1);
 };
 var Companion_instance_36;
 function Companion_getInstance_36() {
@@ -25330,29 +25622,29 @@ function Companion_getInstance_36() {
   return Companion_instance_36;
 }
 function ParsedBolt11Invoice(networkPrefix, amount, timestamp, expirySeconds, minFinalCltvExpiry, paymentHash, fieldsPresent, featureBits, recoveryId, signatureBytes, signedDigest) {
-  this.m1q_1 = networkPrefix;
-  this.n1q_1 = amount;
-  this.o1q_1 = timestamp;
-  this.p1q_1 = expirySeconds;
-  this.q1q_1 = minFinalCltvExpiry;
-  this.r1q_1 = paymentHash;
-  this.s1q_1 = fieldsPresent;
-  this.t1q_1 = featureBits;
-  this.u1q_1 = recoveryId;
-  this.v1q_1 = signatureBytes;
-  this.w1q_1 = signedDigest;
+  this.u1q_1 = networkPrefix;
+  this.v1q_1 = amount;
+  this.w1q_1 = timestamp;
+  this.x1q_1 = expirySeconds;
+  this.y1q_1 = minFinalCltvExpiry;
+  this.z1q_1 = paymentHash;
+  this.a1r_1 = fieldsPresent;
+  this.b1r_1 = featureBits;
+  this.c1r_1 = recoveryId;
+  this.d1r_1 = signatureBytes;
+  this.e1r_1 = signedDigest;
 }
-protoOf(ParsedBolt11Invoice).x1q = function () {
-  return this.n1q_1;
+protoOf(ParsedBolt11Invoice).f1r = function () {
+  return this.v1q_1;
 };
-protoOf(ParsedBolt11Invoice).y1q = function () {
-  return this.o1q_1;
+protoOf(ParsedBolt11Invoice).g1r = function () {
+  return this.w1q_1;
 };
-protoOf(ParsedBolt11Invoice).z1q = function () {
-  return this.p1q_1;
+protoOf(ParsedBolt11Invoice).h1r = function () {
+  return this.x1q_1;
 };
-protoOf(ParsedBolt11Invoice).v1a = function () {
-  return this.r1q_1;
+protoOf(ParsedBolt11Invoice).z1a = function () {
+  return this.z1q_1;
 };
 protoOf(ParsedBolt11Invoice).toString = function () {
   return 'Bolt11Invoice(redacted)';
@@ -25496,10 +25788,10 @@ function decodeInvoice(text) {
   var elements = paddedBytesOf(covered);
   var signedData = primitiveArrayConcat([this_0, elements]);
   var tmp_0 = numberOf(timestampGroups);
-  var tmp1_elvis_lhs = fields.d1r_1;
+  var tmp1_elvis_lhs = fields.l1r_1;
   var tmp_1 = tmp1_elvis_lhs == null ? new Long(3600, 0) : tmp1_elvis_lhs;
-  var tmp2_elvis_lhs = fields.e1r_1;
-  return new ParsedBolt11Invoice(networkPrefix, amount, tmp_0, tmp_1, tmp2_elvis_lhs == null ? new Long(18, 0) : tmp2_elvis_lhs, Companion_instance_25.gk(encodeLowerHex_2(bytesOf(fields.a1r_1))), readOnlySetOf(fields.b1r_1), readOnlySetOf(fields.c1r_1), packed[packed.length - 1 | 0] & 255, copyOf(packed, packed.length - 1 | 0), sha256(signedData));
+  var tmp2_elvis_lhs = fields.m1r_1;
+  return new ParsedBolt11Invoice(networkPrefix, amount, tmp_0, tmp_1, tmp2_elvis_lhs == null ? new Long(18, 0) : tmp2_elvis_lhs, Companion_instance_25.gk(encodeLowerHex_2(bytesOf(fields.i1r_1))), readOnlySetOf(fields.j1r_1), readOnlySetOf(fields.k1r_1), packed[packed.length - 1 | 0] & 255, copyOf(packed, packed.length - 1 | 0), sha256(signedData));
 }
 function networkPrefixOf(hrp) {
   _init_properties_Bolt11Invoice_kt__8mj79i();
@@ -25553,7 +25845,7 @@ function amountOf(hrp) {
     multiplier = Bolt11Multiplier_WHOLE_BITCOIN_getInstance();
     digits = written;
   } else {
-    var tmp0_elvis_lhs = Companion_instance_35.d1q(last);
+    var tmp0_elvis_lhs = Companion_instance_35.l1q(last);
     var tmp;
     if (tmp0_elvis_lhs == null) {
       throw hrpInvalid();
@@ -25581,7 +25873,7 @@ function amountOf(hrp) {
 function millisatoshisOf(multiplier, digits) {
   _init_properties_Bolt11Invoice_kt__8mj79i();
   var scaled = digits;
-  var divisor = multiplier.i1q_1;
+  var divisor = multiplier.q1q_1;
   while (divisor.f2(new Long(1, 0)) > 0) {
     if (!(charSequenceGet(scaled, scaled.length - 1 | 0) === _Char___init__impl__6a9atx(48))) {
       throw settlementRefusal(SettlementRejection_AMOUNT_SUB_MSAT_getInstance(), "Appendix C requires a `p` amount to be a multiple of ten, because a millisatoshi is the smallest unit this protocol can express, and this invoice's is not \u2014 it names a fraction of a millisatoshi, which \xA74.4 forbids rounding away");
@@ -25594,9 +25886,9 @@ function millisatoshisOf(multiplier, digits) {
     divisor = divisor.j2(new Long(10, 0));
   }
   var units = unitsOf(scaled);
-  if (units.f2((new Long(-1403912192, 488944351)).j2(multiplier.h1q_1)) > 0)
+  if (units.f2((new Long(-1403912192, 488944351)).j2(multiplier.p1q_1)) > 0)
     throw amountOutOfRange();
-  return Msat__times_impl_poztb4(Companion_getInstance_19().sq(units), multiplier.h1q_1);
+  return Msat__times_impl_poztb4(Companion_getInstance_19().sq(units), multiplier.p1q_1);
 }
 function unitsOf(digits) {
   _init_properties_Bolt11Invoice_kt__8mj79i();
@@ -25616,11 +25908,11 @@ function unitsOf(digits) {
   return value;
 }
 function TaggedFields(paymentHash, present, featureBits, expiry, cltv) {
-  this.a1r_1 = paymentHash;
-  this.b1r_1 = present;
-  this.c1r_1 = featureBits;
-  this.d1r_1 = expiry;
-  this.e1r_1 = cltv;
+  this.i1r_1 = paymentHash;
+  this.j1r_1 = present;
+  this.k1r_1 = featureBits;
+  this.l1r_1 = expiry;
+  this.m1r_1 = cltv;
 }
 function readTaggedFields(middle) {
   _init_properties_Bolt11Invoice_kt__8mj79i();
@@ -25642,33 +25934,33 @@ function readTaggedFields(middle) {
       throw fieldTruncated();
     var value = middle.n1(from, from + length | 0);
     at = from + length | 0;
-    if (type === Bolt11Field_PAYMENT_HASH_getInstance().l1q_1 && length === 52) {
+    if (type === Bolt11Field_PAYMENT_HASH_getInstance().t1q_1 && length === 52) {
       if (!(paymentHash == null)) {
         throw settlementRefusal(SettlementRejection_PAYMENT_HASH_DUPLICATED_getInstance(), "\xA79.2 check 3 compares a preimage against **the** payment hash of the stored invoice, and this one carries two well-formed ones; two readers resolving that by first and by last would disagree about which payment settles the order, which is the ambiguity \xA74.3's duplicate rule refuses");
       }
       paymentHash = value;
       present.e(Bolt11Field_PAYMENT_HASH_getInstance());
-    } else if (type === Bolt11Field_PAYMENT_SECRET_getInstance().l1q_1 && length === 52) {
+    } else if (type === Bolt11Field_PAYMENT_SECRET_getInstance().t1q_1 && length === 52) {
       secret = true;
       present.e(Bolt11Field_PAYMENT_SECRET_getInstance());
-    } else if (type === Bolt11Field_DESCRIPTION_HASH_getInstance().l1q_1 && length === 52) {
+    } else if (type === Bolt11Field_DESCRIPTION_HASH_getInstance().t1q_1 && length === 52) {
       descriptions = descriptions + 1 | 0;
       present.e(Bolt11Field_DESCRIPTION_HASH_getInstance());
-    } else if (type === Bolt11Field_DESCRIPTION_getInstance().l1q_1) {
+    } else if (type === Bolt11Field_DESCRIPTION_getInstance().t1q_1) {
       descriptions = descriptions + 1 | 0;
       present.e(Bolt11Field_DESCRIPTION_getInstance());
-    } else if (type === Bolt11Field_EXPIRY_getInstance().l1q_1) {
+    } else if (type === Bolt11Field_EXPIRY_getInstance().t1q_1) {
       if (!(expiry == null)) {
         throw settlementRefusal(SettlementRejection_EXPIRY_DUPLICATED_getInstance(), '\xA79.2 check 5 measures one deadline, and this invoice states two expiries; taking the first and taking the last are both defensible, which is exactly why neither may be chosen silently (\xA74.3)');
       }
       expiry = boundedSeconds(value);
       present.e(Bolt11Field_EXPIRY_getInstance());
-    } else if (type === Bolt11Field_MIN_FINAL_CLTV_EXPIRY_getInstance().l1q_1) {
+    } else if (type === Bolt11Field_MIN_FINAL_CLTV_EXPIRY_getInstance().t1q_1) {
       var seconds = boundedSeconds(value);
       if (cltv == null)
         cltv = seconds;
       present.e(Bolt11Field_MIN_FINAL_CLTV_EXPIRY_getInstance());
-    } else if (type === Bolt11Field_FEATURES_getInstance().l1q_1) {
+    } else if (type === Bolt11Field_FEATURES_getInstance().t1q_1) {
       if (featureBits == null)
         featureBits = bitsOf(value);
       present.e(Bolt11Field_FEATURES_getInstance());
@@ -25811,7 +26103,7 @@ var PaymentMedium_ECASH_instance;
 var PaymentMedium_UNKNOWN_instance;
 function Companion_37() {
 }
-protoOf(Companion_37).m14 = function (token) {
+protoOf(Companion_37).n14 = function (token) {
   var tmp$ret$1;
   $l$block: {
     // Inline function 'kotlin.collections.firstOrNull' call
@@ -25819,7 +26111,7 @@ protoOf(Companion_37).m14 = function (token) {
     while (tmp0_iterator.h()) {
       var element = tmp0_iterator.i();
       // Inline function 'dev.eryalabs.nenya.settlement.Companion.of.<anonymous>' call
-      if (element.b14_1 === token) {
+      if (element.c14_1 === token) {
         tmp$ret$1 = element;
         break $l$block;
       }
@@ -25854,9 +26146,9 @@ function PaymentMedium_initEntries() {
 var $ENTRIES_14;
 function PaymentMedium(name, ordinal, token) {
   Enum.call(this, name, ordinal);
-  this.b14_1 = token;
+  this.c14_1 = token;
 }
-protoOf(PaymentMedium).f1r = function () {
+protoOf(PaymentMedium).n1r = function () {
   return this.equals(PaymentMedium_LIGHTNING_getInstance());
 };
 function recogniseShape($this, reference) {
@@ -25879,7 +26171,7 @@ function recogniseShape($this, reference) {
   // Inline function 'kotlin.text.substring' call
   // Inline function 'kotlin.js.asDynamic' call
   var hrp = reference.substring(0, separator);
-  if (!$this.h14_1.d9(hrp)) {
+  if (!$this.i14_1.d9(hrp)) {
     throw malformed_2($this, "Appendix C fixes the human-readable part as `ln` + a network prefix + an OPTIONAL decimal amount and multiplier; this reference's is not one");
   }
   // Inline function 'kotlin.text.substring' call
@@ -25904,17 +26196,17 @@ function malformed_2($this, detail) {
 }
 function Companion_38() {
   Companion_instance_38 = this;
-  this.c14_1 = 'qpzry9x8gf2tvdw0s3jn54khce6mua7l';
-  this.d14_1 = 7;
-  this.e14_1 = 104;
-  this.f14_1 = 6;
-  this.g14_1 = 117;
-  this.h14_1 = Regex_init_$Create$('ln[a-z]+([0-9]+[munp]?)?');
-  this.i14_1 = _Char___init__impl__6a9atx(49);
-  this.j14_1 = _Char___init__impl__6a9atx(64);
-  this.k14_1 = 'lnurl';
+  this.d14_1 = 'qpzry9x8gf2tvdw0s3jn54khce6mua7l';
+  this.e14_1 = 7;
+  this.f14_1 = 104;
+  this.g14_1 = 6;
+  this.h14_1 = 117;
+  this.i14_1 = Regex_init_$Create$('ln[a-z]+([0-9]+[munp]?)?');
+  this.j14_1 = _Char___init__impl__6a9atx(49);
+  this.k14_1 = _Char___init__impl__6a9atx(64);
+  this.l14_1 = 'lnurl';
 }
-protoOf(Companion_38).l14 = function (reference) {
+protoOf(Companion_38).m14 = function (reference) {
   return new Bolt11Reference(reference);
 };
 var Companion_instance_38;
@@ -25925,20 +26217,20 @@ function Companion_getInstance_38() {
 }
 function Bolt11Reference(text) {
   Companion_getInstance_38();
-  this.n1i_1 = text;
-  recogniseShape(Companion_getInstance_38(), this.n1i_1);
+  this.r1i_1 = text;
+  recogniseShape(Companion_getInstance_38(), this.r1i_1);
 }
 protoOf(Bolt11Reference).equals = function (other) {
   var tmp;
   if (other instanceof Bolt11Reference) {
-    tmp = other.n1i_1 === this.n1i_1;
+    tmp = other.r1i_1 === this.r1i_1;
   } else {
     tmp = false;
   }
   return tmp;
 };
 protoOf(Bolt11Reference).hashCode = function () {
-  return getStringHashCode(this.n1i_1);
+  return getStringHashCode(this.r1i_1);
 };
 protoOf(Bolt11Reference).toString = function () {
   return 'Bolt11Reference(redacted)';
@@ -25990,11 +26282,11 @@ function Companion_39() {
   while (tmp0_iterator.h()) {
     var element = tmp0_iterator.i();
     // Inline function 'dev.eryalabs.nenya.settlement.Companion.REQUIRED.<anonymous>' call
-    if (element.j1r_1.equals(FeeTermRequirement_REQUIRED_getInstance())) {
+    if (element.r1r_1.equals(FeeTermRequirement_REQUIRED_getInstance())) {
       destination.e(element);
     }
   }
-  tmp.k1r_1 = readOnlySetOf(destination);
+  tmp.s1r_1 = readOnlySetOf(destination);
   var tmp_0 = this;
   // Inline function 'kotlin.collections.filter' call
   // Inline function 'kotlin.collections.filterTo' call
@@ -26004,11 +26296,11 @@ function Companion_39() {
   while (tmp0_iterator_0.h()) {
     var element_0 = tmp0_iterator_0.i();
     // Inline function 'dev.eryalabs.nenya.settlement.Companion.OPTIONAL.<anonymous>' call
-    if (element_0.j1r_1.equals(FeeTermRequirement_OPTIONAL_getInstance())) {
+    if (element_0.r1r_1.equals(FeeTermRequirement_OPTIONAL_getInstance())) {
       destination_0.e(element_0);
     }
   }
-  tmp_0.l1r_1 = readOnlySetOf(destination_0);
+  tmp_0.t1r_1 = readOnlySetOf(destination_0);
 }
 var Companion_instance_39;
 function Companion_getInstance_39() {
@@ -26042,8 +26334,8 @@ function FeeTermPoint_initEntries() {
 var $ENTRIES_15;
 function FeeTermPoint(name, ordinal, descriptor, requirement) {
   Enum.call(this, name, ordinal);
-  this.i1r_1 = descriptor;
-  this.j1r_1 = requirement;
+  this.q1r_1 = descriptor;
+  this.r1r_1 = requirement;
 }
 var FeeTermElement_PRESENCE_instance;
 var FeeTermElement_BASIS_POINTS_instance;
@@ -26080,24 +26372,24 @@ function feeTag_1($this, event) {
   return firstOrNull(found);
 }
 function Companion_40() {
-  this.t1h_1 = 'fee';
-  this.u1h_1 = 2;
-  this.v1h_1 = 3;
-  this.w1h_1 = 1;
-  this.x1h_1 = 2;
+  this.x1h_1 = 'fee';
+  this.y1h_1 = 2;
+  this.z1h_1 = 3;
+  this.a1i_1 = 1;
+  this.b1i_1 = 2;
 }
-protoOf(Companion_40).a1i = function (proposal) {
+protoOf(Companion_40).e1i = function (proposal) {
   return new FeeTermSighting(FeeTermPoint_ORDER_PROPOSAL_getInstance(), feeTag_1(this, proposal.uf()));
 };
-protoOf(Companion_40).b1i = function (update) {
+protoOf(Companion_40).f1i = function (update) {
   if (!update.er_1.equals(OrderState_ACCEPTED_getInstance())) {
     throw new SettlementException(SettlementRejection_NOT_AN_ACCEPTANCE_getInstance(), 'status', '\xA78.4\'s second point is the acceptance \u2014 a `type=3` carrying `["status", ' + ('"' + OrderState_ACCEPTED_getInstance().nn_1 + '"]` \u2014 and this update announces something ') + 'else. \xA77.6 requires the four terms be repeated on an acceptance and on ' + 'nothing else, so reading another status update as this point would ' + 'compare terms \xA77.6 never asked for');
   }
   return new FeeTermSighting(FeeTermPoint_ACCEPTANCE_getInstance(), feeTag_1(this, update.uf()));
 };
-protoOf(Companion_40).c1i = function (request) {
+protoOf(Companion_40).g1i = function (request) {
   var tmp;
-  switch (request.a1o_1.x1_1) {
+  switch (request.i1o_1.x1_1) {
     case 1:
       tmp = FeeTermPoint_FEE_PAYMENT_REQUEST_getInstance();
       break;
@@ -26110,9 +26402,9 @@ protoOf(Companion_40).c1i = function (request) {
   }
   return new FeeTermSighting(tmp, feeTag_1(this, request.uf()));
 };
-protoOf(Companion_40).m1r = function (receipt) {
+protoOf(Companion_40).u1r = function (receipt) {
   var tmp;
-  switch (receipt.p1r_1.x1_1) {
+  switch (receipt.x1r_1.x1_1) {
     case 1:
       tmp = FeeTermPoint_FEE_RECEIPT_getInstance();
       break;
@@ -26125,13 +26417,13 @@ protoOf(Companion_40).m1r = function (receipt) {
   }
   return new FeeTermSighting(tmp, feeTag_1(this, receipt.uf()));
 };
-protoOf(Companion_40).y1h = function (bid) {
+protoOf(Companion_40).c1i = function (bid) {
   return new FeeTermSighting(FeeTermPoint_BID_getInstance(), feeTag_1(this, bid.uf()));
 };
-protoOf(Companion_40).z1h = function (bid) {
+protoOf(Companion_40).d1i = function (bid) {
   return new FeeTermSighting(FeeTermPoint_BID_getInstance(), feeTag_1(this, bid.uf()));
 };
-protoOf(Companion_40).g1j = function (point, feeTag) {
+protoOf(Companion_40).k1j = function (point, feeTag) {
   if (!(feeTag == null)) {
     if (!(firstOrNull(feeTag) === 'fee')) {
       throw new SettlementException(SettlementRejection_MALFORMED_FEE_TERM_getInstance(), 'fee', '\xA78.4 compares `fee` tags and this sighting was handed a tag of another name; the comparison below is positional, so a tag with another shape would report a divergence in an element \xA78.1 does not have');
@@ -26147,11 +26439,11 @@ function Companion_getInstance_40() {
   return Companion_instance_40;
 }
 function FeeTermSighting(point, term) {
-  this.e1j_1 = point;
-  this.f1j_1 = term;
+  this.i1j_1 = point;
+  this.j1j_1 = term;
 }
 protoOf(FeeTermSighting).toString = function () {
-  return 'FeeTermSighting(point=' + this.e1j_1.w1_1 + ', fee=' + (this.f1j_1 == null ? 'absent' : 'present') + ')';
+  return 'FeeTermSighting(point=' + this.i1j_1.w1_1 + ', fee=' + (this.j1j_1 == null ? 'absent' : 'present') + ')';
 };
 function divergence($this, reference, later) {
   var tmp;
@@ -26194,15 +26486,15 @@ function recipientOf($this, term) {
   return tmp;
 }
 function SamePairEverywhere(points, recipient) {
-  this.t1r_1 = points;
-  this.u1r_1 = recipient;
+  this.b1s_1 = points;
+  this.c1s_1 = recipient;
 }
-protoOf(SamePairEverywhere).v1r = function () {
-  return this.u1r_1;
+protoOf(SamePairEverywhere).d1s = function () {
+  return this.c1s_1;
 };
 protoOf(SamePairEverywhere).toString = function () {
   // Inline function 'kotlin.collections.map' call
-  var this_0 = this.t1r_1;
+  var this_0 = this.b1s_1;
   // Inline function 'kotlin.collections.mapTo' call
   var destination = ArrayList_init_$Create$(collectionSizeOrDefault(this_0, 10));
   var tmp0_iterator = this_0.g();
@@ -26212,17 +26504,17 @@ protoOf(SamePairEverywhere).toString = function () {
     var tmp$ret$0 = item.w1_1;
     destination.e(tmp$ret$0);
   }
-  return 'FeeTermAgreement.Agreed(points=' + toString(destination) + ', ' + ('recipient=' + (this.u1r_1 == null ? 'none' : 'redacted') + ')');
+  return 'FeeTermAgreement.Agreed(points=' + toString(destination) + ', ' + ('recipient=' + (this.c1s_1 == null ? 'none' : 'redacted') + ')');
 };
 function FirstDivergence(points, point, element) {
-  this.w1r_1 = points;
-  this.x1r_1 = point;
-  this.y1r_1 = element;
+  this.e1s_1 = points;
+  this.f1s_1 = point;
+  this.g1s_1 = element;
 }
 protoOf(FirstDivergence).toString = function () {
-  var tmp = 'FeeTermAgreement.Diverged(point=' + this.x1r_1.w1_1 + ', element=' + this.y1r_1.w1_1 + ', ';
+  var tmp = 'FeeTermAgreement.Diverged(point=' + this.f1s_1.w1_1 + ', element=' + this.g1s_1.w1_1 + ', ';
   // Inline function 'kotlin.collections.map' call
-  var this_0 = this.w1r_1;
+  var this_0 = this.e1s_1;
   // Inline function 'kotlin.collections.mapTo' call
   var destination = ArrayList_init_$Create$(collectionSizeOrDefault(this_0, 10));
   var tmp0_iterator = this_0.g();
@@ -26239,9 +26531,9 @@ function Agreed() {
 function Diverged() {
 }
 function Companion_41() {
-  this.z1r_1 = 2;
+  this.h1s_1 = 2;
 }
-protoOf(Companion_41).a1s = function (sightings) {
+protoOf(Companion_41).i1s = function (sightings) {
   // Inline function 'kotlin.collections.filter' call
   // Inline function 'kotlin.collections.filterTo' call
   var destination = ArrayList_init_$Create$_0();
@@ -26249,7 +26541,7 @@ protoOf(Companion_41).a1s = function (sightings) {
   while (tmp0_iterator.h()) {
     var element = tmp0_iterator.i();
     // Inline function 'dev.eryalabs.nenya.settlement.Companion.across.<anonymous>' call
-    if (element.e1j_1.j1r_1.equals(FeeTermRequirement_REQUIRED_getInstance()) || !(element.f1j_1 == null)) {
+    if (element.i1j_1.r1r_1.equals(FeeTermRequirement_REQUIRED_getInstance()) || !(element.j1j_1 == null)) {
       destination.e(element);
     }
   }
@@ -26264,7 +26556,7 @@ protoOf(Companion_41).a1s = function (sightings) {
   while (tmp0_iterator_0.h()) {
     var item = tmp0_iterator_0.i();
     // Inline function 'dev.eryalabs.nenya.settlement.Companion.across.<anonymous>' call
-    var tmp$ret$3 = item.e1j_1;
+    var tmp$ret$3 = item.i1j_1;
     destination_0.e(tmp$ret$3);
   }
   var points = readOnlyListOf(destination_0);
@@ -26276,7 +26568,7 @@ protoOf(Companion_41).a1s = function (sightings) {
       var index = inductionVariable;
       inductionVariable = inductionVariable + 1 | 0;
       var later = compared.k(index);
-      var tmp0_elvis_lhs = divergence(this, reference.f1j_1, later.f1j_1);
+      var tmp0_elvis_lhs = divergence(this, reference.j1j_1, later.j1j_1);
       var tmp;
       if (tmp0_elvis_lhs == null) {
         continue $l$loop;
@@ -26284,10 +26576,10 @@ protoOf(Companion_41).a1s = function (sightings) {
         tmp = tmp0_elvis_lhs;
       }
       var element_0 = tmp;
-      return new FirstDivergence(points, later.e1j_1, element_0);
+      return new FirstDivergence(points, later.i1j_1, element_0);
     }
      while (inductionVariable < last);
-  return new SamePairEverywhere(points, recipientOf(this, reference.f1j_1));
+  return new SamePairEverywhere(points, recipientOf(this, reference.j1j_1));
 };
 var Companion_instance_41;
 function Companion_getInstance_41() {
@@ -26342,36 +26634,36 @@ function FeeTermElement_RECIPIENT_getInstance() {
   return FeeTermElement_RECIPIENT_instance;
 }
 function DecodedPayee(role, recipient) {
-  this.b1s_1 = role;
-  this.c1s_1 = recipient;
+  this.j1s_1 = role;
+  this.k1s_1 = recipient;
 }
 protoOf(DecodedPayee).toString = function () {
-  return 'DecodedPayee(role=' + this.b1s_1.d15_1 + ', recipient=' + (this.c1s_1 == null ? 'absent' : 'redacted') + ')';
+  return 'DecodedPayee(role=' + this.j1s_1.e15_1 + ', recipient=' + (this.k1s_1 == null ? 'absent' : 'redacted') + ')';
 };
 function SettlementTags() {
 }
-protoOf(SettlementTags).d1s = function (rumor, name) {
+protoOf(SettlementTags).l1s = function (rumor, name) {
   var found = rumor.qk().zl(name);
   if (found.j() > 1) {
     throw new SettlementException(SettlementRejection_DUPLICATE_TAG_getInstance(), name, '\xA78.6 fixes what `' + name + '` carries on a payment message and this event carries ' + ('' + found.j() + " of them; \xA74.3's rationale applies unchanged \u2014 resolving it by ") + 'first, last or smallest would let two implementations disagree about which ' + 'invoice an order was settled against');
   }
   return firstOrNull(found);
 };
-protoOf(SettlementTags).e1s = function (rumor) {
+protoOf(SettlementTags).m1s = function (rumor) {
   var tmp0_elvis_lhs = rumor.il();
   var tmp;
   if (tmp0_elvis_lhs == null) {
-    throw this.f1s('order', '\xA77.4 requires an `order` tag on every `kind:16` but a ' + ('`type=' + OrderMessageKind_PRIVATE_BID_getInstance().ck_1 + '`, and on every `kind:17`'));
+    throw this.n1s('order', '\xA77.4 requires an `order` tag on every `kind:16` but a ' + ('`type=' + OrderMessageKind_PRIVATE_BID_getInstance().ck_1 + '`, and on every `kind:17`'));
   } else {
     tmp = tmp0_elvis_lhs;
   }
   return tmp;
 };
-protoOf(SettlementTags).g1s = function (rumor, elements) {
-  var tmp0_elvis_lhs = this.d1s(rumor, 'payment');
+protoOf(SettlementTags).o1s = function (rumor, elements) {
+  var tmp0_elvis_lhs = this.l1s(rumor, 'payment');
   var tmp;
   if (tmp0_elvis_lhs == null) {
-    throw this.f1s('payment', '\xA78.6 requires exactly one `payment` tag on a payment request and \xA79.2 prints one on every receipt');
+    throw this.n1s('payment', '\xA78.6 requires exactly one `payment` tag on a payment request and \xA79.2 prints one on every receipt');
   } else {
     tmp = tmp0_elvis_lhs;
   }
@@ -26381,11 +26673,11 @@ protoOf(SettlementTags).g1s = function (rumor, elements) {
   }
   return tag;
 };
-protoOf(SettlementTags).h1s = function (rumor) {
-  var tmp0_elvis_lhs = this.d1s(rumor, 'payee');
+protoOf(SettlementTags).p1s = function (rumor) {
+  var tmp0_elvis_lhs = this.l1s(rumor, 'payee');
   var tmp;
   if (tmp0_elvis_lhs == null) {
-    throw this.f1s('payee', '\xA78.6: "Payment requests MUST be tagged with their payee role", and \xA79.2 check 1 compares a receipt against the request stored for the same order **and payee**');
+    throw this.n1s('payee', '\xA78.6: "Payment requests MUST be tagged with their payee role", and \xA79.2 check 1 compares a receipt against the request stored for the same order **and payee**');
   } else {
     tmp = tmp0_elvis_lhs;
   }
@@ -26401,7 +26693,7 @@ protoOf(SettlementTags).h1s = function (rumor) {
     while (tmp0_iterator.h()) {
       var element = tmp0_iterator.i();
       // Inline function 'dev.eryalabs.nenya.settlement.SettlementTags.payee.<anonymous>' call
-      if (element.d15_1 === token) {
+      if (element.e15_1 === token) {
         tmp$ret$1 = element;
         break $l$block;
       }
@@ -26453,7 +26745,7 @@ protoOf(SettlementTags).h1s = function (rumor) {
   var recipient = tmp_2;
   return new DecodedPayee(role, recipient);
 };
-protoOf(SettlementTags).f1s = function (tag, clause) {
+protoOf(SettlementTags).n1s = function (tag, clause) {
   return new SettlementException(SettlementRejection_MISSING_REQUIRED_TAG_getInstance(), tag, clause + '; this event carries no readable `' + tag + '`');
 };
 var SettlementTags_instance;
@@ -26462,7 +26754,7 @@ function SettlementTags_getInstance() {
 }
 function Companion_42() {
 }
-protoOf(Companion_42).g1b = function (rumor, split) {
+protoOf(Companion_42).k1b = function (rumor, split) {
   if (!equals(rumor.hl(), OrderMessageKind_PAYMENT_REQUEST_getInstance())) {
     var tmp = SettlementRejection_NOT_A_PAYMENT_REQUEST_getInstance();
     var tmp_0 = "this decoder reads \xA77.4's `type=" + OrderMessageKind_PAYMENT_REQUEST_getInstance().ck_1 + '` on a ' + ('kind:' + RumorKind_ORDER_MESSAGE_getInstance().gj_1 + '; the rumor it was handed is a ');
@@ -26471,49 +26763,49 @@ protoOf(Companion_42).g1b = function (rumor, split) {
     var tmp1_elvis_lhs = tmp0_safe_receiver == null ? null : tmp0_safe_receiver.w1_1;
     throw new SettlementException(tmp, 'type', tmp_0 + ('kind:' + tmp_1 + ' ' + (tmp1_elvis_lhs == null ? 'rumor carrying no type' : tmp1_elvis_lhs) + '. A ') + 'well-formed message of another kind is not a malformed one');
   }
-  var order = SettlementTags_instance.e1s(rumor);
-  var payee = SettlementTags_instance.h1s(rumor);
-  if (!Companion_instance_27.j1m(split).w(payee.b1s_1)) {
+  var order = SettlementTags_instance.m1s(rumor);
+  var payee = SettlementTags_instance.p1s(rumor);
+  if (!Companion_instance_27.p1m(split).w(payee.j1s_1)) {
     throw new SettlementException(SettlementRejection_PAYEE_NOT_REQUIRED_getInstance(), 'payee', "\xA78.6: when a payee's expected amount is `0`, no payment request exists at all for it and any that arrives MUST be rejected (\xA78.3). Accepting one strands the order: the implementation would hold an invoice for a payee no receipt may ever be required from, and \xA711.1 says such an order expires");
   }
-  var tag = SettlementTags_instance.g1s(rumor, 3);
-  var medium = Companion_instance_37.m14(tag.k(1));
+  var tag = SettlementTags_instance.o1s(rumor, 3);
+  var medium = Companion_instance_37.n14(tag.k(1));
   if (!medium.equals(PaymentMedium_LIGHTNING_getInstance())) {
-    throw new SettlementException(SettlementRejection_MEDIUM_NOT_LIGHTNING_getInstance(), 'payment', '\xA78.6: a `type=' + OrderMessageKind_PAYMENT_REQUEST_getInstance().ck_1 + '` MUST carry exactly one ' + '`["payment", ' + ('"' + PaymentMedium_LIGHTNING_getInstance().b14_1 + '", "<bolt11>"]` tag. \xA79.4\'s other ') + 'rails are a **receipt** rule \u2014 one MAY be parsed there and evidences ' + 'nothing \u2014 and reading that permission onto a request would store an ' + 'invoice this library can never verify');
+    throw new SettlementException(SettlementRejection_MEDIUM_NOT_LIGHTNING_getInstance(), 'payment', '\xA78.6: a `type=' + OrderMessageKind_PAYMENT_REQUEST_getInstance().ck_1 + '` MUST carry exactly one ' + '`["payment", ' + ('"' + PaymentMedium_LIGHTNING_getInstance().c14_1 + '", "<bolt11>"]` tag. \xA79.4\'s other ') + 'rails are a **receipt** rule \u2014 one MAY be parsed there and evidences ' + 'nothing \u2014 and reading that permission onto a request would store an ' + 'invoice this library can never verify');
   }
-  var invoice = Companion_getInstance_38().l14(tag.k(2));
-  return new PaymentRequest(rumor, order, payee.b1s_1, payee.c1s_1, invoice);
+  var invoice = Companion_getInstance_38().m14(tag.k(2));
+  return new PaymentRequest(rumor, order, payee.j1s_1, payee.k1s_1, invoice);
 };
 var Companion_instance_42;
 function Companion_getInstance_42() {
   return Companion_instance_42;
 }
 function PaymentRequest(rumor, order, payee, feeRecipient, invoice) {
-  this.y1n_1 = rumor;
-  this.z1n_1 = order;
-  this.a1o_1 = payee;
-  this.b1o_1 = feeRecipient;
-  this.c1o_1 = invoice;
+  this.g1o_1 = rumor;
+  this.h1o_1 = order;
+  this.i1o_1 = payee;
+  this.j1o_1 = feeRecipient;
+  this.k1o_1 = invoice;
 }
 protoOf(PaymentRequest).zm = function () {
-  return this.y1n_1.pk();
+  return this.g1o_1.pk();
 };
 protoOf(PaymentRequest).uf = function () {
-  return this.y1n_1.uf();
+  return this.g1o_1.uf();
 };
 protoOf(PaymentRequest).toString = function () {
-  return 'PaymentRequest(payee=' + this.a1o_1.d15_1 + ')';
+  return 'PaymentRequest(payee=' + this.i1o_1.e15_1 + ')';
 };
 function checkSender($this, request, acceptance, feeTermPoints) {
-  switch (request.a1o_1.x1_1) {
+  switch (request.i1o_1.x1_1) {
     case 0:
       if (!(request.zm() === acceptance.kr_1)) {
-        throw new SettlementException(SettlementRejection_PROVIDER_REQUEST_NOT_FROM_PROVIDER_getInstance(), 'payee', '\xA78.6: a `type=2` with `["payee", ' + ('"' + Payee_PROVIDER_getInstance().d15_1 + '"]` MUST arrive in a gift wrap whose seal ') + "(kind:13) `pubkey` is the provider's key \u2014 the same key the " + 'acceptance for this order was checked against (\xA77.6, \xA711.2) \u2014 and ' + 'any other MUST be rejected. This is not a missing or a malformed ' + '`payee` tag: the tag is present and well ' + 'formed, and what is wrong is who sealed the message. A provider ' + "invoice from another key is somebody else's bill under the " + "provider's name, and \xA79.2 check 1 would anchor this order's whole " + 'payment evidence to it');
+        throw new SettlementException(SettlementRejection_PROVIDER_REQUEST_NOT_FROM_PROVIDER_getInstance(), 'payee', '\xA78.6: a `type=2` with `["payee", ' + ('"' + Payee_PROVIDER_getInstance().e15_1 + '"]` MUST arrive in a gift wrap whose seal ') + "(kind:13) `pubkey` is the provider's key \u2014 the same key the " + 'acceptance for this order was checked against (\xA77.6, \xA711.2) \u2014 and ' + 'any other MUST be rejected. This is not a missing or a malformed ' + '`payee` tag: the tag is present and well ' + 'formed, and what is wrong is who sealed the message. A provider ' + "invoice from another key is somebody else's bill under the " + "provider's name, and \xA79.2 check 1 would anchor this order's whole " + 'payment evidence to it');
       }
 
       break;
     case 1:
-      Companion_getInstance_45().i1s(request, feeTermPoints);
+      Companion_getInstance_45().q1s(request, feeTermPoints);
       break;
     default:
       noWhenBranchMatchedException();
@@ -26521,15 +26813,16 @@ function checkSender($this, request, acceptance, feeTermPoints) {
   }
 }
 function checkNotAlreadyStored($this, request, into) {
-  if (!(into.d1j(request.z1n_1, request.a1o_1) == null)) {
+  if (!(into.h1j(request.h1o_1, request.i1o_1) == null)) {
     throw new SettlementException(SettlementRejection_REQUEST_ALREADY_STORED_getInstance(), 'payment', "\xA78.6: once a `type=2` has been accepted for an order and payee, a second MUST be rejected rather than replacing it \u2014 \xA79.2 check 1 compares a receipt against *the* stored request, so a replacement re-points this order's payment evidence after the fact, including after the buyer has paid the first. The record already held is untouched. A provider re-sending its own invoice is refused too: an invoice that expires unpaid is not re-issued inside the order");
   }
+  var paymentHash = Companion_getInstance_36().y1a(request.k1o_1).z1a();
   var _iterator__ex2g4s = get_entries_8().g();
   $l$loop_1: while (_iterator__ex2g4s.h()) {
     var other = _iterator__ex2g4s.i();
-    if (other.equals(request.a1o_1))
+    if (other.equals(request.i1o_1))
       continue $l$loop_1;
-    var tmp0_elvis_lhs = into.d1j(request.z1n_1, other);
+    var tmp0_elvis_lhs = into.h1j(request.h1o_1, other);
     var tmp;
     if (tmp0_elvis_lhs == null) {
       continue $l$loop_1;
@@ -26537,46 +26830,46 @@ function checkNotAlreadyStored($this, request, into) {
       tmp = tmp0_elvis_lhs;
     }
     var held = tmp;
-    if (!(held.m1i().n1i_1 === request.c1o_1.n1i_1))
+    if (!Companion_getInstance_36().y1a(held.q1i()).z1a().equals(paymentHash))
       continue $l$loop_1;
-    throw new SettlementException(SettlementRejection_INVOICE_STORED_FOR_OTHER_PAYEE_getInstance(), 'payment', '\xA78.6: an invoice already accepted for one payee on an order MUST be rejected for any other payee on that order. One payment cannot settle two payees, and a combined bill is custody \u2014 somebody would hold `price_msat + fee_msat` and owe another party the difference, which \xA71 rules out. Both records are untouched. The comparison is over the verbatim BOLT-11 string, which is the byte-identity \xA79.2 check 1 makes');
+    throw new SettlementException(SettlementRejection_INVOICE_STORED_FOR_OTHER_PAYEE_getInstance(), 'payment', '\xA78.6: an invoice with the payment hash of one already accepted for another payee on the order MUST be rejected. One payment cannot settle two payees: a combined bill is custody, which \xA71 rules out, and a buyer that has paid one of two invoices sharing a hash cannot pay the other. Both records are untouched');
   }
 }
 function Record(order, payee, invoice, acceptedAt, sealedBy) {
-  this.j1s_1 = order;
-  this.k1s_1 = payee;
-  this.l1s_1 = invoice;
-  this.m1s_1 = acceptedAt;
-  this.n1s_1 = sealedBy;
+  this.r1s_1 = order;
+  this.s1s_1 = payee;
+  this.t1s_1 = invoice;
+  this.u1s_1 = acceptedAt;
+  this.v1s_1 = sealedBy;
 }
 protoOf(Record).il = function () {
-  return this.j1s_1;
+  return this.r1s_1;
 };
-protoOf(Record).e1i = function () {
-  return this.k1s_1;
-};
-protoOf(Record).m1i = function () {
-  return this.l1s_1;
-};
-protoOf(Record).p1i = function () {
-  return this.m1s_1;
+protoOf(Record).i1i = function () {
+  return this.s1s_1;
 };
 protoOf(Record).q1i = function () {
-  return this.n1s_1;
+  return this.t1s_1;
+};
+protoOf(Record).t1i = function () {
+  return this.u1s_1;
+};
+protoOf(Record).u1i = function () {
+  return this.v1s_1;
 };
 protoOf(Record).toString = function () {
-  return 'AcceptedPaymentRequest(payee=' + this.k1s_1.d15_1 + ')';
+  return 'AcceptedPaymentRequest(payee=' + this.s1s_1.e15_1 + ')';
 };
 function Companion_43() {
 }
-protoOf(Companion_43).s1h = function (request, acceptance, into, clock, feeTermPoints) {
+protoOf(Companion_43).w1h = function (request, acceptance, into, clock, feeTermPoints) {
   var reading = clock.sf();
   var tmp;
   if (reading instanceof Provided) {
     tmp = reading.tf_1;
   } else {
     if (reading instanceof Unavailable_0) {
-      throw new SettlementException(SettlementRejection_CLOCK_UNAVAILABLE_getInstance(), null, 'the injected clock answered unavailable (' + reading.ox_1.w1_1 + '), so this ' + 'implementation cannot say when it accepted this request. \xA79.2 check 1 and ' + '\xA717 item 6 require that reading be persisted alongside the invoice and ' + '\xA79.2 check 5 is unperformable without it, so the request is not accepted ' + 'at all \u2014 never stored against a fabricated time and never against none');
+      throw new SettlementException(SettlementRejection_CLOCK_UNAVAILABLE_getInstance(), null, 'the injected clock answered unavailable (' + reading.px_1.w1_1 + '), so this ' + 'implementation cannot say when it accepted this request. \xA79.2 check 1 and ' + '\xA717 item 6 require that reading be persisted alongside the invoice and ' + '\xA79.2 check 5 is unperformable without it, so the request is not accepted ' + 'at all \u2014 never stored against a fabricated time and never against none');
     } else {
       noWhenBranchMatchedException();
     }
@@ -26585,14 +26878,14 @@ protoOf(Companion_43).s1h = function (request, acceptance, into, clock, feeTermP
   if (seconds.f2(new Long(0, 0)) < 0) {
     throw new SettlementException(SettlementRejection_CLOCK_BEFORE_EPOCH_getInstance(), null, 'the injected clock reported a time before 1970. \xA74.3 fixes every timestamp as a non-negative integer, so this clock is not reporting an unusual time \u2014 it is broken, and no acceptance moment can honestly be recorded from it');
   }
-  if (!request.z1n_1.equals(acceptance.ir_1)) {
+  if (!request.h1o_1.equals(acceptance.ir_1)) {
     throw new SettlementException(SettlementRejection_REQUEST_FOR_ANOTHER_ORDER_getInstance(), 'order', "this `type=2` names one order and the \xA77.6 acceptance it was offered against names another. Every check below is derived from that acceptance \u2014 the provider's key, \xA78.3's expected amount, the signed fee term \u2014 so judging the request against it would compare it to terms nobody signed for it, and would report each of those checks as performed");
   }
   checkSender(this, request, acceptance, feeTermPoints);
-  Companion_getInstance_45().p1s(request.c1o_1, seconds, Companion_getInstance_45().o1s(request.a1o_1, acceptance.jr_1.do_1));
+  Companion_getInstance_45().x1s(request.k1o_1, seconds, Companion_getInstance_45().w1s(request.i1o_1, acceptance.jr_1.do_1));
   checkNotAlreadyStored(this, request, into);
-  var record = new Record(request.z1n_1, request.a1o_1, request.c1o_1, seconds, request.zm());
-  into.c1j(record);
+  var record = new Record(request.h1o_1, request.i1o_1, request.k1o_1, seconds, request.zm());
+  into.g1j(record);
   return record;
 };
 var Companion_instance_43;
@@ -26600,19 +26893,19 @@ function Companion_getInstance_43() {
   return Companion_instance_43;
 }
 function Built_6(event) {
-  this.x14_1 = event;
+  this.y14_1 = event;
 }
 protoOf(Built_6).toString = function () {
-  return 'PaymentBuild.Built(kind=' + this.x14_1.yd_1 + ', tags=' + this.x14_1.be_1.j() + ')';
+  return 'PaymentBuild.Built(kind=' + this.y14_1.yd_1 + ', tags=' + this.y14_1.be_1.j() + ')';
 };
 function Refused_16(reason, channelReason, tag, detail) {
-  this.t14_1 = reason;
-  this.u14_1 = channelReason;
-  this.v14_1 = tag;
-  this.w14_1 = detail;
+  this.u14_1 = reason;
+  this.v14_1 = channelReason;
+  this.w14_1 = tag;
+  this.x14_1 = detail;
 }
 protoOf(Refused_16).toString = function () {
-  return 'PaymentBuild.Refused(reason=' + toString_0(this.t14_1) + ', channelReason=' + toString_0(this.u14_1) + ', tag=' + this.v14_1 + ')';
+  return 'PaymentBuild.Refused(reason=' + toString_0(this.u14_1) + ', channelReason=' + toString_0(this.v14_1) + ', tag=' + this.w14_1 + ')';
 };
 function authorOf($this, envelope) {
   var tmp;
@@ -26634,10 +26927,10 @@ function payeeTag($this, payee, feeRecipient) {
   var tmp;
   switch (payee.x1_1) {
     case 0:
-      tmp = listOf(['payee', payee.d15_1]);
+      tmp = listOf(['payee', payee.e15_1]);
       break;
     case 1:
-      tmp = feeRecipient == null ? null : listOf(['payee', payee.d15_1, feeRecipient]);
+      tmp = feeRecipient == null ? null : listOf(['payee', payee.e15_1, feeRecipient]);
       break;
     default:
       noWhenBranchMatchedException();
@@ -26664,7 +26957,7 @@ function normalised($this, payeeTag) {
   return plus_1(payeeTag.n1(0, 2), recipient);
 }
 function missingFeeTerm($this, point, clause) {
-  return refused($this, SettlementRejection_FEE_TERM_POINT_MISSING_getInstance(), 'fee', clause + ' makes the `fee` term REQUIRED on a `' + Payee_FEE_getInstance().d15_1 + '` message, and this one ' + 'would carry none. \xA78.4: the same `(bps, recipient)` pair MUST appear byte-identically ' + 'wherever a `fee` tag appears for an order, and a point absent entirely is not a pair ' + ('that matches \u2014 `' + point.w1_1 + "` is the point this message is. Pass the order's accepted ") + 'terms, which is where the pair comes from');
+  return refused($this, SettlementRejection_FEE_TERM_POINT_MISSING_getInstance(), 'fee', clause + ' makes the `fee` term REQUIRED on a `' + Payee_FEE_getInstance().e15_1 + '` message, and this one ' + 'would carry none. \xA78.4: the same `(bps, recipient)` pair MUST appear byte-identically ' + 'wherever a `fee` tag appears for an order, and a point absent entirely is not a pair ' + ('that matches \u2014 `' + point.w1_1 + "` is the point this message is. Pass the order's accepted ") + 'terms, which is where the pair comes from');
 }
 function assemble_0($this, kind, type, envelope, order, tagOrder, required, payee, payeeTag, paymentTag, terms, feeRecipient, point, pointClause, amountMsat) {
   var tmp1_safe_receiver = terms == null ? null : terms.do_1;
@@ -26674,7 +26967,7 @@ function assemble_0($this, kind, type, envelope, order, tagOrder, required, paye
     if (payee.equals(Payee_FEE_getInstance()))
       return missingFeeTerm($this, point, pointClause);
     if (!(feeRecipient == null)) {
-      return refused($this, SettlementRejection_MALFORMED_FEE_TERM_getInstance(), 'fee', '\xA78.1 makes the `fee` recipient a part of the term, and these terms state no term at all: an absent term has no wire form, so there is nothing for a recipient to belong to. \xA78.4 makes the pair OPTIONAL on a ' + ('`' + Payee_PROVIDER_getInstance().d15_1 + '` message \u2014 a recipient without one is not that ') + 'permission, it is half a pair');
+      return refused($this, SettlementRejection_MALFORMED_FEE_TERM_getInstance(), 'fee', '\xA78.1 makes the `fee` recipient a part of the term, and these terms state no term at all: an absent term has no wire form, so there is nothing for a recipient to belong to. \xA78.4 makes the pair OPTIONAL on a ' + ('`' + Payee_PROVIDER_getInstance().e15_1 + '` message \u2014 a recipient without one is not that ') + 'permission, it is half a pair');
     }
   }
   var tmp;
@@ -26777,22 +27070,22 @@ function refused($this, reason, tag, detail) {
 }
 function PaymentWriter() {
   PaymentWriter_instance = this;
-  this.o13_1 = readOnlyListOf(listOf(['order', 'type', 'payee', 'fee', 'payment', 'nenya', 'p']));
-  this.p13_1 = readOnlyListOf(listOf(['order', 'payee', 'fee', 'payment', 'amount_msat', 'nenya', 'p']));
-  this.q13_1 = 32;
-  this.r13_1 = 'type';
-  this.s13_1 = 'nenya';
-  this.t13_1 = 'p';
-  this.u13_1 = 'amount_msat';
-  this.v13_1 = 'fee';
-  this.w13_1 = readOnlyListOf(plus(Companion_getInstance_1().ve(), listOf(['type', 'payee', 'payment'])));
-  this.x13_1 = readOnlyListOf(plus(Companion_getInstance_1().ve(), listOf(['payee', 'payment'])));
+  this.p13_1 = readOnlyListOf(listOf(['order', 'type', 'payee', 'fee', 'payment', 'nenya', 'p']));
+  this.q13_1 = readOnlyListOf(listOf(['order', 'payee', 'fee', 'payment', 'amount_msat', 'nenya', 'p']));
+  this.r13_1 = 32;
+  this.s13_1 = 'type';
+  this.t13_1 = 'nenya';
+  this.u13_1 = 'p';
+  this.v13_1 = 'amount_msat';
+  this.w13_1 = 'fee';
+  this.x13_1 = readOnlyListOf(plus(Companion_getInstance_1().ve(), listOf(['type', 'payee', 'payment'])));
+  this.y13_1 = readOnlyListOf(plus(Companion_getInstance_1().ve(), listOf(['payee', 'payment'])));
 }
-protoOf(PaymentWriter).n14 = function (envelope, order, payee, invoice, feeRecipient, medium, terms) {
+protoOf(PaymentWriter).o14 = function (envelope, order, payee, invoice, feeRecipient, medium, terms) {
   var tmp0_elvis_lhs = payeeTag(this, payee, feeRecipient);
   var tmp;
   if (tmp0_elvis_lhs == null) {
-    return refused(this, SettlementRejection_WRONG_ARITY_getInstance(), 'payee', '\xA78.6 prints `payee` with 2 element(s) for the ' + ('`' + Payee_PROVIDER_getInstance().d15_1 + '` role and 3 for ') + ('`' + Payee_FEE_getInstance().d15_1 + '`: the recipient is REQUIRED on a fee request and has nothing ') + 'to name on a provider one');
+    return refused(this, SettlementRejection_WRONG_ARITY_getInstance(), 'payee', '\xA78.6 prints `payee` with 2 element(s) for the ' + ('`' + Payee_PROVIDER_getInstance().e15_1 + '` role and 3 for ') + ('`' + Payee_FEE_getInstance().e15_1 + '`: the recipient is REQUIRED on a fee request and has nothing ') + 'to name on a provider one');
   } else {
     tmp = tmp0_elvis_lhs;
   }
@@ -26808,9 +27101,9 @@ protoOf(PaymentWriter).n14 = function (envelope, order, payee, invoice, feeRecip
   if (medium.equals(PaymentMedium_UNKNOWN_getInstance()))
     return unknownMedium(this);
   if (!medium.equals(PaymentMedium_LIGHTNING_getInstance())) {
-    return refused(this, SettlementRejection_MEDIUM_NOT_LIGHTNING_getInstance(), 'payment', '\xA78.6: a `type=' + OrderMessageKind_PAYMENT_REQUEST_getInstance().ck_1 + '` MUST carry exactly one ' + ('`["payment", "' + PaymentMedium_LIGHTNING_getInstance().b14_1 + '", ') + '"<bolt11>"]` tag. \xA79.4\'s other rails are a **receipt** rule \u2014 one MAY be ' + 'parsed there and evidences nothing \u2014 and emitting one here would put an ' + 'invoice on the wire this library can never verify');
+    return refused(this, SettlementRejection_MEDIUM_NOT_LIGHTNING_getInstance(), 'payment', '\xA78.6: a `type=' + OrderMessageKind_PAYMENT_REQUEST_getInstance().ck_1 + '` MUST carry exactly one ' + ('`["payment", "' + PaymentMedium_LIGHTNING_getInstance().c14_1 + '", ') + '"<bolt11>"]` tag. \xA79.4\'s other rails are a **receipt** rule \u2014 one MAY be ' + 'parsed there and evidences nothing \u2014 and emitting one here would put an ' + 'invoice on the wire this library can never verify');
   }
-  var tmp2_elvis_lhs = medium.b14_1;
+  var tmp2_elvis_lhs = medium.c14_1;
   var tmp_1;
   if (tmp2_elvis_lhs == null) {
     return unknownMedium(this);
@@ -26818,17 +27111,17 @@ protoOf(PaymentWriter).n14 = function (envelope, order, payee, invoice, feeRecip
     tmp_1 = tmp2_elvis_lhs;
   }
   var token = tmp_1;
-  return assemble_0(this, RumorKind_ORDER_MESSAGE_getInstance(), OrderMessageKind_PAYMENT_REQUEST_getInstance(), envelope, order, this.o13_1, this.q1s(), payee, normalisedPayee, listOf(['payment', token, invoice.n1i_1]), terms, feeRecipient, FeeTermPoint_FEE_PAYMENT_REQUEST_getInstance(), '\xA78.4 point 3', null);
+  return assemble_0(this, RumorKind_ORDER_MESSAGE_getInstance(), OrderMessageKind_PAYMENT_REQUEST_getInstance(), envelope, order, this.p13_1, this.y1s(), payee, normalisedPayee, listOf(['payment', token, invoice.r1i_1]), terms, feeRecipient, FeeTermPoint_FEE_PAYMENT_REQUEST_getInstance(), '\xA78.4 point 3', null);
 };
-protoOf(PaymentWriter).r1s = function (envelope, order, payee, invoice, feeRecipient, medium, terms, $super) {
+protoOf(PaymentWriter).z1s = function (envelope, order, payee, invoice, feeRecipient, medium, terms, $super) {
   feeRecipient = feeRecipient === VOID ? null : feeRecipient;
   medium = medium === VOID ? PaymentMedium_LIGHTNING_getInstance() : medium;
   terms = terms === VOID ? null : terms;
-  return $super === VOID ? this.n14(envelope, order, payee, invoice, feeRecipient, medium, terms) : $super.n14.call(this, envelope, order, payee, invoice, feeRecipient, medium, terms);
+  return $super === VOID ? this.o14(envelope, order, payee, invoice, feeRecipient, medium, terms) : $super.o14.call(this, envelope, order, payee, invoice, feeRecipient, medium, terms);
 };
-protoOf(PaymentWriter).o14 = function (envelope, proposal, invoice) {
+protoOf(PaymentWriter).p14 = function (envelope, proposal, invoice) {
   var recipient = proposal.mf();
-  if (recipient == null || !Companion_instance_27.j1m(proposal.wn_1.do_1).w(Payee_FEE_getInstance())) {
+  if (recipient == null || !Companion_instance_27.p1m(proposal.wn_1.do_1).w(Payee_FEE_getInstance())) {
     return refused(this, SettlementRejection_PAYEE_NOT_REQUIRED_getInstance(), 'fee', "\xA78.6: when the fee amount (\xA78.3) is `0`, no fee payment request exists at all, and this proposal's fee term owes the fee recipient nothing");
   }
   if (!(authorOf(this, envelope) == recipient)) {
@@ -26849,19 +27142,19 @@ protoOf(PaymentWriter).o14 = function (envelope, proposal, invoice) {
     return new Refused_16(null, ChannelRejection_NOT_ADDRESSED_TO_BUYER_getInstance(), null, "\xA78.7: the fee payment request answers the buyer's copy of the order's `type=1`, so its envelope names the buyer \u2014 the proposal's author \u2014 as its one counterparty, and this envelope names another key, more than one, or none");
   }
   try {
-    Companion_getInstance_45().s1s(invoice, Companion_getInstance_45().o1s(Payee_FEE_getInstance(), proposal.wn_1.do_1));
+    Companion_getInstance_45().a1t(invoice, Companion_getInstance_45().w1s(Payee_FEE_getInstance(), proposal.wn_1.do_1));
   } catch ($p) {
     if ($p instanceof SettlementException) {
       var refusal = $p;
       var tmp0_elvis_lhs = refusal.message;
-      return refused(this, refusal.e13_1, refusal.f13_1, tmp0_elvis_lhs == null ? refusal.e13_1.w1_1 : tmp0_elvis_lhs);
+      return refused(this, refusal.f13_1, refusal.g13_1, tmp0_elvis_lhs == null ? refusal.f13_1.w1_1 : tmp0_elvis_lhs);
     } else {
       throw $p;
     }
   }
-  return this.r1s(envelope, proposal.un_1, Payee_FEE_getInstance(), invoice, recipient, VOID, proposal.wn_1);
+  return this.z1s(envelope, proposal.un_1, Payee_FEE_getInstance(), invoice, recipient, VOID, proposal.wn_1);
 };
-protoOf(PaymentWriter).s14 = function (envelope, order, payee, reference, proof, feeRecipient, medium, terms) {
+protoOf(PaymentWriter).t14 = function (envelope, order, payee, reference, proof, feeRecipient, medium, terms) {
   var tmp0_elvis_lhs = payeeTag(this, payee, feeRecipient);
   var tmp;
   if (tmp0_elvis_lhs == null) {
@@ -26880,7 +27173,7 @@ protoOf(PaymentWriter).s14 = function (envelope, order, payee, reference, proof,
   var normalisedPayee = tmp_0;
   if (medium.equals(PaymentMedium_UNKNOWN_getInstance()))
     return unknownMedium(this);
-  var tmp2_elvis_lhs = medium.b14_1;
+  var tmp2_elvis_lhs = medium.c14_1;
   var tmp_1;
   if (tmp2_elvis_lhs == null) {
     return unknownMedium(this);
@@ -26888,11 +27181,11 @@ protoOf(PaymentWriter).s14 = function (envelope, order, payee, reference, proof,
     tmp_1 = tmp2_elvis_lhs;
   }
   var token = tmp_1;
-  if (medium.f1r() && !isLowercasePreimageHex(this, proof)) {
+  if (medium.n1r() && !isLowercasePreimageHex(this, proof)) {
     return refused(this, SettlementRejection_PREIMAGE_MALFORMED_getInstance(), 'payment', "\xA79.2 check 2: the proof MUST be **lowercase** hex and MUST decode to exactly 32 bytes. Uppercase and mixed case are rejected rather than normalised \u2014 \xA74.3 names the preimage as one of exactly two values where no normalisation of any kind is permitted \u2014 so a writer that emitted one would emit a receipt this library's own decoder refuses. This proof is " + ('' + proof.length + ' character(s)'));
   }
   var tmp_2 = RumorKind_RECEIPT_getInstance();
-  var tmp_3 = this.t1s();
+  var tmp_3 = this.b1t();
   var tmp_4 = listOf(['payment', token, reference, proof]);
   var tmp_5 = FeeTermPoint_FEE_RECEIPT_getInstance();
   var tmp_6;
@@ -26902,16 +27195,16 @@ protoOf(PaymentWriter).s14 = function (envelope, order, payee, reference, proof,
     // Inline function 'kotlin.let' call
     // Inline function 'kotlin.contracts.contract' call
     // Inline function 'dev.eryalabs.nenya.settlement.PaymentWriter.receipt.<anonymous>' call
-    tmp_6 = Companion_getInstance_45().o1s(payee, terms.do_1);
+    tmp_6 = Companion_getInstance_45().w1s(payee, terms.do_1);
   }
-  return assemble_0(this, tmp_2, null, envelope, order, this.p13_1, tmp_3, payee, normalisedPayee, tmp_4, terms, feeRecipient, tmp_5, '\xA78.4 point 4 and \xA79.2 check 6', tmp_6);
+  return assemble_0(this, tmp_2, null, envelope, order, this.q13_1, tmp_3, payee, normalisedPayee, tmp_4, terms, feeRecipient, tmp_5, '\xA78.4 point 4 and \xA79.2 check 6', tmp_6);
 };
-protoOf(PaymentWriter).y13 = function (envelope, commitment, payment, decryptionKey, decryptionNonce) {
+protoOf(PaymentWriter).z13 = function (envelope, commitment, payment, decryptionKey, decryptionNonce) {
   if (!isInterface(payment, Evidenced)) {
     return refused(this, SettlementRejection_RELEASE_WITHOUT_EVIDENCE_getInstance(), 'payment', '\xA710.3: the release is sent once the payment evidence \xA79.2 requires for a release has verified, and this payment is not evidenced. \xA79.4 says a receipt on a rail v1 defines no rule for MUST be treated as unverified, so it releases nothing');
   }
-  if (!payment.e1i().equals(Payee_PROVIDER_getInstance())) {
-    return refused(this, SettlementRejection_RELEASE_NOT_PROVIDER_PAYMENT_getInstance(), 'payee', '\xA78.6: the provider and the fee recipient are paid separately, and this evidence is ' + ('the `' + payment.e1i().d15_1 + "` payment. The release is gated on the provider's own"));
+  if (!payment.i1i().equals(Payee_PROVIDER_getInstance())) {
+    return refused(this, SettlementRejection_RELEASE_NOT_PROVIDER_PAYMENT_getInstance(), 'payee', '\xA78.6: the provider and the fee recipient are paid separately, and this evidence is ' + ('the `' + payment.i1i().e15_1 + "` payment. The release is gated on the provider's own"));
   }
   if (!payment.il().equals(commitment.vm_1)) {
     return refused(this, SettlementRejection_RELEASE_FOR_ANOTHER_ORDER_getInstance(), 'order', "\xA710.3 binds a release to its order by the `order` tag, and this evidence is for a different order from the commitment's");
@@ -26919,25 +27212,53 @@ protoOf(PaymentWriter).y13 = function (envelope, commitment, payment, decryption
   if (!(authorOf(this, envelope) === commitment.zm())) {
     return refused(this, SettlementRejection_RELEASE_OF_ANOTHER_COMMITMENT_getInstance(), null, "\xA710.1's commitment is the provider's own, and this one was sealed by a different key from the envelope's author, so its four values are not this author's to release");
   }
+  var tmp$ret$0;
+  $l$block_0: {
+    // Inline function 'kotlin.collections.none' call
+    var this_0 = envelope.ip_1;
+    var tmp;
+    if (isInterface(this_0, Collection)) {
+      tmp = this_0.p();
+    } else {
+      tmp = false;
+    }
+    if (tmp) {
+      tmp$ret$0 = true;
+      break $l$block_0;
+    }
+    var tmp0_iterator = this_0.g();
+    while (tmp0_iterator.h()) {
+      var element = tmp0_iterator.i();
+      // Inline function 'dev.eryalabs.nenya.settlement.PaymentWriter.release.<anonymous>' call
+      if (element.ei_1 === payment.zm()) {
+        tmp$ret$0 = false;
+        break $l$block_0;
+      }
+    }
+    tmp$ret$0 = true;
+  }
+  if (tmp$ret$0) {
+    return refused(this, SettlementRejection_RECEIPT_NOT_FROM_BUYER_getInstance(), null, "\xA79.2: a receipt counts only when its seal is the order's buyer's, and the receipt behind this evidence was sealed by a key this release is not addressed to");
+  }
   var committed = commitment.wm_1;
   var build = RumorWriter_getInstance().hu(envelope, commitment.vm_1, new DeliverableRelease(committed.vt_1, committed.wt_1, committed.xt_1, committed.yt_1), decryptionKey, decryptionNonce);
-  var tmp;
+  var tmp_0;
   if (build instanceof Built_1) {
-    tmp = new Built_6(build.ep_1);
+    tmp_0 = new Built_6(build.ep_1);
   } else {
     if (build instanceof Refused_2) {
-      tmp = new Refused_16(null, build.no_1, build.oo_1, build.po_1);
+      tmp_0 = new Refused_16(null, build.no_1, build.oo_1, build.po_1);
     } else {
       noWhenBranchMatchedException();
     }
   }
-  return tmp;
+  return tmp_0;
 };
-protoOf(PaymentWriter).q1s = function () {
-  return this.w13_1;
-};
-protoOf(PaymentWriter).t1s = function () {
+protoOf(PaymentWriter).y1s = function () {
   return this.x13_1;
+};
+protoOf(PaymentWriter).b1t = function () {
+  return this.y13_1;
 };
 var PaymentWriter_instance;
 function PaymentWriter_getInstance() {
@@ -26966,33 +27287,50 @@ protoOf(Companion_44).pm = function (rumor) {
   if (!rumor.ff().equals(RumorKind_RECEIPT_getInstance())) {
     throw new SettlementException(SettlementRejection_NOT_A_RECEIPT_getInstance(), null, "this decoder reads \xA79.2's kind:" + RumorKind_RECEIPT_getInstance().gj_1 + ' receipt; the rumor it ' + ('was handed is a kind:' + rumor.ff().gj_1 + '. A well-formed message of another ') + 'kind is not a malformed one');
   }
-  var order = SettlementTags_instance.e1s(rumor);
-  var payee = SettlementTags_instance.h1s(rumor);
-  var tag = SettlementTags_instance.g1s(rumor, 4);
-  var medium = Companion_instance_37.m14(tag.k(1));
+  var order = SettlementTags_instance.m1s(rumor);
+  var payee = SettlementTags_instance.p1s(rumor);
+  var tag = SettlementTags_instance.o1s(rumor, 4);
+  var medium = Companion_instance_37.n14(tag.k(1));
   var reference = tag.k(2);
   var proof = tag.k(3);
-  var preimage = medium.f1r() ? readPreimage(this, proof) : null;
-  return new PaymentReceipt(rumor, order, payee.b1s_1, medium, reference, preimage);
+  var preimage = medium.n1r() ? readPreimage(this, proof) : null;
+  return new PaymentReceipt(rumor, order, payee.j1s_1, medium, reference, preimage);
 };
 var Companion_instance_44;
 function Companion_getInstance_44() {
   return Companion_instance_44;
 }
 function PaymentReceipt(rumor, order, payee, medium, reference, preimage) {
-  this.n1r_1 = rumor;
-  this.o1r_1 = order;
-  this.p1r_1 = payee;
-  this.q1r_1 = medium;
-  this.r1r_1 = reference;
-  this.s1r_1 = preimage;
+  this.v1r_1 = rumor;
+  this.w1r_1 = order;
+  this.x1r_1 = payee;
+  this.y1r_1 = medium;
+  this.z1r_1 = reference;
+  this.a1s_1 = preimage;
 }
+protoOf(PaymentReceipt).zm = function () {
+  return this.v1r_1.pk();
+};
 protoOf(PaymentReceipt).uf = function () {
-  return this.n1r_1.uf();
+  return this.v1r_1.uf();
 };
 protoOf(PaymentReceipt).toString = function () {
-  return 'PaymentReceipt(payee=' + this.p1r_1.d15_1 + ', medium=' + this.q1r_1.w1_1 + ')';
+  return 'PaymentReceipt(payee=' + this.x1r_1.e15_1 + ', medium=' + this.y1r_1.w1_1 + ')';
 };
+function checkSealedByBuyer($this, receipt, buyer) {
+  var tmp;
+  if (buyer == null) {
+    tmp = true;
+  } else {
+    var tmp_0 = receipt.zm();
+    // Inline function 'kotlin.text.lowercase' call
+    // Inline function 'kotlin.js.asDynamic' call
+    tmp = tmp_0 === buyer.toLowerCase();
+  }
+  if (tmp)
+    return Unit_instance;
+  throw new SettlementException(SettlementRejection_RECEIPT_NOT_FROM_BUYER_getInstance(), null, "\xA79.2: a receipt counts only when its seal is the order's buyer's, and this one was sealed by another key. The payee holds the preimage of its own invoice before anybody pays it, so a receipt from any other key is evidence of nothing");
+}
 function requireEarlierPoints($this, earlierPoints, needed) {
   // Inline function 'kotlin.collections.mapTo' call
   var destination = HashSet_init_$Create$();
@@ -27000,7 +27338,7 @@ function requireEarlierPoints($this, earlierPoints, needed) {
   while (tmp0_iterator.h()) {
     var item = tmp0_iterator.i();
     // Inline function 'dev.eryalabs.nenya.settlement.Companion.requireEarlierPoints.<anonymous>' call
-    var tmp$ret$0 = item.e1j_1;
+    var tmp$ret$0 = item.i1j_1;
     destination.e(tmp$ret$0);
   }
   var seen = destination;
@@ -27040,7 +27378,7 @@ function requireEarlierPoints($this, earlierPoints, needed) {
   throw new SettlementException(tmp_0, 'fee', '\xA78.4 marks the `fee` tag REQUIRED at ' + toString(destination_0) + ' before this ' + ('message can exist at all, and ' + missing.w1_1 + ' is not among the points this ') + 'check was handed. Comparing what is left would compare this message against ' + 'itself, which always agrees \u2014 and would let a stranger naming themselves in ' + 'their own `payee` and `fee` tags satisfy \xA78.7 out of a term nobody signed');
 }
 function agreementOrMismatch($this, sightings) {
-  var agreement = Companion_instance_41.a1s(sightings);
+  var agreement = Companion_instance_41.i1s(sightings);
   var tmp;
   if (isInterface(agreement, Agreed)) {
     tmp = agreement;
@@ -27054,13 +27392,13 @@ function agreementOrMismatch($this, sightings) {
   return tmp;
 }
 function checkFeeSeal($this, sealPubkey, agreed, forwarded) {
-  var recipient = agreed.v1r();
+  var recipient = agreed.d1s();
   if (!(recipient == null) && recipient === sealPubkey)
     return Unit_instance;
-  throw new SettlementException(SettlementRejection_FEE_SEAL_NOT_RECIPIENT_getInstance(), 'payee', '\xA78.7: a `type=2` payment request with `["payee", ' + ('"' + Payee_FEE_getInstance().d15_1 + '", \u2026]` MUST arrive in a gift wrap whose seal (kind:13) ') + '`pubkey` equals the fee-recipient pubkey named in the signed fee term, and a ' + 'fee invoice forwarded by the provider \u2014 or arriving from any other key \u2014 ' + 'MUST be rejected. ' + (forwarded ? "The seal compared is the one the **stored** `type=2` arrived under: a fee receipt is authored by the buyer (\xA79.2), so its own seal is never the fee recipient's." : "The seal compared is this request's own.") + (recipient == null ? ' The signed fee term names no recipient at all, so there is no key a fee invoice could legally arrive from.' : '') + ' This is not a missing or a malformed `payee` tag: ' + 'the tag is present and well formed, and what is wrong is who sealed the ' + 'message');
+  throw new SettlementException(SettlementRejection_FEE_SEAL_NOT_RECIPIENT_getInstance(), 'payee', '\xA78.7: a `type=2` payment request with `["payee", ' + ('"' + Payee_FEE_getInstance().e15_1 + '", \u2026]` MUST arrive in a gift wrap whose seal (kind:13) ') + '`pubkey` equals the fee-recipient pubkey named in the signed fee term, and a ' + 'fee invoice forwarded by the provider \u2014 or arriving from any other key \u2014 ' + 'MUST be rejected. ' + (forwarded ? "The seal compared is the one the **stored** `type=2` arrived under: a fee receipt is authored by the buyer (\xA79.2), so its own seal is never the fee recipient's." : "The seal compared is this request's own.") + (recipient == null ? ' The signed fee term names no recipient at all, so there is no key a fee invoice could legally arrive from.' : '') + ' This is not a missing or a malformed `payee` tag: ' + 'the tag is present and well formed, and what is wrong is who sealed the ' + 'message');
 }
 function requireStored($this, receipt, store) {
-  var tmp0_elvis_lhs = store.d1j(receipt.o1r_1, receipt.p1r_1);
+  var tmp0_elvis_lhs = store.h1j(receipt.w1r_1, receipt.x1r_1);
   var tmp;
   if (tmp0_elvis_lhs == null) {
     throw noStoredRequest($this);
@@ -27074,12 +27412,12 @@ function noStoredRequest($this) {
 }
 function checkInvoiceIdentity($this, receipt, store) {
   var stored = requireStored($this, receipt, store);
-  if (receipt.r1r_1 === stored.m1i().n1i_1)
+  if (receipt.z1r_1 === stored.q1i().r1i_1)
     return stored;
   var tmp$ret$1;
   $l$block: {
     // Inline function 'kotlin.text.any' call
-    var indexedObject = receipt.r1r_1;
+    var indexedObject = receipt.z1r_1;
     var inductionVariable = 0;
     while (inductionVariable < charSequenceLength(indexedObject)) {
       var element = charSequenceGet(indexedObject, inductionVariable);
@@ -27098,18 +27436,18 @@ function checkInvoiceIdentity($this, receipt, store) {
   throw new SettlementException(SettlementRejection_INVOICE_NOT_IDENTICAL_getInstance(), 'payment', '\xA79.2 check 1: the BOLT-11 string in this receipt is not byte-identical to the one in the stored `type=2` for the same order and payee. No normalisation, no case folding, no re-encoding, no bech32 round-trip');
 }
 function checkedInvoice($this, stored, expected) {
-  var invoice = Companion_getInstance_36().u1a(stored.m1i());
-  checkParsedAmountAndExpiry($this, invoice, stored.p1i(), expected);
+  var invoice = Companion_getInstance_36().y1a(stored.q1i());
+  checkParsedAmountAndExpiry($this, invoice, stored.t1i(), expected);
   return invoice;
 }
 function checkParsedAmountAndExpiry($this, invoice, acceptedAt, expected) {
   checkParsedAmount($this, invoice, expected);
-  if (invoice.z1q().f2(acceptedAt.h2(invoice.y1q())) < 0) {
+  if (invoice.h1r().f2(acceptedAt.h2(invoice.g1r())) < 0) {
     throw new SettlementException(SettlementRejection_INVOICE_EXPIRED_getInstance(), 'payment', "\xA79.2 check 5: the invoice's `timestamp + expiry` was already in the past when this implementation accepted it, measured against the value its injected clock held at that moment (\xA74.6). The comparison is deliberately not made against the clock as it reads now \u2014 an invoice that was live when the buyer paid it does not become unpaid because it has since expired \u2014 so this is an invoice that was dead on arrival and was stored anyway");
   }
 }
 function checkParsedAmount($this, invoice, expected) {
-  var tmp0_elvis_lhs = invoice.x1q();
+  var tmp0_elvis_lhs = invoice.f1r();
   var tmp;
   var tmp_0 = tmp0_elvis_lhs;
   if ((tmp_0 == null ? null : new Msat(tmp_0)) == null) {
@@ -27138,116 +27476,126 @@ function applicable($this, payee) {
   }
   return readOnlySetOf(plus_0(tmp, tmp_0));
 }
-function PreimageAndInvoice(order, payee, medium, payment, alsoPerformed) {
-  this.u1s_1 = order;
-  this.v1s_1 = payee;
-  this.w1s_1 = medium;
-  this.x1s_1 = payment;
-  this.y1s_1 = readOnlySetOf(plus_0(plus_0(this.x1s_1.gw(), Companion_getInstance_45().l1h_1), alsoPerformed));
-  this.z1s_1 = readOnlySetOf(minus_0(minus_0(this.x1s_1.hw(), Companion_getInstance_45().l1h_1), alsoPerformed));
+function PreimageAndInvoice(receipt, payment, alsoPerformed) {
+  this.c1t_1 = payment;
+  this.d1t_1 = receipt.w1r_1;
+  this.e1t_1 = receipt.x1r_1;
+  this.f1t_1 = receipt.y1r_1;
+  this.g1t_1 = receipt.zm();
+  this.h1t_1 = readOnlySetOf(plus_0(plus_0(this.c1t_1.gw(), Companion_getInstance_45().p1h_1), alsoPerformed));
+  this.i1t_1 = readOnlySetOf(minus_0(minus_0(this.c1t_1.hw(), Companion_getInstance_45().p1h_1), alsoPerformed));
 }
-protoOf(PreimageAndInvoice).il = function () {
-  return this.u1s_1;
-};
-protoOf(PreimageAndInvoice).e1i = function () {
-  return this.v1s_1;
-};
-protoOf(PreimageAndInvoice).f1i = function () {
-  return this.w1s_1;
-};
-protoOf(PreimageAndInvoice).h1i = function () {
-  return this.x1s_1;
-};
-protoOf(PreimageAndInvoice).gw = function () {
-  return this.y1s_1;
-};
-protoOf(PreimageAndInvoice).hw = function () {
-  return this.z1s_1;
-};
-protoOf(PreimageAndInvoice).toString = function () {
-  return 'Settlement.Evidenced(payee=' + this.v1s_1.d15_1 + ', medium=' + this.w1s_1.w1_1 + ', ' + ('performed=' + toString(this.y1s_1) + ', notPerformedHere=' + toString(this.z1s_1) + ')');
-};
-function NoRule(order, payee, medium, checksNotPerformedHere) {
-  this.a1t_1 = order;
-  this.b1t_1 = payee;
-  this.c1t_1 = medium;
-  this.d1t_1 = checksNotPerformedHere;
-}
-protoOf(NoRule).il = function () {
-  return this.a1t_1;
-};
-protoOf(NoRule).e1i = function () {
-  return this.b1t_1;
-};
-protoOf(NoRule).f1i = function () {
+protoOf(PreimageAndInvoice).l1i = function () {
   return this.c1t_1;
 };
-protoOf(NoRule).hw = function () {
+protoOf(PreimageAndInvoice).il = function () {
   return this.d1t_1;
+};
+protoOf(PreimageAndInvoice).i1i = function () {
+  return this.e1t_1;
+};
+protoOf(PreimageAndInvoice).j1i = function () {
+  return this.f1t_1;
+};
+protoOf(PreimageAndInvoice).zm = function () {
+  return this.g1t_1;
+};
+protoOf(PreimageAndInvoice).gw = function () {
+  return this.h1t_1;
+};
+protoOf(PreimageAndInvoice).hw = function () {
+  return this.i1t_1;
+};
+protoOf(PreimageAndInvoice).toString = function () {
+  return 'Settlement.Evidenced(payee=' + this.e1t_1.e15_1 + ', medium=' + this.f1t_1.w1_1 + ', ' + ('performed=' + toString(this.h1t_1) + ', notPerformedHere=' + toString(this.i1t_1) + ')');
+};
+function NoRule(receipt, checksNotPerformedHere) {
+  this.j1t_1 = checksNotPerformedHere;
+  this.k1t_1 = receipt.w1r_1;
+  this.l1t_1 = receipt.x1r_1;
+  this.m1t_1 = receipt.y1r_1;
+  this.n1t_1 = receipt.zm();
+}
+protoOf(NoRule).hw = function () {
+  return this.j1t_1;
+};
+protoOf(NoRule).il = function () {
+  return this.k1t_1;
+};
+protoOf(NoRule).i1i = function () {
+  return this.l1t_1;
+};
+protoOf(NoRule).j1i = function () {
+  return this.m1t_1;
+};
+protoOf(NoRule).zm = function () {
+  return this.n1t_1;
 };
 protoOf(NoRule).gw = function () {
   return emptySet();
 };
 protoOf(NoRule).toString = function () {
-  return 'Settlement.Unverified(payee=' + this.b1t_1.d15_1 + ', medium=' + this.c1t_1.w1_1 + ', ' + ('notPerformedHere=' + toString(this.d1t_1) + ')');
+  return 'Settlement.Unverified(payee=' + this.l1t_1.e15_1 + ', medium=' + this.m1t_1.w1_1 + ', ' + ('notPerformedHere=' + toString(this.j1t_1) + ')');
 };
 function Evidenced() {
 }
 function Companion_45() {
   Companion_instance_45 = this;
-  this.k1h_1 = readOnlySetOf(plus_0(Companion_getInstance_28().lv_1, linkedSetOf([PaymentCheck_INVOICE_IDENTITY_getInstance(), PaymentCheck_PAYMENT_HASH_PROVENANCE_getInstance(), PaymentCheck_INVOICE_AMOUNT_getInstance(), PaymentCheck_INVOICE_EXPIRY_getInstance()])));
-  this.l1h_1 = readOnlySetOf(minus_0(this.k1h_1, Companion_getInstance_28().lv_1));
-  this.m1h_1 = readOnlySetOf(minus_0(Companion_getInstance_28().nv_1, Companion_getInstance_28().mv_1));
-  this.n1h_1 = readOnlySetOf(plus_0(this.k1h_1, this.m1h_1));
-  this.o1h_1 = readOnlyListOf(listOf([FeeTermPoint_ORDER_PROPOSAL_getInstance(), FeeTermPoint_ACCEPTANCE_getInstance()]));
-  this.p1h_1 = readOnlyListOf(plus_1(this.o1h_1, FeeTermPoint_FEE_PAYMENT_REQUEST_getInstance()));
+  this.o1h_1 = readOnlySetOf(plus_0(Companion_getInstance_28().lv_1, linkedSetOf([PaymentCheck_INVOICE_IDENTITY_getInstance(), PaymentCheck_PAYMENT_HASH_PROVENANCE_getInstance(), PaymentCheck_INVOICE_AMOUNT_getInstance(), PaymentCheck_INVOICE_EXPIRY_getInstance()])));
+  this.p1h_1 = readOnlySetOf(minus_0(this.o1h_1, Companion_getInstance_28().lv_1));
+  this.q1h_1 = readOnlySetOf(minus_0(Companion_getInstance_28().nv_1, Companion_getInstance_28().mv_1));
+  this.r1h_1 = readOnlySetOf(plus_0(this.o1h_1, this.q1h_1));
+  this.s1h_1 = readOnlyListOf(listOf([FeeTermPoint_ORDER_PROPOSAL_getInstance(), FeeTermPoint_ACCEPTANCE_getInstance()]));
+  this.t1h_1 = readOnlyListOf(plus_1(this.s1h_1, FeeTermPoint_FEE_PAYMENT_REQUEST_getInstance()));
 }
-protoOf(Companion_45).q1h = function (receipt, store, split) {
-  var preimage = receipt.s1r_1;
-  if (!receipt.q1r_1.f1r() || preimage == null) {
-    return new NoRule(receipt.o1r_1, receipt.p1r_1, receipt.q1r_1, applicable(this, receipt.p1r_1));
+protoOf(Companion_45).u1h = function (receipt, store, split, buyer) {
+  checkSealedByBuyer(this, receipt, buyer);
+  var preimage = receipt.a1s_1;
+  if (!receipt.y1r_1.n1r() || preimage == null) {
+    return new NoRule(receipt, applicable(this, receipt.x1r_1));
   }
   var stored = checkInvoiceIdentity(this, receipt, store);
-  var invoice = checkedInvoice(this, stored, this.o1s(receipt.p1r_1, split));
-  var payment = Companion_getInstance_28().o1n(receipt.p1r_1, invoice.v1a(), preimage);
-  return new PreimageAndInvoice(receipt.o1r_1, receipt.p1r_1, receipt.q1r_1, payment, emptySet());
+  var invoice = checkedInvoice(this, stored, this.w1s(receipt.x1r_1, split));
+  var payment = Companion_getInstance_28().w1n(receipt.x1r_1, invoice.z1a(), preimage);
+  return new PreimageAndInvoice(receipt, payment, emptySet());
 };
-protoOf(Companion_45).r1h = function (receipt, store, order, earlierPoints) {
-  if (!receipt.p1r_1.equals(Payee_FEE_getInstance())) {
+protoOf(Companion_45).v1h = function (receipt, store, order, earlierPoints) {
+  if (!receipt.x1r_1.equals(Payee_FEE_getInstance())) {
     throw new SettlementException(SettlementRejection_PAYEE_IS_NOT_FEE_getInstance(), 'payee', '\xA79.2 check 6 is stated "for a `payee=fee` receipt" and this one names the provider. Check 6 does not apply to a provider receipt at all, and running \xA78.4 over one as though it did would refuse the conformant provider receipt \xA79.2\'s own worked example prints \u2014 which carries no `fee` tag, exactly as \xA78.4 permits');
   }
-  var preimage = receipt.s1r_1;
-  if (!receipt.q1r_1.f1r() || preimage == null) {
-    return new NoRule(receipt.o1r_1, receipt.p1r_1, receipt.q1r_1, applicable(this, receipt.p1r_1));
+  checkSealedByBuyer(this, receipt, order.up());
+  var preimage = receipt.a1s_1;
+  if (!receipt.y1r_1.n1r() || preimage == null) {
+    return new NoRule(receipt, applicable(this, receipt.x1r_1));
   }
-  requireEarlierPoints(this, earlierPoints, this.p1h_1);
-  if (!Companion_instance_27.j1m(order.go().do_1).w(Payee_FEE_getInstance())) {
+  requireEarlierPoints(this, earlierPoints, this.t1h_1);
+  if (!Companion_instance_27.p1m(order.go().do_1).w(Payee_FEE_getInstance())) {
     throw new SettlementException(SettlementRejection_PAYEE_NOT_REQUIRED_getInstance(), 'payee', "\xA78.3: a computed `fee_msat` of zero means no fee invoice may be sent or accepted, even though the term named a recipient \u2014 and a receipt is evidence of paying an invoice that may not exist. \xA78.1's read rule reaches the same answer for an order proposed with no `fee` tag at all");
   }
-  var agreed = agreementOrMismatch(this, plus_1(earlierPoints, Companion_instance_40.m1r(receipt)));
+  var agreed = agreementOrMismatch(this, plus_1(earlierPoints, Companion_instance_40.u1r(receipt)));
   var stored = requireStored(this, receipt, store);
-  checkFeeSeal(this, stored.q1i(), agreed, true);
-  if (!order.pn().equals(OrderState_AWAITING_PAYMENT_getInstance())) {
+  checkFeeSeal(this, stored.u1i(), agreed, true);
+  if (!get_FEE_RECEIPT_STATES().w(order.pn())) {
     var tmp = SettlementRejection_FEE_RECEIPT_STATE_NOT_AWAITING_PAYMENT_getInstance();
-    var tmp_0 = '\xA79.2 check 6: for a `payee=fee` receipt "the state MUST already be ' + ('`' + OrderState_AWAITING_PAYMENT_getInstance().nn_1 + '`" (\xA78.5), and this order\'s is ');
+    var tmp_0 = '\xA79.2 check 6: a `payee=fee` receipt is accepted once the order has reached ' + ('`' + OrderState_AWAITING_PAYMENT_getInstance().nn_1 + '` (\xA78.5), and this order is ');
     var tmp0_elvis_lhs = order.pn().nn_1;
     throw new SettlementException(tmp, null, tmp_0 + ('`' + (tmp0_elvis_lhs == null ? 'unknown' : tmp0_elvis_lhs) + '`. The state was read from this ') + "implementation's own order and not from a status token a " + 'counterparty sent. Note what this does **not** refuse: the fee payment ' + ('**request** is accepted as part of `' + OrderState_COMMITTED_getInstance().nn_1 + ' \u2192 ') + ('' + OrderState_AWAITING_PAYMENT_getInstance().nn_1 + '` and never earlier \u2014 \xA78.5 says a ') + 'rule that refused it while the order was still ' + ('`' + OrderState_COMMITTED_getInstance().nn_1 + '` would make ') + ('`' + OrderState_AWAITING_PAYMENT_getInstance().nn_1 + '` unreachable for every fee-bearing ') + 'order');
   }
   var identified = checkInvoiceIdentity(this, receipt, store);
-  var invoice = checkedInvoice(this, identified, this.o1s(receipt.p1r_1, order.go().do_1));
-  var payment = Companion_getInstance_28().o1n(receipt.p1r_1, invoice.v1a(), preimage);
-  return new PreimageAndInvoice(receipt.o1r_1, receipt.p1r_1, receipt.q1r_1, payment, this.m1h_1);
+  var invoice = checkedInvoice(this, identified, this.w1s(receipt.x1r_1, order.go().do_1));
+  var payment = Companion_getInstance_28().w1n(receipt.x1r_1, invoice.z1a(), preimage);
+  return new PreimageAndInvoice(receipt, payment, this.q1h_1);
 };
-protoOf(Companion_45).i1s = function (request, earlierPoints) {
-  if (!request.a1o_1.equals(Payee_FEE_getInstance())) {
-    throw new SettlementException(SettlementRejection_PAYEE_IS_NOT_FEE_getInstance(), 'payee', '\xA78.7 is a rule about a `type=2` carrying `["payee", ' + ('"' + Payee_FEE_getInstance().d15_1 + '", \u2026]` and this one names ') + ('`' + Payee_PROVIDER_getInstance().d15_1 + '`. \xA78.4 makes the `fee` tag OPTIONAL on a ') + 'provider request and says an implementation MUST NOT require one there');
+protoOf(Companion_45).q1s = function (request, earlierPoints) {
+  if (!request.i1o_1.equals(Payee_FEE_getInstance())) {
+    throw new SettlementException(SettlementRejection_PAYEE_IS_NOT_FEE_getInstance(), 'payee', '\xA78.7 is a rule about a `type=2` carrying `["payee", ' + ('"' + Payee_FEE_getInstance().e15_1 + '", \u2026]` and this one names ') + ('`' + Payee_PROVIDER_getInstance().e15_1 + '`. \xA78.4 makes the `fee` tag OPTIONAL on a ') + 'provider request and says an implementation MUST NOT require one there');
   }
-  requireEarlierPoints(this, earlierPoints, this.o1h_1);
-  var agreed = agreementOrMismatch(this, plus_1(earlierPoints, Companion_instance_40.c1i(request)));
+  requireEarlierPoints(this, earlierPoints, this.s1h_1);
+  var agreed = agreementOrMismatch(this, plus_1(earlierPoints, Companion_instance_40.g1i(request)));
   checkFeeSeal(this, request.zm(), agreed, false);
   return agreed;
 };
-protoOf(Companion_45).o1s = function (payee, split) {
+protoOf(Companion_45).w1s = function (payee, split) {
   var tmp;
   switch (payee.x1_1) {
     case 0:
@@ -27262,11 +27610,11 @@ protoOf(Companion_45).o1s = function (payee, split) {
   }
   return tmp;
 };
-protoOf(Companion_45).p1s = function (invoice, acceptedAt, expected) {
-  return checkParsedAmountAndExpiry(this, Companion_getInstance_36().u1a(invoice), acceptedAt, expected);
+protoOf(Companion_45).x1s = function (invoice, acceptedAt, expected) {
+  return checkParsedAmountAndExpiry(this, Companion_getInstance_36().y1a(invoice), acceptedAt, expected);
 };
-protoOf(Companion_45).s1s = function (invoice, expected) {
-  return checkParsedAmount(this, Companion_getInstance_36().u1a(invoice), expected);
+protoOf(Companion_45).a1t = function (invoice, expected) {
+  return checkParsedAmount(this, Companion_getInstance_36().y1a(invoice), expected);
 };
 var Companion_instance_45;
 function Companion_getInstance_45() {
@@ -27316,6 +27664,7 @@ var SettlementRejection_FEE_TERM_POINT_MISSING_instance;
 var SettlementRejection_FEE_TERM_NOT_COMPARABLE_instance;
 var SettlementRejection_FEE_TERM_MISMATCH_instance;
 var SettlementRejection_FEE_SEAL_NOT_RECIPIENT_instance;
+var SettlementRejection_RECEIPT_NOT_FROM_BUYER_instance;
 var SettlementRejection_FEE_RECEIPT_STATE_NOT_AWAITING_PAYMENT_instance;
 var SettlementRejection_ORDER_ID_MALFORMED_instance;
 var SettlementRejection_MALFORMED_TAG_instance;
@@ -27326,7 +27675,7 @@ var SettlementRejection_RELEASE_FOR_ANOTHER_ORDER_instance;
 var SettlementRejection_RELEASE_OF_ANOTHER_COMMITMENT_instance;
 function Companion_46() {
   Companion_instance_46 = this;
-  this.e1t_1 = readOnlySetOf(listOf([SettlementRejection_CHECKSUM_INVALID_getInstance(), SettlementRejection_HRP_INVALID_getInstance(), SettlementRejection_AMOUNT_SUB_MSAT_getInstance(), SettlementRejection_AMOUNT_OUT_OF_RANGE_getInstance(), SettlementRejection_FIELD_TRUNCATED_getInstance(), SettlementRejection_PAYMENT_HASH_MISSING_getInstance(), SettlementRejection_PAYMENT_HASH_DUPLICATED_getInstance(), SettlementRejection_EXPIRY_DUPLICATED_getInstance(), SettlementRejection_EXPIRY_OUT_OF_RANGE_getInstance(), SettlementRejection_PAYMENT_SECRET_MISSING_getInstance(), SettlementRejection_DESCRIPTION_NOT_EXACTLY_ONE_getInstance()]));
+  this.o1t_1 = readOnlySetOf(listOf([SettlementRejection_CHECKSUM_INVALID_getInstance(), SettlementRejection_HRP_INVALID_getInstance(), SettlementRejection_AMOUNT_SUB_MSAT_getInstance(), SettlementRejection_AMOUNT_OUT_OF_RANGE_getInstance(), SettlementRejection_FIELD_TRUNCATED_getInstance(), SettlementRejection_PAYMENT_HASH_MISSING_getInstance(), SettlementRejection_PAYMENT_HASH_DUPLICATED_getInstance(), SettlementRejection_EXPIRY_DUPLICATED_getInstance(), SettlementRejection_EXPIRY_OUT_OF_RANGE_getInstance(), SettlementRejection_PAYMENT_SECRET_MISSING_getInstance(), SettlementRejection_DESCRIPTION_NOT_EXACTLY_ONE_getInstance()]));
 }
 var Companion_instance_46;
 function Companion_getInstance_46() {
@@ -27382,14 +27731,15 @@ function SettlementRejection_initEntries() {
   SettlementRejection_FEE_TERM_NOT_COMPARABLE_instance = new SettlementRejection('FEE_TERM_NOT_COMPARABLE', 39);
   SettlementRejection_FEE_TERM_MISMATCH_instance = new SettlementRejection('FEE_TERM_MISMATCH', 40);
   SettlementRejection_FEE_SEAL_NOT_RECIPIENT_instance = new SettlementRejection('FEE_SEAL_NOT_RECIPIENT', 41);
-  SettlementRejection_FEE_RECEIPT_STATE_NOT_AWAITING_PAYMENT_instance = new SettlementRejection('FEE_RECEIPT_STATE_NOT_AWAITING_PAYMENT', 42);
-  SettlementRejection_ORDER_ID_MALFORMED_instance = new SettlementRejection('ORDER_ID_MALFORMED', 43);
-  SettlementRejection_MALFORMED_TAG_instance = new SettlementRejection('MALFORMED_TAG', 44);
-  SettlementRejection_UNKNOWN_MEDIUM_IS_NOT_EMITTABLE_instance = new SettlementRejection('UNKNOWN_MEDIUM_IS_NOT_EMITTABLE', 45);
-  SettlementRejection_RELEASE_WITHOUT_EVIDENCE_instance = new SettlementRejection('RELEASE_WITHOUT_EVIDENCE', 46);
-  SettlementRejection_RELEASE_NOT_PROVIDER_PAYMENT_instance = new SettlementRejection('RELEASE_NOT_PROVIDER_PAYMENT', 47);
-  SettlementRejection_RELEASE_FOR_ANOTHER_ORDER_instance = new SettlementRejection('RELEASE_FOR_ANOTHER_ORDER', 48);
-  SettlementRejection_RELEASE_OF_ANOTHER_COMMITMENT_instance = new SettlementRejection('RELEASE_OF_ANOTHER_COMMITMENT', 49);
+  SettlementRejection_RECEIPT_NOT_FROM_BUYER_instance = new SettlementRejection('RECEIPT_NOT_FROM_BUYER', 42);
+  SettlementRejection_FEE_RECEIPT_STATE_NOT_AWAITING_PAYMENT_instance = new SettlementRejection('FEE_RECEIPT_STATE_NOT_AWAITING_PAYMENT', 43);
+  SettlementRejection_ORDER_ID_MALFORMED_instance = new SettlementRejection('ORDER_ID_MALFORMED', 44);
+  SettlementRejection_MALFORMED_TAG_instance = new SettlementRejection('MALFORMED_TAG', 45);
+  SettlementRejection_UNKNOWN_MEDIUM_IS_NOT_EMITTABLE_instance = new SettlementRejection('UNKNOWN_MEDIUM_IS_NOT_EMITTABLE', 46);
+  SettlementRejection_RELEASE_WITHOUT_EVIDENCE_instance = new SettlementRejection('RELEASE_WITHOUT_EVIDENCE', 47);
+  SettlementRejection_RELEASE_NOT_PROVIDER_PAYMENT_instance = new SettlementRejection('RELEASE_NOT_PROVIDER_PAYMENT', 48);
+  SettlementRejection_RELEASE_FOR_ANOTHER_ORDER_instance = new SettlementRejection('RELEASE_FOR_ANOTHER_ORDER', 49);
+  SettlementRejection_RELEASE_OF_ANOTHER_COMMITMENT_instance = new SettlementRejection('RELEASE_OF_ANOTHER_COMMITMENT', 50);
   Companion_getInstance_46();
 }
 function SettlementRejection(name, ordinal) {
@@ -27400,9 +27750,9 @@ function SettlementException(reason, tag, message, cause, feeTermDivergence) {
   feeTermDivergence = feeTermDivergence === VOID ? null : feeTermDivergence;
   IllegalArgumentException_init_$Init$(message, cause, this);
   captureStack(this, SettlementException);
-  this.e13_1 = reason;
-  this.f13_1 = tag;
-  this.g13_1 = feeTermDivergence;
+  this.f13_1 = reason;
+  this.g13_1 = tag;
+  this.h13_1 = feeTermDivergence;
 }
 function SettlementRejection_NOT_A_PAYMENT_REQUEST_getInstance() {
   SettlementRejection_initEntries();
@@ -27572,6 +27922,10 @@ function SettlementRejection_FEE_SEAL_NOT_RECIPIENT_getInstance() {
   SettlementRejection_initEntries();
   return SettlementRejection_FEE_SEAL_NOT_RECIPIENT_instance;
 }
+function SettlementRejection_RECEIPT_NOT_FROM_BUYER_getInstance() {
+  SettlementRejection_initEntries();
+  return SettlementRejection_RECEIPT_NOT_FROM_BUYER_instance;
+}
 function SettlementRejection_FEE_RECEIPT_STATE_NOT_AWAITING_PAYMENT_getInstance() {
   SettlementRejection_initEntries();
   return SettlementRejection_FEE_RECEIPT_STATE_NOT_AWAITING_PAYMENT_instance;
@@ -27620,7 +27974,7 @@ function NenyaKind_getInstance() {
 }
 function Companion_47() {
 }
-protoOf(Companion_47).m1j = function (kind) {
+protoOf(Companion_47).q1j = function (kind) {
   if (!NenyaKind_getInstance().vc_1.w(kind)) {
     throw new TagException(TagRejection_MALFORMED_CONTEXT_getInstance(), "\xA75.3's listing rules apply to " + toString(NenyaKind_getInstance().vc_1) + ' and this is kind ' + kind);
   }
@@ -27641,55 +27995,55 @@ function Companion_getInstance_47() {
 }
 function TagContext(kind, orderMessageType) {
   orderMessageType = orderMessageType === VOID ? null : orderMessageType;
-  this.f1t_1 = kind;
-  this.g1t_1 = orderMessageType;
-  if (this.f1t_1 < 0) {
-    throw new TagException(TagRejection_MALFORMED_CONTEXT_getInstance(), 'a nostr kind is a non-negative number; this context declares ' + this.f1t_1);
+  this.p1t_1 = kind;
+  this.q1t_1 = orderMessageType;
+  if (this.p1t_1 < 0) {
+    throw new TagException(TagRejection_MALFORMED_CONTEXT_getInstance(), 'a nostr kind is a non-negative number; this context declares ' + this.p1t_1);
   }
-  if (this.f1t_1 === 16 && this.g1t_1 == null) {
+  if (this.p1t_1 === 16 && this.q1t_1 == null) {
     throw new TagException(TagRejection_MALFORMED_CONTEXT_getInstance(), '\xA77.4 discriminates a kind:16 by its `type` tag, so a context for one must name the type');
   }
-  if (!(this.f1t_1 === 16) && !(this.g1t_1 == null)) {
-    throw new TagException(TagRejection_MALFORMED_CONTEXT_getInstance(), 'only a kind:16 carries a `type` (\xA77.4); this context ' + ('declares kind ' + this.f1t_1));
+  if (!(this.p1t_1 === 16) && !(this.q1t_1 == null)) {
+    throw new TagException(TagRejection_MALFORMED_CONTEXT_getInstance(), 'only a kind:16 carries a `type` (\xA77.4); this context ' + ('declares kind ' + this.p1t_1));
   }
-  if (!(this.g1t_1 == null) && this.g1t_1 < 1) {
-    throw new TagException(TagRejection_MALFORMED_CONTEXT_getInstance(), "\xA77.4's `type` values start at 1; this context declares " + this.g1t_1);
+  if (!(this.q1t_1 == null) && this.q1t_1 < 1) {
+    throw new TagException(TagRejection_MALFORMED_CONTEXT_getInstance(), "\xA77.4's `type` values start at 1; this context declares " + this.q1t_1);
   }
 }
-protoOf(TagContext).h1t = function () {
-  return NenyaKind_getInstance().vc_1.w(this.f1t_1);
+protoOf(TagContext).r1t = function () {
+  return NenyaKind_getInstance().vc_1.w(this.p1t_1);
 };
-protoOf(TagContext).i1t = function () {
-  return this.f1t_1 === 30404;
+protoOf(TagContext).s1t = function () {
+  return this.p1t_1 === 30404;
 };
-protoOf(TagContext).j1t = function () {
-  return this.f1t_1 === 16 && (this.g1t_1 === 1 || this.g1t_1 === 6);
+protoOf(TagContext).t1t = function () {
+  return this.p1t_1 === 16 && (this.q1t_1 === 1 || this.q1t_1 === 6);
 };
-protoOf(TagContext).k1t = function () {
-  return this.h1t() || this.f1t_1 === 1111;
+protoOf(TagContext).u1t = function () {
+  return this.r1t() || this.p1t_1 === 1111;
 };
 protoOf(TagContext).equals = function (other) {
   var tmp;
   var tmp_0;
   if (other instanceof TagContext) {
-    tmp_0 = other.f1t_1 === this.f1t_1;
+    tmp_0 = other.p1t_1 === this.p1t_1;
   } else {
     tmp_0 = false;
   }
   if (tmp_0) {
-    tmp = other.g1t_1 == this.g1t_1;
+    tmp = other.q1t_1 == this.q1t_1;
   } else {
     tmp = false;
   }
   return tmp;
 };
 protoOf(TagContext).hashCode = function () {
-  var tmp = imul(this.f1t_1, 31);
-  var tmp0_elvis_lhs = this.g1t_1;
+  var tmp = imul(this.p1t_1, 31);
+  var tmp0_elvis_lhs = this.q1t_1;
   return tmp + (tmp0_elvis_lhs == null ? 0 : tmp0_elvis_lhs) | 0;
 };
 protoOf(TagContext).toString = function () {
-  return this.g1t_1 == null ? 'TagContext(kind=' + this.f1t_1 + ')' : 'TagContext(kind=' + this.f1t_1 + ', type=' + this.g1t_1 + ')';
+  return this.q1t_1 == null ? 'TagContext(kind=' + this.p1t_1 + ')' : 'TagContext(kind=' + this.p1t_1 + ', type=' + this.q1t_1 + ')';
 };
 var TagRejection_MALFORMED_CONTEXT_instance;
 var TagRejection_KIND_MISMATCH_instance;
@@ -27915,10 +28269,10 @@ function checkListingRules($this, context, counts) {
     var spec = _iterator__ex2g4s.i();
     var tmp0_elvis_lhs = counts.s1(spec.cg_1);
     var count = tmp0_elvis_lhs == null ? 0 : tmp0_elvis_lhs;
-    switch (spec.fg_1.p1j(context).x1_1) {
+    switch (spec.fg_1.t1j(context).x1_1) {
       case 0:
         if (count === 0) {
-          throw new TagException(TagRejection_MISSING_REQUIRED_getInstance(), '\xA75.3 marks `' + spec.cg_1 + '` ' + spec.fg_1.t1k() + ' and this ' + 'listing carries none');
+          throw new TagException(TagRejection_MISSING_REQUIRED_getInstance(), '\xA75.3 marks `' + spec.cg_1 + '` ' + spec.fg_1.x1k() + ' and this ' + 'listing carries none');
         }
 
         break;
@@ -27943,11 +28297,11 @@ function checkListingRules($this, context, counts) {
 function checkItemRules($this, context, counts) {
   var tmp0_elvis_lhs = counts.s1('item');
   var count = tmp0_elvis_lhs == null ? 0 : tmp0_elvis_lhs;
-  if (context.j1t() && !(count === 1)) {
-    throw new TagException(count === 0 ? TagRejection_MISSING_REQUIRED_getInstance() : TagRejection_DUPLICATE_TAG_getInstance(), '\xA75.3 requires exactly one `item` tag on a kind:' + context.f1t_1 + ' ' + ('type=' + context.g1t_1 + '; this one carries ' + count));
+  if (context.t1t() && !(count === 1)) {
+    throw new TagException(count === 0 ? TagRejection_MISSING_REQUIRED_getInstance() : TagRejection_DUPLICATE_TAG_getInstance(), '\xA75.3 requires exactly one `item` tag on a kind:' + context.p1t_1 + ' ' + ('type=' + context.q1t_1 + '; this one carries ' + count));
   }
-  if (context.k1t() && count > 0) {
-    throw new TagException(TagRejection_FORBIDDEN_TAG_getInstance(), '\xA75.3 gives `item` cardinality 0 on kind ' + context.f1t_1 + '; this one carries ' + count);
+  if (context.u1t() && count > 0) {
+    throw new TagException(TagRejection_FORBIDDEN_TAG_getInstance(), '\xA75.3 gives `item` cardinality 0 on kind ' + context.p1t_1 + '; this one carries ' + count);
   }
 }
 function checkImageBound($this, counts, limits) {
@@ -28041,7 +28395,7 @@ function decode($this, context, tags) {
         break;
     }
   }
-  if (context.h1t()) {
+  if (context.r1t()) {
     checkListingTopics($this, context, topics);
   }
   return new TagSet(context, tags, dValue, texts.s1('title'), texts.s1('summary'), timestamps.s1('published_at'), price, texts.s1('status'), toList(topics), texts.s1('m'), toList(images), timestamps.s1('expiration'), texts.s1('alt'), nenyaVersion, toList(pubkeyRefs), fee, feeRecipient, texts.s1('license'), timestamps.s1('deliver_by'), item, toList(unknown));
@@ -28090,7 +28444,7 @@ function checkListingTopics($this, context, topics) {
   }
   var sides = tmp$ret$5;
   if (!(sides === 1)) {
-    throw new TagException(TagRejection_MISSING_TOPIC_getInstance(), '\xA75.3 requires exactly one of `request` / `wts` on a listing; this ' + ('kind:' + context.f1t_1 + ' carries ' + sides));
+    throw new TagException(TagRejection_MISSING_TOPIC_getInstance(), '\xA75.3 requires exactly one of `request` / `wts` on a listing; this ' + ('kind:' + context.p1t_1 + ' carries ' + sides));
   }
 }
 function value_0($this, tag, what) {
@@ -28159,13 +28513,13 @@ function readFee($this, tag) {
     }
   }
   var term = tmp;
-  if (term.y1k() && !(tag.j() === 3)) {
+  if (term.c1l() && !(tag.j() === 3)) {
     throw new TagException(TagRejection_WRONG_ARITY_getInstance(), '\xA78.1 makes the recipient REQUIRED when basis points are greater than zero; ' + ('this `fee` carries ' + tag.j() + ' elements'));
   }
-  if (!term.y1k() && !(tag.j() === 2)) {
+  if (!term.c1l() && !(tag.j() === 2)) {
     throw new TagException(TagRejection_WRONG_ARITY_getInstance(), '\xA78.1 requires the recipient be OMITTED at zero basis points, so the canonical no-fee form is the two-element `["fee", "0"]`');
   }
-  var recipient = term.y1k() ? readPubkeyHex(tag.k(2), 'a `fee` recipient') : null;
+  var recipient = term.c1l() ? readPubkeyHex(tag.k(2), 'a `fee` recipient') : null;
   return to(term, recipient);
 }
 function readImage($this, tag) {
@@ -28210,8 +28564,8 @@ function Companion_49() {
   this.pe_1 = 3;
 }
 protoOf(Companion_49).qe = function (event, context, limits) {
-  if (!(event.ce().yd_1 === context.f1t_1)) {
-    throw new TagException(TagRejection_KIND_MISMATCH_getInstance(), 'the context declares kind ' + context.f1t_1 + ' and the event carries kind ' + ('' + event.ce().yd_1 + "; \xA75.3's cardinality and requirement rules are a ") + 'function of the kind, so reading one under the other applies the wrong set');
+  if (!(event.ce().yd_1 === context.p1t_1)) {
+    throw new TagException(TagRejection_KIND_MISMATCH_getInstance(), 'the context declares kind ' + context.p1t_1 + ' and the event carries kind ' + ('' + event.ce().yd_1 + "; \xA75.3's cardinality and requirement rules are a ") + 'function of the kind, so reading one under the other applies the wrong set');
   }
   var tags = event.ce().be_1;
   // Inline function 'kotlin.collections.mutableMapOf' call
@@ -28226,7 +28580,7 @@ protoOf(Companion_49).qe = function (event, context, limits) {
     counts.y2(key, value);
   }
   checkDuplicates(this, counts);
-  if (context.h1t()) {
+  if (context.r1t()) {
     checkListingRules(this, context, counts);
   }
   checkItemRules(this, context, counts);
@@ -28373,8 +28727,8 @@ protoOf(Coordinate).toString = function () {
 };
 function Companion_51() {
   Companion_instance_51 = this;
-  this.l1t_1 = 'https://';
-  this.m1t_1 = Regex_init_$Create$('[0-9]+x[0-9]+');
+  this.v1t_1 = 'https://';
+  this.w1t_1 = Regex_init_$Create$('[0-9]+x[0-9]+');
 }
 var Companion_instance_51;
 function Companion_getInstance_51() {
@@ -28395,7 +28749,7 @@ function ImageRef(url, dimensions) {
   if (!startsWith(tmp$ret$2, 'https://')) {
     throw new TagException(TagRejection_NOT_HTTPS_getInstance(), '\xA75.3 says an `image` MUST be an `https:` URL, never inline bytes and never a `data:` URI');
   }
-  if (!(dimensions == null) && !Companion_getInstance_51().m1t_1.d9(dimensions)) {
+  if (!(dimensions == null) && !Companion_getInstance_51().w1t_1.d9(dimensions)) {
     throw new TagException(TagRejection_MALFORMED_NUMBER_getInstance(), "\xA75.3 encodes an `image` tag's third element as `<width>x<height>`");
   }
   this.uh_1 = url;
@@ -28461,7 +28815,7 @@ protoOf(PubkeyRef).toString = function () {
   return 'PubkeyRef(redacted)';
 };
 function Companion_52() {
-  this.n1t_1 = '1';
+  this.x1t_1 = '1';
 }
 var Companion_instance_52;
 function Companion_getInstance_52() {
@@ -28522,13 +28876,13 @@ protoOf(TagWriter).xh = function (term, recipient) {
   if (equals(term, Absent_instance)) {
     throw new TagException(TagRejection_ABSENT_FEE_TERM_getInstance(), '\xA78.1\'s absent fee term is written by emitting no `fee` tag at all; the two-element `["fee", "0"]` is a stated zero, which is a different and signed statement');
   }
-  if (term.y1k() && recipient == null) {
+  if (term.c1l() && recipient == null) {
     throw new TagException(TagRejection_WRONG_ARITY_getInstance(), '\xA78.1 makes the fee recipient REQUIRED when basis points are greater than zero');
   }
-  if (!term.y1k() && !(recipient == null)) {
+  if (!term.c1l() && !(recipient == null)) {
     throw new TagException(TagRejection_WRONG_ARITY_getInstance(), '\xA78.1 requires the fee recipient be OMITTED at zero basis points, so the canonical no-fee form is the two-element `["fee", "0"]`');
   }
-  var bps = term.x1k().toString();
+  var bps = term.b1l().toString();
   return recipient == null ? listOf(['fee', bps]) : listOf(['fee', bps, readPubkeyHex(recipient, 'a fee recipient')]);
 };
 protoOf(TagWriter).bi = function (name, unixSeconds) {
@@ -28591,7 +28945,7 @@ function readAmount(value, unit, what) {
     } else if (get_MILLISATOSHI_UNITS().w(unit)) {
       tmp = Companion_getInstance_19().sq(readPermissiveDecimal(value, what));
     } else if (get_BITCOIN_UNITS().w(unit)) {
-      tmp = Companion_getInstance_19().b1l(value);
+      tmp = Companion_getInstance_19().f1l(value);
     } else {
       throw new TagException(TagRejection_UNKNOWN_UNIT_getInstance(), '\xA74.4 lists the unit tokens an implementation MUST accept on read; ' + what + ' carries ' + 'one that is not among them');
     }
@@ -28795,7 +29149,7 @@ function TagRequirement_initEntries() {
 }
 function TagRequirement(name, ordinal, token) {
   Enum.call(this, name, ordinal);
-  this.q1t_1 = token;
+  this.a1u_1 = token;
 }
 var TagSide_BOTH_instance;
 var TagSide_NEITHER_instance;
@@ -28809,11 +29163,11 @@ function TagSide_initEntries() {
 }
 function TagSide(name, ordinal, token) {
   Enum.call(this, name, ordinal);
-  this.t1t_1 = token;
+  this.d1u_1 = token;
 }
 function Companion_53() {
 }
-protoOf(Companion_53).u1t = function (requirement) {
+protoOf(Companion_53).e1u = function (requirement) {
   return new ListingRequirement(requirement, requirement);
 };
 var Companion_instance_53;
@@ -28821,35 +29175,35 @@ function Companion_getInstance_53() {
   return Companion_instance_53;
 }
 function ListingRequirement(onRequests, onOffers) {
-  this.n1j_1 = onRequests;
-  this.o1j_1 = onOffers;
+  this.r1j_1 = onRequests;
+  this.s1j_1 = onOffers;
 }
-protoOf(ListingRequirement).t1k = function () {
-  return this.n1j_1.equals(this.o1j_1) ? this.n1j_1.q1t_1 : this.n1j_1.q1t_1 + ' on requests, ' + this.o1j_1.q1t_1 + ' on offers';
+protoOf(ListingRequirement).x1k = function () {
+  return this.r1j_1.equals(this.s1j_1) ? this.r1j_1.a1u_1 : this.r1j_1.a1u_1 + ' on requests, ' + this.s1j_1.a1u_1 + ' on offers';
 };
-protoOf(ListingRequirement).p1j = function (context) {
-  return context.i1t() ? this.n1j_1 : this.o1j_1;
+protoOf(ListingRequirement).t1j = function (context) {
+  return context.s1t() ? this.r1j_1 : this.s1j_1;
 };
 protoOf(ListingRequirement).equals = function (other) {
   var tmp;
   var tmp_0;
   if (other instanceof ListingRequirement) {
-    tmp_0 = other.n1j_1.equals(this.n1j_1);
+    tmp_0 = other.r1j_1.equals(this.r1j_1);
   } else {
     tmp_0 = false;
   }
   if (tmp_0) {
-    tmp = other.o1j_1.equals(this.o1j_1);
+    tmp = other.s1j_1.equals(this.s1j_1);
   } else {
     tmp = false;
   }
   return tmp;
 };
 protoOf(ListingRequirement).hashCode = function () {
-  return imul(this.n1j_1.hashCode(), 31) + this.o1j_1.hashCode() | 0;
+  return imul(this.r1j_1.hashCode(), 31) + this.s1j_1.hashCode() | 0;
 };
 protoOf(ListingRequirement).toString = function () {
-  return this.t1k();
+  return this.x1k();
 };
 var TagEncoding_TEXT_instance;
 var TagEncoding_OPAQUE_instance;
@@ -28890,17 +29244,17 @@ function TagSpec(name, side, cardinality, requirement, encoding) {
   this.gg_1 = encoding;
 }
 protoOf(TagSpec).toString = function () {
-  return this.cg_1 + ' | ' + this.dg_1.t1t_1 + ' | ' + this.eg_1.jg_1 + ' | ' + this.fg_1.t1k();
+  return this.cg_1 + ' | ' + this.dg_1.d1u_1 + ' | ' + this.eg_1.jg_1 + ' | ' + this.fg_1.x1k();
 };
 function spec($this, name, cardinality, requirement, encoding) {
-  return new TagSpec(name, TagSide_BOTH_getInstance(), cardinality, Companion_instance_53.u1t(requirement), encoding);
+  return new TagSpec(name, TagSide_BOTH_getInstance(), cardinality, Companion_instance_53.e1u(requirement), encoding);
 }
 function forbidden_0($this, name) {
-  return new TagSpec(name, TagSide_BOTH_getInstance(), TagCardinality_ZERO_getInstance(), Companion_instance_53.u1t(TagRequirement_MUST_NOT_getInstance()), TagEncoding_NONE_getInstance());
+  return new TagSpec(name, TagSide_BOTH_getInstance(), TagCardinality_ZERO_getInstance(), Companion_instance_53.e1u(TagRequirement_MUST_NOT_getInstance()), TagEncoding_NONE_getInstance());
 }
 function NenyaTags() {
   NenyaTags_instance = this;
-  this.zf_1 = listOf([spec(this, 'd', TagCardinality_EXACTLY_ONE_getInstance(), TagRequirement_MUST_getInstance(), TagEncoding_OPAQUE_getInstance()), spec(this, 'title', TagCardinality_EXACTLY_ONE_getInstance(), TagRequirement_MUST_getInstance(), TagEncoding_TEXT_getInstance()), spec(this, 'summary', TagCardinality_ZERO_OR_ONE_getInstance(), TagRequirement_SHOULD_getInstance(), TagEncoding_TEXT_getInstance()), spec(this, 'published_at', TagCardinality_ZERO_OR_ONE_getInstance(), TagRequirement_SHOULD_getInstance(), TagEncoding_TIMESTAMP_getInstance()), spec(this, 'price', TagCardinality_EXACTLY_ONE_getInstance(), TagRequirement_MUST_getInstance(), TagEncoding_PRICE_getInstance()), spec(this, 'status', TagCardinality_ZERO_OR_ONE_getInstance(), TagRequirement_SHOULD_getInstance(), TagEncoding_TEXT_getInstance()), spec(this, 't', TagCardinality_TWO_OR_MORE_getInstance(), TagRequirement_MUST_getInstance(), TagEncoding_TOPIC_getInstance()), spec(this, 'm', TagCardinality_ZERO_OR_ONE_getInstance(), TagRequirement_SHOULD_getInstance(), TagEncoding_TEXT_getInstance()), spec(this, 'image', TagCardinality_ZERO_OR_MORE_getInstance(), TagRequirement_MAY_getInstance(), TagEncoding_IMAGE_getInstance()), spec(this, 'expiration', TagCardinality_ZERO_OR_ONE_getInstance(), TagRequirement_SHOULD_getInstance(), TagEncoding_TIMESTAMP_getInstance()), new TagSpec('alt', TagSide_BOTH_getInstance(), TagCardinality_ZERO_OR_ONE_getInstance(), new ListingRequirement(TagRequirement_MUST_getInstance(), TagRequirement_SHOULD_getInstance()), TagEncoding_TEXT_getInstance()), spec(this, 'nenya', TagCardinality_EXACTLY_ONE_getInstance(), TagRequirement_MUST_getInstance(), TagEncoding_VERSION_getInstance()), spec(this, 'p', TagCardinality_ZERO_OR_MORE_getInstance(), TagRequirement_MAY_getInstance(), TagEncoding_PUBKEY_REF_getInstance()), spec(this, 'fee', TagCardinality_ZERO_OR_ONE_getInstance(), TagRequirement_MAY_getInstance(), TagEncoding_FEE_getInstance()), spec(this, 'license', TagCardinality_ZERO_OR_ONE_getInstance(), TagRequirement_MAY_getInstance(), TagEncoding_TEXT_getInstance()), spec(this, 'deliver_by', TagCardinality_ZERO_OR_ONE_getInstance(), TagRequirement_MAY_getInstance(), TagEncoding_TIMESTAMP_getInstance()), new TagSpec('item', TagSide_NEITHER_getInstance(), TagCardinality_ZERO_getInstance(), Companion_instance_53.u1t(TagRequirement_MUST_NOT_getInstance()), TagEncoding_ITEM_getInstance()), forbidden_0(this, 'g'), forbidden_0(this, 'location')]);
+  this.zf_1 = listOf([spec(this, 'd', TagCardinality_EXACTLY_ONE_getInstance(), TagRequirement_MUST_getInstance(), TagEncoding_OPAQUE_getInstance()), spec(this, 'title', TagCardinality_EXACTLY_ONE_getInstance(), TagRequirement_MUST_getInstance(), TagEncoding_TEXT_getInstance()), spec(this, 'summary', TagCardinality_ZERO_OR_ONE_getInstance(), TagRequirement_SHOULD_getInstance(), TagEncoding_TEXT_getInstance()), spec(this, 'published_at', TagCardinality_ZERO_OR_ONE_getInstance(), TagRequirement_SHOULD_getInstance(), TagEncoding_TIMESTAMP_getInstance()), spec(this, 'price', TagCardinality_EXACTLY_ONE_getInstance(), TagRequirement_MUST_getInstance(), TagEncoding_PRICE_getInstance()), spec(this, 'status', TagCardinality_ZERO_OR_ONE_getInstance(), TagRequirement_SHOULD_getInstance(), TagEncoding_TEXT_getInstance()), spec(this, 't', TagCardinality_TWO_OR_MORE_getInstance(), TagRequirement_MUST_getInstance(), TagEncoding_TOPIC_getInstance()), spec(this, 'm', TagCardinality_ZERO_OR_ONE_getInstance(), TagRequirement_SHOULD_getInstance(), TagEncoding_TEXT_getInstance()), spec(this, 'image', TagCardinality_ZERO_OR_MORE_getInstance(), TagRequirement_MAY_getInstance(), TagEncoding_IMAGE_getInstance()), spec(this, 'expiration', TagCardinality_ZERO_OR_ONE_getInstance(), TagRequirement_SHOULD_getInstance(), TagEncoding_TIMESTAMP_getInstance()), new TagSpec('alt', TagSide_BOTH_getInstance(), TagCardinality_ZERO_OR_ONE_getInstance(), new ListingRequirement(TagRequirement_MUST_getInstance(), TagRequirement_SHOULD_getInstance()), TagEncoding_TEXT_getInstance()), spec(this, 'nenya', TagCardinality_EXACTLY_ONE_getInstance(), TagRequirement_MUST_getInstance(), TagEncoding_VERSION_getInstance()), spec(this, 'p', TagCardinality_ZERO_OR_MORE_getInstance(), TagRequirement_MAY_getInstance(), TagEncoding_PUBKEY_REF_getInstance()), spec(this, 'fee', TagCardinality_ZERO_OR_ONE_getInstance(), TagRequirement_MAY_getInstance(), TagEncoding_FEE_getInstance()), spec(this, 'license', TagCardinality_ZERO_OR_ONE_getInstance(), TagRequirement_MAY_getInstance(), TagEncoding_TEXT_getInstance()), spec(this, 'deliver_by', TagCardinality_ZERO_OR_ONE_getInstance(), TagRequirement_MAY_getInstance(), TagEncoding_TIMESTAMP_getInstance()), new TagSpec('item', TagSide_NEITHER_getInstance(), TagCardinality_ZERO_getInstance(), Companion_instance_53.e1u(TagRequirement_MUST_NOT_getInstance()), TagEncoding_ITEM_getInstance()), forbidden_0(this, 'g'), forbidden_0(this, 'location')]);
   var tmp = this;
   // Inline function 'kotlin.collections.map' call
   var this_0 = this.zf_1;
@@ -29082,14 +29436,14 @@ function nibble_4($this, character) {
   return (_Char___init__impl__6a9atx(48) <= character ? character <= _Char___init__impl__6a9atx(57) : false) ? Char__minus_impl_a2frrh(character, _Char___init__impl__6a9atx(48)) : Char__minus_impl_a2frrh(character, _Char___init__impl__6a9atx(97)) + 10 | 0;
 }
 function Companion_54() {
-  this.iy_1 = 32;
-  this.jy_1 = 64;
+  this.jy_1 = 32;
+  this.ky_1 = 64;
 }
 protoOf(Companion_54).gk = function (hex) {
   return new EventId(decodeThirtyTwoBytes_1(this, readEventIdHex(hex)));
 };
-protoOf(Companion_54).ky = function (event, limits) {
-  var serialisation = event.hy(limits);
+protoOf(Companion_54).ly = function (event, limits) {
+  var serialisation = event.iy(limits);
   // Inline function 'dev.eryalabs.nenya.wire.wireUtf8' call
   var tmp0_elvis_lhs = strictUtf8OrNull(serialisation);
   var tmp;
@@ -29104,9 +29458,9 @@ protoOf(Companion_54).ky = function (event, limits) {
   var tmp$ret$1 = tmp;
   return new EventId(sha256(tmp$ret$1));
 };
-protoOf(Companion_54).f11 = function (event, limits, $super) {
-  limits = limits === VOID ? Companion_getInstance_57().zz_1 : limits;
-  return $super === VOID ? this.ky(event, limits) : $super.ky.call(this, event, limits);
+protoOf(Companion_54).g11 = function (event, limits, $super) {
+  limits = limits === VOID ? Companion_getInstance_57().a10_1 : limits;
+  return $super === VOID ? this.ly(event, limits) : $super.ly.call(this, event, limits);
 };
 var Companion_instance_54;
 function Companion_getInstance_54() {
@@ -29119,58 +29473,58 @@ function EventId(value) {
   var tmp = this;
   // Inline function 'kotlin.collections.copyOf' call
   // Inline function 'kotlin.js.asDynamic' call
-  tmp.qx_1 = value.slice();
+  tmp.rx_1 = value.slice();
 }
 protoOf(EventId).sv = function () {
   // Inline function 'kotlin.collections.copyOf' call
   // Inline function 'kotlin.js.asDynamic' call
-  return this.qx_1.slice();
+  return this.rx_1.slice();
 };
 protoOf(EventId).dt = function () {
-  return encodeLowerHex_2(this.qx_1);
+  return encodeLowerHex_2(this.rx_1);
 };
 protoOf(EventId).equals = function (other) {
   var tmp;
   if (other instanceof EventId) {
-    tmp = constantTimeEquals(this.qx_1, other.qx_1);
+    tmp = constantTimeEquals(this.rx_1, other.rx_1);
   } else {
     tmp = false;
   }
   return tmp;
 };
 protoOf(EventId).hashCode = function () {
-  return contentHashCode(this.qx_1);
+  return contentHashCode(this.rx_1);
 };
 protoOf(EventId).toString = function () {
   return 'EventId(redacted)';
 };
 function IdChecked(id, event, limits) {
-  this.v1t_1 = id;
-  this.w1t_1 = event;
-  this.x1t_1 = limits;
+  this.f1u_1 = id;
+  this.g1u_1 = event;
+  this.h1u_1 = limits;
 }
 protoOf(IdChecked).re = function () {
-  return this.v1t_1;
+  return this.f1u_1;
 };
 protoOf(IdChecked).ce = function () {
-  return this.w1t_1;
+  return this.g1u_1;
 };
 protoOf(IdChecked).toString = function () {
-  return 'CheckedEvent(event=' + this.w1t_1.toString() + ', limits=' + this.x1t_1.toString() + ')';
+  return 'CheckedEvent(event=' + this.g1u_1.toString() + ', limits=' + this.h1u_1.toString() + ')';
 };
 function Companion_55() {
 }
-protoOf(Companion_55).mx = function (claimedIdHex, event, limits) {
+protoOf(Companion_55).nx = function (claimedIdHex, event, limits) {
   var claimed = Companion_instance_54.gk(claimedIdHex);
-  var recomputed = Companion_instance_54.ky(event, limits);
+  var recomputed = Companion_instance_54.ly(event, limits);
   if (!claimed.equals(recomputed)) {
     throw new WireException(WireRejection_ID_MISMATCH_getInstance(), "the claimed id is not the SHA-256 of this event's canonical serialisation (\xA74.1); the event MUST be rejected before any other processing");
   }
   return new IdChecked(recomputed, event, limits);
 };
-protoOf(Companion_55).q15 = function (claimedIdHex, event, limits, $super) {
-  limits = limits === VOID ? Companion_getInstance_57().zz_1 : limits;
-  return $super === VOID ? this.mx(claimedIdHex, event, limits) : $super.mx.call(this, claimedIdHex, event, limits);
+protoOf(Companion_55).r15 = function (claimedIdHex, event, limits, $super) {
+  limits = limits === VOID ? Companion_getInstance_57().a10_1 : limits;
+  return $super === VOID ? this.nx(claimedIdHex, event, limits) : $super.nx.call(this, claimedIdHex, event, limits);
 };
 var Companion_instance_55;
 function Companion_getInstance_55() {
@@ -29242,7 +29596,7 @@ function JsonRejection(name, ordinal) {
 function JsonException(reason, message) {
   IllegalArgumentException_init_$Init$_0(message, this);
   captureStack(this, JsonException);
-  this.lx_1 = reason;
+  this.mx_1 = reason;
 }
 function ReadEvent(event, claimedIdHex, signatureHex) {
   this.is_1 = event;
@@ -29253,10 +29607,10 @@ protoOf(ReadEvent).toString = function () {
   return 'ReadEvent(event=' + this.is_1.toString() + ', signed=' + !(this.ks_1 == null) + ')';
 };
 function readStringValue($this, field) {
-  if (!has($this) || !(charSequenceGet($this.y1t_1, $this.a1u_1) === _Char___init__impl__6a9atx(34))) {
-    throw new JsonException(JsonRejection_VALUE_NOT_A_STRING_getInstance(), '\xA74.1 defines `' + field + '` as a JSON string; offset ' + $this.a1u_1 + ' opens with something else');
+  if (!has($this) || !(charSequenceGet($this.i1u_1, $this.k1u_1) === _Char___init__impl__6a9atx(34))) {
+    throw new JsonException(JsonRejection_VALUE_NOT_A_STRING_getInstance(), '\xA74.1 defines `' + field + '` as a JSON string; offset ' + $this.k1u_1 + ' opens with something else');
   }
-  $this.a1u_1 = $this.a1u_1 + 1 | 0;
+  $this.k1u_1 = $this.k1u_1 + 1 | 0;
   return readStringBody($this);
 }
 function readStringBody($this) {
@@ -29264,21 +29618,21 @@ function readStringBody($this) {
   while (true) {
     if (!has($this))
       throw unterminated($this, 'a string');
-    var character = charSequenceGet($this.y1t_1, $this.a1u_1);
+    var character = charSequenceGet($this.i1u_1, $this.k1u_1);
     if (character === _Char___init__impl__6a9atx(34)) {
-      $this.a1u_1 = $this.a1u_1 + 1 | 0;
+      $this.k1u_1 = $this.k1u_1 + 1 | 0;
       return out.toString();
     } else {
       if (character === _Char___init__impl__6a9atx(92)) {
-        $this.a1u_1 = $this.a1u_1 + 1 | 0;
+        $this.k1u_1 = $this.k1u_1 + 1 | 0;
         readEscape($this, out);
       } else {
         // Inline function 'kotlin.code' call
         if (Char__toInt_impl_vasixd(character) < 32)
-          throw new JsonException(JsonRejection_RAW_CONTROL_CHARACTER_getInstance(), 'a raw character below 0x20 inside a string at offset ' + $this.a1u_1 + '; RFC 8259 ' + "requires it be escaped, which is what \xA74.1's rule 2 emits");
+          throw new JsonException(JsonRejection_RAW_CONTROL_CHARACTER_getInstance(), 'a raw character below 0x20 inside a string at offset ' + $this.k1u_1 + '; RFC 8259 ' + "requires it be escaped, which is what \xA74.1's rule 2 emits");
         else {
           out.z6(character);
-          $this.a1u_1 = $this.a1u_1 + 1 | 0;
+          $this.k1u_1 = $this.k1u_1 + 1 | 0;
         }
       }
     }
@@ -29287,8 +29641,8 @@ function readStringBody($this) {
 function readEscape($this, out) {
   if (!has($this))
     throw unterminated($this, 'an escape');
-  var marker = charSequenceGet($this.y1t_1, $this.a1u_1);
-  $this.a1u_1 = $this.a1u_1 + 1 | 0;
+  var marker = charSequenceGet($this.i1u_1, $this.k1u_1);
+  $this.k1u_1 = $this.k1u_1 + 1 | 0;
   if (marker === _Char___init__impl__6a9atx(34))
     out.z6(_Char___init__impl__6a9atx(34));
   else if (marker === _Char___init__impl__6a9atx(92))
@@ -29308,25 +29662,25 @@ function readEscape($this, out) {
   else if (marker === _Char___init__impl__6a9atx(117)) {
     readUnicodeEscape($this, out);
   } else
-    throw new JsonException(JsonRejection_BAD_ESCAPE_getInstance(), 'an escape JSON does not define, at offset ' + ($this.a1u_1 - 1 | 0));
+    throw new JsonException(JsonRejection_BAD_ESCAPE_getInstance(), 'an escape JSON does not define, at offset ' + ($this.k1u_1 - 1 | 0));
 }
 function readUnicodeEscape($this, out) {
   var unit = readFourHexDigits($this);
-  var progression = Companion_getInstance_56().g1u_1;
+  var progression = Companion_getInstance_56().q1u_1;
   var containsLower = progression.r_1;
   if (unit <= progression.s_1 ? containsLower <= unit : false) {
-    if (($this.a1u_1 + 1 | 0) >= $this.y1t_1.length || !(charSequenceGet($this.y1t_1, $this.a1u_1) === _Char___init__impl__6a9atx(92)) || !(charSequenceGet($this.y1t_1, $this.a1u_1 + 1 | 0) === _Char___init__impl__6a9atx(117))) {
+    if (($this.k1u_1 + 1 | 0) >= $this.i1u_1.length || !(charSequenceGet($this.i1u_1, $this.k1u_1) === _Char___init__impl__6a9atx(92)) || !(charSequenceGet($this.i1u_1, $this.k1u_1 + 1 | 0) === _Char___init__impl__6a9atx(117))) {
       throw unpairedSurrogate($this);
     }
-    $this.a1u_1 = $this.a1u_1 + 2 | 0;
+    $this.k1u_1 = $this.k1u_1 + 2 | 0;
     var low = readFourHexDigits($this);
-    var progression_0 = Companion_getInstance_56().h1u_1;
+    var progression_0 = Companion_getInstance_56().r1u_1;
     var containsLower_0 = progression_0.r_1;
     if (!(low <= progression_0.s_1 ? containsLower_0 <= low : false))
       throw unpairedSurrogate($this);
     out.z6(numberToChar(unit)).z6(numberToChar(low));
   } else {
-    var progression_1 = Companion_getInstance_56().h1u_1;
+    var progression_1 = Companion_getInstance_56().r1u_1;
     var containsLower_1 = progression_1.r_1;
     if (unit <= progression_1.s_1 ? containsLower_1 <= unit : false)
       throw unpairedSurrogate($this);
@@ -29336,7 +29690,7 @@ function readUnicodeEscape($this, out) {
   }
 }
 function readFourHexDigits($this) {
-  if (($this.a1u_1 + 4 | 0) > $this.y1t_1.length)
+  if (($this.k1u_1 + 4 | 0) > $this.i1u_1.length)
     throw unterminated($this, 'a `\\u` escape');
   var value = 0;
   var inductionVariable = 0;
@@ -29344,31 +29698,31 @@ function readFourHexDigits($this) {
     do {
       var offset = inductionVariable;
       inductionVariable = inductionVariable + 1 | 0;
-      var digit = nibbleOrMinusOne($this, charSequenceGet($this.y1t_1, $this.a1u_1 + offset | 0));
+      var digit = nibbleOrMinusOne($this, charSequenceGet($this.i1u_1, $this.k1u_1 + offset | 0));
       if (digit < 0) {
-        throw new JsonException(JsonRejection_BAD_ESCAPE_getInstance(), 'a `\\u` escape is four hexadecimal digits; offset ' + ($this.a1u_1 + offset | 0) + ' is not one');
+        throw new JsonException(JsonRejection_BAD_ESCAPE_getInstance(), 'a `\\u` escape is four hexadecimal digits; offset ' + ($this.k1u_1 + offset | 0) + ' is not one');
       }
       value = value << 4 | digit;
     }
      while (inductionVariable < 4);
-  $this.a1u_1 = $this.a1u_1 + 4 | 0;
+  $this.k1u_1 = $this.k1u_1 + 4 | 0;
   return value;
 }
 function readNumber($this, field) {
   if (!has($this))
     throw unterminated($this, 'a number');
-  var first = charSequenceGet($this.y1t_1, $this.a1u_1);
+  var first = charSequenceGet($this.i1u_1, $this.k1u_1);
   if (first === _Char___init__impl__6a9atx(45) || first === _Char___init__impl__6a9atx(43)) {
     throw new JsonException(JsonRejection_SIGNED_NUMBER_getInstance(), '`' + field + '` is a non-negative integer and \xA74.3 forbids accepting a signed form');
   }
   if (!(_Char___init__impl__6a9atx(48) <= first ? first <= _Char___init__impl__6a9atx(57) : false)) {
-    throw new JsonException(JsonRejection_NUMBER_EXPECTED_getInstance(), '\xA74.1 emits `' + field + '` as a bare JSON number; offset ' + $this.a1u_1 + ' opens with something ' + 'else \u2014 a quoted number, `null`, `NaN` and `Infinity` all land here');
+    throw new JsonException(JsonRejection_NUMBER_EXPECTED_getInstance(), '\xA74.1 emits `' + field + '` as a bare JSON number; offset ' + $this.k1u_1 + ' opens with something ' + 'else \u2014 a quoted number, `null`, `NaN` and `Infinity` all land here');
   }
-  var start = $this.a1u_1;
+  var start = $this.k1u_1;
   $l$loop: while (true) {
     var tmp;
     if (has($this)) {
-      var containsArg = charSequenceGet($this.y1t_1, $this.a1u_1);
+      var containsArg = charSequenceGet($this.i1u_1, $this.k1u_1);
       tmp = _Char___init__impl__6a9atx(48) <= containsArg ? containsArg <= _Char___init__impl__6a9atx(57) : false;
     } else {
       tmp = false;
@@ -29376,13 +29730,13 @@ function readNumber($this, field) {
     if (!tmp) {
       break $l$loop;
     }
-    $this.a1u_1 = $this.a1u_1 + 1 | 0;
+    $this.k1u_1 = $this.k1u_1 + 1 | 0;
   }
-  var digits = $this.a1u_1 - start | 0;
-  if (charSequenceGet($this.y1t_1, start) === _Char___init__impl__6a9atx(48) && digits > 1) {
+  var digits = $this.k1u_1 - start | 0;
+  if (charSequenceGet($this.i1u_1, start) === _Char___init__impl__6a9atx(48) && digits > 1) {
     throw new JsonException(JsonRejection_LEADING_ZERO_getInstance(), '`' + field + '` carries a leading zero; JSON has no such number, and two spellings ' + 'of one timestamp are two event ids');
   }
-  if (has($this) && (charSequenceGet($this.y1t_1, $this.a1u_1) === _Char___init__impl__6a9atx(46) || charSequenceGet($this.y1t_1, $this.a1u_1) === _Char___init__impl__6a9atx(101) || charSequenceGet($this.y1t_1, $this.a1u_1) === _Char___init__impl__6a9atx(69))) {
+  if (has($this) && (charSequenceGet($this.i1u_1, $this.k1u_1) === _Char___init__impl__6a9atx(46) || charSequenceGet($this.i1u_1, $this.k1u_1) === _Char___init__impl__6a9atx(101) || charSequenceGet($this.i1u_1, $this.k1u_1) === _Char___init__impl__6a9atx(69))) {
     throw new JsonException(JsonRejection_FRACTIONAL_OR_EXPONENTIAL_getInstance(), '\xA74.3 forbids accepting `' + field + '` in a floating-point or exponential form');
   }
   if (digits > 19) {
@@ -29390,12 +29744,12 @@ function readNumber($this, field) {
   }
   var value = new Long(0, 0);
   var inductionVariable = start;
-  var last = $this.a1u_1;
+  var last = $this.k1u_1;
   if (inductionVariable < last)
     do {
       var index = inductionVariable;
       inductionVariable = inductionVariable + 1 | 0;
-      var digit = Char__minus_impl_a2frrh(charSequenceGet($this.y1t_1, index), _Char___init__impl__6a9atx(48));
+      var digit = Char__minus_impl_a2frrh(charSequenceGet($this.i1u_1, index), _Char___init__impl__6a9atx(48));
       var tmp_0 = value;
       // Inline function 'kotlin.Long.minus' call
       var tmp$ret$0 = (new Long(-1, 2147483647)).h2(toLong(digit));
@@ -29409,40 +29763,40 @@ function readNumber($this, field) {
   return value;
 }
 function readTags($this) {
-  if (!has($this) || !(charSequenceGet($this.y1t_1, $this.a1u_1) === _Char___init__impl__6a9atx(91))) {
-    throw new JsonException(JsonRejection_TAGS_NOT_AN_ARRAY_getInstance(), '\xA74.1 defines `tags` as an array; offset ' + $this.a1u_1 + ' opens with something else');
+  if (!has($this) || !(charSequenceGet($this.i1u_1, $this.k1u_1) === _Char___init__impl__6a9atx(91))) {
+    throw new JsonException(JsonRejection_TAGS_NOT_AN_ARRAY_getInstance(), '\xA74.1 defines `tags` as an array; offset ' + $this.k1u_1 + ' opens with something else');
   }
-  $this.a1u_1 = $this.a1u_1 + 1 | 0;
+  $this.k1u_1 = $this.k1u_1 + 1 | 0;
   var tags = ArrayList_init_$Create$_0();
   var afterComma = false;
   while (true) {
     skipWhitespace($this);
     if (!has($this))
       throw unterminated($this, '`tags`');
-    if (charSequenceGet($this.y1t_1, $this.a1u_1) === _Char___init__impl__6a9atx(93)) {
+    if (charSequenceGet($this.i1u_1, $this.k1u_1) === _Char___init__impl__6a9atx(93)) {
       if (afterComma)
         throw trailingComma($this, '`tags`');
-      $this.a1u_1 = $this.a1u_1 + 1 | 0;
+      $this.k1u_1 = $this.k1u_1 + 1 | 0;
       return tags;
     }
-    if (!(charSequenceGet($this.y1t_1, $this.a1u_1) === _Char___init__impl__6a9atx(91))) {
+    if (!(charSequenceGet($this.i1u_1, $this.k1u_1) === _Char___init__impl__6a9atx(91))) {
       tagIsNotAnArray($this);
     }
-    if (tags.j() >= $this.z1t_1.j1u_1) {
-      throw new WireException(WireRejection_TOO_MANY_TAGS_getInstance(), 'the event carries more than ' + $this.z1t_1.j1u_1 + ' tags; \xA74.3 requires ' + 'rejecting rather than truncating');
+    if (tags.j() >= $this.j1u_1.t1u_1) {
+      throw new WireException(WireRejection_TOO_MANY_TAGS_getInstance(), 'the event carries more than ' + $this.j1u_1.t1u_1 + ' tags; \xA74.3 requires ' + 'rejecting rather than truncating');
     }
-    $this.a1u_1 = $this.a1u_1 + 1 | 0;
+    $this.k1u_1 = $this.k1u_1 + 1 | 0;
     tags.e(readTag($this));
     afterComma = false;
     skipWhitespace($this);
     if (!has($this))
       throw unterminated($this, '`tags`');
-    var tmp0_subject = charSequenceGet($this.y1t_1, $this.a1u_1);
+    var tmp0_subject = charSequenceGet($this.i1u_1, $this.k1u_1);
     if (tmp0_subject === _Char___init__impl__6a9atx(44)) {
-      $this.a1u_1 = $this.a1u_1 + 1 | 0;
+      $this.k1u_1 = $this.k1u_1 + 1 | 0;
       afterComma = true;
     } else if (tmp0_subject !== _Char___init__impl__6a9atx(93))
-      throw new JsonException(JsonRejection_UNEXPECTED_CHARACTER_getInstance(), 'a `,` or a `]` must follow a tag; offset ' + $this.a1u_1 + ' carries something else');
+      throw new JsonException(JsonRejection_UNEXPECTED_CHARACTER_getInstance(), 'a `,` or a `]` must follow a tag; offset ' + $this.k1u_1 + ' carries something else');
   }
 }
 function readTag($this) {
@@ -29452,52 +29806,52 @@ function readTag($this) {
     skipWhitespace($this);
     if (!has($this))
       throw unterminated($this, 'a tag');
-    if (charSequenceGet($this.y1t_1, $this.a1u_1) === _Char___init__impl__6a9atx(93)) {
+    if (charSequenceGet($this.i1u_1, $this.k1u_1) === _Char___init__impl__6a9atx(93)) {
       if (afterComma)
         throw trailingComma($this, 'a tag');
-      $this.a1u_1 = $this.a1u_1 + 1 | 0;
+      $this.k1u_1 = $this.k1u_1 + 1 | 0;
       return values;
     }
-    if (!(charSequenceGet($this.y1t_1, $this.a1u_1) === _Char___init__impl__6a9atx(34))) {
+    if (!(charSequenceGet($this.i1u_1, $this.k1u_1) === _Char___init__impl__6a9atx(34))) {
       tagElementIsNotAString($this);
     }
-    $this.a1u_1 = $this.a1u_1 + 1 | 0;
+    $this.k1u_1 = $this.k1u_1 + 1 | 0;
     values.e(readStringBody($this));
     afterComma = false;
     skipWhitespace($this);
     if (!has($this))
       throw unterminated($this, 'a tag');
-    var tmp0_subject = charSequenceGet($this.y1t_1, $this.a1u_1);
+    var tmp0_subject = charSequenceGet($this.i1u_1, $this.k1u_1);
     if (tmp0_subject === _Char___init__impl__6a9atx(44)) {
-      $this.a1u_1 = $this.a1u_1 + 1 | 0;
+      $this.k1u_1 = $this.k1u_1 + 1 | 0;
       afterComma = true;
     } else if (tmp0_subject !== _Char___init__impl__6a9atx(93))
-      throw new JsonException(JsonRejection_UNEXPECTED_CHARACTER_getInstance(), 'a `,` or a `]` must follow a tag value; offset ' + $this.a1u_1 + ' carries something else');
+      throw new JsonException(JsonRejection_UNEXPECTED_CHARACTER_getInstance(), 'a `,` or a `]` must follow a tag value; offset ' + $this.k1u_1 + ' carries something else');
   }
 }
 function tagIsNotAnArray($this) {
-  if (startsWith_0($this.y1t_1, 'null', $this.a1u_1))
+  if (startsWith_0($this.i1u_1, 'null', $this.k1u_1))
     throw nullTagElement($this);
-  throw new JsonException(JsonRejection_TAG_NOT_AN_ARRAY_getInstance(), '\xA74.3: a tag is an array of one or more strings; offset ' + $this.a1u_1 + ' opens with something else');
+  throw new JsonException(JsonRejection_TAG_NOT_AN_ARRAY_getInstance(), '\xA74.3: a tag is an array of one or more strings; offset ' + $this.k1u_1 + ' opens with something else');
 }
 function tagElementIsNotAString($this) {
-  if (charSequenceGet($this.y1t_1, $this.a1u_1) === _Char___init__impl__6a9atx(91)) {
-    throw new JsonException(JsonRejection_NESTED_ARRAY_getInstance(), 'an array where a tag value belongs, at offset ' + $this.a1u_1 + ". An event's JSON is exactly " + 'three levels deep, so this reader neither recurses nor counts depth: ' + 'anything deeper is refused at the character that opens it');
+  if (charSequenceGet($this.i1u_1, $this.k1u_1) === _Char___init__impl__6a9atx(91)) {
+    throw new JsonException(JsonRejection_NESTED_ARRAY_getInstance(), 'an array where a tag value belongs, at offset ' + $this.k1u_1 + ". An event's JSON is exactly " + 'three levels deep, so this reader neither recurses nor counts depth: ' + 'anything deeper is refused at the character that opens it');
   }
-  if (startsWith_0($this.y1t_1, 'null', $this.a1u_1))
+  if (startsWith_0($this.i1u_1, 'null', $this.k1u_1))
     throw nullTagElement($this);
-  throw new JsonException(JsonRejection_TAG_ELEMENT_NOT_A_STRING_getInstance(), '\xA74.3 requires rejecting an event containing a non-string tag element; offset ' + $this.a1u_1 + ' ' + 'is not a string');
+  throw new JsonException(JsonRejection_TAG_ELEMENT_NOT_A_STRING_getInstance(), '\xA74.3 requires rejecting an event containing a non-string tag element; offset ' + $this.k1u_1 + ' ' + 'is not a string');
 }
 function has($this) {
-  return $this.a1u_1 < $this.y1t_1.length;
+  return $this.k1u_1 < $this.i1u_1.length;
 }
 function skipWhitespace($this) {
-  while ($this.a1u_1 < $this.y1t_1.length) {
-    var tmp0_subject = charSequenceGet($this.y1t_1, $this.a1u_1);
+  while ($this.k1u_1 < $this.i1u_1.length) {
+    var tmp0_subject = charSequenceGet($this.i1u_1, $this.k1u_1);
     if (tmp0_subject === _Char___init__impl__6a9atx(32) || tmp0_subject === _Char___init__impl__6a9atx(9) || (tmp0_subject === _Char___init__impl__6a9atx(10) || tmp0_subject === _Char___init__impl__6a9atx(13))) {
-      $this.a1u_1 = $this.a1u_1 + 1 | 0;
+      $this.k1u_1 = $this.k1u_1 + 1 | 0;
     } else if (tmp0_subject === _Char___init__impl__6a9atx(47))
-      throw new JsonException(JsonRejection_COMMENT_getInstance(), 'a `/` at offset ' + $this.a1u_1 + ', where JSON has no use for one; comments are not JSON');
+      throw new JsonException(JsonRejection_COMMENT_getInstance(), 'a `/` at offset ' + $this.k1u_1 + ', where JSON has no use for one; comments are not JSON');
     else
       return Unit_instance;
   }
@@ -29517,29 +29871,29 @@ function required($this, value, key) {
   return tmp;
 }
 function unterminated($this, what) {
-  return new JsonException(JsonRejection_UNTERMINATED_getInstance(), 'the text ended inside ' + what + ', at offset ' + $this.a1u_1 + ' of ' + $this.y1t_1.length);
+  return new JsonException(JsonRejection_UNTERMINATED_getInstance(), 'the text ended inside ' + what + ', at offset ' + $this.k1u_1 + ' of ' + $this.i1u_1.length);
 }
 function trailingComma($this, what) {
-  return new JsonException(JsonRejection_TRAILING_COMMA_getInstance(), 'a trailing comma closes ' + what + ' at offset ' + $this.a1u_1 + ". NIP-59's own worked gift wrap carries " + 'one; \xA718 says a parser that accepts it is a parser that accepts malformed input ' + 'from a relay');
+  return new JsonException(JsonRejection_TRAILING_COMMA_getInstance(), 'a trailing comma closes ' + what + ' at offset ' + $this.k1u_1 + ". NIP-59's own worked gift wrap carries " + 'one; \xA718 says a parser that accepts it is a parser that accepts malformed input ' + 'from a relay');
 }
 function unpairedSurrogate($this) {
-  return new WireException(WireRejection_UNPAIRED_SURROGATE_getInstance(), 'an escaped UTF-16 surrogate before offset ' + $this.a1u_1 + ' is not part of a pair, so it is not a ' + 'character and has no UTF-8 encoding; \xA74.1 requires rejecting it rather than ' + 'substituting a replacement character, which would change the id');
+  return new WireException(WireRejection_UNPAIRED_SURROGATE_getInstance(), 'an escaped UTF-16 surrogate before offset ' + $this.k1u_1 + ' is not part of a pair, so it is not a ' + 'character and has no UTF-8 encoding; \xA74.1 requires rejecting it rather than ' + 'substituting a replacement character, which would change the id');
 }
 function nullTagElement($this) {
-  return new WireException(WireRejection_NULL_TAG_ELEMENT_getInstance(), 'a null at offset ' + $this.a1u_1 + ' where \xA74.3 requires a tag or a tag value; \xA74.3 requires ' + 'rejecting an event containing a non-string or null tag element');
+  return new WireException(WireRejection_NULL_TAG_ELEMENT_getInstance(), 'a null at offset ' + $this.k1u_1 + ' where \xA74.3 requires a tag or a tag value; \xA74.3 requires ' + 'rejecting an event containing a non-string or null tag element');
 }
 function nibbleOrMinusOne($this, character) {
   return (_Char___init__impl__6a9atx(48) <= character ? character <= _Char___init__impl__6a9atx(57) : false) ? Char__minus_impl_a2frrh(character, _Char___init__impl__6a9atx(48)) : (_Char___init__impl__6a9atx(97) <= character ? character <= _Char___init__impl__6a9atx(102) : false) ? Char__minus_impl_a2frrh(character, _Char___init__impl__6a9atx(97)) + 10 | 0 : (_Char___init__impl__6a9atx(65) <= character ? character <= _Char___init__impl__6a9atx(70) : false) ? Char__minus_impl_a2frrh(character, _Char___init__impl__6a9atx(65)) + 10 | 0 : -1;
 }
 function Companion_56() {
   Companion_instance_56 = this;
-  this.b1u_1 = 4;
-  this.c1u_1 = 19;
-  this.d1u_1 = 'null';
-  this.e1u_1 = 8;
-  this.f1u_1 = 12;
-  this.g1u_1 = numberRangeToNumber(55296, 56319);
-  this.h1u_1 = numberRangeToNumber(56320, 57343);
+  this.l1u_1 = 4;
+  this.m1u_1 = 19;
+  this.n1u_1 = 'null';
+  this.o1u_1 = 8;
+  this.p1u_1 = 12;
+  this.q1u_1 = numberRangeToNumber(55296, 56319);
+  this.r1u_1 = numberRangeToNumber(56320, 57343);
 }
 var Companion_instance_56;
 function Companion_getInstance_56() {
@@ -29551,7 +29905,7 @@ function write_0($this, event, id, sig, limits) {
   if (event.yd_1 < 0 || event.yd_1 > 65535) {
     throw new JsonException(JsonRejection_KIND_OUT_OF_RANGE_getInstance(), 'kind is ' + event.yd_1 + '; NIP-01 fixes a kind at 0..65535, and this writer will ' + 'not emit an object its own reader would refuse');
   }
-  var recomputed = Companion_instance_54.ky(event, limits);
+  var recomputed = Companion_instance_54.ly(event, limits);
   if (!recomputed.equals(id)) {
     throw new WireException(WireRejection_ID_MISMATCH_getInstance(), "the id given is not the SHA-256 of this event's canonical serialisation (\xA74.1); emitting it would produce an object every conformant reader must reject");
   }
@@ -29597,16 +29951,16 @@ function write_0($this, event, id, sig, limits) {
 }
 function Reader(text, limits) {
   Companion_getInstance_56();
-  this.y1t_1 = text;
-  this.z1t_1 = limits;
-  this.a1u_1 = 0;
+  this.i1u_1 = text;
+  this.j1u_1 = limits;
+  this.k1u_1 = 0;
 }
-protoOf(Reader).m1u = function () {
+protoOf(Reader).w1u = function () {
   skipWhitespace(this);
-  if (!has(this) || !(charSequenceGet(this.y1t_1, this.a1u_1) === _Char___init__impl__6a9atx(123))) {
-    throw new JsonException(JsonRejection_NOT_AN_OBJECT_getInstance(), "\xA77.1's payload is one top-level JSON object; this text does not open one " + ('(at offset ' + this.a1u_1 + ')'));
+  if (!has(this) || !(charSequenceGet(this.i1u_1, this.k1u_1) === _Char___init__impl__6a9atx(123))) {
+    throw new JsonException(JsonRejection_NOT_AN_OBJECT_getInstance(), "\xA77.1's payload is one top-level JSON object; this text does not open one " + ('(at offset ' + this.k1u_1 + ')'));
   }
-  this.a1u_1 = this.a1u_1 + 1 | 0;
+  this.k1u_1 = this.k1u_1 + 1 | 0;
   var id = null;
   var pubkey = null;
   var createdAt = null;
@@ -29619,22 +29973,22 @@ protoOf(Reader).m1u = function () {
     skipWhitespace(this);
     if (!has(this))
       throw unterminated(this, 'the object');
-    if (charSequenceGet(this.y1t_1, this.a1u_1) === _Char___init__impl__6a9atx(125)) {
+    if (charSequenceGet(this.i1u_1, this.k1u_1) === _Char___init__impl__6a9atx(125)) {
       if (afterComma)
         throw trailingComma(this, 'the object');
-      this.a1u_1 = this.a1u_1 + 1 | 0;
+      this.k1u_1 = this.k1u_1 + 1 | 0;
       break $l$loop;
     }
-    if (!(charSequenceGet(this.y1t_1, this.a1u_1) === _Char___init__impl__6a9atx(34))) {
-      throw new JsonException(JsonRejection_KEY_NOT_A_STRING_getInstance(), 'an object key is a JSON string; offset ' + this.a1u_1 + ' opens with something else');
+    if (!(charSequenceGet(this.i1u_1, this.k1u_1) === _Char___init__impl__6a9atx(34))) {
+      throw new JsonException(JsonRejection_KEY_NOT_A_STRING_getInstance(), 'an object key is a JSON string; offset ' + this.k1u_1 + ' opens with something else');
     }
-    this.a1u_1 = this.a1u_1 + 1 | 0;
+    this.k1u_1 = this.k1u_1 + 1 | 0;
     var key = readStringBody(this);
     skipWhitespace(this);
-    if (!has(this) || !(charSequenceGet(this.y1t_1, this.a1u_1) === _Char___init__impl__6a9atx(58))) {
-      throw new JsonException(JsonRejection_UNEXPECTED_CHARACTER_getInstance(), 'a `:` must follow an object key; offset ' + this.a1u_1 + ' carries something else');
+    if (!has(this) || !(charSequenceGet(this.i1u_1, this.k1u_1) === _Char___init__impl__6a9atx(58))) {
+      throw new JsonException(JsonRejection_UNEXPECTED_CHARACTER_getInstance(), 'a `:` must follow an object key; offset ' + this.k1u_1 + ' carries something else');
     }
-    this.a1u_1 = this.a1u_1 + 1 | 0;
+    this.k1u_1 = this.k1u_1 + 1 | 0;
     skipWhitespace(this);
     switch (key) {
       case 'id':
@@ -29671,22 +30025,22 @@ protoOf(Reader).m1u = function () {
         sig = checkedEventSignature(readStringValue(this, 'sig'));
         break;
       default:
-        throw new JsonException(JsonRejection_UNKNOWN_KEY_getInstance(), 'an unknown top-level key before offset ' + this.a1u_1 + '. \xA77.1 permits refusing an ' + 'eighth field: it is either a different protocol or a value being ' + 'smuggled past a parser that ignores it. The key itself is not quoted ' + 'here, because a stranger chose it (\xA712).');
+        throw new JsonException(JsonRejection_UNKNOWN_KEY_getInstance(), 'an unknown top-level key before offset ' + this.k1u_1 + '. \xA77.1 permits refusing an ' + 'eighth field: it is either a different protocol or a value being ' + 'smuggled past a parser that ignores it. The key itself is not quoted ' + 'here, because a stranger chose it (\xA712).');
     }
     afterComma = false;
     skipWhitespace(this);
     if (!has(this))
       throw unterminated(this, 'the object');
-    var tmp1_subject = charSequenceGet(this.y1t_1, this.a1u_1);
+    var tmp1_subject = charSequenceGet(this.i1u_1, this.k1u_1);
     if (tmp1_subject === _Char___init__impl__6a9atx(44)) {
-      this.a1u_1 = this.a1u_1 + 1 | 0;
+      this.k1u_1 = this.k1u_1 + 1 | 0;
       afterComma = true;
     } else if (tmp1_subject !== _Char___init__impl__6a9atx(125))
-      throw new JsonException(JsonRejection_UNEXPECTED_CHARACTER_getInstance(), 'a `,` or a `}` must follow an object member; offset ' + this.a1u_1 + ' carries something else');
+      throw new JsonException(JsonRejection_UNEXPECTED_CHARACTER_getInstance(), 'a `,` or a `}` must follow an object member; offset ' + this.k1u_1 + ' carries something else');
   }
   skipWhitespace(this);
   if (has(this)) {
-    throw new JsonException(JsonRejection_TRAILING_DATA_getInstance(), '' + (this.y1t_1.length - this.a1u_1 | 0) + ' character(s) follow the closing `}`; one event object is ' + 'the whole payload (\xA77.1)');
+    throw new JsonException(JsonRejection_TRAILING_DATA_getInstance(), '' + (this.i1u_1.length - this.k1u_1 | 0) + ' character(s) follow the closing `}`; one event object is ' + 'the whole payload (\xA77.1)');
   }
   var tmp = new WireEvent(required(this, pubkey, 'pubkey'), required(this, createdAt, 'created_at'), required(this, kind, 'kind'), required(this, tags, 'tags'), required(this, content, 'content'));
   // Inline function 'kotlin.also' call
@@ -29708,27 +30062,27 @@ function EventJson() {
   this.fs_1 = 'sig';
   this.gs_1 = 65279;
 }
-protoOf(EventJson).oz = function (event, id, limits) {
+protoOf(EventJson).pz = function (event, id, limits) {
   return write_0(this, event, id, null, limits);
 };
-protoOf(EventJson).g11 = function (event, id, limits, $super) {
-  limits = limits === VOID ? Companion_getInstance_57().zz_1 : limits;
-  return $super === VOID ? this.oz(event, id, limits) : $super.oz.call(this, event, id, limits);
+protoOf(EventJson).h11 = function (event, id, limits, $super) {
+  limits = limits === VOID ? Companion_getInstance_57().a10_1 : limits;
+  return $super === VOID ? this.pz(event, id, limits) : $super.pz.call(this, event, id, limits);
 };
-protoOf(EventJson).ly = function (event, id, sig, limits) {
+protoOf(EventJson).my = function (event, id, sig, limits) {
   return write_0(this, event, id, checkedEventSignature(sig), limits);
 };
-protoOf(EventJson).d1p = function (event, id, sig, limits, $super) {
-  limits = limits === VOID ? Companion_getInstance_57().zz_1 : limits;
-  return $super === VOID ? this.ly(event, id, sig, limits) : $super.ly.call(this, event, id, sig, limits);
+protoOf(EventJson).l1p = function (event, id, sig, limits, $super) {
+  limits = limits === VOID ? Companion_getInstance_57().a10_1 : limits;
+  return $super === VOID ? this.my(event, id, sig, limits) : $super.my.call(this, event, id, sig, limits);
 };
-protoOf(EventJson).kx = function (text, limits) {
+protoOf(EventJson).lx = function (text, limits) {
   // Inline function 'kotlin.text.isEmpty' call
   if (charSequenceLength(text) === 0) {
     throw new JsonException(JsonRejection_EMPTY_INPUT_getInstance(), "there is no text to read; \xA77.1's payload is one JSON object");
   }
-  if (text.length > limits.i1u_1) {
-    throw new JsonException(JsonRejection_TOO_LARGE_getInstance(), 'the text is ' + text.length + ' characters, which is already past the ' + ('' + limits.i1u_1 + '-byte bound; \xA74.3 requires rejecting rather ') + 'than truncating');
+  if (text.length > limits.s1u_1) {
+    throw new JsonException(JsonRejection_TOO_LARGE_getInstance(), 'the text is ' + text.length + ' characters, which is already past the ' + ('' + limits.s1u_1 + '-byte bound; \xA74.3 requires rejecting rather ') + 'than truncating');
   }
   // Inline function 'dev.eryalabs.nenya.wire.wireUtf8' call
   var tmp0_elvis_lhs = strictUtf8OrNull(text);
@@ -29742,19 +30096,19 @@ protoOf(EventJson).kx = function (text, limits) {
     tmp = tmp0_elvis_lhs;
   }
   var bytes = tmp.length;
-  if (bytes > limits.i1u_1) {
-    throw new JsonException(JsonRejection_TOO_LARGE_getInstance(), 'the text is ' + bytes + ' UTF-8 bytes and the bound is ' + limits.i1u_1 + '; ' + '\xA74.3 measures this one in bytes, not characters, and requires rejecting rather ' + 'than truncating');
+  if (bytes > limits.s1u_1) {
+    throw new JsonException(JsonRejection_TOO_LARGE_getInstance(), 'the text is ' + bytes + ' UTF-8 bytes and the bound is ' + limits.s1u_1 + '; ' + '\xA74.3 measures this one in bytes, not characters, and requires rejecting rather ' + 'than truncating');
   }
   // Inline function 'kotlin.code' call
   var this_0 = charSequenceGet(text, 0);
   if (Char__toInt_impl_vasixd(this_0) === 65279) {
     throw new JsonException(JsonRejection_BYTE_ORDER_MARK_getInstance(), 'the text opens with U+FEFF; RFC 8259 forbids it, and skipping it silently would read different bytes from the ones whose id is about to be checked');
   }
-  return (new Reader(text, limits)).m1u();
+  return (new Reader(text, limits)).w1u();
 };
 protoOf(EventJson).hs = function (text, limits, $super) {
-  limits = limits === VOID ? Companion_getInstance_57().zz_1 : limits;
-  return $super === VOID ? this.kx(text, limits) : $super.kx.call(this, text, limits);
+  limits = limits === VOID ? Companion_getInstance_57().a10_1 : limits;
+  return $super === VOID ? this.lx(text, limits) : $super.lx.call(this, text, limits);
 };
 var EventJson_instance;
 function EventJson_getInstance() {
@@ -29904,26 +30258,26 @@ function SignedEventRejection(name, ordinal) {
   Enum.call(this, name, ordinal);
 }
 function Verified_0(event, id, signatureHex) {
-  this.f1c_1 = event;
-  this.g1c_1 = id;
-  this.h1c_1 = signatureHex;
+  this.j1c_1 = event;
+  this.k1c_1 = id;
+  this.l1c_1 = signatureHex;
 }
 protoOf(Verified_0).toString = function () {
-  return 'SignedEventCheck.Verified(kind=' + this.f1c_1.yd_1 + ')';
+  return 'SignedEventCheck.Verified(kind=' + this.j1c_1.yd_1 + ')';
 };
 function NotChecked_3(event, id) {
-  this.d1c_1 = event;
-  this.e1c_1 = id;
+  this.h1c_1 = event;
+  this.i1c_1 = id;
 }
 protoOf(NotChecked_3).toString = function () {
-  return 'SignedEventCheck.NotChecked(kind=' + this.d1c_1.yd_1 + ')';
+  return 'SignedEventCheck.NotChecked(kind=' + this.h1c_1.yd_1 + ')';
 };
 function Refused_17(reason, detail) {
-  this.i1c_1 = reason;
-  this.j1c_1 = detail;
+  this.m1c_1 = reason;
+  this.n1c_1 = detail;
 }
 protoOf(Refused_17).toString = function () {
-  return 'SignedEventCheck.Refused(reason=' + this.i1c_1.toString() + ')';
+  return 'SignedEventCheck.Refused(reason=' + this.m1c_1.toString() + ')';
 };
 function refused_0($this, reason, detail) {
   return new Refused_17(reason, detail);
@@ -29946,15 +30300,15 @@ function nibble_5($this, character) {
 }
 function SignedEvent() {
 }
-protoOf(SignedEvent).n1u = function (text, secp, limits) {
+protoOf(SignedEvent).x1u = function (text, secp, limits) {
   var tmp;
   try {
-    tmp = EventJson_instance.kx(text, limits);
+    tmp = EventJson_instance.lx(text, limits);
   } catch ($p) {
     var tmp_0;
     if ($p instanceof JsonException) {
       var refused = $p;
-      return refused_0(this, SignedEventRejection_MALFORMED_JSON_getInstance(), 'the JSON reader refused it as ' + refused.lx_1.toString());
+      return refused_0(this, SignedEventRejection_MALFORMED_JSON_getInstance(), 'the JSON reader refused it as ' + refused.mx_1.toString());
     } else {
       if ($p instanceof WireException) {
         var refused_1 = $p;
@@ -29965,17 +30319,17 @@ protoOf(SignedEvent).n1u = function (text, secp, limits) {
     }
   }
   var read = tmp;
-  return this.z1o(read, secp, limits);
+  return this.h1p(read, secp, limits);
 };
-protoOf(SignedEvent).p1a = function (text, secp, limits, $super) {
-  secp = secp === VOID ? Companion_getInstance_34().uz_1 : secp;
-  limits = limits === VOID ? Companion_getInstance_57().zz_1 : limits;
-  return $super === VOID ? this.n1u(text, secp, limits) : $super.n1u.call(this, text, secp, limits);
+protoOf(SignedEvent).t1a = function (text, secp, limits, $super) {
+  secp = secp === VOID ? Companion_getInstance_34().vz_1 : secp;
+  limits = limits === VOID ? Companion_getInstance_57().a10_1 : limits;
+  return $super === VOID ? this.x1u(text, secp, limits) : $super.x1u.call(this, text, secp, limits);
 };
-protoOf(SignedEvent).z1o = function (read, secp, limits) {
+protoOf(SignedEvent).h1p = function (read, secp, limits) {
   var tmp;
   try {
-    tmp = Companion_instance_55.mx(read.js_1, read.is_1, limits);
+    tmp = Companion_instance_55.nx(read.js_1, read.is_1, limits);
   } catch ($p) {
     var tmp_0;
     if ($p instanceof WireException) {
@@ -30000,7 +30354,7 @@ protoOf(SignedEvent).z1o = function (read, secp, limits) {
     tmp_2 = tmp0_elvis_lhs;
   }
   var signature = tmp_2;
-  var verdict = secp.rx(hexBytes(this, read.is_1.ae_1), checked.re().sv(), hexBytes(this, signature));
+  var verdict = secp.sx(hexBytes(this, read.is_1.ae_1), checked.re().sv(), hexBytes(this, signature));
   var tmp_3;
   if (verdict instanceof Unavailable_0) {
     tmp_3 = new NotChecked_3(read.is_1, checked.re());
@@ -30019,10 +30373,10 @@ protoOf(SignedEvent).z1o = function (read, secp, limits) {
   }
   return tmp_3;
 };
-protoOf(SignedEvent).e1p = function (read, secp, limits, $super) {
-  secp = secp === VOID ? Companion_getInstance_34().uz_1 : secp;
-  limits = limits === VOID ? Companion_getInstance_57().zz_1 : limits;
-  return $super === VOID ? this.z1o(read, secp, limits) : $super.z1o.call(this, read, secp, limits);
+protoOf(SignedEvent).m1p = function (read, secp, limits, $super) {
+  secp = secp === VOID ? Companion_getInstance_34().vz_1 : secp;
+  limits = limits === VOID ? Companion_getInstance_57().a10_1 : limits;
+  return $super === VOID ? this.h1p(read, secp, limits) : $super.h1p.call(this, read, secp, limits);
 };
 var SignedEvent_instance;
 function SignedEvent_getInstance() {
@@ -30093,11 +30447,11 @@ function requirePositive($this, value, what) {
 }
 function Companion_57() {
   Companion_instance_57 = this;
-  this.vz_1 = 65536;
-  this.wz_1 = 512;
-  this.xz_1 = 1024;
-  this.yz_1 = 16384;
-  this.zz_1 = new WireLimits();
+  this.wz_1 = 65536;
+  this.xz_1 = 512;
+  this.yz_1 = 1024;
+  this.zz_1 = 16384;
+  this.a10_1 = new WireLimits();
 }
 var Companion_instance_57;
 function Companion_getInstance_57() {
@@ -30111,20 +30465,20 @@ function WireLimits(maxSerialisedEventBytes, maxTagsPerEvent, maxTagValueBytes, 
   maxTagsPerEvent = maxTagsPerEvent === VOID ? 512 : maxTagsPerEvent;
   maxTagValueBytes = maxTagValueBytes === VOID ? 1024 : maxTagValueBytes;
   maxContentBytes = maxContentBytes === VOID ? 16384 : maxContentBytes;
-  this.i1u_1 = maxSerialisedEventBytes;
-  this.j1u_1 = maxTagsPerEvent;
-  this.k1u_1 = maxTagValueBytes;
-  this.l1u_1 = maxContentBytes;
-  requirePositive(Companion_getInstance_57(), this.i1u_1, 'maxSerialisedEventBytes');
-  requirePositive(Companion_getInstance_57(), this.j1u_1, 'maxTagsPerEvent');
-  requirePositive(Companion_getInstance_57(), this.k1u_1, 'maxTagValueBytes');
-  requirePositive(Companion_getInstance_57(), this.l1u_1, 'maxContentBytes');
+  this.s1u_1 = maxSerialisedEventBytes;
+  this.t1u_1 = maxTagsPerEvent;
+  this.u1u_1 = maxTagValueBytes;
+  this.v1u_1 = maxContentBytes;
+  requirePositive(Companion_getInstance_57(), this.s1u_1, 'maxSerialisedEventBytes');
+  requirePositive(Companion_getInstance_57(), this.t1u_1, 'maxTagsPerEvent');
+  requirePositive(Companion_getInstance_57(), this.u1u_1, 'maxTagValueBytes');
+  requirePositive(Companion_getInstance_57(), this.v1u_1, 'maxContentBytes');
 }
 protoOf(WireLimits).toString = function () {
-  return 'WireLimits(maxSerialisedEventBytes=' + this.i1u_1 + ', ' + ('maxTagsPerEvent=' + this.j1u_1 + ', maxTagValueBytes=' + this.k1u_1 + ', ') + ('maxContentBytes=' + this.l1u_1 + ')');
+  return 'WireLimits(maxSerialisedEventBytes=' + this.s1u_1 + ', ' + ('maxTagsPerEvent=' + this.t1u_1 + ', maxTagValueBytes=' + this.u1u_1 + ', ') + ('maxContentBytes=' + this.v1u_1 + ')');
 };
 function Companion_58() {
-  this.o1u_1 = 64;
+  this.y1u_1 = 64;
 }
 var Companion_instance_58;
 function Companion_getInstance_58() {
@@ -30172,9 +30526,9 @@ function WireEvent(pubkey, createdAt, kind, tags, content) {
   }
   tmp.be_1 = readOnlyListOf(destination);
 }
-protoOf(WireEvent).hy = function (limits) {
-  if (this.be_1.j() > limits.j1u_1) {
-    throw new WireException(WireRejection_TOO_MANY_TAGS_getInstance(), 'the event carries ' + this.be_1.j() + ' tags and the bound is ' + limits.j1u_1 + '; ' + '\xA74.3 requires rejecting rather than truncating');
+protoOf(WireEvent).iy = function (limits) {
+  if (this.be_1.j() > limits.t1u_1) {
+    throw new WireException(WireRejection_TOO_MANY_TAGS_getInstance(), 'the event carries ' + this.be_1.j() + ' tags and the bound is ' + limits.t1u_1 + '; ' + '\xA74.3 requires rejecting rather than truncating');
   }
   var iterator = this.be_1.g();
   var index = 0;
@@ -30197,8 +30551,8 @@ protoOf(WireEvent).hy = function (limits) {
         tmp = tmp0_elvis_lhs;
       }
       var bytes = tmp.length;
-      if (bytes > limits.k1u_1) {
-        throw new WireException(WireRejection_TAG_VALUE_TOO_LONG_getInstance(), 'a value of tag ' + index_0 + ' is ' + bytes + ' UTF-8 bytes and the bound is ' + ('' + limits.k1u_1 + '; \xA74.3 measures this one in bytes, not characters'));
+      if (bytes > limits.u1u_1) {
+        throw new WireException(WireRejection_TAG_VALUE_TOO_LONG_getInstance(), 'a value of tag ' + index_0 + ' is ' + bytes + ' UTF-8 bytes and the bound is ' + ('' + limits.u1u_1 + '; \xA74.3 measures this one in bytes, not characters'));
       }
     }
   }
@@ -30214,8 +30568,8 @@ protoOf(WireEvent).hy = function (limits) {
     tmp_1 = tmp0_elvis_lhs_0;
   }
   var contentBytes = tmp_1.length;
-  if (contentBytes > limits.l1u_1) {
-    throw new WireException(WireRejection_CONTENT_TOO_LONG_getInstance(), 'content is ' + contentBytes + ' UTF-8 bytes and the bound is ' + limits.l1u_1 + '; ' + '\xA74.3 requires rejecting rather than truncating');
+  if (contentBytes > limits.v1u_1) {
+    throw new WireException(WireRejection_CONTENT_TOO_LONG_getInstance(), 'content is ' + contentBytes + ' UTF-8 bytes and the bound is ' + limits.v1u_1 + '; ' + '\xA74.3 requires rejecting rather than truncating');
   }
   var out = StringBuilder_init_$Create$();
   out.y6('[0,');
@@ -30262,8 +30616,8 @@ protoOf(WireEvent).hy = function (limits) {
     tmp_3 = tmp0_elvis_lhs_1;
   }
   var serialisedBytes = tmp_3.length;
-  if (serialisedBytes > limits.i1u_1) {
-    throw new WireException(WireRejection_SERIALISED_EVENT_TOO_LARGE_getInstance(), 'the canonical serialisation is ' + serialisedBytes + ' UTF-8 bytes and the bound is ' + ('' + limits.i1u_1 + '; \xA74.3 requires rejecting rather than truncating'));
+  if (serialisedBytes > limits.s1u_1) {
+    throw new WireException(WireRejection_SERIALISED_EVENT_TOO_LARGE_getInstance(), 'the canonical serialisation is ' + serialisedBytes + ' UTF-8 bytes and the bound is ' + ('' + limits.s1u_1 + '; \xA74.3 requires rejecting rather than truncating'));
   }
   return serialisation;
 };
@@ -30429,435 +30783,439 @@ function declaringEnumSimpleName(constant) {
 }
 //region block: post-declaration
 defineProp(protoOf(JsWireEvent), 'kind', protoOf(JsWireEvent).ff);
-defineProp(protoOf(JsWireEvent), 'pubkey', protoOf(JsWireEvent).i11);
-defineProp(protoOf(JsWireEvent), 'createdAtSeconds', protoOf(JsWireEvent).j11);
+defineProp(protoOf(JsWireEvent), 'pubkey', protoOf(JsWireEvent).j11);
+defineProp(protoOf(JsWireEvent), 'createdAtSeconds', protoOf(JsWireEvent).k11);
 defineProp(protoOf(JsWireEvent), 'content', protoOf(JsWireEvent).tk);
 defineProp(protoOf(JsWireEvent), 'tags', protoOf(JsWireEvent).qk);
-defineProp(protoOf(JsCapabilities), 'specification', protoOf(JsCapabilities).h12);
-defineProp(protoOf(JsCapabilities), 'items', protoOf(JsCapabilities).i12);
+defineProp(protoOf(JsCapabilities), 'specification', protoOf(JsCapabilities).i12);
+defineProp(protoOf(JsCapabilities), 'items', protoOf(JsCapabilities).j12);
 defineProp(protoOf(JsCapabilities), 'notPerformedHere', protoOf(JsCapabilities).uk);
-defineProp(protoOf(JsCapabilities), 'openItems', protoOf(JsCapabilities).j12);
-defineProp(protoOf(JsCapabilities), 'report', protoOf(JsCapabilities).k12);
-defineProp(protoOf(JsConformanceItem), 'number', protoOf(JsConformanceItem).m12);
-defineProp(protoOf(JsConformanceItem), 'status', protoOf(JsConformanceItem).n12);
-defineProp(protoOf(JsConformanceItem), 'specSections', protoOf(JsConformanceItem).o12);
-defineProp(protoOf(JsConformanceItem), 'evidenceClasses', protoOf(JsConformanceItem).p12);
-defineProp(protoOf(JsConformanceItem), 'notPerformed', protoOf(JsConformanceItem).q12);
-defineProp(protoOf(JsConformanceItem), 'note', protoOf(JsConformanceItem).r12);
+defineProp(protoOf(JsCapabilities), 'openItems', protoOf(JsCapabilities).k12);
+defineProp(protoOf(JsCapabilities), 'report', protoOf(JsCapabilities).l12);
+defineProp(protoOf(JsConformanceItem), 'number', protoOf(JsConformanceItem).n12);
+defineProp(protoOf(JsConformanceItem), 'status', protoOf(JsConformanceItem).o12);
+defineProp(protoOf(JsConformanceItem), 'specSections', protoOf(JsConformanceItem).p12);
+defineProp(protoOf(JsConformanceItem), 'evidenceClasses', protoOf(JsConformanceItem).q12);
+defineProp(protoOf(JsConformanceItem), 'notPerformed', protoOf(JsConformanceItem).r12);
+defineProp(protoOf(JsConformanceItem), 'note', protoOf(JsConformanceItem).s12);
 defineProp(protoOf(JsOpenItem), 'id', protoOf(JsOpenItem).re);
-defineProp(protoOf(JsOpenItem), 'status', protoOf(JsOpenItem).n12);
-defineProp(protoOf(JsOpenItem), 'specSections', protoOf(JsOpenItem).o12);
-defineProp(protoOf(JsOpenItem), 'note', protoOf(JsOpenItem).r12);
+defineProp(protoOf(JsOpenItem), 'status', protoOf(JsOpenItem).o12);
+defineProp(protoOf(JsOpenItem), 'specSections', protoOf(JsOpenItem).p12);
+defineProp(protoOf(JsOpenItem), 'note', protoOf(JsOpenItem).s12);
 defineProp(protoOf(JsFeeRequest), 'kind', protoOf(JsFeeRequest).ff);
-defineProp(protoOf(JsFeeRequest), 'ok', protoOf(JsFeeRequest).b11);
+defineProp(protoOf(JsFeeRequest), 'ok', protoOf(JsFeeRequest).c11);
 defineProp(protoOf(JsFeeRequest), 'event', protoOf(JsFeeRequest).ce);
-defineProp(protoOf(JsFeeRequest), 'buyerPubkey', protoOf(JsFeeRequest).r14);
-defineProp(protoOf(JsFeeRequest), 'reason', protoOf(JsFeeRequest).l11);
-defineProp(protoOf(JsFeeRequest), 'reasonVocabulary', protoOf(JsFeeRequest).m11);
-defineProp(protoOf(JsFeeRequest), 'tag', protoOf(JsFeeRequest).n11);
-defineProp(protoOf(JsFeeRequest), 'tagReason', protoOf(JsFeeRequest).o11);
-defineProp(protoOf(JsFeeRequest), 'detail', protoOf(JsFeeRequest).d11);
-defineProp(protoOf(JsOutgoingWrap), 'json', protoOf(JsOutgoingWrap).hz);
-defineProp(protoOf(JsOutgoingWrap), 'idHex', protoOf(JsOutgoingWrap).f15);
-defineProp(protoOf(JsOutgoingWrap), 'addressee', protoOf(JsOutgoingWrap).iz);
+defineProp(protoOf(JsFeeRequest), 'buyerPubkey', protoOf(JsFeeRequest).s14);
+defineProp(protoOf(JsFeeRequest), 'reason', protoOf(JsFeeRequest).m11);
+defineProp(protoOf(JsFeeRequest), 'reasonVocabulary', protoOf(JsFeeRequest).n11);
+defineProp(protoOf(JsFeeRequest), 'tag', protoOf(JsFeeRequest).o11);
+defineProp(protoOf(JsFeeRequest), 'tagReason', protoOf(JsFeeRequest).p11);
+defineProp(protoOf(JsFeeRequest), 'detail', protoOf(JsFeeRequest).e11);
+defineProp(protoOf(JsOutgoingWrap), 'json', protoOf(JsOutgoingWrap).iz);
+defineProp(protoOf(JsOutgoingWrap), 'idHex', protoOf(JsOutgoingWrap).g15);
+defineProp(protoOf(JsOutgoingWrap), 'addressee', protoOf(JsOutgoingWrap).jz);
 defineProp(protoOf(JsSealResult), 'kind', protoOf(JsSealResult).ff);
-defineProp(protoOf(JsSealResult), 'ok', protoOf(JsSealResult).b11);
-defineProp(protoOf(JsSealResult), 'toRecipient', protoOf(JsSealResult).mz);
-defineProp(protoOf(JsSealResult), 'toSelf', protoOf(JsSealResult).nz);
+defineProp(protoOf(JsSealResult), 'ok', protoOf(JsSealResult).c11);
+defineProp(protoOf(JsSealResult), 'toRecipient', protoOf(JsSealResult).nz);
+defineProp(protoOf(JsSealResult), 'toSelf', protoOf(JsSealResult).oz);
 defineProp(protoOf(JsSealResult), 'notPerformedHere', protoOf(JsSealResult).uk);
-defineProp(protoOf(JsSealResult), 'reason', protoOf(JsSealResult).l11);
-defineProp(protoOf(JsSealResult), 'reasonVocabulary', protoOf(JsSealResult).m11);
-defineProp(protoOf(JsSealResult), 'tag', protoOf(JsSealResult).n11);
-defineProp(protoOf(JsSealResult), 'detail', protoOf(JsSealResult).d11);
+defineProp(protoOf(JsSealResult), 'reason', protoOf(JsSealResult).m11);
+defineProp(protoOf(JsSealResult), 'reasonVocabulary', protoOf(JsSealResult).n11);
+defineProp(protoOf(JsSealResult), 'tag', protoOf(JsSealResult).o11);
+defineProp(protoOf(JsSealResult), 'detail', protoOf(JsSealResult).e11);
 defineProp(protoOf(JsRumor), 'author', protoOf(JsRumor).pk);
-defineProp(protoOf(JsRumor), 'idHex', protoOf(JsRumor).f15);
-defineProp(protoOf(JsRumor), 'createdAtSeconds', protoOf(JsRumor).j11);
+defineProp(protoOf(JsRumor), 'idHex', protoOf(JsRumor).g15);
+defineProp(protoOf(JsRumor), 'createdAtSeconds', protoOf(JsRumor).k11);
 defineProp(protoOf(JsRumor), 'content', protoOf(JsRumor).tk);
 defineProp(protoOf(JsRumor), 'kind', protoOf(JsRumor).ff);
-defineProp(protoOf(JsRumor), 'kindNumber', protoOf(JsRumor).k15);
+defineProp(protoOf(JsRumor), 'kindNumber', protoOf(JsRumor).l15);
 defineProp(protoOf(JsRumor), 'attribution', protoOf(JsRumor).rk);
 defineProp(protoOf(JsRumor), 'notPerformedHere', protoOf(JsRumor).uk);
 defineProp(protoOf(JsRumor), 'nenyaVersion', protoOf(JsRumor).of);
 defineProp(protoOf(JsRumor), 'counterparties', protoOf(JsRumor).yk);
 defineProp(protoOf(JsRumor), 'unknownTags', protoOf(JsRumor).qf);
-defineProp(protoOf(JsRumor), 'messageType', protoOf(JsRumor).l15);
-defineProp(protoOf(JsRumor), 'orderIdHex', protoOf(JsRumor).m15);
+defineProp(protoOf(JsRumor), 'messageType', protoOf(JsRumor).m15);
+defineProp(protoOf(JsRumor), 'orderIdHex', protoOf(JsRumor).n15);
 defineProp(protoOf(JsRumor), 'event', protoOf(JsRumor).ce);
 defineProp(protoOf(JsOpenResult), 'kind', protoOf(JsOpenResult).ff);
-defineProp(protoOf(JsOpenResult), 'ok', protoOf(JsOpenResult).b11);
-defineProp(protoOf(JsOpenResult), 'rumor', protoOf(JsOpenResult).vy);
-defineProp(protoOf(JsOpenResult), 'sealSignature', protoOf(JsOpenResult).wy);
-defineProp(protoOf(JsOpenResult), 'wrapSignature', protoOf(JsOpenResult).xy);
-defineProp(protoOf(JsOpenResult), 'wrapIdHex', protoOf(JsOpenResult).p15);
+defineProp(protoOf(JsOpenResult), 'ok', protoOf(JsOpenResult).c11);
+defineProp(protoOf(JsOpenResult), 'rumor', protoOf(JsOpenResult).wy);
+defineProp(protoOf(JsOpenResult), 'sealSignature', protoOf(JsOpenResult).xy);
+defineProp(protoOf(JsOpenResult), 'wrapSignature', protoOf(JsOpenResult).yy);
+defineProp(protoOf(JsOpenResult), 'wrapIdHex', protoOf(JsOpenResult).q15);
 defineProp(protoOf(JsOpenResult), 'notPerformedHere', protoOf(JsOpenResult).uk);
-defineProp(protoOf(JsOpenResult), 'reason', protoOf(JsOpenResult).l11);
-defineProp(protoOf(JsOpenResult), 'reasonVocabulary', protoOf(JsOpenResult).m11);
-defineProp(protoOf(JsOpenResult), 'tag', protoOf(JsOpenResult).n11);
-defineProp(protoOf(JsOpenResult), 'detail', protoOf(JsOpenResult).d11);
-defineProp(protoOf(JsListing), 'idHex', protoOf(JsListing).f15);
-defineProp(protoOf(JsListing), 'authorPubkey', protoOf(JsListing).t12);
-defineProp(protoOf(JsListing), 'createdAtSeconds', protoOf(JsListing).j11);
+defineProp(protoOf(JsOpenResult), 'reason', protoOf(JsOpenResult).m11);
+defineProp(protoOf(JsOpenResult), 'reasonVocabulary', protoOf(JsOpenResult).n11);
+defineProp(protoOf(JsOpenResult), 'tag', protoOf(JsOpenResult).o11);
+defineProp(protoOf(JsOpenResult), 'detail', protoOf(JsOpenResult).e11);
+defineProp(protoOf(JsListing), 'idHex', protoOf(JsListing).g15);
+defineProp(protoOf(JsListing), 'authorPubkey', protoOf(JsListing).u12);
+defineProp(protoOf(JsListing), 'createdAtSeconds', protoOf(JsListing).k11);
 defineProp(protoOf(JsListing), 'content', protoOf(JsListing).tk);
 defineProp(protoOf(JsListing), 'kind', protoOf(JsListing).ff);
-defineProp(protoOf(JsListing), 'dValue', protoOf(JsListing).o16);
-defineProp(protoOf(JsListing), 'coordinate', protoOf(JsListing).p16);
-defineProp(protoOf(JsListing), 'title', protoOf(JsListing).q16);
-defineProp(protoOf(JsListing), 'priceMsat', protoOf(JsListing).v12);
-defineProp(protoOf(JsListing), 'status', protoOf(JsListing).n12);
+defineProp(protoOf(JsListing), 'dValue', protoOf(JsListing).p16);
+defineProp(protoOf(JsListing), 'coordinate', protoOf(JsListing).q16);
+defineProp(protoOf(JsListing), 'title', protoOf(JsListing).r16);
+defineProp(protoOf(JsListing), 'priceMsat', protoOf(JsListing).w12);
+defineProp(protoOf(JsListing), 'status', protoOf(JsListing).o12);
 defineProp(protoOf(JsListing), 'side', protoOf(JsListing).pi);
-defineProp(protoOf(JsListing), 'statusToken', protoOf(JsListing).r16);
-defineProp(protoOf(JsListing), 'summary', protoOf(JsListing).s16);
-defineProp(protoOf(JsListing), 'publishedAtSeconds', protoOf(JsListing).t16);
+defineProp(protoOf(JsListing), 'statusToken', protoOf(JsListing).s16);
+defineProp(protoOf(JsListing), 'summary', protoOf(JsListing).t16);
+defineProp(protoOf(JsListing), 'publishedAtSeconds', protoOf(JsListing).u16);
 defineProp(protoOf(JsListing), 'topics', protoOf(JsListing).pf);
-defineProp(protoOf(JsListing), 'mimeType', protoOf(JsListing).b13);
-defineProp(protoOf(JsListing), 'images', protoOf(JsListing).v16);
-defineProp(protoOf(JsListing), 'expirationSeconds', protoOf(JsListing).x12);
+defineProp(protoOf(JsListing), 'mimeType', protoOf(JsListing).c13);
+defineProp(protoOf(JsListing), 'images', protoOf(JsListing).w16);
+defineProp(protoOf(JsListing), 'expirationSeconds', protoOf(JsListing).y12);
 defineProp(protoOf(JsListing), 'alt', protoOf(JsListing).nf);
 defineProp(protoOf(JsListing), 'nenyaVersion', protoOf(JsListing).of);
-defineProp(protoOf(JsListing), 'pubkeyRefs', protoOf(JsListing).w16);
-defineProp(protoOf(JsListing), 'feeBasisPoints', protoOf(JsListing).w12);
-defineProp(protoOf(JsListing), 'feeConfirmationRequired', protoOf(JsListing).y16);
+defineProp(protoOf(JsListing), 'pubkeyRefs', protoOf(JsListing).x16);
+defineProp(protoOf(JsListing), 'feeBasisPoints', protoOf(JsListing).x12);
+defineProp(protoOf(JsListing), 'feeConfirmationRequired', protoOf(JsListing).z16);
 defineProp(protoOf(JsListing), 'feeRecipient', protoOf(JsListing).mf);
-defineProp(protoOf(JsListing), 'license', protoOf(JsListing).a17);
-defineProp(protoOf(JsListing), 'deliverBySeconds', protoOf(JsListing).y12);
+defineProp(protoOf(JsListing), 'license', protoOf(JsListing).b17);
+defineProp(protoOf(JsListing), 'deliverBySeconds', protoOf(JsListing).z12);
 defineProp(protoOf(JsListing), 'unknownTags', protoOf(JsListing).qf);
-defineProp(protoOf(JsBid), 'idHex', protoOf(JsBid).f15);
-defineProp(protoOf(JsBid), 'bidderPubkey', protoOf(JsBid).c17);
-defineProp(protoOf(JsBid), 'createdAtSeconds', protoOf(JsBid).j11);
+defineProp(protoOf(JsBid), 'idHex', protoOf(JsBid).g15);
+defineProp(protoOf(JsBid), 'bidderPubkey', protoOf(JsBid).d17);
+defineProp(protoOf(JsBid), 'createdAtSeconds', protoOf(JsBid).k11);
 defineProp(protoOf(JsBid), 'content', protoOf(JsBid).tk);
 defineProp(protoOf(JsBid), 'kind', protoOf(JsBid).ff);
-defineProp(protoOf(JsBid), 'listingCoordinate', protoOf(JsBid).d17);
+defineProp(protoOf(JsBid), 'listingCoordinate', protoOf(JsBid).e17);
 defineProp(protoOf(JsBid), 'listingKind', protoOf(JsBid).gf);
 defineProp(protoOf(JsBid), 'listingAuthorPubkey', protoOf(JsBid).hf);
-defineProp(protoOf(JsBid), 'priceMsat', protoOf(JsBid).v12);
-defineProp(protoOf(JsBid), 'rootRelayHint', protoOf(JsBid).e17);
-defineProp(protoOf(JsBid), 'parentRelayHint', protoOf(JsBid).f17);
-defineProp(protoOf(JsBid), 'expirationSeconds', protoOf(JsBid).x12);
+defineProp(protoOf(JsBid), 'priceMsat', protoOf(JsBid).w12);
+defineProp(protoOf(JsBid), 'rootRelayHint', protoOf(JsBid).f17);
+defineProp(protoOf(JsBid), 'parentRelayHint', protoOf(JsBid).g17);
+defineProp(protoOf(JsBid), 'expirationSeconds', protoOf(JsBid).y12);
 defineProp(protoOf(JsBid), 'openEnded', protoOf(JsBid).jf);
-defineProp(protoOf(JsBid), 'deliverBySeconds', protoOf(JsBid).y12);
-defineProp(protoOf(JsBid), 'feeBasisPoints', protoOf(JsBid).w12);
-defineProp(protoOf(JsBid), 'feeConfirmationRequired', protoOf(JsBid).y16);
+defineProp(protoOf(JsBid), 'deliverBySeconds', protoOf(JsBid).z12);
+defineProp(protoOf(JsBid), 'feeBasisPoints', protoOf(JsBid).x12);
+defineProp(protoOf(JsBid), 'feeConfirmationRequired', protoOf(JsBid).z16);
 defineProp(protoOf(JsBid), 'feeRecipient', protoOf(JsBid).mf);
 defineProp(protoOf(JsBid), 'alt', protoOf(JsBid).nf);
 defineProp(protoOf(JsBid), 'nenyaVersion', protoOf(JsBid).of);
 defineProp(protoOf(JsBid), 'topics', protoOf(JsBid).pf);
 defineProp(protoOf(JsBid), 'unknownTags', protoOf(JsBid).qf);
 defineProp(protoOf(JsDeadlineCheck), 'kind', protoOf(JsDeadlineCheck).ff);
-defineProp(protoOf(JsDeadlineCheck), 'permitted', protoOf(JsDeadlineCheck).h17);
+defineProp(protoOf(JsDeadlineCheck), 'permitted', protoOf(JsDeadlineCheck).i17);
 defineProp(protoOf(JsDeadlineCheck), 'side', protoOf(JsDeadlineCheck).pi);
-defineProp(protoOf(JsDeadlineCheck), 'reason', protoOf(JsDeadlineCheck).l11);
+defineProp(protoOf(JsDeadlineCheck), 'reason', protoOf(JsDeadlineCheck).m11);
 defineProp(protoOf(JsOrderProposal), 'buyer', protoOf(JsOrderProposal).up);
-defineProp(protoOf(JsOrderProposal), 'idHex', protoOf(JsOrderProposal).f15);
-defineProp(protoOf(JsOrderProposal), 'createdAtSeconds', protoOf(JsOrderProposal).j11);
-defineProp(protoOf(JsOrderProposal), 'orderIdHex', protoOf(JsOrderProposal).m15);
-defineProp(protoOf(JsOrderProposal), 'itemCoordinate', protoOf(JsOrderProposal).n17);
-defineProp(protoOf(JsOrderProposal), 'itemQuantity', protoOf(JsOrderProposal).o17);
-defineProp(protoOf(JsOrderProposal), 'priceMsat', protoOf(JsOrderProposal).v12);
-defineProp(protoOf(JsOrderProposal), 'feeMsat', protoOf(JsOrderProposal).p17);
-defineProp(protoOf(JsOrderProposal), 'totalMsat', protoOf(JsOrderProposal).q17);
-defineProp(protoOf(JsOrderProposal), 'feeBasisPoints', protoOf(JsOrderProposal).w12);
-defineProp(protoOf(JsOrderProposal), 'feeConfirmationRequired', protoOf(JsOrderProposal).y16);
-defineProp(protoOf(JsOrderProposal), 'feePayeeRequired', protoOf(JsOrderProposal).r17);
+defineProp(protoOf(JsOrderProposal), 'idHex', protoOf(JsOrderProposal).g15);
+defineProp(protoOf(JsOrderProposal), 'createdAtSeconds', protoOf(JsOrderProposal).k11);
+defineProp(protoOf(JsOrderProposal), 'orderIdHex', protoOf(JsOrderProposal).n15);
+defineProp(protoOf(JsOrderProposal), 'itemCoordinate', protoOf(JsOrderProposal).o17);
+defineProp(protoOf(JsOrderProposal), 'itemQuantity', protoOf(JsOrderProposal).p17);
+defineProp(protoOf(JsOrderProposal), 'priceMsat', protoOf(JsOrderProposal).w12);
+defineProp(protoOf(JsOrderProposal), 'feeMsat', protoOf(JsOrderProposal).q17);
+defineProp(protoOf(JsOrderProposal), 'totalMsat', protoOf(JsOrderProposal).r17);
+defineProp(protoOf(JsOrderProposal), 'feeBasisPoints', protoOf(JsOrderProposal).x12);
+defineProp(protoOf(JsOrderProposal), 'feeConfirmationRequired', protoOf(JsOrderProposal).z16);
+defineProp(protoOf(JsOrderProposal), 'feePayeeRequired', protoOf(JsOrderProposal).s17);
 defineProp(protoOf(JsOrderProposal), 'feeRecipient', protoOf(JsOrderProposal).mf);
-defineProp(protoOf(JsOrderProposal), 'expirationSeconds', protoOf(JsOrderProposal).x12);
-defineProp(protoOf(JsOrderProposal), 'deliverBySeconds', protoOf(JsOrderProposal).y12);
+defineProp(protoOf(JsOrderProposal), 'expirationSeconds', protoOf(JsOrderProposal).y12);
+defineProp(protoOf(JsOrderProposal), 'deliverBySeconds', protoOf(JsOrderProposal).z12);
 defineProp(protoOf(JsOrderProposal), 'terms', protoOf(JsOrderProposal).go);
 defineProp(protoOf(JsOrderProposal), 'counterparties', protoOf(JsOrderProposal).yk);
 defineProp(protoOf(JsOrderProposal), 'event', protoOf(JsOrderProposal).ce);
 defineProp(protoOf(JsProposalResult), 'kind', protoOf(JsProposalResult).ff);
-defineProp(protoOf(JsProposalResult), 'ok', protoOf(JsProposalResult).b11);
-defineProp(protoOf(JsProposalResult), 'proposal', protoOf(JsProposalResult).u17);
-defineProp(protoOf(JsProposalResult), 'reason', protoOf(JsProposalResult).l11);
-defineProp(protoOf(JsProposalResult), 'reasonVocabulary', protoOf(JsProposalResult).m11);
-defineProp(protoOf(JsProposalResult), 'tag', protoOf(JsProposalResult).n11);
-defineProp(protoOf(JsProposalResult), 'detail', protoOf(JsProposalResult).d11);
+defineProp(protoOf(JsProposalResult), 'ok', protoOf(JsProposalResult).c11);
+defineProp(protoOf(JsProposalResult), 'proposal', protoOf(JsProposalResult).v17);
+defineProp(protoOf(JsProposalResult), 'reason', protoOf(JsProposalResult).m11);
+defineProp(protoOf(JsProposalResult), 'reasonVocabulary', protoOf(JsProposalResult).n11);
+defineProp(protoOf(JsProposalResult), 'tag', protoOf(JsProposalResult).o11);
+defineProp(protoOf(JsProposalResult), 'detail', protoOf(JsProposalResult).e11);
 defineProp(protoOf(JsPrivateBid), 'bidder', protoOf(JsPrivateBid).qr);
-defineProp(protoOf(JsPrivateBid), 'idHex', protoOf(JsPrivateBid).f15);
-defineProp(protoOf(JsPrivateBid), 'createdAtSeconds', protoOf(JsPrivateBid).j11);
-defineProp(protoOf(JsPrivateBid), 'itemCoordinate', protoOf(JsPrivateBid).n17);
-defineProp(protoOf(JsPrivateBid), 'itemQuantity', protoOf(JsPrivateBid).o17);
-defineProp(protoOf(JsPrivateBid), 'priceMsat', protoOf(JsPrivateBid).v12);
-defineProp(protoOf(JsPrivateBid), 'feeMsat', protoOf(JsPrivateBid).p17);
-defineProp(protoOf(JsPrivateBid), 'totalMsat', protoOf(JsPrivateBid).q17);
-defineProp(protoOf(JsPrivateBid), 'feeBasisPoints', protoOf(JsPrivateBid).w12);
-defineProp(protoOf(JsPrivateBid), 'feeConfirmationRequired', protoOf(JsPrivateBid).y16);
-defineProp(protoOf(JsPrivateBid), 'feePayeeRequired', protoOf(JsPrivateBid).r17);
+defineProp(protoOf(JsPrivateBid), 'idHex', protoOf(JsPrivateBid).g15);
+defineProp(protoOf(JsPrivateBid), 'createdAtSeconds', protoOf(JsPrivateBid).k11);
+defineProp(protoOf(JsPrivateBid), 'itemCoordinate', protoOf(JsPrivateBid).o17);
+defineProp(protoOf(JsPrivateBid), 'itemQuantity', protoOf(JsPrivateBid).p17);
+defineProp(protoOf(JsPrivateBid), 'priceMsat', protoOf(JsPrivateBid).w12);
+defineProp(protoOf(JsPrivateBid), 'feeMsat', protoOf(JsPrivateBid).q17);
+defineProp(protoOf(JsPrivateBid), 'totalMsat', protoOf(JsPrivateBid).r17);
+defineProp(protoOf(JsPrivateBid), 'feeBasisPoints', protoOf(JsPrivateBid).x12);
+defineProp(protoOf(JsPrivateBid), 'feeConfirmationRequired', protoOf(JsPrivateBid).z16);
+defineProp(protoOf(JsPrivateBid), 'feePayeeRequired', protoOf(JsPrivateBid).s17);
 defineProp(protoOf(JsPrivateBid), 'feeRecipient', protoOf(JsPrivateBid).mf);
-defineProp(protoOf(JsPrivateBid), 'expirationSeconds', protoOf(JsPrivateBid).x12);
-defineProp(protoOf(JsPrivateBid), 'deliverBySeconds', protoOf(JsPrivateBid).y12);
+defineProp(protoOf(JsPrivateBid), 'expirationSeconds', protoOf(JsPrivateBid).y12);
+defineProp(protoOf(JsPrivateBid), 'deliverBySeconds', protoOf(JsPrivateBid).z12);
 defineProp(protoOf(JsPrivateBid), 'counterparties', protoOf(JsPrivateBid).yk);
 defineProp(protoOf(JsPrivateBid), 'event', protoOf(JsPrivateBid).ce);
 defineProp(protoOf(JsPrivateBidResult), 'kind', protoOf(JsPrivateBidResult).ff);
-defineProp(protoOf(JsPrivateBidResult), 'ok', protoOf(JsPrivateBidResult).b11);
-defineProp(protoOf(JsPrivateBidResult), 'privateBid', protoOf(JsPrivateBidResult).y17);
-defineProp(protoOf(JsPrivateBidResult), 'reason', protoOf(JsPrivateBidResult).l11);
-defineProp(protoOf(JsPrivateBidResult), 'reasonVocabulary', protoOf(JsPrivateBidResult).m11);
-defineProp(protoOf(JsPrivateBidResult), 'tag', protoOf(JsPrivateBidResult).n11);
-defineProp(protoOf(JsPrivateBidResult), 'detail', protoOf(JsPrivateBidResult).d11);
+defineProp(protoOf(JsPrivateBidResult), 'ok', protoOf(JsPrivateBidResult).c11);
+defineProp(protoOf(JsPrivateBidResult), 'privateBid', protoOf(JsPrivateBidResult).z17);
+defineProp(protoOf(JsPrivateBidResult), 'reason', protoOf(JsPrivateBidResult).m11);
+defineProp(protoOf(JsPrivateBidResult), 'reasonVocabulary', protoOf(JsPrivateBidResult).n11);
+defineProp(protoOf(JsPrivateBidResult), 'tag', protoOf(JsPrivateBidResult).o11);
+defineProp(protoOf(JsPrivateBidResult), 'detail', protoOf(JsPrivateBidResult).e11);
 defineProp(protoOf(JsCommitmentMessage), 'sender', protoOf(JsCommitmentMessage).zm);
-defineProp(protoOf(JsCommitmentMessage), 'idHex', protoOf(JsCommitmentMessage).f15);
-defineProp(protoOf(JsCommitmentMessage), 'createdAtSeconds', protoOf(JsCommitmentMessage).j11);
-defineProp(protoOf(JsCommitmentMessage), 'orderIdHex', protoOf(JsCommitmentMessage).m15);
-defineProp(protoOf(JsCommitmentMessage), 'url', protoOf(JsCommitmentMessage).a18);
+defineProp(protoOf(JsCommitmentMessage), 'idHex', protoOf(JsCommitmentMessage).g15);
+defineProp(protoOf(JsCommitmentMessage), 'createdAtSeconds', protoOf(JsCommitmentMessage).k11);
+defineProp(protoOf(JsCommitmentMessage), 'orderIdHex', protoOf(JsCommitmentMessage).n15);
+defineProp(protoOf(JsCommitmentMessage), 'url', protoOf(JsCommitmentMessage).b18);
 defineProp(protoOf(JsCommitmentMessage), 'commitment', protoOf(JsCommitmentMessage).xv);
 defineProp(protoOf(JsCommitmentMessage), 'event', protoOf(JsCommitmentMessage).ce);
 defineProp(protoOf(JsCommitmentResult), 'kind', protoOf(JsCommitmentResult).ff);
-defineProp(protoOf(JsCommitmentResult), 'ok', protoOf(JsCommitmentResult).b11);
+defineProp(protoOf(JsCommitmentResult), 'ok', protoOf(JsCommitmentResult).c11);
 defineProp(protoOf(JsCommitmentResult), 'commitment', protoOf(JsCommitmentResult).xv);
-defineProp(protoOf(JsCommitmentResult), 'reason', protoOf(JsCommitmentResult).l11);
-defineProp(protoOf(JsCommitmentResult), 'reasonVocabulary', protoOf(JsCommitmentResult).m11);
-defineProp(protoOf(JsCommitmentResult), 'tag', protoOf(JsCommitmentResult).n11);
-defineProp(protoOf(JsCommitmentResult), 'detail', protoOf(JsCommitmentResult).d11);
+defineProp(protoOf(JsCommitmentResult), 'reason', protoOf(JsCommitmentResult).m11);
+defineProp(protoOf(JsCommitmentResult), 'reasonVocabulary', protoOf(JsCommitmentResult).n11);
+defineProp(protoOf(JsCommitmentResult), 'tag', protoOf(JsCommitmentResult).o11);
+defineProp(protoOf(JsCommitmentResult), 'detail', protoOf(JsCommitmentResult).e11);
 defineProp(protoOf(JsReleaseMessage), 'sender', protoOf(JsReleaseMessage).zm);
-defineProp(protoOf(JsReleaseMessage), 'idHex', protoOf(JsReleaseMessage).f15);
-defineProp(protoOf(JsReleaseMessage), 'createdAtSeconds', protoOf(JsReleaseMessage).j11);
-defineProp(protoOf(JsReleaseMessage), 'orderIdHex', protoOf(JsReleaseMessage).m15);
-defineProp(protoOf(JsReleaseMessage), 'release', protoOf(JsReleaseMessage).e18);
+defineProp(protoOf(JsReleaseMessage), 'idHex', protoOf(JsReleaseMessage).g15);
+defineProp(protoOf(JsReleaseMessage), 'createdAtSeconds', protoOf(JsReleaseMessage).k11);
+defineProp(protoOf(JsReleaseMessage), 'orderIdHex', protoOf(JsReleaseMessage).n15);
+defineProp(protoOf(JsReleaseMessage), 'release', protoOf(JsReleaseMessage).f18);
 defineProp(protoOf(JsReleaseMessage), 'event', protoOf(JsReleaseMessage).ce);
 defineProp(protoOf(JsReleaseResult), 'kind', protoOf(JsReleaseResult).ff);
-defineProp(protoOf(JsReleaseResult), 'ok', protoOf(JsReleaseResult).b11);
-defineProp(protoOf(JsReleaseResult), 'release', protoOf(JsReleaseResult).e18);
-defineProp(protoOf(JsReleaseResult), 'reason', protoOf(JsReleaseResult).l11);
-defineProp(protoOf(JsReleaseResult), 'reasonVocabulary', protoOf(JsReleaseResult).m11);
-defineProp(protoOf(JsReleaseResult), 'tag', protoOf(JsReleaseResult).n11);
-defineProp(protoOf(JsReleaseResult), 'detail', protoOf(JsReleaseResult).d11);
+defineProp(protoOf(JsReleaseResult), 'ok', protoOf(JsReleaseResult).c11);
+defineProp(protoOf(JsReleaseResult), 'release', protoOf(JsReleaseResult).f18);
+defineProp(protoOf(JsReleaseResult), 'reason', protoOf(JsReleaseResult).m11);
+defineProp(protoOf(JsReleaseResult), 'reasonVocabulary', protoOf(JsReleaseResult).n11);
+defineProp(protoOf(JsReleaseResult), 'tag', protoOf(JsReleaseResult).o11);
+defineProp(protoOf(JsReleaseResult), 'detail', protoOf(JsReleaseResult).e11);
 defineProp(protoOf(JsStatusUpdate), 'sender', protoOf(JsStatusUpdate).zm);
-defineProp(protoOf(JsStatusUpdate), 'idHex', protoOf(JsStatusUpdate).f15);
-defineProp(protoOf(JsStatusUpdate), 'createdAtSeconds', protoOf(JsStatusUpdate).j11);
-defineProp(protoOf(JsStatusUpdate), 'orderIdHex', protoOf(JsStatusUpdate).m15);
-defineProp(protoOf(JsStatusUpdate), 'status', protoOf(JsStatusUpdate).n12);
-defineProp(protoOf(JsStatusUpdate), 'statusToken', protoOf(JsStatusUpdate).r16);
+defineProp(protoOf(JsStatusUpdate), 'idHex', protoOf(JsStatusUpdate).g15);
+defineProp(protoOf(JsStatusUpdate), 'createdAtSeconds', protoOf(JsStatusUpdate).k11);
+defineProp(protoOf(JsStatusUpdate), 'orderIdHex', protoOf(JsStatusUpdate).n15);
+defineProp(protoOf(JsStatusUpdate), 'status', protoOf(JsStatusUpdate).o12);
+defineProp(protoOf(JsStatusUpdate), 'statusToken', protoOf(JsStatusUpdate).s16);
 defineProp(protoOf(JsStatusUpdate), 'event', protoOf(JsStatusUpdate).ce);
 defineProp(protoOf(JsStatusUpdateResult), 'kind', protoOf(JsStatusUpdateResult).ff);
-defineProp(protoOf(JsStatusUpdateResult), 'ok', protoOf(JsStatusUpdateResult).b11);
-defineProp(protoOf(JsStatusUpdateResult), 'statusUpdate', protoOf(JsStatusUpdateResult).k18);
-defineProp(protoOf(JsStatusUpdateResult), 'reason', protoOf(JsStatusUpdateResult).l11);
-defineProp(protoOf(JsStatusUpdateResult), 'reasonVocabulary', protoOf(JsStatusUpdateResult).m11);
-defineProp(protoOf(JsStatusUpdateResult), 'tag', protoOf(JsStatusUpdateResult).n11);
-defineProp(protoOf(JsStatusUpdateResult), 'detail', protoOf(JsStatusUpdateResult).d11);
+defineProp(protoOf(JsStatusUpdateResult), 'ok', protoOf(JsStatusUpdateResult).c11);
+defineProp(protoOf(JsStatusUpdateResult), 'statusUpdate', protoOf(JsStatusUpdateResult).l18);
+defineProp(protoOf(JsStatusUpdateResult), 'reason', protoOf(JsStatusUpdateResult).m11);
+defineProp(protoOf(JsStatusUpdateResult), 'reasonVocabulary', protoOf(JsStatusUpdateResult).n11);
+defineProp(protoOf(JsStatusUpdateResult), 'tag', protoOf(JsStatusUpdateResult).o11);
+defineProp(protoOf(JsStatusUpdateResult), 'detail', protoOf(JsStatusUpdateResult).e11);
 defineProp(protoOf(JsAcceptanceCheck), 'kind', protoOf(JsAcceptanceCheck).ff);
-defineProp(protoOf(JsAcceptanceCheck), 'accepted', protoOf(JsAcceptanceCheck).t18);
-defineProp(protoOf(JsAcceptanceCheck), 'orderIdHex', protoOf(JsAcceptanceCheck).m15);
+defineProp(protoOf(JsAcceptanceCheck), 'accepted', protoOf(JsAcceptanceCheck).v18);
+defineProp(protoOf(JsAcceptanceCheck), 'orderIdHex', protoOf(JsAcceptanceCheck).n15);
 defineProp(protoOf(JsAcceptanceCheck), 'provider', protoOf(JsAcceptanceCheck).vp);
 defineProp(protoOf(JsAcceptanceCheck), 'terms', protoOf(JsAcceptanceCheck).go);
-defineProp(protoOf(JsAcceptanceCheck), 'divergentTerms', protoOf(JsAcceptanceCheck).u18);
-defineProp(protoOf(JsAcceptanceCheck), 'claimedStatus', protoOf(JsAcceptanceCheck).v18);
-defineProp(protoOf(JsAcceptanceCheck), 'claimedStatusToken', protoOf(JsAcceptanceCheck).w18);
-defineProp(protoOf(JsAcceptanceCheck), 'reason', protoOf(JsAcceptanceCheck).l11);
-defineProp(protoOf(JsAcceptanceCheck), 'reasonVocabulary', protoOf(JsAcceptanceCheck).m11);
-defineProp(protoOf(JsAcceptanceCheck), 'tag', protoOf(JsAcceptanceCheck).n11);
-defineProp(protoOf(JsAcceptanceCheck), 'detail', protoOf(JsAcceptanceCheck).d11);
+defineProp(protoOf(JsAcceptanceCheck), 'divergentTerms', protoOf(JsAcceptanceCheck).w18);
+defineProp(protoOf(JsAcceptanceCheck), 'claimedStatus', protoOf(JsAcceptanceCheck).x18);
+defineProp(protoOf(JsAcceptanceCheck), 'claimedStatusToken', protoOf(JsAcceptanceCheck).y18);
+defineProp(protoOf(JsAcceptanceCheck), 'reason', protoOf(JsAcceptanceCheck).m11);
+defineProp(protoOf(JsAcceptanceCheck), 'reasonVocabulary', protoOf(JsAcceptanceCheck).n11);
+defineProp(protoOf(JsAcceptanceCheck), 'tag', protoOf(JsAcceptanceCheck).o11);
+defineProp(protoOf(JsAcceptanceCheck), 'detail', protoOf(JsAcceptanceCheck).e11);
 defineProp(protoOf(JsPartyResult), 'kind', protoOf(JsPartyResult).ff);
-defineProp(protoOf(JsPartyResult), 'ok', protoOf(JsPartyResult).b11);
-defineProp(protoOf(JsPartyResult), 'party', protoOf(JsPartyResult).z18);
-defineProp(protoOf(JsPartyResult), 'reason', protoOf(JsPartyResult).l11);
-defineProp(protoOf(JsPartyResult), 'reasonVocabulary', protoOf(JsPartyResult).m11);
-defineProp(protoOf(JsPartyResult), 'tag', protoOf(JsPartyResult).n11);
-defineProp(protoOf(JsPartyResult), 'detail', protoOf(JsPartyResult).d11);
+defineProp(protoOf(JsPartyResult), 'ok', protoOf(JsPartyResult).c11);
+defineProp(protoOf(JsPartyResult), 'party', protoOf(JsPartyResult).b19);
+defineProp(protoOf(JsPartyResult), 'reason', protoOf(JsPartyResult).m11);
+defineProp(protoOf(JsPartyResult), 'reasonVocabulary', protoOf(JsPartyResult).n11);
+defineProp(protoOf(JsPartyResult), 'tag', protoOf(JsPartyResult).o11);
+defineProp(protoOf(JsPartyResult), 'detail', protoOf(JsPartyResult).e11);
 defineProp(protoOf(JsFeeRecipientCopy), 'kind', protoOf(JsFeeRecipientCopy).ff);
-defineProp(protoOf(JsFeeRecipientCopy), 'ok', protoOf(JsFeeRecipientCopy).b11);
-defineProp(protoOf(JsFeeRecipientCopy), 'recipientPubkey', protoOf(JsFeeRecipientCopy).c19);
+defineProp(protoOf(JsFeeRecipientCopy), 'ok', protoOf(JsFeeRecipientCopy).c11);
+defineProp(protoOf(JsFeeRecipientCopy), 'recipientPubkey', protoOf(JsFeeRecipientCopy).e19);
 defineProp(protoOf(JsFeeRecipientCopy), 'event', protoOf(JsFeeRecipientCopy).ce);
-defineProp(protoOf(JsFeeRecipientCopy), 'reason', protoOf(JsFeeRecipientCopy).l11);
-defineProp(protoOf(JsFeeRecipientCopy), 'reasonVocabulary', protoOf(JsFeeRecipientCopy).m11);
-defineProp(protoOf(JsFeeRecipientCopy), 'tag', protoOf(JsFeeRecipientCopy).n11);
-defineProp(protoOf(JsFeeRecipientCopy), 'detail', protoOf(JsFeeRecipientCopy).d11);
+defineProp(protoOf(JsFeeRecipientCopy), 'reason', protoOf(JsFeeRecipientCopy).m11);
+defineProp(protoOf(JsFeeRecipientCopy), 'reasonVocabulary', protoOf(JsFeeRecipientCopy).n11);
+defineProp(protoOf(JsFeeRecipientCopy), 'tag', protoOf(JsFeeRecipientCopy).o11);
+defineProp(protoOf(JsFeeRecipientCopy), 'detail', protoOf(JsFeeRecipientCopy).e11);
 defineProp(protoOf(JsServedBytesResult), 'kind', protoOf(JsServedBytesResult).ff);
-defineProp(protoOf(JsServedBytesResult), 'ok', protoOf(JsServedBytesResult).b11);
+defineProp(protoOf(JsServedBytesResult), 'ok', protoOf(JsServedBytesResult).c11);
 defineProp(protoOf(JsServedBytesResult), 'servedBytesLength', protoOf(JsServedBytesResult).yv);
 defineProp(protoOf(JsServedBytesResult), 'maxServedBytes', protoOf(JsServedBytesResult).zv);
-defineProp(protoOf(JsServedBytesResult), 'reason', protoOf(JsServedBytesResult).l11);
-defineProp(protoOf(JsServedBytesResult), 'reasonVocabulary', protoOf(JsServedBytesResult).m11);
-defineProp(protoOf(JsServedBytesResult), 'tag', protoOf(JsServedBytesResult).n11);
-defineProp(protoOf(JsServedBytesResult), 'detail', protoOf(JsServedBytesResult).d11);
-defineProp(protoOf(JsServedBytesResult), 'deliveryFailure', protoOf(JsServedBytesResult).f19);
-defineProp(protoOf(JsOrder), 'idHex', protoOf(JsOrder).f15);
+defineProp(protoOf(JsServedBytesResult), 'reason', protoOf(JsServedBytesResult).m11);
+defineProp(protoOf(JsServedBytesResult), 'reasonVocabulary', protoOf(JsServedBytesResult).n11);
+defineProp(protoOf(JsServedBytesResult), 'tag', protoOf(JsServedBytesResult).o11);
+defineProp(protoOf(JsServedBytesResult), 'detail', protoOf(JsServedBytesResult).e11);
+defineProp(protoOf(JsServedBytesResult), 'deliveryFailure', protoOf(JsServedBytesResult).h19);
+defineProp(protoOf(JsOrder), 'idHex', protoOf(JsOrder).g15);
 defineProp(protoOf(JsOrder), 'state', protoOf(JsOrder).pn);
-defineProp(protoOf(JsOrder), 'stateToken', protoOf(JsOrder).k19);
-defineProp(protoOf(JsOrder), 'terminal', protoOf(JsOrder).l19);
-defineProp(protoOf(JsOrder), 'recognised', protoOf(JsOrder).m19);
-defineProp(protoOf(JsOrder), 'priceMsat', protoOf(JsOrder).v12);
-defineProp(protoOf(JsOrder), 'feeMsat', protoOf(JsOrder).p17);
-defineProp(protoOf(JsOrder), 'totalMsat', protoOf(JsOrder).q17);
-defineProp(protoOf(JsOrder), 'feeBasisPoints', protoOf(JsOrder).w12);
-defineProp(protoOf(JsOrder), 'feeConfirmationRequired', protoOf(JsOrder).y16);
-defineProp(protoOf(JsOrder), 'feePayeeRequired', protoOf(JsOrder).r17);
-defineProp(protoOf(JsOrder), 'expirationSeconds', protoOf(JsOrder).x12);
-defineProp(protoOf(JsOrder), 'deliverBySeconds', protoOf(JsOrder).y12);
+defineProp(protoOf(JsOrder), 'stateToken', protoOf(JsOrder).m19);
+defineProp(protoOf(JsOrder), 'terminal', protoOf(JsOrder).n19);
+defineProp(protoOf(JsOrder), 'recognised', protoOf(JsOrder).o19);
+defineProp(protoOf(JsOrder), 'priceMsat', protoOf(JsOrder).w12);
+defineProp(protoOf(JsOrder), 'feeMsat', protoOf(JsOrder).q17);
+defineProp(protoOf(JsOrder), 'totalMsat', protoOf(JsOrder).r17);
+defineProp(protoOf(JsOrder), 'feeBasisPoints', protoOf(JsOrder).x12);
+defineProp(protoOf(JsOrder), 'feeConfirmationRequired', protoOf(JsOrder).z16);
+defineProp(protoOf(JsOrder), 'feePayeeRequired', protoOf(JsOrder).s17);
+defineProp(protoOf(JsOrder), 'feeReceiptVerified', protoOf(JsOrder).q19);
+defineProp(protoOf(JsOrder), 'feeOpen', protoOf(JsOrder).r19);
+defineProp(protoOf(JsOrder), 'expirationSeconds', protoOf(JsOrder).y12);
+defineProp(protoOf(JsOrder), 'deliverBySeconds', protoOf(JsOrder).z12);
 defineProp(protoOf(JsOrder), 'provider', protoOf(JsOrder).vp);
-defineProp(protoOf(JsOrder), 'feeRecipientIsProvider', protoOf(JsOrder).o19);
+defineProp(protoOf(JsOrder), 'feeRecipientIsProvider', protoOf(JsOrder).s19);
 defineProp(protoOf(JsOrder), 'commitment', protoOf(JsOrder).xv);
-defineProp(protoOf(JsOrder), 'paidAtSeconds', protoOf(JsOrder).p19);
-defineProp(protoOf(JsOrder), 'releasedAtSeconds', protoOf(JsOrder).r19);
-defineProp(protoOf(JsOrder), 'disputeGround', protoOf(JsOrder).t19);
-defineProp(protoOf(JsOrder), 'paymentChecksPerformed', protoOf(JsOrder).u19);
-defineProp(protoOf(JsOrder), 'paymentChecksNotPerformedHere', protoOf(JsOrder).v19);
-defineProp(protoOf(JsOrder), 'deliveryChecksPerformed', protoOf(JsOrder).w19);
-defineProp(protoOf(JsOrder), 'deliveryChecksNotPerformedHere', protoOf(JsOrder).x19);
+defineProp(protoOf(JsOrder), 'paidAtSeconds', protoOf(JsOrder).t19);
+defineProp(protoOf(JsOrder), 'releasedAtSeconds', protoOf(JsOrder).v19);
+defineProp(protoOf(JsOrder), 'disputeGround', protoOf(JsOrder).x19);
+defineProp(protoOf(JsOrder), 'paymentChecksPerformed', protoOf(JsOrder).y19);
+defineProp(protoOf(JsOrder), 'paymentChecksNotPerformedHere', protoOf(JsOrder).z19);
+defineProp(protoOf(JsOrder), 'deliveryChecksPerformed', protoOf(JsOrder).a1a);
+defineProp(protoOf(JsOrder), 'deliveryChecksNotPerformedHere', protoOf(JsOrder).b1a);
 defineProp(protoOf(JsOrderResult), 'kind', protoOf(JsOrderResult).ff);
-defineProp(protoOf(JsOrderResult), 'ok', protoOf(JsOrderResult).b11);
+defineProp(protoOf(JsOrderResult), 'ok', protoOf(JsOrderResult).c11);
 defineProp(protoOf(JsOrderResult), 'order', protoOf(JsOrderResult).il);
-defineProp(protoOf(JsOrderResult), 'reason', protoOf(JsOrderResult).l11);
-defineProp(protoOf(JsOrderResult), 'reasonVocabulary', protoOf(JsOrderResult).m11);
-defineProp(protoOf(JsOrderResult), 'tag', protoOf(JsOrderResult).n11);
-defineProp(protoOf(JsOrderResult), 'detail', protoOf(JsOrderResult).d11);
+defineProp(protoOf(JsOrderResult), 'reason', protoOf(JsOrderResult).m11);
+defineProp(protoOf(JsOrderResult), 'reasonVocabulary', protoOf(JsOrderResult).n11);
+defineProp(protoOf(JsOrderResult), 'tag', protoOf(JsOrderResult).o11);
+defineProp(protoOf(JsOrderResult), 'detail', protoOf(JsOrderResult).e11);
 defineProp(protoOf(JsOrderOutcome), 'kind', protoOf(JsOrderOutcome).ff);
-defineProp(protoOf(JsOrderOutcome), 'ok', protoOf(JsOrderOutcome).b11);
+defineProp(protoOf(JsOrderOutcome), 'ok', protoOf(JsOrderOutcome).c11);
 defineProp(protoOf(JsOrderOutcome), 'order', protoOf(JsOrderOutcome).il);
-defineProp(protoOf(JsOrderOutcome), 'reason', protoOf(JsOrderOutcome).l11);
-defineProp(protoOf(JsOrderOutcome), 'reasonVocabulary', protoOf(JsOrderOutcome).m11);
-defineProp(protoOf(JsOrderOutcome), 'tag', protoOf(JsOrderOutcome).n11);
-defineProp(protoOf(JsOrderOutcome), 'detail', protoOf(JsOrderOutcome).d11);
-defineProp(protoOf(JsOrderOutcome), 'missingChecks', protoOf(JsOrderOutcome).d1a);
-defineProp(protoOf(JsOrderOutcome), 'deliveryFailure', protoOf(JsOrderOutcome).f19);
+defineProp(protoOf(JsOrderOutcome), 'reason', protoOf(JsOrderOutcome).m11);
+defineProp(protoOf(JsOrderOutcome), 'reasonVocabulary', protoOf(JsOrderOutcome).n11);
+defineProp(protoOf(JsOrderOutcome), 'tag', protoOf(JsOrderOutcome).o11);
+defineProp(protoOf(JsOrderOutcome), 'detail', protoOf(JsOrderOutcome).e11);
+defineProp(protoOf(JsOrderOutcome), 'missingChecks', protoOf(JsOrderOutcome).h1a);
+defineProp(protoOf(JsOrderOutcome), 'deliveryFailure', protoOf(JsOrderOutcome).h19);
 defineProp(protoOf(JsSignedEventResult), 'kind', protoOf(JsSignedEventResult).ff);
-defineProp(protoOf(JsSignedEventResult), 'ok', protoOf(JsSignedEventResult).b11);
-defineProp(protoOf(JsSignedEventResult), 'verified', protoOf(JsSignedEventResult).c1c);
+defineProp(protoOf(JsSignedEventResult), 'ok', protoOf(JsSignedEventResult).c11);
+defineProp(protoOf(JsSignedEventResult), 'verified', protoOf(JsSignedEventResult).g1c);
 defineProp(protoOf(JsSignedEventResult), 'event', protoOf(JsSignedEventResult).ce);
-defineProp(protoOf(JsSignedEventResult), 'idHex', protoOf(JsSignedEventResult).f15);
-defineProp(protoOf(JsSignedEventResult), 'reason', protoOf(JsSignedEventResult).l11);
-defineProp(protoOf(JsSignedEventResult), 'reasonVocabulary', protoOf(JsSignedEventResult).m11);
-defineProp(protoOf(JsSignedEventResult), 'detail', protoOf(JsSignedEventResult).d11);
+defineProp(protoOf(JsSignedEventResult), 'idHex', protoOf(JsSignedEventResult).g15);
+defineProp(protoOf(JsSignedEventResult), 'reason', protoOf(JsSignedEventResult).m11);
+defineProp(protoOf(JsSignedEventResult), 'reasonVocabulary', protoOf(JsSignedEventResult).n11);
+defineProp(protoOf(JsSignedEventResult), 'detail', protoOf(JsSignedEventResult).e11);
 defineProp(protoOf(JsReviewStatement), 'type', protoOf(JsReviewStatement).hl);
-defineProp(protoOf(JsReviewStatement), 'role', protoOf(JsReviewStatement).t1c);
-defineProp(protoOf(JsReviewStatement), 'signer', protoOf(JsReviewStatement).u1c);
-defineProp(protoOf(JsReviewStatement), 'reviewKey', protoOf(JsReviewStatement).v1c);
-defineProp(protoOf(JsReviewStatement), 'counterparty', protoOf(JsReviewStatement).w1c);
-defineProp(protoOf(JsReviewStatement), 'paymentHashHex', protoOf(JsReviewStatement).x1c);
-defineProp(protoOf(JsReviewStatement), 'idHex', protoOf(JsReviewStatement).f15);
-defineProp(protoOf(JsReviewStatement), 'json', protoOf(JsReviewStatement).hz);
+defineProp(protoOf(JsReviewStatement), 'role', protoOf(JsReviewStatement).x1c);
+defineProp(protoOf(JsReviewStatement), 'signer', protoOf(JsReviewStatement).y1c);
+defineProp(protoOf(JsReviewStatement), 'reviewKey', protoOf(JsReviewStatement).z1c);
+defineProp(protoOf(JsReviewStatement), 'counterparty', protoOf(JsReviewStatement).a1d);
+defineProp(protoOf(JsReviewStatement), 'paymentHashHex', protoOf(JsReviewStatement).b1d);
+defineProp(protoOf(JsReviewStatement), 'idHex', protoOf(JsReviewStatement).g15);
+defineProp(protoOf(JsReviewStatement), 'json', protoOf(JsReviewStatement).iz);
 defineProp(protoOf(JsStatementCheckResult), 'kind', protoOf(JsStatementCheckResult).ff);
-defineProp(protoOf(JsStatementCheckResult), 'ok', protoOf(JsStatementCheckResult).b11);
-defineProp(protoOf(JsStatementCheckResult), 'verified', protoOf(JsStatementCheckResult).c1c);
-defineProp(protoOf(JsStatementCheckResult), 'statement', protoOf(JsStatementCheckResult).c1d);
-defineProp(protoOf(JsStatementCheckResult), 'reason', protoOf(JsStatementCheckResult).l11);
-defineProp(protoOf(JsStatementCheckResult), 'reasonVocabulary', protoOf(JsStatementCheckResult).m11);
-defineProp(protoOf(JsStatementCheckResult), 'detail', protoOf(JsStatementCheckResult).d11);
+defineProp(protoOf(JsStatementCheckResult), 'ok', protoOf(JsStatementCheckResult).c11);
+defineProp(protoOf(JsStatementCheckResult), 'verified', protoOf(JsStatementCheckResult).g1c);
+defineProp(protoOf(JsStatementCheckResult), 'statement', protoOf(JsStatementCheckResult).g1d);
+defineProp(protoOf(JsStatementCheckResult), 'reason', protoOf(JsStatementCheckResult).m11);
+defineProp(protoOf(JsStatementCheckResult), 'reasonVocabulary', protoOf(JsStatementCheckResult).n11);
+defineProp(protoOf(JsStatementCheckResult), 'detail', protoOf(JsStatementCheckResult).e11);
 defineProp(protoOf(JsReviewStatementMessage), 'sender', protoOf(JsReviewStatementMessage).zm);
-defineProp(protoOf(JsReviewStatementMessage), 'idHex', protoOf(JsReviewStatementMessage).f15);
-defineProp(protoOf(JsReviewStatementMessage), 'createdAtSeconds', protoOf(JsReviewStatementMessage).j11);
-defineProp(protoOf(JsReviewStatementMessage), 'orderIdHex', protoOf(JsReviewStatementMessage).m15);
-defineProp(protoOf(JsReviewStatementMessage), 'reviewKey', protoOf(JsReviewStatementMessage).v1c);
-defineProp(protoOf(JsReviewStatementMessage), 'reviewKeyBackup', protoOf(JsReviewStatementMessage).i1d);
-defineProp(protoOf(JsReviewStatementMessage), 'salt', protoOf(JsReviewStatementMessage).j1d);
-defineProp(protoOf(JsReviewStatementMessage), 'statementJson', protoOf(JsReviewStatementMessage).k1d);
+defineProp(protoOf(JsReviewStatementMessage), 'idHex', protoOf(JsReviewStatementMessage).g15);
+defineProp(protoOf(JsReviewStatementMessage), 'createdAtSeconds', protoOf(JsReviewStatementMessage).k11);
+defineProp(protoOf(JsReviewStatementMessage), 'orderIdHex', protoOf(JsReviewStatementMessage).n15);
+defineProp(protoOf(JsReviewStatementMessage), 'reviewKey', protoOf(JsReviewStatementMessage).z1c);
+defineProp(protoOf(JsReviewStatementMessage), 'reviewKeyBackup', protoOf(JsReviewStatementMessage).m1d);
+defineProp(protoOf(JsReviewStatementMessage), 'salt', protoOf(JsReviewStatementMessage).n1d);
+defineProp(protoOf(JsReviewStatementMessage), 'statementJson', protoOf(JsReviewStatementMessage).o1d);
 defineProp(protoOf(JsReviewStatementMessage), 'event', protoOf(JsReviewStatementMessage).ce);
 defineProp(protoOf(JsReviewStatementMessageResult), 'kind', protoOf(JsReviewStatementMessageResult).ff);
-defineProp(protoOf(JsReviewStatementMessageResult), 'ok', protoOf(JsReviewStatementMessageResult).b11);
-defineProp(protoOf(JsReviewStatementMessageResult), 'reviewStatement', protoOf(JsReviewStatementMessageResult).n1d);
-defineProp(protoOf(JsReviewStatementMessageResult), 'reason', protoOf(JsReviewStatementMessageResult).l11);
-defineProp(protoOf(JsReviewStatementMessageResult), 'reasonVocabulary', protoOf(JsReviewStatementMessageResult).m11);
-defineProp(protoOf(JsReviewStatementMessageResult), 'tag', protoOf(JsReviewStatementMessageResult).n11);
-defineProp(protoOf(JsReviewStatementMessageResult), 'detail', protoOf(JsReviewStatementMessageResult).d11);
+defineProp(protoOf(JsReviewStatementMessageResult), 'ok', protoOf(JsReviewStatementMessageResult).c11);
+defineProp(protoOf(JsReviewStatementMessageResult), 'reviewStatement', protoOf(JsReviewStatementMessageResult).r1d);
+defineProp(protoOf(JsReviewStatementMessageResult), 'reason', protoOf(JsReviewStatementMessageResult).m11);
+defineProp(protoOf(JsReviewStatementMessageResult), 'reasonVocabulary', protoOf(JsReviewStatementMessageResult).n11);
+defineProp(protoOf(JsReviewStatementMessageResult), 'tag', protoOf(JsReviewStatementMessageResult).o11);
+defineProp(protoOf(JsReviewStatementMessageResult), 'detail', protoOf(JsReviewStatementMessageResult).e11);
 defineProp(protoOf(JsReviewStatementCheck), 'kind', protoOf(JsReviewStatementCheck).ff);
-defineProp(protoOf(JsReviewStatementCheck), 'ok', protoOf(JsReviewStatementCheck).b11);
-defineProp(protoOf(JsReviewStatementCheck), 'valid', protoOf(JsReviewStatementCheck).q1d);
-defineProp(protoOf(JsReviewStatementCheck), 'buyerReviewKey', protoOf(JsReviewStatementCheck).r1d);
-defineProp(protoOf(JsReviewStatementCheck), 'buyerSalt', protoOf(JsReviewStatementCheck).v1d);
-defineProp(protoOf(JsReviewStatementCheck), 'statement', protoOf(JsReviewStatementCheck).c1d);
-defineProp(protoOf(JsReviewStatementCheck), 'reason', protoOf(JsReviewStatementCheck).l11);
-defineProp(protoOf(JsReviewStatementCheck), 'reasonVocabulary', protoOf(JsReviewStatementCheck).m11);
-defineProp(protoOf(JsReviewStatementCheck), 'tag', protoOf(JsReviewStatementCheck).n11);
-defineProp(protoOf(JsReviewStatementCheck), 'detail', protoOf(JsReviewStatementCheck).d11);
+defineProp(protoOf(JsReviewStatementCheck), 'ok', protoOf(JsReviewStatementCheck).c11);
+defineProp(protoOf(JsReviewStatementCheck), 'valid', protoOf(JsReviewStatementCheck).u1d);
+defineProp(protoOf(JsReviewStatementCheck), 'buyerReviewKey', protoOf(JsReviewStatementCheck).v1d);
+defineProp(protoOf(JsReviewStatementCheck), 'buyerSalt', protoOf(JsReviewStatementCheck).z1d);
+defineProp(protoOf(JsReviewStatementCheck), 'statement', protoOf(JsReviewStatementCheck).g1d);
+defineProp(protoOf(JsReviewStatementCheck), 'reason', protoOf(JsReviewStatementCheck).m11);
+defineProp(protoOf(JsReviewStatementCheck), 'reasonVocabulary', protoOf(JsReviewStatementCheck).n11);
+defineProp(protoOf(JsReviewStatementCheck), 'tag', protoOf(JsReviewStatementCheck).o11);
+defineProp(protoOf(JsReviewStatementCheck), 'detail', protoOf(JsReviewStatementCheck).e11);
 defineProp(protoOf(JsBillStatementCheck), 'kind', protoOf(JsBillStatementCheck).ff);
-defineProp(protoOf(JsBillStatementCheck), 'ok', protoOf(JsBillStatementCheck).b11);
-defineProp(protoOf(JsBillStatementCheck), 'valid', protoOf(JsBillStatementCheck).q1d);
-defineProp(protoOf(JsBillStatementCheck), 'statement', protoOf(JsBillStatementCheck).c1d);
-defineProp(protoOf(JsBillStatementCheck), 'reason', protoOf(JsBillStatementCheck).l11);
-defineProp(protoOf(JsBillStatementCheck), 'reasonVocabulary', protoOf(JsBillStatementCheck).m11);
-defineProp(protoOf(JsBillStatementCheck), 'tag', protoOf(JsBillStatementCheck).n11);
-defineProp(protoOf(JsBillStatementCheck), 'detail', protoOf(JsBillStatementCheck).d11);
-defineProp(protoOf(JsReviewKeyTags), 'ok', protoOf(JsReviewKeyTags).b11);
-defineProp(protoOf(JsReviewKeyTags), 'reason', protoOf(JsReviewKeyTags).l11);
-defineProp(protoOf(JsReviewKeyTags), 'reasonVocabulary', protoOf(JsReviewKeyTags).m11);
-defineProp(protoOf(JsReviewKeyTags), 'tag', protoOf(JsReviewKeyTags).n11);
-defineProp(protoOf(JsReviewKeyTags), 'detail', protoOf(JsReviewKeyTags).d11);
+defineProp(protoOf(JsBillStatementCheck), 'ok', protoOf(JsBillStatementCheck).c11);
+defineProp(protoOf(JsBillStatementCheck), 'valid', protoOf(JsBillStatementCheck).u1d);
+defineProp(protoOf(JsBillStatementCheck), 'statement', protoOf(JsBillStatementCheck).g1d);
+defineProp(protoOf(JsBillStatementCheck), 'reason', protoOf(JsBillStatementCheck).m11);
+defineProp(protoOf(JsBillStatementCheck), 'reasonVocabulary', protoOf(JsBillStatementCheck).n11);
+defineProp(protoOf(JsBillStatementCheck), 'tag', protoOf(JsBillStatementCheck).o11);
+defineProp(protoOf(JsBillStatementCheck), 'detail', protoOf(JsBillStatementCheck).e11);
+defineProp(protoOf(JsReviewKeyTags), 'ok', protoOf(JsReviewKeyTags).c11);
+defineProp(protoOf(JsReviewKeyTags), 'reason', protoOf(JsReviewKeyTags).m11);
+defineProp(protoOf(JsReviewKeyTags), 'reasonVocabulary', protoOf(JsReviewKeyTags).n11);
+defineProp(protoOf(JsReviewKeyTags), 'tag', protoOf(JsReviewKeyTags).o11);
+defineProp(protoOf(JsReviewKeyTags), 'detail', protoOf(JsReviewKeyTags).e11);
 defineProp(protoOf(JsReviewRows), 'kind', protoOf(JsReviewRows).ff);
-defineProp(protoOf(JsReviewRows), 'ok', protoOf(JsReviewRows).b11);
-defineProp(protoOf(JsReviewRows), 'rows', protoOf(JsReviewRows).j1e);
-defineProp(protoOf(JsReviewRows), 'reason', protoOf(JsReviewRows).l11);
-defineProp(protoOf(JsReviewRows), 'reasonVocabulary', protoOf(JsReviewRows).m11);
-defineProp(protoOf(JsReviewRows), 'detail', protoOf(JsReviewRows).d11);
+defineProp(protoOf(JsReviewRows), 'ok', protoOf(JsReviewRows).c11);
+defineProp(protoOf(JsReviewRows), 'rows', protoOf(JsReviewRows).n1e);
+defineProp(protoOf(JsReviewRows), 'reason', protoOf(JsReviewRows).m11);
+defineProp(protoOf(JsReviewRows), 'reasonVocabulary', protoOf(JsReviewRows).n11);
+defineProp(protoOf(JsReviewRows), 'detail', protoOf(JsReviewRows).e11);
 defineProp(protoOf(JsReviewCreatedAt), 'kind', protoOf(JsReviewCreatedAt).ff);
-defineProp(protoOf(JsReviewCreatedAt), 'ok', protoOf(JsReviewCreatedAt).b11);
-defineProp(protoOf(JsReviewCreatedAt), 'createdAtSeconds', protoOf(JsReviewCreatedAt).j11);
-defineProp(protoOf(JsReviewCreatedAt), 'reason', protoOf(JsReviewCreatedAt).l11);
-defineProp(protoOf(JsReviewCreatedAt), 'reasonVocabulary', protoOf(JsReviewCreatedAt).m11);
-defineProp(protoOf(JsReviewCreatedAt), 'tag', protoOf(JsReviewCreatedAt).n11);
-defineProp(protoOf(JsReviewCreatedAt), 'detail', protoOf(JsReviewCreatedAt).d11);
-defineProp(protoOf(JsReview), 'idHex', protoOf(JsReview).f15);
-defineProp(protoOf(JsReview), 'subject', protoOf(JsReview).a1f);
+defineProp(protoOf(JsReviewCreatedAt), 'ok', protoOf(JsReviewCreatedAt).c11);
+defineProp(protoOf(JsReviewCreatedAt), 'createdAtSeconds', protoOf(JsReviewCreatedAt).k11);
+defineProp(protoOf(JsReviewCreatedAt), 'reason', protoOf(JsReviewCreatedAt).m11);
+defineProp(protoOf(JsReviewCreatedAt), 'reasonVocabulary', protoOf(JsReviewCreatedAt).n11);
+defineProp(protoOf(JsReviewCreatedAt), 'tag', protoOf(JsReviewCreatedAt).o11);
+defineProp(protoOf(JsReviewCreatedAt), 'detail', protoOf(JsReviewCreatedAt).e11);
+defineProp(protoOf(JsReview), 'idHex', protoOf(JsReview).g15);
+defineProp(protoOf(JsReview), 'subject', protoOf(JsReview).e1f);
 defineProp(protoOf(JsReview), 'author', protoOf(JsReview).pk);
-defineProp(protoOf(JsReview), 'mode', protoOf(JsReview).b1f);
-defineProp(protoOf(JsReview), 'role', protoOf(JsReview).t1c);
-defineProp(protoOf(JsReview), 'stars', protoOf(JsReview).c1f);
-defineProp(protoOf(JsReview), 'reviewKey', protoOf(JsReview).v1c);
-defineProp(protoOf(JsReview), 'createdAtSeconds', protoOf(JsReview).j11);
+defineProp(protoOf(JsReview), 'mode', protoOf(JsReview).f1f);
+defineProp(protoOf(JsReview), 'role', protoOf(JsReview).x1c);
+defineProp(protoOf(JsReview), 'stars', protoOf(JsReview).g1f);
+defineProp(protoOf(JsReview), 'reviewKey', protoOf(JsReview).z1c);
+defineProp(protoOf(JsReview), 'createdAtSeconds', protoOf(JsReview).k11);
 defineProp(protoOf(JsReview), 'content', protoOf(JsReview).tk);
-defineProp(protoOf(JsReviewWithdrawal), 'idHex', protoOf(JsReviewWithdrawal).f15);
-defineProp(protoOf(JsReviewWithdrawal), 'subject', protoOf(JsReviewWithdrawal).a1f);
+defineProp(protoOf(JsReviewWithdrawal), 'idHex', protoOf(JsReviewWithdrawal).g15);
+defineProp(protoOf(JsReviewWithdrawal), 'subject', protoOf(JsReviewWithdrawal).e1f);
 defineProp(protoOf(JsReviewWithdrawal), 'author', protoOf(JsReviewWithdrawal).pk);
-defineProp(protoOf(JsReviewWithdrawal), 'createdAtSeconds', protoOf(JsReviewWithdrawal).j11);
+defineProp(protoOf(JsReviewWithdrawal), 'createdAtSeconds', protoOf(JsReviewWithdrawal).k11);
 defineProp(protoOf(JsReviewDecodeResult), 'kind', protoOf(JsReviewDecodeResult).ff);
-defineProp(protoOf(JsReviewDecodeResult), 'ok', protoOf(JsReviewDecodeResult).b11);
-defineProp(protoOf(JsReviewDecodeResult), 'verified', protoOf(JsReviewDecodeResult).c1c);
-defineProp(protoOf(JsReviewDecodeResult), 'review', protoOf(JsReviewDecodeResult).k1f);
-defineProp(protoOf(JsReviewDecodeResult), 'withdrawal', protoOf(JsReviewDecodeResult).m1f);
-defineProp(protoOf(JsReviewDecodeResult), 'reason', protoOf(JsReviewDecodeResult).l11);
-defineProp(protoOf(JsReviewDecodeResult), 'reasonVocabulary', protoOf(JsReviewDecodeResult).m11);
-defineProp(protoOf(JsReviewDecodeResult), 'detail', protoOf(JsReviewDecodeResult).d11);
-defineProp(protoOf(JsScoreTally), 'count', protoOf(JsScoreTally).r1f);
-defineProp(protoOf(JsScoreTally), 'points', protoOf(JsScoreTally).x1f);
-defineProp(protoOf(JsScoreTally), 'good', protoOf(JsScoreTally).y1f);
-defineProp(protoOf(JsScoreTally), 'okay', protoOf(JsScoreTally).z1f);
-defineProp(protoOf(JsScoreTally), 'bad', protoOf(JsScoreTally).a1g);
-defineProp(protoOf(JsScoreSummary), 'total', protoOf(JsScoreSummary).c1g);
-defineProp(protoOf(JsScoreSummary), 'asSeller', protoOf(JsScoreSummary).g1g);
-defineProp(protoOf(JsScoreSummary), 'asBuyer', protoOf(JsScoreSummary).h1g);
-defineProp(protoOf(JsReviewScore), 'named', protoOf(JsReviewScore).j1g);
-defineProp(protoOf(JsReviewScore), 'anonymous', protoOf(JsReviewScore).o1g);
-defineProp(protoOf(JsReviewScore), 'counted', protoOf(JsReviewScore).p1g);
-defineProp(protoOf(JsReviewScore), 'notChecked', protoOf(JsReviewScore).q1g);
-defineProp(protoOf(JsSettlement), 'orderIdHex', protoOf(JsSettlement).m15);
-defineProp(protoOf(JsSettlement), 'payee', protoOf(JsSettlement).e1i);
-defineProp(protoOf(JsSettlement), 'medium', protoOf(JsSettlement).f1i);
-defineProp(protoOf(JsSettlement), 'evidenced', protoOf(JsSettlement).g1i);
-defineProp(protoOf(JsSettlement), 'paymentHashHex', protoOf(JsSettlement).x1c);
+defineProp(protoOf(JsReviewDecodeResult), 'ok', protoOf(JsReviewDecodeResult).c11);
+defineProp(protoOf(JsReviewDecodeResult), 'verified', protoOf(JsReviewDecodeResult).g1c);
+defineProp(protoOf(JsReviewDecodeResult), 'review', protoOf(JsReviewDecodeResult).o1f);
+defineProp(protoOf(JsReviewDecodeResult), 'withdrawal', protoOf(JsReviewDecodeResult).q1f);
+defineProp(protoOf(JsReviewDecodeResult), 'reason', protoOf(JsReviewDecodeResult).m11);
+defineProp(protoOf(JsReviewDecodeResult), 'reasonVocabulary', protoOf(JsReviewDecodeResult).n11);
+defineProp(protoOf(JsReviewDecodeResult), 'detail', protoOf(JsReviewDecodeResult).e11);
+defineProp(protoOf(JsScoreTally), 'count', protoOf(JsScoreTally).v1f);
+defineProp(protoOf(JsScoreTally), 'points', protoOf(JsScoreTally).b1g);
+defineProp(protoOf(JsScoreTally), 'good', protoOf(JsScoreTally).c1g);
+defineProp(protoOf(JsScoreTally), 'okay', protoOf(JsScoreTally).d1g);
+defineProp(protoOf(JsScoreTally), 'bad', protoOf(JsScoreTally).e1g);
+defineProp(protoOf(JsScoreSummary), 'total', protoOf(JsScoreSummary).g1g);
+defineProp(protoOf(JsScoreSummary), 'asSeller', protoOf(JsScoreSummary).k1g);
+defineProp(protoOf(JsScoreSummary), 'asBuyer', protoOf(JsScoreSummary).l1g);
+defineProp(protoOf(JsReviewScore), 'named', protoOf(JsReviewScore).n1g);
+defineProp(protoOf(JsReviewScore), 'anonymous', protoOf(JsReviewScore).s1g);
+defineProp(protoOf(JsReviewScore), 'counted', protoOf(JsReviewScore).t1g);
+defineProp(protoOf(JsReviewScore), 'notChecked', protoOf(JsReviewScore).u1g);
+defineProp(protoOf(JsSettlement), 'orderIdHex', protoOf(JsSettlement).n15);
+defineProp(protoOf(JsSettlement), 'payee', protoOf(JsSettlement).i1i);
+defineProp(protoOf(JsSettlement), 'medium', protoOf(JsSettlement).j1i);
+defineProp(protoOf(JsSettlement), 'evidenced', protoOf(JsSettlement).k1i);
+defineProp(protoOf(JsSettlement), 'paymentHashHex', protoOf(JsSettlement).b1d);
 defineProp(protoOf(JsSettlement), 'checksPerformed', protoOf(JsSettlement).gw);
 defineProp(protoOf(JsSettlement), 'checksNotPerformedHere', protoOf(JsSettlement).hw);
 defineProp(protoOf(JsSettlementResult), 'kind', protoOf(JsSettlementResult).ff);
-defineProp(protoOf(JsSettlementResult), 'ok', protoOf(JsSettlementResult).b11);
-defineProp(protoOf(JsSettlementResult), 'settlement', protoOf(JsSettlementResult).k1i);
-defineProp(protoOf(JsSettlementResult), 'reason', protoOf(JsSettlementResult).l11);
-defineProp(protoOf(JsSettlementResult), 'reasonVocabulary', protoOf(JsSettlementResult).m11);
-defineProp(protoOf(JsSettlementResult), 'tag', protoOf(JsSettlementResult).n11);
-defineProp(protoOf(JsSettlementResult), 'detail', protoOf(JsSettlementResult).d11);
-defineProp(protoOf(JsAcceptedRequest), 'orderIdHex', protoOf(JsAcceptedRequest).m15);
-defineProp(protoOf(JsAcceptedRequest), 'payee', protoOf(JsAcceptedRequest).e1i);
-defineProp(protoOf(JsAcceptedRequest), 'invoice', protoOf(JsAcceptedRequest).m1i);
-defineProp(protoOf(JsAcceptedRequest), 'acceptedAtSeconds', protoOf(JsAcceptedRequest).o1i);
-defineProp(protoOf(JsAcceptedRequest), 'sealedBy', protoOf(JsAcceptedRequest).q1i);
+defineProp(protoOf(JsSettlementResult), 'ok', protoOf(JsSettlementResult).c11);
+defineProp(protoOf(JsSettlementResult), 'settlement', protoOf(JsSettlementResult).o1i);
+defineProp(protoOf(JsSettlementResult), 'reason', protoOf(JsSettlementResult).m11);
+defineProp(protoOf(JsSettlementResult), 'reasonVocabulary', protoOf(JsSettlementResult).n11);
+defineProp(protoOf(JsSettlementResult), 'tag', protoOf(JsSettlementResult).o11);
+defineProp(protoOf(JsSettlementResult), 'detail', protoOf(JsSettlementResult).e11);
+defineProp(protoOf(JsAcceptedRequest), 'orderIdHex', protoOf(JsAcceptedRequest).n15);
+defineProp(protoOf(JsAcceptedRequest), 'payee', protoOf(JsAcceptedRequest).i1i);
+defineProp(protoOf(JsAcceptedRequest), 'invoice', protoOf(JsAcceptedRequest).q1i);
+defineProp(protoOf(JsAcceptedRequest), 'acceptedAtSeconds', protoOf(JsAcceptedRequest).s1i);
+defineProp(protoOf(JsAcceptedRequest), 'sealedBy', protoOf(JsAcceptedRequest).u1i);
 defineProp(protoOf(JsAcceptedRequestResult), 'kind', protoOf(JsAcceptedRequestResult).ff);
-defineProp(protoOf(JsAcceptedRequestResult), 'ok', protoOf(JsAcceptedRequestResult).b11);
-defineProp(protoOf(JsAcceptedRequestResult), 'request', protoOf(JsAcceptedRequestResult).t1i);
-defineProp(protoOf(JsAcceptedRequestResult), 'reason', protoOf(JsAcceptedRequestResult).l11);
-defineProp(protoOf(JsAcceptedRequestResult), 'reasonVocabulary', protoOf(JsAcceptedRequestResult).m11);
-defineProp(protoOf(JsAcceptedRequestResult), 'tag', protoOf(JsAcceptedRequestResult).n11);
-defineProp(protoOf(JsAcceptedRequestResult), 'detail', protoOf(JsAcceptedRequestResult).d11);
+defineProp(protoOf(JsAcceptedRequestResult), 'ok', protoOf(JsAcceptedRequestResult).c11);
+defineProp(protoOf(JsAcceptedRequestResult), 'request', protoOf(JsAcceptedRequestResult).x1i);
+defineProp(protoOf(JsAcceptedRequestResult), 'reason', protoOf(JsAcceptedRequestResult).m11);
+defineProp(protoOf(JsAcceptedRequestResult), 'reasonVocabulary', protoOf(JsAcceptedRequestResult).n11);
+defineProp(protoOf(JsAcceptedRequestResult), 'tag', protoOf(JsAcceptedRequestResult).o11);
+defineProp(protoOf(JsAcceptedRequestResult), 'detail', protoOf(JsAcceptedRequestResult).e11);
 defineProp(protoOf(JsFeeTermSightingResult), 'kind', protoOf(JsFeeTermSightingResult).ff);
-defineProp(protoOf(JsFeeTermSightingResult), 'ok', protoOf(JsFeeTermSightingResult).b11);
-defineProp(protoOf(JsFeeTermSightingResult), 'sighting', protoOf(JsFeeTermSightingResult).a1j);
-defineProp(protoOf(JsFeeTermSightingResult), 'reason', protoOf(JsFeeTermSightingResult).l11);
-defineProp(protoOf(JsFeeTermSightingResult), 'reasonVocabulary', protoOf(JsFeeTermSightingResult).m11);
-defineProp(protoOf(JsFeeTermSightingResult), 'tag', protoOf(JsFeeTermSightingResult).n11);
-defineProp(protoOf(JsFeeTermSightingResult), 'detail', protoOf(JsFeeTermSightingResult).d11);
-protoOf(Absent).z16 = get_confirmationRequired;
-protoOf(Absent).z1k = feeOn;
+defineProp(protoOf(JsFeeTermSightingResult), 'ok', protoOf(JsFeeTermSightingResult).c11);
+defineProp(protoOf(JsFeeTermSightingResult), 'sighting', protoOf(JsFeeTermSightingResult).e1j);
+defineProp(protoOf(JsFeeTermSightingResult), 'reason', protoOf(JsFeeTermSightingResult).m11);
+defineProp(protoOf(JsFeeTermSightingResult), 'reasonVocabulary', protoOf(JsFeeTermSightingResult).n11);
+defineProp(protoOf(JsFeeTermSightingResult), 'tag', protoOf(JsFeeTermSightingResult).o11);
+defineProp(protoOf(JsFeeTermSightingResult), 'detail', protoOf(JsFeeTermSightingResult).e11);
+protoOf(Absent).a17 = get_confirmationRequired;
+protoOf(Absent).d1l = feeOn;
 protoOf(Absent).op = splitOn;
-protoOf(Stated).z16 = get_confirmationRequired;
-protoOf(Stated).z1k = feeOn;
+protoOf(Stated).a17 = get_confirmationRequired;
+protoOf(Stated).d1l = feeOn;
 protoOf(Stated).op = splitOn;
-protoOf(OpenOrder).o19 = get_feeRecipientIsProvider;
+protoOf(OpenOrder).s19 = get_feeRecipientIsProvider;
+protoOf(OpenOrder).q19 = get_feeReceiptVerified;
+protoOf(OpenOrder).r19 = get_feeOpen;
 //endregion
 //region block: init
 Companion_instance = new Companion();
@@ -30997,6 +31355,7 @@ export {
   openOrder as openOrder,
   openOrderFromProposal as openOrderFromProposal,
   stepOrder as stepOrder,
+  recordFeeReceipt as recordFeeReceipt,
   stepOrderWithStatusUpdate as stepOrderWithStatusUpdate,
   stepOrderWithCommitment as stepOrderWithCommitment,
   stepOrderWithRelease as stepOrderWithRelease,
