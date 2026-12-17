@@ -844,7 +844,7 @@ export declare class JsEnvironment {
     toString(): string;
 }
 export declare function verifySettlement(receipt: JsRumor, store: JsPaymentRequestStore, terms: JsOrderTerms, buyerPubkey?: Nullable<string>): JsSettlementResult;
-export declare function verifyFeeReceipt(receipt: JsRumor, store: JsPaymentRequestStore, order: JsOrder, earlierPoints?: Array<JsFeeTermSighting>): JsSettlementResult;
+export declare function verifyFeeReceipt(receipt: JsRumor, store: JsPaymentRequestStore, order: JsOrder, earlierPoints?: Array<JsFeeTermSighting>, buyerPubkey?: Nullable<string>): JsSettlementResult;
 export declare function acceptPaymentRequest(request: JsRumor, proposalRumor: JsRumor, acceptanceRumor: JsRumor, providerPubkey: string, store: JsPaymentRequestStore, environment?: JsEnvironment, earlierPoints?: Array<JsFeeTermSighting>): JsAcceptedRequestResult;
 export declare function bidFeeSighting(bid: JsBid): JsFeeTermSighting;
 export declare function privateBidFeeSighting(rumor: JsRumor): JsFeeTermSightingResult;
@@ -857,6 +857,7 @@ export declare class JsSettlement {
     get payee(): string;
     get medium(): string;
     get evidenced(): boolean;
+    get buyerChecked(): boolean;
     get paymentHashHex(): Nullable<string>;
     get checksPerformed(): Array<string>;
     get checksNotPerformedHere(): Array<string>;
