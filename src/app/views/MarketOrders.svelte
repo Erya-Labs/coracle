@@ -32,6 +32,7 @@
     SEND_BILL_ANYWAY,
     UNSENT_WORDS,
     deliveredFile,
+    fileNotSentWords,
     listingFilter,
     msatToSats,
     orderDeadlines,
@@ -56,6 +57,7 @@
     commitFile,
     connectOrderChannel,
     fileForBuyer,
+    fileNotSent,
     goOnWithoutKept,
     isClosedOrder,
     keepFailed,
@@ -757,7 +759,11 @@
         <UnsentStep {...unsent} on:click={() => again(thread.orderId, unsent.step)} />
       {/if}
       {#if role === "maker" && lockedFile(thread)}
-        <p class="mt-2 break-words text-sm text-neutral-400">Locked file: {lockedFile(thread)}</p>
+        {#if !fileNotSent(thread)}
+          <p class="mt-2 break-words text-sm text-neutral-400">Locked file: {lockedFile(thread)}</p>
+        {:else if thread.order?.state === "ACCEPTED" && !committing[thread.orderId]}
+          <p class="mt-2 break-words text-sm">{fileNotSentWords(lockedFile(thread))}</p>
+        {/if}
       {/if}
       {#if role === "maker" && !unsent}
         {#if lockedForOther(thread) && !isClosedOrder(thread, "maker")}

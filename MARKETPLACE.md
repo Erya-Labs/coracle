@@ -268,10 +268,10 @@ another browser of the same seller does not have it:
   has to cancel and order again.
 
 The card of the seller names the locked file from the moment it is locked. When a file was locked but the
-message for the buyer was never made, for example because the seller declined it in the signer app, another
-file can be picked and takes its place. Once the message was made, another file is refused, and the app
-names the one that is locked. An order whose file was locked by an older version of the app is treated as if
-the message was made.
+message for the buyer was never made, for example because the seller declined it in the signer app, the card
+says that the file was not sent, and another file can be picked and takes its place. Once the message was
+made, another file is refused, and the app names the one that is locked. An order whose file was locked by an
+older version of the app is treated as if the message was made.
 
 ## Where orders are kept
 

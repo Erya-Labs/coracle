@@ -406,6 +406,9 @@ export const lockedFileWords = ({
   return `${type} (${sizeWords(size)})`
 }
 
+export const fileNotSentWords = (file: string) =>
+  `This file was not sent to the buyer yet: ${file}. Pick it again, or another one, then press Lock and upload.`
+
 // A file for its buyer, by its type's word.
 export const typeAndSize = (type: string, size: number) =>
   `${type === "file" ? "unknown type" : type}, ${sizeWords(size)}`

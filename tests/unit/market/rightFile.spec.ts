@@ -260,8 +260,11 @@ describe("the file the seller picked", () => {
     expect(await seller.call((m: any, t: any) => m.lockedFile(t))).toBe(
       "wrong.gif (GIF image, 512 bytes)",
     )
+    // The card says so, and doesn't show it as the locked file of the order.
+    expect(await seller.call((m: any, t: any) => m.fileNotSent(t))).toBe(true)
 
     expect((await lock(seller, OTHER, "right.gif")).sent).toBe(true)
+    expect(await seller.call((m: any, t: any) => m.fileNotSent(t))).toBe(false)
     expect(await seller.call((m: any, t: any) => m.lockedFile(t))).toBe(
       "right.gif (GIF image, 700 bytes)",
     )

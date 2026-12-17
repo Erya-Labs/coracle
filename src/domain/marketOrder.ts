@@ -2460,6 +2460,9 @@ export const lockedFile = (thread: any) => {
   return saved?.url && counts && !lockedForOther(thread) ? fileOf(saved) : ""
 }
 
+// No message for the buyer was made of it, for example because the login declined.
+export const fileNotSent = (thread: any) => Boolean(secrets()[thread.orderId]?.unsealed)
+
 // In one window at a time, where the browser can tell.
 export const commitFile = async (
   thread: any,
