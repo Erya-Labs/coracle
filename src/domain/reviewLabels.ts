@@ -38,10 +38,6 @@ export const scoreChip = (named: Pick<Tally, "count" | "points">, anonymous = 0)
   classes: scoreClasses(named.count > 0 ? named.points : 0),
 })
 
-// On an order card: the other person's score, named by their part in the order.
-export const orderScoreLine = (role: "seller" | "buyer", chip: ScoreChip) =>
-  `${role === "seller" ? "Seller" : "Buyer"}: ${chip.text}`
-
 // "+7 from 9 reviews: 8 good (4-5 stars), 0 okay (3), 1 bad (1-2)".
 export const scoreBreakdown = (named: Tally, anonymous = 0) =>
   named.count === 0

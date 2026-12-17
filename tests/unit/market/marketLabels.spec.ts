@@ -2,6 +2,7 @@ import {describe, expect, it} from "vitest"
 import {finalizeEvent, generateSecretKey, getPublicKey} from "nostr-tools/pure"
 import {makeMarketBid, makeMarketOffer, readBid, readListing} from "src/domain/market"
 import {
+  DEADLINE_WORDS,
   ORDER_STATE_LABELS,
   REFUSAL_FALLBACK,
   REFUSAL_WORDS,
@@ -9,6 +10,7 @@ import {
   deliveredFile,
   fileTypeWord,
   listingStatusLabel,
+  orderDeadlines,
   orderStateLabel,
   plainWords,
   refusalDetails,
@@ -400,6 +402,89 @@ describe("refusals from the real library", () => {
     expect(plainWords(error)).toBe(
       "Some of its information is not written the way the marketplace expects.",
     )
+  })
+})
+
+describe("the deadlines of an order", () => {
+  const now = Date.UTC(2026, 10, 5, 12) / 1000
+  const HOUR = 3600
+  const at = (hours: number) => String(now + hours * HOUR)
+  const deadlines = (state: string, expiration: any, deliverBy: any, who: any = {}) =>
+    orderDeadlines(
+      {state, expirationSeconds: expiration, deliverBySeconds: deliverBy},
+      {role: "buyer", paid: false, now, ...who},
+    )
+
+  const labels = (result: any) => result.lines.map((l: any) => l.text.split(" by ")[0])
+
+  it("names both until the payment, then only the delivery", () => {
+    for (const state of ["ACCEPTED", "COMMITTED", "AWAITING_PAYMENT"]) {
+      expect(labels(deadlines(state, at(40), at(90)))).toEqual(["To be paid", "To be delivered"])
+    }
+
+    expect(labels(deadlines("PROPOSED", at(40), at(90)))).toEqual([
+      "To be accepted and paid",
+      "To be delivered",
+    ])
+    expect(labels(deadlines("PAID", at(40), at(90)))).toEqual(["To be delivered"])
+
+    for (const state of ["RELEASED", "SETTLED", "CANCELLED", "EXPIRED", "DISPUTED"]) {
+      expect(deadlines(state, at(-1), at(-1))).toEqual({lines: [], over: false, note: ""})
+    }
+  })
+
+  it("says nothing of a deadline the order doesn't have", () => {
+    expect(deadlines("PROPOSED", null, undefined)).toEqual({lines: [], over: false, note: ""})
+  })
+
+  it("shows the day, and the hours when less than a day is left", () => {
+    const [pay, deliver] = deadlines("ACCEPTED", at(5.5), at(30)).lines
+
+    expect(pay.text).toMatch(/2026.*\(in 5 hours\)$/)
+    expect(pay.urgent).toBe(true)
+    expect(deliver.text).toMatch(/2026/)
+    expect(deliver.text).not.toContain("(")
+    expect(deliver.urgent).toBe(false)
+
+    expect(deadlines("ACCEPTED", at(1.2), null).lines[0].text).toMatch(/\(in 1 hour\)$/)
+    expect(deadlines("ACCEPTED", at(0.2), null).lines[0].text).toMatch(/\(in 12 minutes\)$/)
+  })
+
+  it("says when an order can't be accepted any more", () => {
+    for (const [expiration, deliverBy] of [
+      [at(-1), null],
+      [at(5), at(-1)],
+      [at(0), at(5)],
+    ]) {
+      for (const role of ["buyer", "maker"] as const) {
+        expect(deadlines("PROPOSED", expiration, deliverBy, {role})).toMatchObject({
+          over: true,
+          note: DEADLINE_WORDS.over[role],
+        })
+      }
+    }
+
+    expect(deadlines("PROPOSED", at(1), at(2))).toMatchObject({over: false, note: ""})
+  })
+
+  it("warns after a deadline has passed, and never sends a buyer who paid away", () => {
+    expect(deadlines("AWAITING_PAYMENT", at(-1), null).note).toBe(DEADLINE_WORDS.unpaid.buyer)
+    expect(deadlines("COMMITTED", at(-1), null, {role: "maker"}).note).toBe(
+      DEADLINE_WORDS.unpaid.maker,
+    )
+    expect(deadlines("PAID", at(-1), at(-1), {role: "maker"}).note).toBe(DEADLINE_WORDS.paid.maker)
+
+    for (const state of ["PROPOSED", "ACCEPTED", "AWAITING_PAYMENT"]) {
+      expect(deadlines(state, at(-1), at(5), {paid: true})).toMatchObject({over: false, note: ""})
+    }
+
+    expect(deadlines("AWAITING_PAYMENT", at(-1), at(-1), {paid: true}).note).toBe(
+      DEADLINE_WORDS.paid.buyer,
+    )
+  })
+
+  it("takes any number the other person writes", () => {
+    expect(deadlines("PROPOSED", "99999999999999999999", null).lines).toHaveLength(1)
   })
 })
 

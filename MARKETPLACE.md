@@ -66,7 +66,9 @@ window refreshes itself every few seconds.
    listed price (the library refuses any other amount), paste it into the invoice field, and
    send. Leave the field empty only if you want a pretend run. The bill goes out only from the
    browser that has the key of the locked file.
-4. **Buyer — pay and prove.** Pay the invoice in your wallet, copy the **payment preimage**
+4. **Buyer — pay and prove.** Look at the card first: it names the seller, the title you ordered, and
+   the type and size of the locked file (see [What an order card
+   shows](#what-an-order-card-shows)). Pay the invoice in your wallet, copy the **payment preimage**
    (wallets show it on the payment detail screen, sometimes as "secret" or "proof of payment"),
    paste it, and send. Your app first checks it against the bill's payment hash. A secret that does
    not fit is neither saved nor sent, and the card says so. The usual mistake is to paste the payment
@@ -106,6 +108,20 @@ the newest version of the listing has another title, text or price, the card say
 request was changed, and **Show it as it was** shows the earlier version. Of an order made with an older
 version of the app only the title is known. When the title changes while the seller looks at an order, the
 app does not send the acceptance at the first press and asks the seller to look again.
+
+**The other person.** The card names the seller or the buyer, with a short form of the public key next to the
+name. The same line stands above the code to pay. Anyone can use any name, so the key tells two people with
+the same name apart.
+
+**Deadlines.** An order can have a time by which it has to be accepted and paid, and a time by which the file
+has to be delivered. The card shows both until the order is paid, and then the delivery time until the key is
+sent. A deadline less than a day away has a warning sign. When a deadline has passed, the card says what to do:
+
+- An order that nobody accepted in time can no longer be accepted, also when only its delivery time has
+  passed. The seller's card has no **Accept the order** button any more.
+- An accepted order stays at its state and can go on. The other person's app may treat it as ended, so the
+  card says to ask first.
+- A paid order stays paid. The seller's card says to send the key as soon as possible.
 
 **The locked file, before paying.** From **Delivery locked** on, the buyer's card shows the type and the size
 of the file as the seller states them. Nobody can check them before the file is unlocked.
@@ -384,8 +400,8 @@ stars. Anonymous reviews are listed after the score and are never added to it. T
 above zero, red below zero and plain at zero.
 
 A score appears beside the seller of an offer, the author of a request, each bidder on a request,
-each listing in the market list, and the other person on each order card (**Seller: …** or
-**Buyer: …**, so a seller sees a new buyer's score before accepting). Tapping a score opens
+each listing in the market list, and the other person on each order card, so a seller sees a new
+buyer's score before accepting. Tapping a score opens
 **Reviews of …**: the score broken down into good, okay and bad, filters **All**, **As a seller**
 and **As a buyer**, each review with its author, stars, whether the author bought or sold, its
 day and its text, and a folded list of the anonymous reviews, which shows no author. The list

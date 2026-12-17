@@ -220,7 +220,9 @@ describe("a step no relay took", () => {
 
     const orders = await ctx.buyer.call((m: any) => m.unsentOrders())
 
-    expect(orders).toEqual([{orderId: expect.any(String), title: "Lighthouse", sending: false}])
+    expect(orders).toEqual([
+      {orderId: expect.any(String), title: "Lighthouse", to: seller.pk, sending: false},
+    ])
     expect(ctx.buyer.thread()).toBeUndefined()
 
     relay.refuse = () => false

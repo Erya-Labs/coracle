@@ -11,6 +11,7 @@
   import Input from "src/partials/Input.svelte"
   import FilterChip from "src/app/shared/FilterChip.svelte"
   import OrderListingNote from "src/app/shared/OrderListingNote.svelte"
+  import OrderPerson from "src/app/shared/OrderPerson.svelte"
   import OrderReview from "src/app/shared/OrderReview.svelte"
   import ReviewScoreChip from "src/app/shared/ReviewScoreChip.svelte"
   import UnsentStep from "src/app/shared/UnsentStep.svelte"
@@ -33,6 +34,7 @@
     deliveredFile,
     listingFilter,
     msatToSats,
+    orderDeadlines,
     orderStateLabel,
     plainWords,
     readListing,
@@ -127,6 +129,9 @@
   let lookedAt = 0
   let loaded = false
 
+  // For the deadlines, in seconds. It moves on with each long look.
+  let now = Math.floor(Date.now() / 1000)
+
   const poll = async () => {
     if (polling) return
 
@@ -135,6 +140,7 @@
     try {
       if (Date.now() - lookedAt >= LOOK_AGAIN) {
         lookedAt = Date.now()
+        now = Math.floor(lookedAt / 1000)
         await readOrderMessages(env.DEFAULT_RELAYS, myPubkey)
       } else {
         await myLoad({
@@ -632,9 +638,10 @@
       </Card>
     {/if}
   {/if}
-  {#each unsentNew as { orderId, title, sending } (orderId)}
+  {#each unsentNew as { orderId, title, to, sending } (orderId)}
     <Card>
-      <span class="truncate font-bold">{title || `Order ${orderId.slice(0, 8)}…`}</span>
+      <p class="truncate font-bold">{title || `Order ${orderId.slice(0, 8)}…`}</p>
+      <OrderPerson label="Seller:" pubkey={to} />
       <UnsentStep step="order" {sending} on:click={() => again(orderId, "order")} />
     </Card>
   {/each}
@@ -646,6 +653,9 @@
     {@const paid = paidHere(thread)}
     {@const unsent = unsentStep(thread)}
     {@const stopped = cancelledHere(thread)}
+    {@const other = role === "buyer" ? thread.providerKey : thread.buyerKey}
+    {@const deadlines =
+      thread.order && role !== "watcher" ? orderDeadlines(thread.order, {role, paid, now}) : null}
     <Card>
       <div class="flex items-center justify-between gap-4">
         <div class="flex min-w-0 flex-col">
@@ -665,16 +675,28 @@
               ? `${msatToSats(thread.order.totalMsat).toLocaleString()} sats`
               : ""}
           </span>
-          {#if roleIn(thread) === "buyer"}
-            <ReviewScoreChip pubkey={thread.providerKey} role="seller" alone />
-          {:else if roleIn(thread) === "maker"}
-            <ReviewScoreChip pubkey={thread.buyerKey} role="buyer" alone />
-          {/if}
         </div>
         <span class="whitespace-nowrap rounded bg-neutral-800 px-2 py-1 text-xs text-tinted-400">
           {thread.order ? orderStateLabel(thread.order.state) : "…"}
         </span>
       </div>
+      {#if role !== "watcher"}
+        <div class="flex flex-wrap items-baseline gap-x-3">
+          <OrderPerson label={role === "buyer" ? "Seller:" : "Buyer:"} pubkey={other} />
+          <ReviewScoreChip pubkey={other} alone />
+        </div>
+      {/if}
+      {#if deadlines}
+        {#each deadlines.lines as { text, urgent }}
+          <p class="text-sm" class:text-neutral-400={!urgent}>
+            {#if urgent}<i class="fa fa-triangle-exclamation" />{/if}
+            {text}
+          </p>
+        {/each}
+        {#if deadlines.note}
+          <p class="mt-2 text-sm">{deadlines.note}</p>
+        {/if}
+      {/if}
       {#if changed}
         <OrderListingNote listing={changed} coordinate={thread.item} {role} />
       {/if}
@@ -743,7 +765,7 @@
           </button>
         {:else if fee && cancellableStates.includes(thread.order?.state)}
           <p class="mt-2 text-sm text-neutral-400">{FEE_WORDS.order}</p>
-        {:else if thread.order?.state === "PROPOSED"}
+        {:else if thread.order?.state === "PROPOSED" && !deadlines.over}
           <Button class="btn btn-accent mt-2" on:click={() => accept(thread, newTitle)}>
             Accept the order
           </Button>
@@ -871,6 +893,12 @@
                 {/if}
                 <!-- The bill is checked for a review permission before it can be paid. -->
                 {#if Number(thread.order.totalMsat) <= 1000000 && billChecked(thread)}
+                  <div>
+                    <p class="text-sm">
+                      You pay {msatToSats(thread.order.totalMsat).toLocaleString()} sats to:
+                    </p>
+                    <OrderPerson label="Seller:" pubkey={other} />
+                  </div>
                   <QRCode code={thread.requests.provider.invoice} />
                 {/if}
               {/if}

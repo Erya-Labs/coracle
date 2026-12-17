@@ -71,6 +71,84 @@ const ROLES = new Map<string, string>([
 export const roleWords = (role: unknown) =>
   ROLES.get(role as string) ?? "You are not the buyer or the seller"
 
+// --- deadlines -------------------------------------------------------------------------------
+
+const UNPAID = ["PROPOSED", "ACCEPTED", "COMMITTED", "AWAITING_PAYMENT"]
+
+const DATE = new Intl.DateTimeFormat(undefined, {dateStyle: "medium", timeStyle: "short"})
+
+const DAY = 86_400
+
+const timeLeft = (seconds: number) => {
+  const [count, unit] =
+    seconds < 3600 ? [Math.ceil(seconds / 60), "minute"] : [Math.floor(seconds / 3600), "hour"]
+
+  return `in ${count} ${unit}${count === 1 ? "" : "s"}`
+}
+
+type Terms = {
+  state: string
+  expirationSeconds?: string | null
+  deliverBySeconds?: string | null
+}
+
+// Said when a deadline has passed: before the order was accepted, before it was paid, and after that.
+export const DEADLINE_WORDS = {
+  over: {
+    buyer:
+      "A deadline has passed, so the order can't be accepted any more. You can cancel it and order again.",
+    maker:
+      "A deadline has passed, so the order can't be accepted any more. The buyer can order again.",
+  },
+  unpaid: {
+    buyer: "A deadline has passed. The seller may treat the order as ended, so ask before you pay.",
+    maker:
+      "A deadline has passed. The buyer may treat the order as ended, so ask before you go on.",
+  },
+  paid: {
+    buyer: "The delivery deadline has passed. If the key doesn't come, contact the seller.",
+    maker: "The delivery deadline has passed. Send the key as soon as you can.",
+  },
+}
+
+// The deadlines of an order that still matter, each marked when it is less than a day away or has passed.
+// `paid` is a buyer whose device knows of the payment before the order does.
+export const orderDeadlines = (
+  {state, expirationSeconds, deliverBySeconds}: Terms,
+  {role, paid, now}: {role: "buyer" | "maker"; paid: boolean; now: number},
+) => {
+  const unpaid = UNPAID.includes(state) && !paid
+  const dates: [string, number][] = []
+
+  if (expirationSeconds && unpaid) {
+    const label = state === "PROPOSED" ? "To be accepted and paid by" : "To be paid by"
+
+    dates.push([label, Number(expirationSeconds)])
+  }
+
+  if (deliverBySeconds && (UNPAID.includes(state) || state === "PAID")) {
+    dates.push(["To be delivered by", Number(deliverBySeconds)])
+  }
+
+  const lines = dates.map(([label, at]) => {
+    // The last date there is: the other person's app can write any number.
+    const date = DATE.format(Math.min(at, 8.64e12) * 1000)
+    const left = at - now
+    const soon = left < DAY
+
+    return {
+      text: `${label} ${date}${soon && left > 0 ? ` (${timeLeft(left)})` : ""}`,
+      urgent: soon,
+    }
+  })
+
+  const step = !unpaid ? "paid" : state === "PROPOSED" ? "over" : "unpaid"
+  const passed = dates.some(([, at]) => at <= now)
+
+  // `over`: nobody can accept the order any more.
+  return {lines, over: passed && step === "over", note: passed ? DEADLINE_WORDS[step][role] : ""}
+}
+
 // --- refusals ------------------------------------------------------------------------------
 // The library explains a refusal twice: with a code such as MISSING_REQUIRED_TAG, and with a
 // sentence for developers that quotes the specification's sections and tag names. People see a

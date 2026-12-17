@@ -5,15 +5,8 @@ import * as labels from "src/domain/reviewLabels"
 import {REFUSAL_WORDS, plainWords} from "src/domain/marketLabels"
 import {orderReviewView} from "src/domain/marketReview"
 
-const {
-  REVIEW_REASONS,
-  REVIEW_REFUSAL_WORDS,
-  orderScoreLine,
-  scoreBreakdown,
-  scoreChip,
-  scoreClasses,
-  scoreText,
-} = labels
+const {REVIEW_REASONS, REVIEW_REFUSAL_WORDS, scoreBreakdown, scoreChip, scoreClasses, scoreText} =
+  labels
 
 const tally = (count: number, points: number, good = 0, okay = 0, bad = 0) => ({
   count,
@@ -52,13 +45,6 @@ describe("the score chip", () => {
     })
     expect(scoreChip({count: 3, points: 0}).classes).toBe("text-neutral-400")
     expect(scoreClasses(0)).toBe("text-neutral-400")
-  })
-
-  it("names the other person's part on an order card", () => {
-    expect(orderScoreLine("seller", scoreChip({count: 9, points: 7}))).toBe(
-      "Seller: +7 from 9 reviews",
-    )
-    expect(orderScoreLine("buyer", scoreChip({count: 0, points: 0}))).toBe("Buyer: No reviews yet")
   })
 
   it("breaks the score down in the reviews popup", () => {

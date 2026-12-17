@@ -737,9 +737,10 @@ export const unsentOrders = () =>
   state
     ? allWaiting()
         .filter(w => w.step === "order" && goesOut(w.waiting))
-        .map(({orderId}) => ({
+        .map(({orderId, waiting}) => ({
           orderId,
           title: secrets()[orderId].titles?.[0] ?? "",
+          to: tagOf(waiting.wraps[0].tags, "p")![1],
           sending: sending.has(waitingKey(orderId, "order", state!.pk)),
         }))
     : []
