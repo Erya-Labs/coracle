@@ -17,6 +17,7 @@
     BILL_PERMISSION_FAILED,
     FEE_WORDS,
     KEPT_WORDS,
+    LOCKED_FOR_OTHER,
     NO_REVIEW_OF_BUYER,
     ORDER_STATE_LABELS,
     PAY_WORDS,
@@ -45,6 +46,7 @@
     keptOrders,
     keyDue,
     lateProofWanted,
+    lockedForOther,
     markSeen,
     MAX_FILE_MB,
     newsCount,
@@ -689,7 +691,9 @@
         </div>
       {/if}
       {#if roleIn(thread) === "maker"}
-        {#if keyDue(thread)}
+        {#if lockedForOther(thread) && !isClosedOrder(thread, "maker")}
+          <p class="mt-2 text-sm text-neutral-400">{LOCKED_FOR_OTHER}</p>
+        {:else if keyDue(thread)}
           <Button class="btn btn-accent mt-2" on:click={() => release(thread)}>
             Release the key
           </Button>

@@ -24,7 +24,7 @@ import {
   reviewTransport,
   saveMyReview,
 } from "src/domain/marketReview"
-import {FEE_WORDS, PAY_WORDS} from "src/domain/marketLabels"
+import {FEE_WORDS, LOCKED_FOR_OTHER, PAY_WORDS} from "src/domain/marketLabels"
 import {REVIEW_REASONS, REVIEW_WORDS} from "src/domain/reviewLabels"
 import type {ReviewReason} from "src/domain/reviewLabels"
 
@@ -1724,6 +1724,21 @@ export const cancelOrder = async (thread: any) => {
 // would make a second key and a second file.
 const committing = new Set<string>()
 
+// The key saved for an order is for the item and price its file was locked for. When the order's first
+// message is lost, another order can stand under the same number. A key from an older version has no note
+// of the two: it is for another order when this one was accepted after the file was locked, which counts
+// only until a bill is out, since clocks change and a buyer who paid is owed the key.
+export const lockedForOther = (thread: any) => {
+  const {keyHex, at, lockedFor} = secrets()[thread.orderId] ?? {}
+
+  if (!keyHex || !thread.order) return false
+  if (lockedFor) {
+    return lockedFor.item !== thread.item || lockedFor.priceMsat !== thread.order.priceMsat
+  }
+
+  return !thread.requests.provider && Number(thread.acceptance?.createdAtSeconds) > Number(at)
+}
+
 export const commitFile = async (thread: any, plain: Uint8Array, mimeType: string) => {
   if (committing.has(thread.orderId)) {
     return {sent: false, words: "this order's file is still being locked and uploaded"}
@@ -1734,6 +1749,8 @@ export const commitFile = async (thread: any, plain: Uint8Array, mimeType: strin
   try {
     // Committing again resends the very same rumor, so the buyer never sees a second key.
     let saved = secrets()[thread.orderId]
+
+    if (lockedForOther(thread)) return {sent: false, words: LOCKED_FOR_OTHER}
 
     if (!saved?.url) {
       if (plain.length === 0) return {sent: false, words: "the file is empty"}
@@ -1799,6 +1816,7 @@ export const commitFile = async (thread: any, plain: Uint8Array, mimeType: strin
         mimeType: type,
         url,
         at: String(clock()),
+        lockedFor: {item: thread.item, priceMsat: thread.order.priceMsat},
       }
       saveSecret(thread.orderId, saved)
     }
@@ -1822,6 +1840,7 @@ export const sendBill = async (
   {withoutReviews = false}: {withoutReviews?: boolean} = {},
 ): Promise<{sent: boolean; words: string; permissionFailed?: boolean}> => {
   if (orderHasFee(thread)) return {sent: false, words: FEE_WORDS.order}
+  if (lockedForOther(thread)) return {sent: false, words: LOCKED_FOR_OTHER}
 
   // With a real invoice from the seller's own wallet, the trade is a real one: the
   // buyer pays it in their wallet and proves it with the preimage the wallet shows.
@@ -1963,6 +1982,7 @@ export const releaseKey = async (thread: any) => {
   const secret = secrets()[thread.orderId]
 
   if (!secret?.keyHex) return {sent: false, words: "this window never locked the file"}
+  if (lockedForOther(thread)) return {sent: false, words: LOCKED_FOR_OTHER}
 
   // The library takes the settlement itself and throws on none.
   if (!thread.settlements.provider) return {sent: false, words: "no verified payment yet"}

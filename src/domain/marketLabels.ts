@@ -231,6 +231,12 @@ export const KEPT_WORDS = {
     "You are going on without the orders saved in this browser. An order can be missing, and one you already paid can ask for money again. Look in your wallet before you pay.",
 }
 
+// --- locked files --------------------------------------------------------------------------------
+
+// Why the seller's app sends no bill and no key.
+export const LOCKED_FOR_OTHER =
+  "The file locked under this order number was for another order, with another item or price. No bill and no key is sent for this one. Ask the buyer to order again."
+
 // --- fees ------------------------------------------------------------------------------------
 
 // Why an order with a fee goes no further here. `paid` is for a buyer whose order is from before

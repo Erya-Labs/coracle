@@ -59,7 +59,9 @@ window refreshes itself every few seconds.
    that, not the buyer.
 2. **Seller — Lock and upload.** Pick the finished file, or write a message to deliver instead.
    It is encrypted in your browser, uploaded as ciphertext, and its fingerprints are sent to the
-   buyer. From this moment the file cannot be swapped.
+   buyer. From this moment the file cannot be swapped. The key stays in this browser, saved with the
+   item and the price of the order it was made for (see [The key of a locked
+   file](#the-key-of-a-locked-file)).
 3. **Seller — the bill.** In your own Lightning wallet, create an invoice for **exactly** the
    listed price (the library refuses any other amount), paste it into the invoice field, and
    send. Leave the field empty only if you want a pretend run.
@@ -124,6 +126,18 @@ From then on **My Orders** never shows a code to pay for that order again:
 
 A proof that does not fit the bill, such as a mistyped one, is not remembered, and the buyer can still
 pay. A practice payment is not a payment and is not remembered either.
+
+## The key of a locked file
+
+The key that opens a locked file is for one order only. The app saves the item and the price of the
+order with the key. If the messages of that order are lost and another order arrives under the same
+number, with another item or price, the seller's app sends no bill and no key for it and locks no file
+for it. The card says so, and the buyer has to order again. The price is the one in the order: for an
+order from a bid it is the bid's price, and editing the listing afterwards changes nothing.
+
+A key saved by an older version of the app has no item and price with it. It works as before, with one
+exception: when an order without a bill was accepted after the file was locked, the key is taken to be
+for another order.
 
 ## Where orders are kept
 
