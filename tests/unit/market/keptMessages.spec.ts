@@ -297,6 +297,50 @@ describe("a message that counted", () => {
     expect((await reopen(buyer)).state()).toBe("RELEASED")
   })
 
+  it("is judged by when this device first saw it, also when that list is lost", async () => {
+    const ctx = await start()
+
+    await toReleased(ctx)
+    await reopen(ctx.buyer)
+
+    // The bill has long expired, and the browser's other storage was emptied.
+    tick(30 * 86_400)
+    ctx.buyer.storage.delete("nenya-first-seen")
+    ctx.relay.events = []
+
+    expect((await reopen(ctx.buyer)).state()).toBe("RELEASED")
+  })
+
+  it("is kept only in an order the user has sent a message in", async () => {
+    const {relay, seller, buyer, listing} = await start({reviews: false})
+
+    await buyer.call((m: any) => m.proposeOrder(listing))
+    await buyer.call((m: any) => m.proposeOrder(listing))
+    await both(buyer, seller)
+
+    const orders = () => [...(get(seller.mod.orderThreads as any) as Map<string, any>).keys()]
+
+    expect(orders().length).toBe(2)
+    expect(buyer.messages.size).toBe(2)
+    expect(seller.messages.size).toBe(0)
+
+    // Accepting one keeps it, with the order message that came before the acceptance.
+    const accepted = seller.thread().orderId
+
+    await seller.call((m: any, t: any) => m.acceptOrder(t))
+    await both(buyer, seller)
+
+    expect(seller.messages.size).toBe(2)
+
+    relay.events = []
+
+    const reopened = await reopen(seller)
+
+    expect(reopened.thread().orderId).toBe(accepted)
+    expect(reopened.state()).toBe("ACCEPTED")
+    expect((get(reopened.mod.orderThreads as any) as Map<string, any>).size).toBe(1)
+  })
+
   it("is read and kept on a later load when the device failed to", async () => {
     const ctx = await start({reviews: false})
     const {relay, seller, buyer, listing} = ctx
@@ -397,7 +441,7 @@ describe("two accounts on one device", () => {
       [buyer, "buyer"],
     ] as any[]) {
       expect(me.messages.size).toBeGreaterThan(0)
-      expect([...me.messages.values()].every((w: any) => w.tags[0][1] === me.pk)).toBe(true)
+      expect([...me.messages.values()].every((m: any) => m.wrap.tags[0][1] === me.pk)).toBe(true)
 
       await me.sync()
 
@@ -435,13 +479,19 @@ describe("two accounts on one device", () => {
     await seller.sync()
 
     expect(seller.thread().providerKey).toBe(seller.pk)
-    expect([...seller.messages.values()].every((w: any) => w.tags[0][1] === seller.pk)).toBe(true)
-    expect(seller.messages.size).toBe(1)
     expect(buyer.messages.size).toBe(0)
+
+    await mod.acceptOrder(seller.thread())
+    await seller.sync()
+
+    expect([...seller.messages.values()].every((m: any) => m.wrap.tags[0][1] === seller.pk)).toBe(
+      true,
+    )
+    expect(seller.messages.size).toBe(2)
 
     await buyer.sync()
 
-    expect(buyer.state()).toBe("PROPOSED")
-    expect(buyer.messages.size).toBe(1)
+    expect(buyer.state()).toBe("ACCEPTED")
+    expect(buyer.messages.size).toBeGreaterThan(1)
   })
 })

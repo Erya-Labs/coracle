@@ -207,8 +207,12 @@ export const makeEnvironment = () =>
 // Where the messages that counted for an order are kept, one place for each account. The event
 // store and the relays lose messages: they drop old ones, and whoever sealed one can ask for its
 // deletion. A message that once counted goes on counting (NENYA-1 §7.1), so every load starts
-// from here.
-type MessageStore = {getAll: () => Promise<any[]>; bulkPut: (wraps: any[]) => Promise<void>}
+// from here. `seen` is when this device first saw the message, which is the moment it is judged at.
+type KeptMessage = {id: string; wrap: any; seen: number}
+type MessageStore = {
+  getAll: () => Promise<KeptMessage[]>
+  bulkPut: (messages: KeptMessage[]) => Promise<void>
+}
 
 let state: any = null
 let pending: ISigner | undefined
@@ -246,12 +250,12 @@ const initState = async (signer: ISigner | undefined) => {
     tries: new Map<string, number>(),
     seenRumors: new Set<string>(),
     messages: {getAll: async () => [], bulkPut: async () => {}} as MessageStore,
-    // The sealed copies of the messages that counted before, read once from `messages`.
-    kept: null as any[] | null,
-    // The sealed copy of each message opened since, by the message's id, and those that counted
-    // and are still to be kept.
-    wraps: new Map<string, any>(),
-    counted: [] as any[],
+    // The messages that counted before, read once from `messages`.
+    kept: null as KeptMessage[] | null,
+    // Each message opened since, by the id of what was sealed in it, and those that counted and
+    // are still to be kept.
+    fresh: new Map<string, KeptMessage>(),
+    counted: [] as KeptMessage[],
     waiting: [] as any[],
     held: [] as any[],
     // Loads running now: a load that ends while another is still opening its messages leaves
@@ -697,6 +701,9 @@ const getBillWriter = async () => {
 
 const newThread = (orderId: string): any => ({
   orderId,
+  // The messages that counted and are not kept yet, because the user has sent none in this order.
+  unkept: [] as KeptMessage[],
+  joined: false,
   item: "",
   buyerKey: null,
   providerKey: null,
@@ -844,11 +851,14 @@ const makerOf = (rumor: any, proposal: any): string | null => {
 }
 
 // The message changed one of the user's orders, so it counts from now on (see MessageStore). One
-// that changed nothing is not kept, so nobody fills the device with messages that count for nothing.
-const count = (rumor: any) => {
-  const wrap = state!.wraps.get(rumor.idHex)
+// that changed nothing is not kept, and an order's messages are kept only once the user has sent one
+// in it: anyone can send orders, and a device has to read all it keeps each time the app opens.
+const count = (thread: any, rumor: any) => {
+  const message = state!.fresh.get(rumor.idHex)
 
-  if (wrap) state!.counted.push(wrap)
+  if (message) thread.unkept.push(message)
+  if (rumor.author === state!.pk) thread.joined = true
+  if (thread.joined) state!.counted.push(...thread.unkept.splice(0))
 }
 
 // Answers the refusal's words when the message waits, and nothing when it was handled.
@@ -880,7 +890,7 @@ const handle = (rumor: any): string | void => {
           thread.vouchers[voucher.payee] = voucher
         }
 
-        count(rumor)
+        count(thread, rumor)
         logLine(
           thread,
           "app",
@@ -926,7 +936,7 @@ const handle = (rumor: any): string | void => {
 
     if (opened.ok) thread.order = opened.order
 
-    count(rumor)
+    count(thread, rumor)
     logLine(
       thread,
       "nenya",
@@ -958,7 +968,7 @@ const handle = (rumor: any): string | void => {
 
     if (waits(step)) return buildWords(step)
 
-    if (step.ok) count(rumor)
+    if (step.ok) count(thread, rumor)
 
     if (status === "accepted") {
       if (step.ok) {
@@ -1026,7 +1036,7 @@ const handle = (rumor: any): string | void => {
       thread.commitmentRumor = rumor
       thread.fileUrl = read.commitment.url
       thread.commitment = read.commitment.commitment
-      count(rumor)
+      count(thread, rumor)
     }
 
     logLine(
@@ -1090,7 +1100,7 @@ const handle = (rumor: any): string | void => {
     }
 
     thread.requests[payee] = accepted.request
-    count(rumor)
+    count(thread, rumor)
 
     if (payee === "fee") thread.sightings.push(feeSighting("FEE_PAYMENT_REQUEST", tags))
 
@@ -1136,7 +1146,7 @@ const handle = (rumor: any): string | void => {
     }
 
     // The same proof again changes nothing.
-    if (!thread.settlements[payee]) count(rumor)
+    if (!thread.settlements[payee]) count(thread, rumor)
 
     thread.settlements[payee] = result.settlement
 
@@ -1168,7 +1178,7 @@ const handle = (rumor: any): string | void => {
 
     if (step.ok) {
       thread.release = {keyHex: read("decryption-key"), nonceHex: read("decryption-nonce")}
-      count(rumor)
+      count(thread, rumor)
     }
 
     // A key message that differs from the commitment is not refused: the library moves the
@@ -1263,7 +1273,11 @@ const processLoad = async (events: any[]) => {
 
   current.kept ??= kept
 
-  for (const wrap of [...(current.kept ?? []), ...events]) {
+  const messages = [...(current.kept ?? []), ...events.map(wrap => ({wrap, seen: now}))]
+
+  for (const message of messages) {
+    const {wrap} = message
+
     if (state.seenWraps.has(wrap.id) || state.opening.has(wrap.id)) continue
 
     state.opening.add(wrap.id)
@@ -1292,9 +1306,12 @@ const processLoad = async (events: any[]) => {
 
     state.seenRumors.add(rumor.idHex)
 
-    if (!current.kept?.includes(wrap)) state.wraps.set(rumor.idHex, wrap)
+    const seen = firstSeen(rumor.idHex, message.seen)
 
-    firstSeen(rumor.idHex, now)
+    if (!current.kept?.includes(message as KeptMessage)) {
+      state.fresh.set(rumor.idHex, {id: wrap.id, wrap, seen})
+    }
+
     opened.push(rumor)
   }
 
@@ -2042,7 +2059,7 @@ const readConfirmation = (thread: any, rumor: any) => {
         ...thread.review.ownConfirmations,
         {reviewKey: read.reviewKey, backup: read.backup, salt: read.salt},
       ]
-      count(rumor)
+      count(thread, rumor)
       checkBill(thread)
     }
 
@@ -2076,7 +2093,7 @@ const readConfirmation = (thread: any, rumor: any) => {
       buyerReviewKey: check.buyerReviewKey,
       buyerSalt: check.buyerSalt,
     }
-    count(rumor)
+    count(thread, rumor)
   }
 }
 

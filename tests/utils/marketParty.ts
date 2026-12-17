@@ -108,7 +108,7 @@ export const tick = (seconds = 60) => vi.setSystemTime(Date.now() + seconds * 10
 // order of the ids, not in the order the messages came.
 export const messageStore = (messages: Map<string, any>) => ({
   getAll: async () => [...messages.values()].sort((a, b) => (a.id < b.id ? -1 : 1)),
-  bulkPut: async (wraps: any[]) => wraps.forEach(w => messages.set(w.id, w)),
+  bulkPut: async (kept: any[]) => kept.forEach(m => messages.set(m.id, structuredClone(m))),
 })
 
 // Pass an earlier party to reopen the app as that person: the same key and the same device, which

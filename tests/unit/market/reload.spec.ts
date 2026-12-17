@@ -37,7 +37,11 @@ const reopen = async (party: any) => {
   return again
 }
 
-const forget = (party: any) => party.storage.delete("nenya-first-seen")
+// What the device knows of the order's messages: when it first saw them, and the ones it kept.
+const forget = (party: any) => {
+  party.storage.delete("nenya-first-seen")
+  party.messages.clear()
+}
 
 const toCommitted = async ({seller, buyer, listing}: any, step = both) => {
   await buyer.call((m: any) => m.proposeOrder(listing))
@@ -147,7 +151,7 @@ describe("reopening the app", () => {
     })
   }
 
-  it("falls back at +25 hours once the first-seen times are gone", async () => {
+  it("falls back at +25 hours once the device forgot its messages", async () => {
     const {buyer} = await settled()
 
     tick(25 * 3600)
@@ -156,7 +160,7 @@ describe("reopening the app", () => {
     expect((await reopen(buyer)).state()).toBe("COMMITTED")
   })
 
-  it("does not throw at +3 days once the first-seen times are gone", async () => {
+  it("does not throw at +3 days once the device forgot its messages", async () => {
     const {seller, buyer} = await settled()
 
     tick(3 * 86_400)
@@ -179,7 +183,7 @@ describe("reopening the app", () => {
     expect((await reopen(seller)).state()).toBe("PAID")
   })
 
-  it("loses a paid one-hour bill on reopen once the first-seen times are gone", async () => {
+  it("loses a paid one-hour bill on reopen once the device forgot its messages", async () => {
     const {seller} = await paidOneHourBill()
 
     tick(2 * 3600)

@@ -187,7 +187,6 @@ const TABLES: IDBStore[] = [
   {name: "zappers", keyPath: "lnurl"},
   {name: "plaintext", keyPath: "key"},
   {name: "wraps", keyPath: "id"},
-  {name: "orderMessages", keyPath: "id"},
 ]
 
 const EVENT_LIMIT = 10_000
@@ -216,6 +215,12 @@ type PlaintextItem = {
 
 export const getDatabaseName = (pubkey?: string) => `coracle-${pubkey || "anonymous"}`
 
+// A database of its own: another version of the app, still open in a second tab, removes every
+// table it does not know from the main one.
+export const getOrderDatabaseName = (pubkey?: string) => `coracle-orders-${pubkey || "anonymous"}`
+
+type OrderMessage = {id: string; wrap: TrustedEvent; seen: number}
+
 const onWriteError = (e: unknown) => console.error("Failed to write to storage", e)
 
 export class Storage {
@@ -223,14 +228,15 @@ export class Storage {
 
   // The market order messages that counted on this device. The events table loses a message that
   // expired or that its sender deleted; nothing is ever removed from this one.
-  orderMessages: IDBTable<TrustedEvent>
+  orderMessages: IDBTable<OrderMessage>
 
   private db: IDB
+  private orderDb: IDB
   private eventCount = 0
   private unsubscribers: Unsubscriber[] = []
   private timeouts: ReturnType<typeof setTimeout>[] = []
   private stopped = false
-  private destroyed: Maybe<Promise<void>>
+  private destroyed: Maybe<Promise<unknown>>
 
   private pendingWrites = new Set<string>()
   private pendingDeletes = new Set<string>()
@@ -241,7 +247,11 @@ export class Storage {
 
   constructor(private readonly app: IApp) {
     this.db = new IDB({name: getDatabaseName(app.user?.pubkey), stores: TABLES})
-    this.orderMessages = this.db.table("orderMessages")
+    this.orderDb = new IDB({
+      name: getOrderDatabaseName(app.user?.pubkey),
+      stores: [{name: "orderMessages", keyPath: "id"}],
+    })
+    this.orderMessages = this.orderDb.table("orderMessages")
     this.ready = this.start().catch(e => console.error("Failed to initialize storage", e))
   }
 
@@ -251,14 +261,14 @@ export class Storage {
     this.stopped = true
     this.timeouts.forEach(clearTimeout)
     this.unsubscribers.forEach(call)
-    this.destroyed = this.db.destroy()
+    this.destroyed = Promise.all([this.db.destroy(), this.orderDb.destroy()])
   }
 
   clear = async () => {
     this.cleanup()
 
     await this.destroyed
-    await this.db.clear()
+    await Promise.all([this.db.clear(), this.orderDb.clear()])
   }
 
   private start = async () => {
@@ -625,9 +635,10 @@ export const storagePolicy: AppPolicy = $app => {
 export const clearStorage = async () => {
   await storage.get()?.clear()
 
-  const names = new Set([getDatabaseName(), ...Object.keys(sessions.get()).map(getDatabaseName)])
+  const accounts = [undefined, ...Object.keys(sessions.get())]
+  const names = accounts.flatMap(pubkey => [getDatabaseName(pubkey), getOrderDatabaseName(pubkey)])
 
-  await Promise.all(Array.from(names).map(name => deleteDB(name)))
+  await Promise.all(names.map(name => deleteDB(name)))
 }
 
 if (typeof indexedDB !== "undefined") {

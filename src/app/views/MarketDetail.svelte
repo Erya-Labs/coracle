@@ -51,6 +51,7 @@
     resolveRelays,
     signer,
   } from "src/engine/core"
+  import {storage} from "src/engine/storage"
 
   export let address
 
@@ -66,7 +67,7 @@
       return app.get().repository.query(filters, options)
     },
     $signer,
-    {reviews: $canSign},
+    {reviews: $canSign, messages: storage.get()?.orderMessages},
   ).then(pk => {
     orderReady = Boolean(pk)
   })

@@ -111,17 +111,21 @@ a fee never holds back the file or the review.
 The messages of an order are private messages on the relays. The app reads them again each time it
 opens and works out the state of every order from them. Relays and the app's own event store lose
 messages over time, and the sender of a message can ask for its deletion. Each message that
-changed an order is therefore also kept in this browser, in the table `orderMessages` of the
-account's own database (IndexedDB, `coracle-<public key>`). It then counts for good, as NENYA-1 §7.1
+changed an order is therefore also kept in this browser, in a database of its own (IndexedDB,
+`coracle-orders-<public key>`, table `orderMessages`). It then counts for good, as NENYA-1 §7.1
 requires, whatever the relays or the event store do with it. The messages are kept sealed, as they
-arrived, and nothing removes a single one. A finished order takes about 20 kilobytes. A message that
-changed nothing, such as a refused bill, is not kept.
+arrived, each with the time this device first saw it, and nothing removes a single one. A finished
+order takes about 20 kilobytes. A message that changed nothing, such as a refused bill, is not kept.
 
+- An order's messages are kept from the moment the user sends one in it: the order itself, its
+  acceptance or a cancellation. An order from someone else that the user has not answered is not kept,
+  so nobody can fill the device with orders. If its sender has it deleted, it leaves the list.
 - A message that its sender set to expire is refused and never counts.
-- Each account on a device has a database of its own.
+- Each account on a device has its own such database.
 - Logging out deletes the databases of all accounts on the device, together with the order secrets,
   the first-seen times and the review records. After that, and on a new device, an order comes back
-  only as far as the relays still hold its messages.
+  only as far as the relays still hold its messages. An order whose bill has expired since then comes
+  back only up to the step before the bill, also when it was paid.
 
 ## Deleting a listing
 

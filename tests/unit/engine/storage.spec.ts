@@ -62,6 +62,8 @@ const wrap = (id: string): any => ({
   sig: "c".repeat(128),
 })
 
+const kept = (id: string) => ({id: wrap(id).id, wrap: wrap(id), seen: 1})
+
 describe("the place order messages are kept in", () => {
   beforeEach(() => {
     const storage = new Map<string, string>()
@@ -88,8 +90,8 @@ describe("the place order messages are kept in", () => {
     const first = await open("1".repeat(64))
     const second = await open("2".repeat(64))
 
-    await first.orderMessages.bulkPut([wrap("d")])
-    await second.orderMessages.bulkPut([wrap("e"), wrap("f")])
+    await first.orderMessages.bulkPut([kept("d")])
+    await second.orderMessages.bulkPut([kept("e"), kept("f")])
 
     first.cleanup()
     second.cleanup()
@@ -101,27 +103,22 @@ describe("the place order messages are kept in", () => {
     expect(await ids("2".repeat(64))).toEqual(["e", "f"])
   })
 
-  it("is added to the database an older version of the app left behind, and keeps its events", async () => {
+  it("is out of reach of another version of the app, which removes the tables it does not know", async () => {
+    const {IDB} = await import("src/engine/storage")
     const pubkey = "1".repeat(64)
-    const old = ["events", "relays", "handles", "zappers", "plaintext", "wraps"]
+    const storage = await open(pubkey)
 
-    databases.set(`coracle-${pubkey}`, {
-      version: 7,
-      stores: new Map(old.map(name => [name, new Map()])),
-    })
-    databases
-      .get(`coracle-${pubkey}`)!
-      .stores.get("events")!
-      .set(wrap("d").id, {id: wrap("d").id, event: wrap("d"), relays: []})
+    await storage.orderMessages.bulkPut([kept("d")])
+    storage.cleanup()
 
-    const app = makeApp(pubkey)
-    const storage = await open(pubkey, app)
+    // A tab of another version, opening what it knows of this account.
+    const tables = ["events", "relays"].map(name => ({name, keyPath: "id"}))
+    const name = `coracle-${pubkey}`
 
-    expect(app.repository.query([{kinds: [1059]}]).length).toBe(1)
+    await new IDB({name, stores: tables}).connect()
 
-    await storage.orderMessages.bulkPut([wrap("d")])
-
-    expect((await storage.orderMessages.getAll()).length).toBe(1)
+    expect([...databases.get(name)!.stores.keys()]).toEqual(["events", "relays"])
+    expect(await (await open(pubkey)).orderMessages.getAll()).toEqual([kept("d")])
   })
 
   it("holds on to a message its sender deletes, which the event store then drops", async () => {
@@ -130,7 +127,7 @@ describe("the place order messages are kept in", () => {
     const message = wrap("d")
 
     app.repository.publish(message)
-    await storage.orderMessages.bulkPut([message])
+    await storage.orderMessages.bulkPut([kept("d")])
     app.repository.publish({
       ...wrap("e"),
       kind: 5,
@@ -143,14 +140,30 @@ describe("the place order messages are kept in", () => {
     expect((await storage.orderMessages.getAll()).map(e => e.id)).toEqual([message.id])
   })
 
-  it("is cleared by logging out", async () => {
+  it("is cleared for every account by logging out", async () => {
     const {storage: current, clearStorage} = await import("src/engine/storage")
-    const storage = await open("1".repeat(64))
+    const {sessions} = await import("src/engine/core")
+    const [first, second] = ["1".repeat(64), "2".repeat(64)]
 
-    current.set(storage)
-    await storage.orderMessages.bulkPut([wrap("d")])
+    for (const pubkey of [second, first]) {
+      const storage = await open(pubkey)
+
+      await storage.orderMessages.bulkPut([kept("d")])
+      storage.cleanup()
+    }
+
+    expect([...databases.keys()].sort()).toEqual([
+      `coracle-${first}`,
+      `coracle-${second}`,
+      `coracle-orders-${first}`,
+      `coracle-orders-${second}`,
+    ])
+
+    sessions.set({[first]: {}, [second]: {}} as any)
+    current.set(await open(first))
     await clearStorage()
+    sessions.set({})
 
-    expect(databases.has(`coracle-${"1".repeat(64)}`)).toBe(false)
+    expect([...databases.keys()]).toEqual([])
   })
 })
