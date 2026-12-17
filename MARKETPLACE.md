@@ -162,7 +162,9 @@ From then on **My Orders** never shows a code to pay for that order again:
   that the buyer can send it again.
 
 A proof that does not fit the bill, such as a mistyped one, is not remembered, and the buyer can still
-pay. A practice payment is not a payment and is not remembered either.
+pay. A practice payment, which the app makes itself, is not a payment and is not remembered either. A
+proof that the buyer typed in is remembered, also when the seller sent the same proof as a practice
+payment.
 
 ## The key of a locked file
 

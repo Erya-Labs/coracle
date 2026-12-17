@@ -2285,8 +2285,9 @@ export const payAndProve = async (thread: any, realPreimageHex = "") => {
     {
       paidPreimageHex: preimageHex,
       paidVia: real ? "real" : "pretend",
+      paidTyped: typed,
       cancelled: false,
-      ...(real && fits ? {paidBill: stored.invoice} : {}),
+      ...(fits ? {paidBill: stored.invoice} : {}),
     },
   )
   touch(thread)
@@ -2659,15 +2660,19 @@ const proofFits = async (bill: string, proof: string) => {
 
 // The bill this device paid is noted once the proof in the user's own payment message fits the bill
 // that message names. The proof alone is saved before anything checks it, so it may be mistyped, and
-// a practice payment is no payment. Noted before the messages run, so no other bill shows its code.
+// a practice payment the app made is no payment. A proof the user typed is one, also when the seller
+// sent the same proof as a practice payment: the seller knows the proof of a real payment too. Noted
+// before the messages run, so no other bill shows its code.
 const notePaidBills = async (rumors: any[]) => {
   const own = state!.pk
 
   for (const rumor of rumors.filter(r => r.kindNumber === 17 && r.author === own)) {
-    const {paidBill, paidVia, paidPreimageHex} = secrets()[rumor.orderIdHex] ?? {}
+    const saved = secrets()[rumor.orderIdHex] ?? {}
     const [, , bill, proof] = tagOf(rumor.event.tags, "payment") ?? []
+    // An older version saved only how the order was paid.
+    const typed = saved.paidTyped ?? saved.paidVia === "real"
 
-    if (paidBill || paidVia !== "real" || proof !== paidPreimageHex) continue
+    if (saved.paidBill || !typed || proof !== saved.paidPreimageHex) continue
 
     if (await proofFits(bill, proof).catch(() => false)) {
       saveSecret(rumor.orderIdHex, {paidBill: bill})

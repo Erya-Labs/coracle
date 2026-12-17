@@ -891,6 +891,30 @@ describe("an order this device paid", () => {
     expect(await paidFlags(buyer)).toEqual({here: true, other: false})
   })
 
+  it("is noted also when the seller sent the same proof as a practice payment", async () => {
+    // Noted when the proof goes out, and when the app reads it back. The bill has no review permission,
+    // which would show by itself that it is a real one.
+    for (const noted of [true, false]) {
+      const ctx = await start({reviews: false})
+      const {seller, buyer} = ctx
+      const {invoice, preimage} = await toBill(ctx)
+      const {orderId} = buyer.thread()
+      const practice = JSON.stringify({lnsim: 1, payee: "provider", invoice, preimageHex: preimage})
+
+      await sealAs(seller, nenya.buildChat(envelope(seller, buyer, practice), orderId), buyer.pk)
+      await both(buyer, seller)
+      await buyer.call((m: any, t: any) => m.payAndProve(t, preimage))
+
+      expect(secretsOf(buyer).paidBill).toBe(invoice)
+      if (!noted) forgetSecret(buyer, "paidBill")
+
+      await both(buyer, seller)
+
+      expect(buyer.state()).toBe("PAID")
+      expect(await paidFlags(buyer)).toEqual({here: true, other: false})
+    }
+  })
+
   it("is not one whose proof was mistyped", async () => {
     const ctx = await start()
     const {seller, buyer} = ctx
