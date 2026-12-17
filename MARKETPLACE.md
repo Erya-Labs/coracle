@@ -141,8 +141,8 @@ for it. The card says so, and the buyer has to order again. The price is the one
 order from a bid it is the bid's price, and editing the listing afterwards changes nothing.
 
 A key saved by an older version of the app has no item and price with it. It works as before, with one
-exception: when an order without a bill was accepted after the file was locked, the key is taken to be
-for another order.
+exception: when an order has no bill yet, and was accepted after the file was locked or is not accepted at
+all, the key is taken to be for another order.
 
 ## Where orders are kept
 

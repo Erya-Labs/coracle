@@ -206,6 +206,9 @@ describe("a file locked for one order", () => {
 
     const again = await swap(ctx, await publishOffer(seller, "Sketch", 21), "21000")
 
+    // Said before the seller accepts it, not only afterwards.
+    expect(await again.call((m: any, t: any) => m.lockedForOther(t))).toBe(true)
+
     await again.call((m: any, t: any) => m.acceptOrder(t))
     await both(buyer, again)
 

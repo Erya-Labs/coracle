@@ -1746,8 +1746,8 @@ const committing = new Set<string>()
 
 // The key saved for an order is for the item and price its file was locked for. When the order's first
 // message is lost, another order can stand under the same number. A key from an older version has no note
-// of the two: it is for another order when this one was accepted after the file was locked, which counts
-// only until a bill is out, since clocks change and a buyer who paid is owed the key.
+// of the two: it is for another order when this one was accepted after the file was locked or not at all,
+// which counts only until a bill is out, since clocks change and a buyer who paid is owed the key.
 export const lockedForOther = (thread: any) => {
   const {keyHex, at, lockedFor} = secrets()[thread.orderId] ?? {}
 
@@ -1756,7 +1756,10 @@ export const lockedForOther = (thread: any) => {
     return lockedFor.item !== thread.item || lockedFor.priceMsat !== thread.order.priceMsat
   }
 
-  return !thread.requests.provider && Number(thread.acceptance?.createdAtSeconds) > Number(at)
+  return (
+    !thread.requests.provider &&
+    Number(thread.acceptance?.createdAtSeconds ?? Infinity) > Number(at)
+  )
 }
 
 export const commitFile = async (thread: any, plain: Uint8Array, mimeType: string) => {
