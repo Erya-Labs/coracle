@@ -232,6 +232,8 @@ describe("a file locked for one order", () => {
 
     const again = await swap(ctx, await publishOffer(seller, "Sketch", 21), "21000")
 
+    expect(await again.call((m: any, t: any) => m.unsentStep(t))).toBe(null)
+
     await again.call((m: any, t: any) => m.acceptOrder(t))
     await both(buyer, again)
     await both(buyer, again)

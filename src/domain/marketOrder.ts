@@ -363,8 +363,6 @@ type Waiting = {
   what?: string
   // An order is of no use after its seller's time to accept it.
   until?: number
-  // No relay took the other person's copy, as far as this device knows.
-  failed?: boolean
   // A relay took it, or the other person sent what only someone who got it can send.
   taken?: boolean
   answered?: boolean
@@ -530,9 +528,7 @@ export const sendWaiting = async (
   const thread = getThreads().get(orderId)
 
   if (!waiting) return {sent: true, words: ""}
-  if (["file", "bill", "key"].includes(step) && thread && lockedForOther(thread)) {
-    return {sent: false, words: LOCKED_FOR_OTHER}
-  }
+  if (thread && heldBack(thread, step)) return {sent: false, words: LOCKED_FOR_OTHER}
 
   // Another tab may have finished it, or the user replaced it, while this one was sending.
   const update = (patch: Partial<Waiting> | null) => {
@@ -551,14 +547,13 @@ export const sendWaiting = async (
   try {
     if (!waiting.taken) {
       if (!(await publish(waiting.wraps[0])).ok) {
-        update({failed: true})
-
         return {sent: false, words: NOT_TAKEN, waiting: true}
       }
 
-      // This app judges the message at the time it went out, however late it reads its own copy. A
-      // cancellation has no deadline, and gives way to a payment proof seen with it (tradeStep).
-      if (step !== "cancel") firstSeen(waiting.id, waiting.failed ? clock() : waiting.at)
+      // This app judges the message at the time it went out, as the other person's does, however late it
+      // reads its own copy. A cancellation has no deadline, and gives way to a payment proof seen with
+      // it (tradeStep).
+      if (step !== "cancel") firstSeen(waiting.id)
 
       if (!update({taken: true})) return {sent: true, words: ""}
     }
@@ -600,13 +595,17 @@ const sendStep = async (
   return sendWaiting(orderId, step, me)
 }
 
+// A file, its bill and its key are for the order the file was locked for.
+const heldBack = (thread: any, step: OwnStep) =>
+  ["file", "bill", "key"].includes(step) && lockedForOther(thread)
+
 const isUnsent = (waiting?: Waiting) => Boolean(waiting && !waiting.taken && !waiting.answered)
 
 // The step of this order that the other person doesn't have yet, for its card. The confirmation has a
 // line of its own there.
 export const unsentStep = (thread: any) => {
   const waiting = waitingOf(thread.orderId)
-  const step = STEPS.find(s => s !== "confirm" && isUnsent(waiting[s]))
+  const step = STEPS.find(s => s !== "confirm" && isUnsent(waiting[s]) && !heldBack(thread, s))
 
   return step ? {step, sending: sending.has(waitingKey(thread.orderId, step, state!.pk))} : null
 }

@@ -510,27 +510,44 @@ describe("a step that makes no sense any more", () => {
     expect(await unsent(buyer)).toBe(null)
   })
 
-  it("is a bill that expired while it waited, after which the seller can send another", async () => {
-    const ctx = await start()
-    const {relay, seller, buyer} = ctx
+  // Tried in vain, or sealed in a browser that then closed.
+  for (const closed of [false, true]) {
+    it(`is a bill that expired ${closed ? "while the browser was closed" : "while it waited"}, after which the seller can send another`, async () => {
+      const ctx = await start()
+      const {relay, buyer} = ctx
 
-    await upTo(ctx, "COMMITTED")
-    relay.refuse = () => true
-    await bill(ctx)
-    tick(2 * 86_400)
-    relay.refuse = () => false
-    await settled(seller, buyer)
+      await upTo(ctx, "COMMITTED")
 
-    // Refused by both, and by both for the same reason.
-    expect(seller.state()).toBe("COMMITTED")
-    expect(buyer.state()).toBe("COMMITTED")
+      if (closed) {
+        const {publish} = relay
 
-    Object.assign(ctx, await realBill())
-    expect((await bill(ctx)).sent).toBe(true)
-    await settled(seller, buyer)
-    expect(buyer.thread().requests.provider.invoice).toBe(ctx.invoice)
-    expect(seller.state()).toBe("AWAITING_PAYMENT")
-  })
+        relay.publish = () => new Promise(() => {})
+        void bill(ctx)
+        await vi.waitFor(() =>
+          expect(waitingOf(ctx.seller).unsent[ctx.seller.pk].bill).toBeTruthy(),
+        )
+        relay.publish = publish
+      } else {
+        relay.refuse = () => true
+        await bill(ctx)
+        relay.refuse = () => false
+      }
+
+      tick(2 * 86_400)
+      ctx.seller = await reopen(ctx.seller)
+      await settled(ctx.seller, buyer)
+
+      // Refused on both sides.
+      expect(ctx.seller.state()).toBe("COMMITTED")
+      expect(buyer.state()).toBe("COMMITTED")
+
+      Object.assign(ctx, await realBill())
+      expect((await bill(ctx)).sent).toBe(true)
+      await settled(ctx.seller, buyer)
+      expect(buyer.thread().requests.provider.invoice).toBe(ctx.invoice)
+      expect(ctx.seller.state()).toBe("AWAITING_PAYMENT")
+    })
+  }
 })
 
 describe("another step of the same kind while one waits", () => {
