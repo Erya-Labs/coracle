@@ -1982,6 +1982,12 @@ export const payAndProve = async (thread: any, realPreimageHex = "") => {
 
   saveSecret(thread.orderId, {paidPreimageHex: preimageHex, paidVia: real ? "real" : "pretend"})
 
+  // Noted here too, because the login may never open the user's own copy of the proof.
+  if (real && (await proofFits(stored.invoice, preimageHex).catch(() => false))) {
+    saveSecret(thread.orderId, {paidBill: stored.invoice})
+    touch(thread)
+  }
+
   const built = nenya.buildReceipt(
     envelope([thread.providerKey]),
     thread.orderId,
@@ -2351,6 +2357,10 @@ const notePaidBills = async (rumors: any[]) => {
 
 // This device paid the order: it never shows a code to pay again, whatever bill the order has now.
 export const paidHere = (thread: any) => Boolean(secrets()[thread.orderId]?.paidBill)
+
+// This device paid the order, but messages of it were lost, so it is back at a step before the payment.
+export const paidAndLost = (thread: any) =>
+  paidHere(thread) && ["PROPOSED", "ACCEPTED", "COMMITTED"].includes(thread.order?.state)
 
 // The order has another bill than the paid one, whose message was lost. Its proof fits no other bill.
 export const paidOtherBill = (thread: any) =>

@@ -55,8 +55,8 @@ const realBill = async () => {
   }
 }
 
-const toPaid = async ({seller, buyer, listing}: any) => {
-  const {invoice, preimage} = await realBill()
+const toBill = async ({seller, buyer, listing}: any) => {
+  const bill = await realBill()
 
   await buyer.call((m: any) => m.proposeOrder(listing))
   await both(buyer, seller)
@@ -64,8 +64,16 @@ const toPaid = async ({seller, buyer, listing}: any) => {
   await both(buyer, seller)
   await seller.call((m: any, t: any) => m.commitFile(t, PNG, "image/png"))
   await both(buyer, seller)
-  await seller.call((m: any, t: any) => m.sendBill(t, invoice))
+  await seller.call((m: any, t: any) => m.sendBill(t, bill.invoice))
   await both(buyer, seller)
+
+  return bill
+}
+
+const toPaid = async (ctx: any) => {
+  const {seller, buyer} = ctx
+  const {invoice, preimage} = await toBill(ctx)
+
   await buyer.call((m: any, t: any) => m.payAndProve(t, preimage))
   await both(buyer, seller)
 
@@ -824,6 +832,23 @@ describe("an order this device paid", () => {
     }
   })
 
+  it("says that it was paid when its bill was lost and no other came", async () => {
+    const ctx = await start()
+    const {buyer} = ctx
+    const lost = (party: any) => party.call((m: any, t: any) => m.paidAndLost(t))
+
+    await toPaid(ctx)
+
+    expect(await lost(buyer)).toBe(false)
+
+    lose(buyer, (m: any) => m.n === 5)
+
+    const reopened = await reopen(buyer)
+
+    expect(reopened.state()).toBe("COMMITTED")
+    expect(await lost(reopened)).toBe(true)
+  })
+
   it("takes the proof again when only the proof was lost", async () => {
     const ctx = await start()
     const {seller, buyer} = ctx
@@ -842,19 +867,35 @@ describe("an order this device paid", () => {
     expect(reopened.state()).toBe("PAID")
   })
 
+  it("is noted when the proof goes out, also when the login never opens the user's own copy", async () => {
+    const ctx = await start()
+    const {relay, buyer} = ctx
+    const {invoice, preimage} = await toBill(ctx)
+    const before = new Set(relay.events)
+    const answer = buyer.signer.nip44.decrypt
+
+    await buyer.call((m: any, t: any) => m.payAndProve(t, preimage))
+
+    const own = relay.query(wrapsFor(buyer)).find(e => !before.has(e))
+
+    buyer.signer.nip44.decrypt = async (pk: string, text: string) => {
+      if (text === own.content) throw new Error("no answer")
+
+      return answer(pk, text)
+    }
+
+    for (let i = 0; i < 4; i++) await buyer.sync()
+
+    expect(buyer.state()).toBe("AWAITING_PAYMENT")
+    expect(secretsOf(buyer).paidBill).toBe(invoice)
+    expect(await paidFlags(buyer)).toEqual({here: true, other: false})
+  })
+
   it("is not one whose proof was mistyped", async () => {
     const ctx = await start()
-    const {seller, buyer, listing} = ctx
-    const {invoice, preimage} = await realBill()
+    const {seller, buyer} = ctx
+    const {preimage} = await toBill(ctx)
 
-    await buyer.call((m: any) => m.proposeOrder(listing))
-    await both(buyer, seller)
-    await seller.call((m: any, t: any) => m.acceptOrder(t))
-    await both(buyer, seller)
-    await seller.call((m: any, t: any) => m.commitFile(t, PNG, "image/png"))
-    await both(buyer, seller)
-    await seller.call((m: any, t: any) => m.sendBill(t, invoice))
-    await both(buyer, seller)
     await buyer.call((m: any, t: any) => m.payAndProve(t, "ab".repeat(32)))
     await both(buyer, seller)
 

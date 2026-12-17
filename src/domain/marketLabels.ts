@@ -214,6 +214,8 @@ export const PAY_WORDS = {
   paidOther:
     "You already paid this order. This is a different bill for it, so don't pay again. If you didn't get your file, contact the seller.",
   paid: "You already paid this bill. Send the payment proof again if the order doesn't move on.",
+  paidLost:
+    "You already paid this order, but some of its messages can't be found any more, so it can't go on here. Don't pay again. If you didn't get your file, contact the seller.",
 }
 
 // --- orders saved in this browser --------------------------------------------------------------

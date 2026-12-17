@@ -53,6 +53,7 @@
     orderChannelCapable,
     orderHasFee,
     orderThreads,
+    paidAndLost,
     paidHere,
     paidOtherBill,
     payAndProve,
@@ -766,7 +767,9 @@
           <p class="mt-2 text-sm text-neutral-400">{FEE_WORDS.order}</p>
         {/if}
         <!-- Hidden once a cancellation went out: a proof sent after it would race it. -->
-        {#if thread.order?.state === "AWAITING_PAYMENT" && paidOtherBill(thread)}
+        {#if paidAndLost(thread)}
+          <p class="mt-2 text-sm">{PAY_WORDS.paidLost}</p>
+        {:else if thread.order?.state === "AWAITING_PAYMENT" && paidOtherBill(thread)}
           <p class="mt-2 text-sm">{PAY_WORDS.paidOther}</p>
         {:else if thread.order?.state === "AWAITING_PAYMENT" && !thread.settlements.provider && thread.requests.provider && !cancelSent[thread.orderId]}
           <div class="mt-2 flex flex-col gap-2">

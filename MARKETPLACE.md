@@ -126,6 +126,8 @@ From then on **My Orders** never shows a code to pay for that order again:
 - If the order later has another bill, its card says that the order was already paid and that this is a
   different bill. It offers no code, no proof box and no cancellation. This can happen to an order begun
   in an older version of the app, whose first bill was lost.
+- If the bill was lost and no other one came, the card says that the order was already paid and that the
+  buyer can contact the seller. It offers no cancellation.
 - If the order has the same bill but the proof was lost, the card offers only the box for the proof, so
   that the buyer can send it again.
 
