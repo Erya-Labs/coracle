@@ -321,6 +321,40 @@ describe("an order with a fee from before this app refused them", () => {
     expect(buyer.state()).toBe("SETTLED")
   })
 
+  it("asks the seller for the key once the payment is proven, and not again when it is sent", async () => {
+    const ctx = await start()
+    const {seller, buyer} = ctx
+    const {price} = await oldOrder(ctx)
+    const seen = (party: any) =>
+      party.call((m: any, t: any) => ({
+        due: m.keyDue(t),
+        closed: m.isClosedOrder(t, "maker"),
+        review: m.reviewStatus(t).show,
+      }))
+
+    // The app tells the buyer not to pay, so the seller is not asked to review a buyer who did not.
+    expect(await seen(seller)).toEqual({due: false, closed: false, review: "hidden"})
+
+    await buyer.call((m: any, t: any) => m.payAndProve(t, price.preimage))
+    await both(buyer, seller)
+
+    // The fee's bill never comes to the seller, so its own copy of the order stops here.
+    expect(seller.state()).toBe("COMMITTED")
+    expect(await seen(seller)).toMatchObject({due: true, closed: false, review: "reason"})
+
+    await seller.call((m: any, t: any) => m.releaseKey(t))
+    await both(buyer, seller)
+
+    expect(buyer.state()).toBe("RELEASED")
+    expect(await seen(seller)).toMatchObject({due: false, closed: true})
+
+    const reopened = await makeParty(seller.relay, seller)
+
+    await reopened.sync()
+
+    expect(await seen(reopened)).toMatchObject({due: false, closed: true})
+  })
+
   it("comes back paid when an older version had left it waiting for the fee", async () => {
     const ctx = await start()
     const {seller, buyer} = ctx

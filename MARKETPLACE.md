@@ -101,7 +101,12 @@ such a limit). It reads the fee from the order itself, not only from the listing
 - A seller cannot accept an order that arrives with a fee, and its card says so. The seller sends no
   bill for such an order.
 - An order with a fee from before the app had this rule shows no code to pay. The buyer can cancel
-  it. A buyer who already paid the seller's bill can still send the payment proof.
+  it. A buyer who already paid the seller's bill can still send the payment proof, and the seller's
+  card then offers **Release the key**. A seller whose buyer has not paid such an order is not asked
+  to review the buyer.
+- In such an order the fee's bill may settle with the same payment proof as the seller's. The app
+  refuses that bill, and the buyer's order stays at **Delivery locked**, also when the buyer already
+  paid the seller.
 
 A proven payment to the seller makes an order paid, also when a fee is still open (NENYA-1 §9.2), so
 a fee never holds back the file or the review.

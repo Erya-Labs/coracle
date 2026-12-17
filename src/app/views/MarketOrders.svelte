@@ -39,6 +39,7 @@
     commitFile,
     connectOrderChannel,
     isClosedOrder,
+    keyDue,
     lateProofWanted,
     markSeen,
     MAX_FILE_MB,
@@ -659,7 +660,11 @@
         </div>
       {/if}
       {#if roleIn(thread) === "maker"}
-        {#if fee && ["PROPOSED", "ACCEPTED", "COMMITTED"].includes(thread.order?.state)}
+        {#if keyDue(thread)}
+          <Button class="btn btn-accent mt-2" on:click={() => release(thread)}>
+            Release the key
+          </Button>
+        {:else if fee && !thread.release && ["PROPOSED", "ACCEPTED", "COMMITTED", "AWAITING_PAYMENT"].includes(thread.order?.state)}
           <p class="mt-2 text-sm text-neutral-400">{FEE_WORDS.order}</p>
         {:else if thread.order?.state === "PROPOSED"}
           <Button class="btn btn-accent mt-2" on:click={() => accept(thread)}>
@@ -721,10 +726,6 @@
               <p class="text-xs text-neutral-400">{NO_REVIEW_OF_BUYER}</p>
             {/if}
           </div>
-        {:else if thread.order?.state === "PAID" && !thread.release}
-          <Button class="btn btn-accent mt-2" on:click={() => release(thread)}>
-            Release the key
-          </Button>
         {/if}
       {/if}
       {#if roleIn(thread) === "buyer"}
@@ -759,7 +760,9 @@
               <input
                 class="rounded border border-solid border-neutral-600 bg-transparent px-3 py-2 text-sm"
                 bind:value={preimages[thread.orderId]}
-                placeholder="Real trade: pay the bill in your wallet, then paste the payment proof your wallet shows after paying, called the preimage (64 letters and digits)" />
+                placeholder={fee
+                  ? "The payment proof, called the preimage (64 letters and digits)"
+                  : "Real trade: pay the bill in your wallet, then paste the payment proof your wallet shows after paying, called the preimage (64 letters and digits)"} />
             {/if}
             <!-- A bill with the seller's review permission is a real one, so it offers no pretend
                  payment, which would block the buyer's review. -->

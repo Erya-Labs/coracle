@@ -1164,6 +1164,21 @@ const handle = (rumor: any): string | void => {
 
   if (rumor.kindNumber === 15) {
     const read = (n: string) => tagOf(tags, n)?.[1] ?? null
+    const release = {keyHex: read("decryption-key"), nonceHex: read("decryption-nonce")}
+
+    // The seller's own key message. It moves no order that stopped before the bills (see keyDue),
+    // and only notes that the key is out.
+    const own = rumor.author === state!.pk && rumor.author === thread.providerKey
+
+    if (own && thread.order?.state === "COMMITTED" && keyDue(thread)) {
+      thread.release = release
+      count(thread, rumor)
+      logLine(thread, "app", "release", true, "The key is sent.", done("KEY", "Key released"))
+      touch(thread)
+
+      return
+    }
+
     const step = nenya.stepOrderWithRelease(
       state!.machine,
       thread.order,
@@ -1177,7 +1192,7 @@ const handle = (rumor: any): string | void => {
     if (step.order) thread.order = step.order
 
     if (step.ok) {
-      thread.release = {keyHex: read("decryption-key"), nonceHex: read("decryption-nonce")}
+      thread.release = release
       count(thread, rumor)
     }
 
@@ -1451,7 +1466,7 @@ const FINAL_STATES = ["SETTLED", "CANCELLED", "EXPIRED", "DISPUTED"]
 
 export const isClosedOrder = (thread: any, role: string) =>
   FINAL_STATES.includes(thread.order?.state) ||
-  (role === "maker" && thread.order?.state === "RELEASED")
+  (role === "maker" && (thread.order?.state === "RELEASED" || Boolean(thread.release)))
 
 // The people whose reviews My Orders shows: the user first, then everyone in the user's orders.
 // With openOnly, only the people in orders still open, for the refresh while the screen stays
@@ -1842,6 +1857,14 @@ export const payAndProve = async (thread: any, realPreimageHex = "") => {
 
   return sendRumor(built, [thread.providerKey])
 }
+
+// The seller still has to send the key: the payment is proven. The seller's copy of an order with a
+// fee stops at COMMITTED, because the fee's bill goes to the buyer alone, so there the buyer's proof
+// is what tells.
+export const keyDue = (thread: any) =>
+  !thread.release &&
+  (thread.order?.state === "PAID" ||
+    (thread.order?.state === "COMMITTED" && Boolean(thread.settlements.provider)))
 
 export const releaseKey = async (thread: any) => {
   const secret = secrets()[thread.orderId]
@@ -2571,6 +2594,8 @@ export const reviewStatus = (thread: any): ReviewStatus => {
   if (role === "seller") {
     const acceptance = thread.review.acceptance
 
+    // This app tells the buyer not to pay an order with a fee, so not paying it is nothing to review.
+    if (orderHasFee(thread) && !thread.settlements.provider) return status(thread, "hidden")
     if (!reviewSetup) return status(thread, "reason", "noSigner")
     if (pretendTrade(thread)) return status(thread, "reason", "pretend")
     if (acceptance?.kind !== "carried") return status(thread, "reason", "ownSetupOff")
@@ -2586,7 +2611,7 @@ export const reviewStatus = (thread: any): ReviewStatus => {
       )
     }
 
-    const ended = SELLER_ENDED.includes(orderState)
+    const ended = SELLER_ENDED.includes(orderState) || Boolean(thread.release)
 
     return status(thread, "review", null, {
       ended,
