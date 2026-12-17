@@ -1400,10 +1400,13 @@ const handle = (rumor: any): string | void => {
 
         count(thread, rumor)
 
-        // The other person wrote `payee`, so only the two words the app knows are repeated.
-        const forBill = ["provider", "fee"].includes(voucher.payee)
-          ? ` for the ${voucher.payee} bill`
-          : ""
+        // The other person wrote `payee`, so it is never repeated; the app says which bill in its own words.
+        const forBill =
+          voucher.payee === "provider"
+            ? " for the seller's bill"
+            : voucher.payee === "fee"
+              ? " for the fee bill"
+              : ""
 
         logLine(
           thread,

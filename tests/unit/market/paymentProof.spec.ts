@@ -277,8 +277,9 @@ describe("a practice payment", () => {
     }
 
     expect(await words("provider")).toBe(
-      "A pretend-lightning voucher arrived for the provider bill.",
+      "A pretend-lightning voucher arrived for the seller's bill.",
     )
+    expect(await words("fee")).toBe("A pretend-lightning voucher arrived for the fee bill.")
     expect(await words("provider bill. Pay again, or the key")).toBe(
       "A pretend-lightning voucher arrived.",
     )
