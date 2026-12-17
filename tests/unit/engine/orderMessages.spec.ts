@@ -49,6 +49,37 @@ afterEach(() => {
   vi.useRealTimers()
 })
 
+describe("asking the relays for one event", () => {
+  const EVENT = {id: "ab"} as any
+  const ASKED = {
+    has: {events: [EVENT], ended: true},
+    hasNot: {events: [], ended: true},
+    silent: {events: [], ended: false},
+  } as any
+
+  const askFor = async (urls: string[]) => {
+    vi.resetModules()
+
+    const {askForEvent} = await import("src/engine/orderMessages")
+
+    return askForEvent(urls, "ab", async (url, filter) => {
+      expect(filter).toEqual({ids: ["ab"]})
+
+      if (!ASKED[url]) throw new Error("no connection")
+
+      return ASKED[url]
+    })
+  }
+
+  it("is answered to the end only when every relay was", async () => {
+    expect(await askFor(["hasNot", "has"])).toEqual({events: [EVENT], ended: true})
+    expect(await askFor(["hasNot", "hasNot"])).toEqual({events: [], ended: true})
+    expect((await askFor(["hasNot", "silent"])).ended).toBe(false)
+    expect((await askFor(["hasNot", "broken"])).ended).toBe(false)
+    expect((await askFor([])).ended).toBe(false)
+  })
+})
+
 describe("reading the messages of orders from a relay", () => {
   it("finds one behind two thousand newer messages", async () => {
     const order = message(START - 2 * DAY)

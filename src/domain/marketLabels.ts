@@ -314,7 +314,35 @@ export const lockedFileWords = ({
 
   if (name) return `${name} (${type === "file" ? "" : `${type}, `}${sizeWords(size)})`
 
-  return `a ${mimeType === "text/plain" ? "text" : type} (${sizeWords(size)})`
+  return `${type} (${sizeWords(size)})`
+}
+
+// A file for its buyer, by its type's word.
+export const typeAndSize = (type: string, size: number) =>
+  `${type === "file" ? "unknown type" : type}, ${sizeWords(size)}`
+
+// What can stand in the way of the buyer getting the file, before and after the payment. None of it
+// is ever a word of the seller's.
+export const FILE_WORDS = {
+  stated: "Locked file, as the seller states it:",
+  opened: "Type and size:",
+  address: {
+    unpaid:
+      "This app can't open the place where the seller put the file. Don't pay. Cancel the order.",
+    paid: "This app can't open the place where the seller put the file, so you can't get it here. Contact the seller.",
+  },
+  size: {
+    unpaid: "The file is larger than this app can open. Don't pay. Cancel the order.",
+    paid: "The file is larger than this app can open, so you can't get it here. Contact the seller.",
+  },
+  missing:
+    "The file is not there. The app looked in the place the seller gave and didn't find it. Ask the seller before you pay.",
+  otherHost:
+    "The file is on a host this app does not use by itself. Downloading it shows that host your internet address.",
+  host: "Host:",
+  download: "Download the file",
+  delivered:
+    "This is the file the seller locked before you paid. The app can't tell whether it is safe or good.",
 }
 
 export const otherFileLocked = (file: string) =>
@@ -333,20 +361,107 @@ export const FEE_WORDS = {
 
 // --- files ---------------------------------------------------------------------------------
 
-const FILE_TYPES = new Map<string, string>([
-  ["image/jpeg", "JPEG image"],
-  ["image/png", "PNG image"],
-  ["image/gif", "GIF image"],
-  ["image/webp", "WebP image"],
-  ["application/pdf", "PDF"],
-  ["application/zip", "ZIP archive"],
-])
+const OFFICE = "application/vnd.openxmlformats-officedocument"
 
-// A file type in a word or two, for "a PDF" or "a file"; never the raw type.
-export const fileTypeWord = (mime: unknown) =>
-  FILE_TYPES.get(
-    String(mime ?? "")
-      .split(";")[0]
-      .trim()
-      .toLowerCase(),
-  ) ?? "file"
+// Every file type this app knows: its name, how it is written, the usual way first, and the endings of
+// its files. A type that isn't here is a "file" that is saved as .bin, so the other person's word never
+// becomes the ending of a file. Programs and web pages are left out.
+const FILE_TYPES = (
+  [
+    ["JPEG image", "image/jpeg image/jpg", "jpg jpeg"],
+    ["PNG image", "image/png", "png"],
+    ["GIF image", "image/gif", "gif"],
+    ["WebP image", "image/webp", "webp"],
+    ["AVIF image", "image/avif", "avif"],
+    ["HEIC image", "image/heic image/heif", "heic heif"],
+    ["TIFF image", "image/tiff", "tif tiff"],
+    ["BMP image", "image/bmp image/x-ms-bmp", "bmp"],
+    ["SVG drawing", "image/svg+xml", "svg"],
+    ["Photoshop file", "image/vnd.adobe.photoshop application/x-photoshop", "psd"],
+    ["MP4 video", "video/mp4", "mp4"],
+    ["QuickTime video", "video/quicktime", "mov"],
+    ["WebM video", "video/webm", "webm"],
+    ["Matroska video", "video/x-matroska video/matroska", "mkv"],
+    ["AVI video", "video/x-msvideo video/avi", "avi"],
+    ["MP3 sound", "audio/mpeg audio/mp3", "mp3"],
+    ["M4A sound", "audio/mp4 audio/x-m4a", "m4a"],
+    ["WAV sound", "audio/wav audio/x-wav audio/wave audio/vnd.wave", "wav"],
+    ["Ogg sound", "audio/ogg", "ogg"],
+    ["FLAC sound", "audio/flac audio/x-flac", "flac"],
+    ["text", "text/plain", "txt"],
+    ["Markdown text", "text/markdown", "md"],
+    ["CSV table", "text/csv", "csv"],
+    ["PDF", "application/pdf", "pdf"],
+    ["EPUB book", "application/epub+zip", "epub"],
+    ["Word document", `${OFFICE}.wordprocessingml.document`, "docx"],
+    ["Excel table", `${OFFICE}.spreadsheetml.sheet`, "xlsx"],
+    ["PowerPoint slides", `${OFFICE}.presentationml.presentation`, "pptx"],
+    ["OpenDocument text", "application/vnd.oasis.opendocument.text", "odt"],
+    ["OpenDocument table", "application/vnd.oasis.opendocument.spreadsheet", "ods"],
+    ["OpenDocument slides", "application/vnd.oasis.opendocument.presentation", "odp"],
+    ["RTF document", "application/rtf text/rtf", "rtf"],
+    ["ZIP archive", "application/zip application/x-zip-compressed", "zip"],
+    ["7-Zip archive", "application/x-7z-compressed", "7z"],
+    ["RAR archive", "application/vnd.rar application/x-rar-compressed", "rar"],
+    ["TAR archive", "application/x-tar", "tar"],
+    ["GZIP archive", "application/gzip application/x-gzip", "gz"],
+  ] as const
+).map(([word, types, endings]) => ({
+  word,
+  types: types.split(" "),
+  endings: endings.split(" "),
+}))
+
+const bareType = (mime: unknown) =>
+  String(mime ?? "")
+    .split(";")[0]
+    .trim()
+    .toLowerCase()
+
+const knownType = (mime: unknown) => FILE_TYPES.find(f => f.types.includes(bareType(mime)))
+
+// A file type in a word or two; never the raw type.
+export const fileTypeWord = (mime: unknown) => knownType(mime)?.word ?? "file"
+
+// The type of a file by the ending of its name, or "" when this app doesn't know it.
+export const typeOfEnding = (name: string) => {
+  const ending = name.split(".").pop()!.toLowerCase()
+
+  return FILE_TYPES.find(f => f.endings.includes(ending))?.types[0] ?? ""
+}
+
+// The first bytes of the pictures the app shows.
+const PICTURES: [string, RegExp][] = [
+  ["image/jpeg", /^\xff\xd8\xff/],
+  ["image/png", /^\x89PNG\r\n/],
+  ["image/gif", /^GIF8[79]a/],
+  ["image/webp", /^RIFF[^]{4}WEBP/],
+  ["image/avif", /^[^]{4}ftypavi[fs]/],
+]
+
+// What a delivered file is. The seller's word decides nothing that could harm the buyer: a picture is one
+// only by its own first bytes, and any other type counts only when it is on the list. `type` is what the
+// browser is told. A page or a drawing opened from this app's own address could run as the app, so the
+// browser learns only the type of what the app itself shows.
+export const deliveredFile = (bytes: Uint8Array | Int8Array, stated: unknown) => {
+  const head = String.fromCharCode(...Uint8Array.from(bytes.slice(0, 16)))
+  const picture = PICTURES.find(([, start]) => start.test(head))?.[0]
+  const named = knownType(stated)
+  // One that is said to be such a picture, and isn't, has no known type.
+  const known =
+    knownType(picture) ??
+    (PICTURES.some(([type]) => named?.types.includes(type)) ? undefined : named)
+  const [group] = (known?.types[0] ?? bareType(stated)).split("/")
+  const kind = picture
+    ? "image"
+    : group === "text" || (known && ["video", "audio"].includes(group))
+      ? group
+      : "file"
+
+  return {
+    kind,
+    type: ["image", "video", "audio"].includes(kind) ? known!.types[0] : "application/octet-stream",
+    word: known?.word ?? "file",
+    ending: known?.endings[0] ?? "bin",
+  }
+}

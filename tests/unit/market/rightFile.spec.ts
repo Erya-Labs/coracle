@@ -308,6 +308,6 @@ describe("the file the seller picked", () => {
     const {sent, words} = await lock(seller, OTHER, "right.gif")
 
     expect(sent).toBe(false)
-    expect(words).toContain("a GIF image (512 bytes)")
+    expect(words).toContain("GIF image (512 bytes)")
   })
 })

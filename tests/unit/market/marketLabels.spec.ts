@@ -6,6 +6,7 @@ import {
   REFUSAL_FALLBACK,
   REFUSAL_WORDS,
   activityLabel,
+  deliveredFile,
   fileTypeWord,
   listingStatusLabel,
   orderStateLabel,
@@ -15,6 +16,7 @@ import {
   refusalText,
   roleWords,
   sideBadge,
+  typeOfEnding,
 } from "src/domain/marketLabels"
 
 // Strange values a newer library, a hostile event or a missing field could bring.
@@ -416,8 +418,78 @@ describe("file type", () => {
   })
 
   it("falls back to file", () => {
-    for (const value of [...UNKNOWN_VALUES, "application/octet-stream", "image/heic"]) {
+    for (const value of [...UNKNOWN_VALUES, "application/octet-stream", "text/html"]) {
       expect(fileTypeWord(value)).toBe("file")
     }
+  })
+
+  it("is found by the ending of a file's name", () => {
+    expect(typeOfEnding("Holiday.JPEG")).toBe("image/jpeg")
+    expect(typeOfEnding("book.tar.gz")).toBe("application/gzip")
+
+    for (const name of ["setup.exe", "page.html", "noending", ""]) {
+      expect(typeOfEnding(name)).toBe("")
+    }
+  })
+})
+
+describe("a delivered file", () => {
+  const bytes = (start: string) => Uint8Array.from(start.padEnd(64, "."), c => c.charCodeAt(0))
+
+  const JPEG = "\xff\xd8\xff\xe0"
+  const PNG = "\x89PNG\r\n\x1a\n"
+  const UNKNOWN = {kind: "file", type: "application/octet-stream", word: "file", ending: "bin"}
+
+  it("is a picture by its first bytes, whatever the seller says", () => {
+    const jpeg = {kind: "image", type: "image/jpeg", word: "JPEG image", ending: "jpg"}
+
+    for (const stated of ["image/jpeg", "image/png", "text/html", "application/x-msdownload", ""]) {
+      expect(deliveredFile(bytes(JPEG), stated)).toEqual(jpeg)
+    }
+
+    // As the library hands it over.
+    expect(deliveredFile(new Int8Array(bytes(JPEG).buffer), "")).toEqual(jpeg)
+
+    expect(deliveredFile(bytes(PNG), "").type).toBe("image/png")
+    expect(deliveredFile(bytes("GIF89a"), "").type).toBe("image/gif")
+    expect(deliveredFile(bytes("RIFF\0\0\0\0WEBPVP8 "), "").type).toBe("image/webp")
+    expect(deliveredFile(bytes("\0\0\0 ftypavif"), "").type).toBe("image/avif")
+  })
+
+  it("is no picture when only the seller says so", () => {
+    for (const stated of ["image/jpeg", "image/png", "image/webp", "image/anything"]) {
+      expect(deliveredFile(bytes("MZ<script>"), stated)).toEqual(UNKNOWN)
+    }
+  })
+
+  it("never gets an ending that the seller chose", () => {
+    for (const stated of [
+      "application/exe",
+      "application/apk",
+      "application/x-msdownload",
+      "application/vnd.ms-word.document.macroenabled.12",
+      "x/bat",
+      "video/scr",
+      "constructor",
+    ]) {
+      expect(deliveredFile(bytes("MZ"), stated)).toEqual(UNKNOWN)
+    }
+  })
+
+  it("can't run as a page of this app", () => {
+    expect(deliveredFile(bytes("<svg>"), "image/svg+xml")).toEqual({
+      kind: "file",
+      type: "application/octet-stream",
+      word: "SVG drawing",
+      ending: "svg",
+    })
+    expect(deliveredFile(bytes("<html>"), "text/html")).toEqual({...UNKNOWN, kind: "text"})
+  })
+
+  it("keeps the ending of a type that is known", () => {
+    expect(deliveredFile(bytes("ID3"), "audio/mpeg")).toMatchObject({kind: "audio", ending: "mp3"})
+    expect(deliveredFile(bytes("ftyp"), "video/quicktime; a=b").ending).toBe("mov")
+    expect(deliveredFile(bytes("hi"), "text/plain")).toMatchObject({kind: "text", ending: "txt"})
+    expect(deliveredFile(bytes("PK"), "application/epub+zip").ending).toBe("epub")
   })
 })

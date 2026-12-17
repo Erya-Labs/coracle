@@ -1,4 +1,4 @@
-import {DAY, now} from "@welshman/lib"
+import {DAY, noop, now} from "@welshman/lib"
 import {WRAP} from "@welshman/util"
 import type {Filter, TrustedEvent} from "@welshman/util"
 import {app, network} from "src/engine/core"
@@ -40,6 +40,19 @@ const askRelay: Ask = async (url, filter, onEvent) => {
   })
 
   return {events, ended}
+}
+
+// One event, asked for at every relay. `ended` is true when all of them answered to the end, so an event that
+// none of them gave is on none of them.
+export const askForEvent = async (urls: string[], id: string, ask = askRelay) => {
+  const pages = await Promise.all(
+    urls.map(url => ask(url, {ids: [id]}, noop).catch(() => ({events: [], ended: false}))),
+  )
+
+  return {
+    events: pages.flatMap(page => page.events),
+    ended: pages.length > 0 && pages.every(page => page.ended),
+  }
 }
 
 export const orderFilter = (pubkey: string): Filter => ({kinds: [WRAP], "#p": [pubkey]})

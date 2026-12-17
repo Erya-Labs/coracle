@@ -77,7 +77,8 @@ window refreshes itself every few seconds.
    yet](#a-step-that-was-not-sent-yet)).
 6. **Buyer — nothing.** Your app downloads the ciphertext, checks its fingerprint against the
    commitment **before decrypting**, decrypts, checks the content fingerprint too, and only
-   then shows the file. The order ends **Settled**.
+   then shows the file. The order ends **Settled**. The check proves that it is the file the seller
+   locked. It cannot tell whether the file is safe to open or what you wanted.
 
 Every step marked **Nenya** in an order's details is a check made by the library; the app never
 judges anything itself. [Order steps and codes](#order-steps-and-codes) explains each step and
@@ -95,6 +96,31 @@ each problem code.
 - **Updates** lists the orders that a message from the other person changed since their details
   were last opened. Opening an order's details, or **Mark all as seen**, clears its update. The
   app looks for messages only while **My Orders** is open; it sends no phone notifications.
+
+## What an order card shows
+
+**The locked file, before paying.** From **Delivery locked** on, the buyer's card shows the type and the size
+of the file as the seller states them. Nobody can check them before the file is unlocked.
+
+- When the seller put the file at an address this app cannot open, or the file is larger than 25 MB, the card
+  says so, shows no code to pay and tells the buyer to cancel. The state of the order does not change. A buyer
+  who paid already can still send the payment proof, but cannot get the file in this app.
+- When the file is on a file host this app does not use by itself, the card says so and names the host. The
+  app asks that host for nothing before the buyer presses **Download the file** after the key arrived.
+- When the file is on the app's own file host or on its relays, the app asks once whether it is there. The
+  card warns the buyer when the file host answers that it has no such file, or when every relay answered and
+  none of them has it. A file host or a relay that is slow or cannot be reached leads to no warning. The
+  warning does not stop the buyer from paying.
+
+**The delivery.** What the app does with the file depends on the file and on a fixed list of types, not on what
+the seller says:
+
+- A picture is shown, and can be saved with **Save picture**, only when its first bytes are those of a JPEG,
+  PNG, GIF, WebP or AVIF picture.
+- A saved file gets its ending from the list, which has common types of pictures, video, sound, text,
+  documents and archives. A file of any other type is saved with the ending `.bin`.
+- An SVG drawing can be saved but is not shown, because it can contain a program. A web page is shown as
+  plain text and saved as `.bin`.
 
 ## Fees
 

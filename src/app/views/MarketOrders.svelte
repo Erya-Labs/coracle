@@ -17,6 +17,7 @@
     ACCEPTED_WITHOUT_REVIEWS,
     BILL_PERMISSION_FAILED,
     FEE_WORDS,
+    FILE_WORDS,
     KEPT_WORDS,
     LOCKED_FOR_OTHER,
     NO_REVIEW_OF_BUYER,
@@ -27,7 +28,7 @@
     REVIEW_WORDS,
     SEND_BILL_ANYWAY,
     UNSENT_WORDS,
-    fileTypeWord,
+    deliveredFile,
     listingFilter,
     msatToSats,
     orderStateLabel,
@@ -35,6 +36,8 @@
     readListing,
     reviewReason,
     roleWords,
+    typeAndSize,
+    typeOfEnding,
   } from "src/domain"
   import {
     acceptOrder,
@@ -44,8 +47,10 @@
     cancelOrder,
     cancelledHere,
     canSendKeyAgain,
+    checkFile,
     commitFile,
     connectOrderChannel,
+    fileForBuyer,
     goOnWithoutKept,
     isClosedOrder,
     keepFailed,
@@ -79,6 +84,7 @@
     verifyDelivery,
   } from "src/domain"
   import {
+    askForEvent,
     env,
     myLoad,
     orderFilter,
@@ -144,8 +150,11 @@
     }
 
     for (const thread of $orderThreads.values()) {
+      if (roleIn(thread) !== "buyer") continue
+
+      checkFile(thread, id => askForEvent(env.DEFAULT_RELAYS, id))
+
       if (
-        roleIn(thread) === "buyer" &&
         thread.order?.state === "RELEASED" &&
         thread.release &&
         !thread.delivered &&
@@ -357,32 +366,9 @@
     filter = "all"
   }
 
-  // A phone often gives no type for a file; its name's ending is the next best guess.
-  const TYPES_BY_ENDING = {
-    jpg: "image/jpeg",
-    jpeg: "image/jpeg",
-    png: "image/png",
-    gif: "image/gif",
-    webp: "image/webp",
-    heic: "image/heic",
-    mp4: "video/mp4",
-    mov: "video/quicktime",
-    webm: "video/webm",
-    mp3: "audio/mpeg",
-    m4a: "audio/mp4",
-    wav: "audio/wav",
-    ogg: "audio/ogg",
-    txt: "text/plain",
-    md: "text/markdown",
-    pdf: "application/pdf",
-    zip: "application/zip",
-    epub: "application/epub+zip",
-  }
-
-  const typeOf = (file: File) =>
-    file.type ||
-    TYPES_BY_ENDING[file.name.split(".").pop()?.toLowerCase() ?? ""] ||
-    "application/octet-stream"
+  // By the ending of its name first: a phone often gives no type for a file, and a computer one that the
+  // buyer's app doesn't know.
+  const typeOf = (file: File) => typeOfEnding(file.name) || file.type || "application/octet-stream"
 
   // A file, or else a written message, delivered as plain text.
   const commit = async thread => {
@@ -469,20 +455,14 @@
     report(result, "Cancellation sent.")
   }
 
-  const mimeOf = thread => thread.commitment?.mimeType || "application/octet-stream"
-
-  const kindOf = thread => {
-    const [type] = mimeOf(thread).split("/")
-
-    return ["image", "video", "audio", "text"].includes(type) ? type : "file"
-  }
+  const deliveryOf = thread => deliveredFile(thread.delivered, thread.commitment.mimeType)
 
   // One object URL per delivery, made once instead of on every render.
   const objectUrls = {}
 
   const deliveredUrl = thread =>
     (objectUrls[thread.orderId] ??= URL.createObjectURL(
-      new Blob([thread.delivered], {type: mimeOf(thread)}),
+      new Blob([thread.delivered], {type: deliveryOf(thread).type}),
     ))
 
   // A long text shows its first 64 KB, decoded once; Save file keeps all of it.
@@ -494,21 +474,7 @@
       Uint8Array.from(thread.delivered.slice(0, PREVIEW_BYTES)),
     ))
 
-  const EXTENSIONS = {
-    "image/jpeg": "jpg",
-    "image/svg+xml": "svg",
-    "text/plain": "txt",
-    "audio/mpeg": "mp3",
-    "video/quicktime": "mov",
-    "application/octet-stream": "bin",
-  }
-
-  const fileName = thread => {
-    const mime = mimeOf(thread).split(";")[0].toLowerCase()
-    const subtype = (mime.split("/")[1] || "bin").replace(/[^a-z0-9]/g, "")
-
-    return `order-${thread.orderId.slice(0, 8)}.${EXTENSIONS[mime] || subtype || "bin"}`
-  }
+  const fileName = thread => `order-${thread.orderId.slice(0, 8)}.${deliveryOf(thread).ending}`
 
   // In pieces, because one call with a whole large file overflows the call stack.
   const toBase64 = (bytes: Uint8Array) => {
@@ -847,6 +813,28 @@
         {/if}
       {/if}
       {#if roleIn(thread) === "buyer"}
+        {@const file = fileForBuyer(thread)}
+        {#if file}
+          <p class="mt-2 text-sm text-neutral-400">{FILE_WORDS.stated} {file.stated}</p>
+          {#if file.problem}
+            <p class="mt-2 text-sm">{file.problem}</p>
+          {/if}
+          {#if file.missing}
+            <p class="mt-2 text-sm">
+              <i class="fa fa-triangle-exclamation" />
+              {FILE_WORDS.missing}
+            </p>
+          {/if}
+          {#if file.host}
+            <p class="mt-2 text-sm">{FILE_WORDS.otherHost}</p>
+            <p class="break-all text-sm text-neutral-400">{FILE_WORDS.host} {file.host}</p>
+            {#if thread.order.state === "RELEASED"}
+              <Button class="btn btn-accent mt-2" on:click={() => allowFileHost(thread)}>
+                {FILE_WORDS.download}
+              </Button>
+            {/if}
+          {/if}
+        {/if}
         {#if fee && cancellableStates.includes(thread.order?.state) && !thread.settlements.provider}
           <p class="mt-2 text-sm text-neutral-400">{FEE_WORDS.order}</p>
         {/if}
@@ -858,18 +846,19 @@
           <p class="mt-2 text-sm">{PAY_WORDS.paidOther}</p>
         {:else if thread.order?.state === "AWAITING_PAYMENT" && !thread.settlements.provider && thread.requests.provider && unsent?.step !== "proof" && !cancelSent[thread.orderId] && (!stopped || unsent?.step === "cancel")}
           {@const typed = preimages[thread.orderId]?.trim()}
-          {@const practice = !fee && !paid && !stopped && practiceOffered(thread)}
+          {@const proofOnly = Boolean(fee || paid || stopped || file?.problem)}
+          {@const practice = !proofOnly && practiceOffered(thread)}
           <div class="mt-2 flex flex-col gap-2">
             {#if !practice}
               {@const why = reviewStatus(thread)}
-              {#if fee}
-                <!-- An order from before this app refused fees: no code to pay, only the box for the
-                     proof of a bill already paid. -->
-                <p class="text-sm text-neutral-400">{FEE_WORDS.paid}</p>
-              {:else if paid}
+              {#if paid}
                 <p class="text-sm text-neutral-400">{PAY_WORDS.paid}</p>
               {:else if stopped}
                 <p class="text-sm text-neutral-400">{PAY_WORDS.paidFirst}</p>
+              {:else if proofOnly}
+                <!-- An order from before this app refused fees, or a file this app can never open: no
+                     code to pay, only the box for the proof of a bill already paid. -->
+                <p class="text-sm text-neutral-400">{FEE_WORDS.paid}</p>
               {:else}
                 <p class="text-sm text-neutral-400">
                   Paying is final. Nothing makes the seller send the key after you pay. This test
@@ -889,7 +878,7 @@
             <input
               class="rounded border border-solid border-neutral-600 bg-transparent px-3 py-2 text-sm"
               bind:value={preimages[thread.orderId]}
-              placeholder={fee || paid || stopped
+              placeholder={proofOnly
                 ? "The payment proof, called the preimage (64 letters and digits)"
                 : practice
                   ? "Only if you paid this bill in your wallet: the payment proof, called the preimage (64 letters and digits)"
@@ -899,7 +888,7 @@
             {/if}
             <Button
               class="btn btn-accent self-start"
-              disabled={(fee || paid || stopped) && !typed}
+              disabled={proofOnly && !typed}
               on:click={() => pay(thread)}>
               {practice && !typed
                 ? `Pay ${msatToSats(thread.order.totalMsat).toLocaleString()} sats (pretend) and send proof`
@@ -940,34 +929,22 @@
             </Button>
           </div>
         {/if}
-        {#if thread.order?.state === "RELEASED" && thread.unknownHost && !thread.hostAllowed && !thread.delivered}
-          <div class="mt-2 flex flex-col gap-2">
-            <p class="text-sm text-neutral-400">
-              The seller put the file on {thread.unknownHost}, a host this app does not use by
-              itself. Downloading it shows that host your internet address.
-            </p>
-            <Button class="btn btn-accent self-start" on:click={() => allowFileHost(thread)}>
-              Download from {thread.unknownHost}
-            </Button>
-          </div>
-        {/if}
         {#if thread.delivered}
+          {@const {kind, word} = deliveryOf(thread)}
           <div class="mt-2">
-            <p class="mb-1 text-sm text-neutral-400">
-              The delivery, unlocked only after every fingerprint matched:
-            </p>
-            {#if kindOf(thread) === "image"}
+            <p class="mb-1 text-sm text-neutral-400">{FILE_WORDS.delivered}</p>
+            {#if kind === "image"}
               <img
                 class="max-h-64 rounded"
                 src={deliveredUrl(thread)}
-                alt="The delivered file, checked" />
-            {:else if kindOf(thread) === "video"}
+                alt="What the seller delivered" />
+            {:else if kind === "video"}
               <video class="max-h-64 rounded" controls src={deliveredUrl(thread)}>
                 <track kind="captions" />
               </video>
-            {:else if kindOf(thread) === "audio"}
+            {:else if kind === "audio"}
               <audio controls src={deliveredUrl(thread)} />
-            {:else if kindOf(thread) === "text"}
+            {:else if kind === "text"}
               <pre
                 class="max-h-96 overflow-auto whitespace-pre-wrap rounded bg-neutral-800 p-3 text-sm">{deliveredText(
                   thread,
@@ -980,13 +957,13 @@
               {/if}
             {:else}
               <p class="text-sm">
-                A {fileTypeWord(mimeOf(thread))} of {thread.delivered.length.toLocaleString()} bytes.
-                Save it to open it.
+                {FILE_WORDS.opened}
+                {typeAndSize(word, thread.delivered.length)}. Save the file to open it.
               </p>
             {/if}
             <Button class="btn btn-low mt-2" on:click={() => saveDelivery(thread)}>
               <i class="fa fa-download" />
-              {kindOf(thread) === "image" ? "Save picture" : "Save file"}
+              {kind === "image" ? "Save picture" : "Save file"}
             </Button>
           </div>
         {/if}

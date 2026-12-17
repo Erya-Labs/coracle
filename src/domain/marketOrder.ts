@@ -29,6 +29,7 @@ import {
 import {
   BILL_RAN_OUT,
   FEE_WORDS,
+  FILE_WORDS,
   KEY_WORDS,
   LOCKED_FOR_OTHER,
   LOGOUT_WORDS,
@@ -36,8 +37,10 @@ import {
   PAY_WORDS,
   TOO_LATE,
   UNSENT_WORDS,
+  fileTypeWord,
   lockedFileWords,
   otherFileLocked,
+  typeAndSize,
 } from "src/domain/marketLabels"
 import {REVIEW_REASONS, REVIEW_WORDS} from "src/domain/reviewLabels"
 import type {ReviewReason} from "src/domain/reviewLabels"
@@ -882,12 +885,94 @@ const isOwnHostUrl = (url: string, x: string) => {
   }
 }
 
+// The name of the host in a web address this app can fetch a file from, or null. The seller writes the whole
+// address, and this is the only part of it that is ever shown.
 export const fileHostOf = (url: string) => {
   try {
-    return new URL(url).host
+    const {protocol, hostname, username, password} = new URL(url)
+    const named = /^([a-z0-9_-]+\.)+[a-z0-9-]+\.?$|^\[[0-9a-f:.]+\]$/.test(hostname)
+
+    return protocol === "https:" && named && !username && !password ? hostname : null
   } catch {
-    return url
+    return null
   }
+}
+
+const relayBlobId = (url: string) => /^nostr-blob:([0-9a-f]{64})$/.exec(url)?.[1]
+
+// Why this app can never fetch the locked file, as the seller's message about it stands, or null.
+export const fileProblem = (thread: any): "address" | "size" | null => {
+  if (!thread.commitment) return null
+  if (!relayBlobId(thread.fileUrl) && !fileHostOf(thread.fileUrl)) return "address"
+
+  return Number(thread.commitment.sizeBytes) > MAX_BLOB_BYTES ? "size" : null
+}
+
+// The host of a file that is not on one of the app's own.
+const otherHost = (thread: any) =>
+  isOwnHostUrl(thread.fileUrl, thread.commitment.xHex) ? null : fileHostOf(thread.fileUrl)
+
+// What the buyer is told about the locked file until it is here.
+export const fileForBuyer = (thread: any) => {
+  const {commitment, delivered, order, settlements} = thread
+  const shown = ["COMMITTED", "AWAITING_PAYMENT", "PAID", "RELEASED"].includes(order?.state)
+
+  if (!commitment || delivered || !shown) return null
+
+  const problem = fileProblem(thread)
+  const paid = paidHere(thread) || Boolean(settlements.provider)
+
+  return {
+    // The seller's word. The locked file is 16 bytes larger than the one in it.
+    stated: typeAndSize(
+      fileTypeWord(commitment.mimeType),
+      Math.max(Number(commitment.sizeBytes) - 16, 0),
+    ),
+    problem: problem ? FILE_WORDS[problem][paid ? "paid" : "unpaid"] : "",
+    missing: Boolean(thread.fileMissing) && !paid,
+    host: problem || thread.hostAllowed ? null : otherHost(thread),
+  }
+}
+
+type AskRelays = (id: string) => Promise<{events: any[]; ended: boolean}>
+
+const isBlob = async (content: string, x: string) => hex(await sha256(unb64(content))) === x
+
+// Whether the file is certainly not in the place the seller gave. A host that is slow or can't be reached
+// says nothing about it, nor does a relay. A host that is not the app's own isn't asked, because that shows
+// it the buyer's internet address.
+const isFileMissing = async (url: string, x: string, askRelays: AskRelays) => {
+  const id = relayBlobId(url)
+
+  if (id) {
+    const {events, ended} = await askRelays(id)
+
+    if (events.length === 0) return ended
+
+    return !(await isBlob(events[0].content, x).catch(() => false))
+  }
+
+  if (!isOwnHostUrl(url, x)) return false
+
+  // Only the answer's first line is read.
+  const status = await fetchWithin(url, {}, 20_000, async (response, controller) => {
+    controller.abort()
+
+    return response.status
+  })
+
+  return status === 404 || status === 410
+}
+
+// Asked once for each order before the buyer pays.
+export const checkFile = async (thread: any, askRelays: AskRelays) => {
+  const before = ["COMMITTED", "AWAITING_PAYMENT"].includes(thread.order?.state)
+
+  if (thread.fileAsked || !before || fileProblem(thread)) return
+
+  thread.fileAsked = true
+  thread.fileMissing = await isFileMissing(thread.fileUrl, thread.commitment.xHex, askRelays)
+  redraw()
 }
 
 // The upload is authorised by a key made for this one file, so the file host never learns
@@ -968,14 +1053,13 @@ const uploadBlob = async (bytes: Uint8Array, x: string) => {
 
 // At most limit bytes, the size the commitment states.
 const downloadBlob = async (url: string, limit: number) => {
-  if (url.startsWith("nostr-blob:")) {
-    const events = await loadByFilter([{ids: [url.slice("nostr-blob:".length)]}])
+  const id = relayBlobId(url)
+
+  if (id) {
+    const events = await loadByFilter([{ids: [id]}])
 
     return events.length > 0 ? unb64(events[0].content) : null
   }
-
-  // Only https: a commitment cannot point the buyer's app at a local or plain-text address.
-  if (!url.startsWith("https://")) return null
 
   return fetchWithin(url, {}, transferDeadline(limit), (response, controller) =>
     readCapped(response, limit, controller),
@@ -2521,6 +2605,11 @@ export const payAndProve = async (thread: any, realPreimageHex = "") => {
   // Neither saved nor sent: the seller's device would refuse it without a word to the buyer.
   if (typed && !fits) return {sent: false, words: PAY_WORDS.notThisBill}
 
+  const problem = fileProblem(thread)
+
+  // Not paid from here. A buyer who paid in a wallet can still prove it.
+  if (!typed && problem) return {sent: false, words: FILE_WORDS[problem].unpaid}
+
   const pretend = pretendVouchers(thread)
 
   // A proof the buyer typed in is for a bill already paid in their wallet, in an order from before
@@ -2640,29 +2729,30 @@ export const verifyDelivery = async (thread: any) => {
 const verifyDeliveryOnce = async (thread: any) => {
   const url = thread.fileUrl
 
+  // The card says why.
+  if (fileProblem(thread)) return
+
   // The seller chose this address. Fetching it shows that host the buyer's internet address,
   // so a host other than this app's own waits for the buyer to agree.
-  if (url.startsWith("https://") && !isOwnHostUrl(url, thread.commitment.xHex)) {
-    if (!thread.hostAllowed) {
-      if (!thread.unknownHost) {
-        thread.unknownHost = fileHostOf(url)
-        logLine(
-          thread,
-          "app",
-          "download",
-          true,
-          `The file is on ${thread.unknownHost}, a host this app does not use by itself. Fetching it shows that host your internet address.`,
-          done("HOST", "Other file host"),
-        )
-        touch(thread)
-      }
-
-      return
+  if (otherHost(thread) && !thread.hostAllowed) {
+    if (!thread.unknownHost) {
+      thread.unknownHost = otherHost(thread)
+      logLine(
+        thread,
+        "app",
+        "download",
+        true,
+        FILE_WORDS.otherHost,
+        done("HOST", "Other file host"),
+      )
+      touch(thread)
     }
+
+    return
   }
 
   const committed = Number(thread.commitment.sizeBytes)
-  const limit = committed > 0 && committed <= MAX_BLOB_BYTES ? committed : MAX_BLOB_BYTES
+  const limit = committed > 0 ? committed : MAX_BLOB_BYTES
   const blob = await downloadBlob(url, limit)
 
   if (!blob) {
